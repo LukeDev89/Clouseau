@@ -81,7 +81,7 @@
       Responsive="true">
 
     <GridColumn TItem="ClientResponsible" HeaderText="Cliente" SortKeySelector="item => item.Client.Name" PropertyName="ClientName" FilterOperator="FilterOperator.Contains">
-        @context.Client.Name
+        @context.Client?.Name
     </GridColumn>
 
     <GridColumn TItem="ClientResponsible" HeaderText="Nombre" SortKeySelector="item => item.Name" PropertyName="Name" FilterOperator="FilterOperator.Contains">
