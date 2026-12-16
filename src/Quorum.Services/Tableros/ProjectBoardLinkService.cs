@@ -21,7 +21,8 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 	{
 		if (!await db.Set<BoardConnection>().AnyAsync(c => c.Id == connectionId, cancellationToken))
 			throw new NotFoundException();
-		return await Query().Where(l => l.BoardConnectionId == connectionId).OrderBy(l => l.ProjectCode).ThenBy(l => l.ExternalProjectName).ToListAsync(cancellationToken);
+		return await Project(db.Set<ProjectBoardLink>().Where(l => l.BoardConnectionId == connectionId).OrderBy(l => l.Project.Code).ThenBy(l => l.ExternalProjectName))
+			.ToListAsync(cancellationToken);
 	}
 
 	public async Task<ProjectBoardLinkDto> CreateAsync(Guid connectionId, SaveProjectBoardLinkRequest request, CancellationToken cancellationToken = default)
@@ -35,7 +36,7 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 		db.Add(link);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("Boards.LinkCreated", nameof(ProjectBoardLink), link.Id.ToString(), new { link.ProjectId, link.ExternalProjectId, link.Filter }, cancellationToken);
-		return await Query().FirstAsync(l => l.Id == link.Id, cancellationToken);
+		return await Project(db.Set<ProjectBoardLink>().Where(l => l.Id == link.Id)).FirstAsync(cancellationToken);
 	}
 
 	public async Task<ProjectBoardLinkDto> UpdateAsync(Guid linkId, SaveProjectBoardLinkRequest request, CancellationToken cancellationToken = default)
@@ -52,21 +53,23 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 		Apply(link, request);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("Boards.LinkUpdated", nameof(ProjectBoardLink), link.Id.ToString(), new { link.ProjectId, link.ExternalProjectId, link.Filter }, cancellationToken);
-		return await Query().FirstAsync(l => l.Id == link.Id, cancellationToken);
+		return await Project(db.Set<ProjectBoardLink>().Where(l => l.Id == link.Id)).FirstAsync(cancellationToken);
 	}
 
 	public async Task DeleteAsync(Guid linkId, CancellationToken cancellationToken = default)
 	{
 		var link = await db.Set<ProjectBoardLink>().FirstOrDefaultAsync(l => l.Id == linkId, cancellationToken) ?? throw new NotFoundException();
-		await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-		await BoardItemCleanup.DetachItemsAsync(db, w => w.ProjectBoardLinkId == linkId, detachConnection: false, cancellationToken);
-		db.Remove(link);
-		await db.SaveChangesAsync(cancellationToken);
-		await transaction.CommitAsync(cancellationToken);
+		await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+		{
+			await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+			await BoardItemCleanup.DetachItemsAsync(db, w => w.ProjectBoardLinkId == linkId, detachConnection: false, cancellationToken);
+			await db.Set<ProjectBoardLink>().Where(l => l.Id == linkId).ExecuteDeleteAsync(cancellationToken);
+			await transaction.CommitAsync(cancellationToken);
+		});
 		await audit.LogAsync("Boards.LinkDeleted", nameof(ProjectBoardLink), linkId.ToString(), new { link.ProjectId, link.ExternalProjectId }, cancellationToken);
 	}
 
-	private IQueryable<ProjectBoardLinkDto> Query() => db.Set<ProjectBoardLink>().AsNoTracking().Select(l => new ProjectBoardLinkDto(
+	private IQueryable<ProjectBoardLinkDto> Project(IQueryable<ProjectBoardLink> links) => links.AsNoTracking().Select(l => new ProjectBoardLinkDto(
 		l.Id,
 		l.ProjectId,
 		l.Project.Code,

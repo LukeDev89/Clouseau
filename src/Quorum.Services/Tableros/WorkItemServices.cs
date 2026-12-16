@@ -23,7 +23,7 @@ public interface IActivityTypeService
 public sealed class ActivityTypeService(QuorumDbContext db, IAuditLogger audit) : IActivityTypeService
 {
 	public async Task<IReadOnlyList<ActivityTypeDto>> ListAsync(bool includeInactive, CancellationToken cancellationToken = default) =>
-		await Query().Where(a => includeInactive || a.IsActive).OrderBy(a => a.Name).ToListAsync(cancellationToken);
+		await Project(db.Set<ActivityType>().Where(a => includeInactive || a.IsActive).OrderBy(a => a.Name)).ToListAsync(cancellationToken);
 
 	public async Task<ActivityTypeDto> CreateAsync(SaveActivityTypeRequest request, CancellationToken cancellationToken = default)
 	{
@@ -33,7 +33,7 @@ public sealed class ActivityTypeService(QuorumDbContext db, IAuditLogger audit) 
 		db.Add(type);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("Boards.ActivityTypeCreated", nameof(ActivityType), type.Id.ToString(), new { type.Name }, cancellationToken);
-		return await Query().FirstAsync(a => a.Id == type.Id, cancellationToken);
+		return await Project(db.Set<ActivityType>().Where(a => a.Id == type.Id)).FirstAsync(cancellationToken);
 	}
 
 	public async Task<ActivityTypeDto> UpdateAsync(Guid id, SaveActivityTypeRequest request, CancellationToken cancellationToken = default)
@@ -43,7 +43,7 @@ public sealed class ActivityTypeService(QuorumDbContext db, IAuditLogger audit) 
 		Apply(type, request);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("Boards.ActivityTypeUpdated", nameof(ActivityType), type.Id.ToString(), new { type.Name, type.IsActive }, cancellationToken);
-		return await Query().FirstAsync(a => a.Id == type.Id, cancellationToken);
+		return await Project(db.Set<ActivityType>().Where(a => a.Id == type.Id)).FirstAsync(cancellationToken);
 	}
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
@@ -56,7 +56,7 @@ public sealed class ActivityTypeService(QuorumDbContext db, IAuditLogger audit) 
 		await audit.LogAsync("Boards.ActivityTypeDeleted", nameof(ActivityType), id.ToString(), new { type.Name }, cancellationToken);
 	}
 
-	private IQueryable<ActivityTypeDto> Query() => db.Set<ActivityType>().AsNoTracking().Select(a => new ActivityTypeDto(
+	private IQueryable<ActivityTypeDto> Project(IQueryable<ActivityType> types) => types.AsNoTracking().Select(a => new ActivityTypeDto(
 		a.Id, a.Name, a.RequiresComment, a.IsBillableDefault, a.IsActive, a.Color, db.Set<TimeEntry>().Count(e => e.ActivityTypeId == a.Id)));
 
 	private static void Apply(ActivityType type, SaveActivityTypeRequest request)

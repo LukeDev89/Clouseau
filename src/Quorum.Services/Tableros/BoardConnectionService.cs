@@ -129,12 +129,14 @@ public sealed class BoardConnectionService(
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var connection = await db.Set<BoardConnection>().FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException();
-		await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-		await BoardItemCleanup.DetachItemsAsync(db, w => w.BoardConnectionId == id, detachConnection: true, cancellationToken);
-		await db.Set<ProjectBoardLink>().Where(l => l.BoardConnectionId == id).ExecuteDeleteAsync(cancellationToken);
-		db.Remove(connection);
-		await db.SaveChangesAsync(cancellationToken);
-		await transaction.CommitAsync(cancellationToken);
+		await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+		{
+			await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+			await BoardItemCleanup.DetachItemsAsync(db, w => w.BoardConnectionId == id, detachConnection: true, cancellationToken);
+			await db.Set<ProjectBoardLink>().Where(l => l.BoardConnectionId == id).ExecuteDeleteAsync(cancellationToken);
+			await db.Set<BoardConnection>().Where(c => c.Id == id).ExecuteDeleteAsync(cancellationToken);
+			await transaction.CommitAsync(cancellationToken);
+		});
 		await audit.LogAsync("Boards.ConnectionDeleted", nameof(BoardConnection), id.ToString(), new { connection.Name }, cancellationToken);
 	}
 

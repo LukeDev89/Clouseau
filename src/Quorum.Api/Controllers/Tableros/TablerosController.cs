@@ -12,7 +12,8 @@ namespace Quorum.Api.Controllers.Tableros;
 /// </summary>
 [Route("api/boards")]
 [Authorize]
-public sealed class TablerosController(IBoardConnectionService connections, IProjectBoardLinkService links, IBoardSyncService sync) : QuorumControllerBase
+public sealed class TablerosController(IBoardConnectionService connections, IProjectBoardLinkService links, IBoardSyncService sync, ICurrentUser currentUser)
+	: QuorumControllerBase
 {
 	[HttpGet("connections")]
 	public async Task<ActionResult<IReadOnlyList<BoardConnectionDto>>> ListConnections(CancellationToken cancellationToken)
@@ -55,7 +56,7 @@ public sealed class TablerosController(IBoardConnectionService connections, IPro
 	public async Task<ActionResult<SyncRunDto>> SyncNow(Guid id, CancellationToken cancellationToken)
 	{
 		RequireAny(QuorumPermissions.Tableros.Configurar, QuorumPermissions.Tableros.Sincronizar);
-		return Ok(await sync.SyncAsync(id, User.Identity?.Name ?? CurrentUserId.ToString(), cancellationToken));
+		return Ok(await sync.SyncAsync(id, currentUser.UserName ?? CurrentUserId.ToString(), cancellationToken));
 	}
 
 	[HttpGet("connections/{id:guid}/runs")]
