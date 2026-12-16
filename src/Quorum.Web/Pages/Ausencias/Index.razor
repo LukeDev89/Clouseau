@@ -1,10 +1,51 @@
 @page "/ausencias"
 @attribute [RequierePermiso(QuorumPermissions.Ausencias.Solicitar, QuorumPermissions.Ausencias.Aprobar)]
+@using Quorum.Web.Pages.Ausencias.Components
 
-@* Módulo Ausencias: placeholder de la fase 0. Textos en Resources/Ausencias.resx (+ .en.resx). *@
+@* Absences: my requests and balances, team calendar and (with Ausencias.Aprobar) approvals. ?tab=calendario | aprobaciones opens that tab. *@
 <QEncabezado Titulo="@L["AusenciasTitulo"]" Subtitulo="@L["AusenciasSubtitulo"]" />
-<QEnConstruccion />
+
+<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" @bind-ActivePanelIndex="_tab">
+    @if (_puedeSolicitar)
+    {
+        <MudTabPanel Text="@L["TabMisAusencias"]" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="tab-mis-ausencias">
+            <MyAbsences />
+        </MudTabPanel>
+    }
+    <MudTabPanel Text="@L["TabCalendario"]" Icon="@Icons.Material.Outlined.CalendarMonth" data-testid="tab-calendario">
+        <TeamCalendar />
+    </MudTabPanel>
+    @if (_puedeAprobar)
+    {
+        <MudTabPanel Text="@L["AprobacionesAusenciasTitulo"]" Icon="@Icons.Material.Outlined.FactCheck" data-testid="tab-aprobaciones">
+            <AprobacionesAusencias />
+        </MudTabPanel>
+    }
+</MudTabs>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Ausencias> L { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    private bool _puedeSolicitar;
+    private bool _puedeAprobar;
+    private int _tab;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            _puedeSolicitar = user.Tiene(QuorumPermissions.Ausencias.Solicitar);
+            _puedeAprobar = user.Tiene(QuorumPermissions.Ausencias.Aprobar);
+        }
+        var offset = _puedeSolicitar ? 1 : 0;
+        _tab = Tab?.ToLowerInvariant() switch
+        {
+            "calendario" => offset,
+            "aprobaciones" when _puedeAprobar => offset + 1,
+            _ => 0,
+        };
+    }
 }
