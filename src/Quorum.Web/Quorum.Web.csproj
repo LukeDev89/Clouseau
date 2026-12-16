@@ -52,6 +52,12 @@
       <RuntimeCopyLocalItems Include="@(_QuorumRefitNet10)" />
     </ItemGroup>
     <Error Condition="'@(_QuorumRefitNet10)' != '' And !Exists('%(_QuorumRefitNet10.Identity)')" Text="No se encontró el ensamblado net10.0 de Refit." />
+    <!--
+      The webcil conversion is incremental by timestamp, and the net10.0 assemblies are older than a .wasm already converted from the
+      net11.0 ones (a build before this target, or a package restore): it would keep serving the runtime-async Refit and every API call
+      in a Debug run fails with InvalidProgramException. The Refit .wasm files are always converted again (they are small).
+    -->
+    <Delete Files="$(IntermediateOutputPath)webcil\Refit.wasm;$(IntermediateOutputPath)webcil\Refit.HttpClientFactory.wasm;$(IntermediateOutputPath)webcil\Refit.Reflection.wasm;$(IntermediateOutputPath)webcil\publish\Refit.wasm;$(IntermediateOutputPath)webcil\publish\Refit.HttpClientFactory.wasm;$(IntermediateOutputPath)webcil\publish\Refit.Reflection.wasm" />
   </Target>
 
 </Project>
