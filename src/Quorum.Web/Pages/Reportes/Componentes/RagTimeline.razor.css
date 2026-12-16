@@ -1,0 +1,40 @@
+.rag-timeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.rag-week {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+    padding: 0;
+    transition: transform .2s ease;
+}
+
+.rag-week:hover {
+    transform: translateY(-2px);
+}
+
+.rag-week.green { background: #10B981; }
+.rag-week.amber { background: #F59E0B; }
+.rag-week.red { background: #EF4444; }
+.rag-week.none { background: #e5e8f0; }
+
+.rag-week.selected {
+    border-color: #1f2937;
+}
+
+.rag-week-mark {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rag-week { transition: none; }
+}

@@ -1,0 +1,59 @@
+@* Week by week RAG timeline: one colored square per week (grey = no report). Click: open that week. *@
+<div class="rag-timeline" data-testid="rag-timeline">
+    @foreach (var semana in Semanas)
+    {
+        var punto = Puntos.FirstOrDefault(p => p.WeekStart == semana);
+        var seleccionada = semana == Seleccionada;
+        <MudTooltip Text="@Texto(semana, punto)">
+            <button type="button" class="rag-week @Clase(punto) @(seleccionada ? "selected" : null)" @onclick="() => AlElegir.InvokeAsync(semana)"
+                    aria-label="@Texto(semana, punto)">
+                @if (punto?.IsOverridden == true)
+                {
+                    <span class="rag-week-mark">*</span>
+                }
+            </button>
+        </MudTooltip>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reportes> L { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<RagHistoryPointDto> Puntos { get; set; } = [];
+    [Parameter] public DateOnly Seleccionada { get; set; }
+    [Parameter] public int CantidadSemanas { get; set; } = 26;
+    [Parameter] public EventCallback<DateOnly> AlElegir { get; set; }
+
+    private IEnumerable<DateOnly> Semanas
+    {
+        get
+        {
+            var ultima = ReportFormat.WeekStart(ReportFormat.Today);
+            if (Seleccionada > ultima)
+                ultima = Seleccionada;
+            for (var i = CantidadSemanas - 1; i >= 0; i--)
+                yield return ultima.AddDays(-7 * i);
+        }
+    }
+
+    private static string Clase(RagHistoryPointDto? p) => p?.OverallStatus switch
+    {
+        "Green" => "green",
+        "Amber" => "amber",
+        "Red" => "red",
+        _ => "none",
+    };
+
+    private string Texto(DateOnly semana, RagHistoryPointDto? p)
+    {
+        var texto = $"{L["SemanaDel"]} {ReportFormat.Date(semana)}: ";
+        if (p is null)
+            return texto + L["SinReporte"].Value;
+        texto += L["Rag_" + p.OverallStatus].Value;
+        if (p.IsOverridden)
+            texto += $" ({L["Ajustado"]})";
+        if (!p.IsPublished)
+            texto += $" · {L["Borrador"]}";
+        return texto;
+    }
+}

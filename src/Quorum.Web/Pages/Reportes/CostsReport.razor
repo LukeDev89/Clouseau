@@ -1,0 +1,137 @@
+@page "/reportes/costos"
+@attribute [RequierePermiso(QuorumPermissions.Reportes.Costos)]
+@inject IReportesApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<QEncabezado Titulo="@L["CostosTitulo"]" Subtitulo="@L["CostosSubtitulo"]" Volver="/reportes" />
+
+<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" ApplyEffectsToContainer="true" KeepPanelsAlive="true">
+    <MudTabPanel Text="@L["TabCostoHoras"]">
+        <div class="q-table-paper">
+            <div class="q-table-toolbar flex-wrap gap-2">
+                <PeriodPicker From="_consulta.From" To="_consulta.To" Changed="p => CambiarAsync(() => { _consulta.From = p.From; _consulta.To = p.To; })" />
+                <MudSelect T="Guid?" Value="_consulta.ProjectId" ValueChanged="v => CambiarAsync(() => _consulta.ProjectId = v)" Label="@L["Proyecto"]" Clearable="true" Dense="true"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:220px">
+                    @foreach (var p in _filtros?.Projects ?? [])
+                    {
+                        <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
+                    }
+                </MudSelect>
+                <div style="min-width:240px"><QSelectorPersona Value="_persona" ValueChanged="p => CambiarAsync(() => { _persona = p; _consulta.PersonId = p?.Id; })" Dense="true" /></div>
+                <MudSpacer />
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </div>
+            @if (_datos is null)
+            {
+                <QCargando />
+            }
+            else
+            {
+                <div class="q-grid px-4 pb-4">
+                    <QKpi Titulo="@L["CostoHoras"]" Valor="@ReportFormat.Money(_datos.HourCost, _datos.Currency)" Detalle="@($"{ReportFormat.Hours(_datos.Hours)} h")" />
+                    <QKpi Titulo="@L["OverheadDirecto"]" Valor="@ReportFormat.Money(_datos.DirectOverhead, _datos.Currency)" />
+                    <QKpi Titulo="@L["OverheadGeneral"]" Valor="@ReportFormat.Money(_datos.GeneralOverhead, _datos.Currency)" Detalle="@L["OverheadGeneralDetalle"]" />
+                </div>
+                @if (_datos.PeopleWithoutCost.Count > 0)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mx-4 mb-3">@L["SinCostoCargado"]: @string.Join(", ", _datos.PeopleWithoutCost)</MudAlert>
+                }
+                @if (_datos.MissingCurrencies.Count > 0)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mx-4 mb-3">@L["SinCotizacion"]: @string.Join(", ", _datos.MissingCurrencies)</MudAlert>
+                }
+                @if (_datos.Rows.Count == 0)
+                {
+                    <QEstadoVacio Icono="@Icons.Material.Outlined.Payments" Titulo="@L["SinHoras"]" Texto="@L["SinHorasTexto"]" Compacto="true" />
+                }
+                else
+                {
+                    <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+                        <thead>
+                            <tr>
+                                <th>@L["Persona"]</th>
+                                <th>@L["Proyecto"]</th>
+                                <th style="text-align:right">@L["Horas"]</th>
+                                <th style="text-align:right">@L["CostoHoraPromedio"]</th>
+                                <th style="text-align:right">@L["Costo"] (@_datos.Currency)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in _datos.Rows)
+                            {
+                                <tr>
+                                    <td>@r.PersonName @if (r.MissingCost) { <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Title="@L["SinCostoCargado"]" /> }</td>
+                                    <td>@r.ProjectName</td>
+                                    <td style="text-align:right">@ReportFormat.Hours(r.Hours)</td>
+                                    <td style="text-align:right">@(r.AverageHourCost is { } c ? ReportFormat.Money(c) : "-")</td>
+                                    <td style="text-align:right">@ReportFormat.Money(r.Cost)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            }
+        </div>
+    </MudTabPanel>
+    <MudTabPanel Text="@L["TabCostosOperativos"]">
+        <OverheadCosts />
+    </MudTabPanel>
+</MudTabs>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reportes> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    private readonly ReportQuery _consulta = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+    };
+    private ReportFiltersDto? _filtros;
+    private LookupItem? _persona;
+    private CostReportDto? _datos;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _filtros = await Api.FiltersAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        await CargarAsync();
+    }
+
+    private async Task CambiarAsync(Action cambio)
+    {
+        cambio();
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        try
+        {
+            _datos = await Api.CostsAsync(_consulta);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.CostsExcelAsync(_consulta), "costos.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}
