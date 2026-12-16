@@ -99,7 +99,7 @@ else
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
     [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
 
-    private ChainedLocalizer Errs => new(L, E);
+    private IStringLocalizer Errs => E;
     private IReadOnlyList<FeedbackCategoryDto>? _categories;
     private bool _showInactive;
 

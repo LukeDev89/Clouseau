@@ -43,4 +43,9 @@
   <data name="EquipoSubtitulo" xml:space="preserve"><value>Aprobaciones de horas y ausencias, y ocupación</value></data>
   <data name="ConfiguracionTitulo" xml:space="preserve"><value>Configuración</value></data>
   <data name="ConfiguracionSubtitulo" xml:space="preserve"><value>Empresa, usuarios, correo y parámetros del sistema</value></data>
+  <data name="Muro" xml:space="preserve"><value>Muro</value></data>
+  <data name="CierreHoras" xml:space="preserve"><value>Cierre de horas</value></data>
+  <data name="ImportarHoras" xml:space="preserve"><value>Importar horas</value></data>
+  <data name="MisEquipos" xml:space="preserve"><value>Mis equipos</value></data>
+  <data name="PreferenciasNotificaciones" xml:space="preserve"><value>Preferencias de notificación</value></data>
 </root>

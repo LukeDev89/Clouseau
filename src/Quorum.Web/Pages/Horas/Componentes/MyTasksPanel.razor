@@ -1,4 +1,5 @@
 @inject IHorasApi Api
+@inject Quorum.Contracts.Tableros.ITablerosApi Boards
 @inject ISnackbar Snackbar
 
 @* Side panel "My tasks": assigned work items (current sprint first) and recent/pinned rows; one click adds the row to the week. *@
@@ -26,9 +27,9 @@
     }
     else
     {
-        var sprint = _data.Tasks.Where(t => t.InCurrentSprint).ToList();
-        var others = _data.Tasks.Where(t => !t.InCurrentSprint).ToList();
-        @if (_data.Tasks.Count == 0 && _data.Recent.Count == 0)
+        var sprint = _tasks.Where(t => t.InCurrentSprint).ToList();
+        var others = _tasks.Where(t => !t.InCurrentSprint).ToList();
+        @if (_tasks.Count == 0 && _data.Count == 0)
         {
             <div class="q-tasks-empty">
                 <MudIcon Icon="@Icons.Material.Outlined.AssignmentTurnedIn" />
@@ -51,10 +52,10 @@
                 @TaskItem(task)
             }
         }
-        @if (_data.Recent.Count > 0)
+        @if (_data.Count > 0)
         {
             <div class="q-tasks-group">@L["RecientesYFijadas"]</div>
-            @foreach (var recent in _data.Recent)
+            @foreach (var recent in _data)
             {
                 var added = InWeek(recent.ProjectId, recent.WorkItemId, recent.ActivityTypeId);
                 <button type="button" class="q-task @(added ? "added" : null)" disabled="@(!CanEdit || added)"
@@ -80,7 +81,8 @@
     [Parameter] public EventCallback<TimeRowKey> OnAdd { get; set; }
     [Parameter] public EventCallback OnAddManual { get; set; }
 
-    private MyTasksDto? _data;
+    private IReadOnlyList<RecentRowDto>? _data;
+    private IReadOnlyList<Quorum.Contracts.Tableros.MyTaskDto> _tasks = [];
     private string? _search;
 
     private bool CanEdit => Week.CanEdit;
@@ -94,12 +96,17 @@
     {
         try
         {
-            _data = await Api.GetMyTasksAsync(string.IsNullOrWhiteSpace(_search) ? null : _search.Trim());
+            var search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+            var tasks = Boards.MyTasksAsync(new Quorum.Contracts.Tableros.MyTasksQuery { Search = search, PageSize = 60 });
+            var recent = Api.GetRecentRowsAsync(search);
+            _tasks = (await tasks).Items;
+            _data = await recent;
         }
         catch (Exception ex)
         {
-            _data = new MyTasksDto([], []);
-            Snackbar.Show(ex, E, L);
+            _tasks = [];
+            _data = [];
+            Snackbar.Show(ex, E);
         }
     }
 
@@ -115,14 +122,14 @@
     private Task AddAsync(Guid projectId, Guid? workItemId, Guid? activityTypeId) =>
         OnAdd.InvokeAsync(new TimeRowKey { ProjectId = projectId, WorkItemId = workItemId, ActivityTypeId = activityTypeId });
 
-    private RenderFragment TaskItem(MyTaskDto task) => __builder =>
+    private RenderFragment TaskItem(Quorum.Contracts.Tableros.MyTaskDto task) => __builder =>
     {
-        var added = InWeek(task.ProjectId, task.WorkItemId, null);
+        var added = InWeek(task.ProjectId, task.Id, null);
         <button type="button" class="q-task @(added ? "added" : null)" disabled="@(!CanEdit || added)" title="@task.Title"
-                @onclick="() => AddAsync(task.ProjectId, task.WorkItemId, null)" data-testid="tarea">
+                @onclick="() => AddAsync(task.ProjectId, task.Id, null)" data-testid="tarea">
             <span class="q-dot q-task-icon" style="background:@HoursUi.SourceColor(task.Source)"></span>
             <span class="q-task-text">
-                <span class="q-task-title">@(task.Key is { } k ? k + " · " : null)@task.Title</span>
+                <span class="q-task-title">@(task.ExternalKey is { } k ? k + " · " : null)@task.Title</span>
                 <span class="q-task-sub">
                     @task.ProjectCode
                     @if (task.State is { } state)

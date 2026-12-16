@@ -106,7 +106,7 @@
     private Guid? _editId;
     private AbsenceTypeDto _modelo = new();
 
-    private AbsenceErrorLocalizer Errors => new(L, E);
+    private IStringLocalizer Errors => E;
 
     protected override Task OnInitializedAsync() => CargarAsync();
 

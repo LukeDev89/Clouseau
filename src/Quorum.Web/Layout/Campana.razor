@@ -1,10 +1,11 @@
 @implements IDisposable
 @using Quorum.Contracts.Notificaciones
 @inject INotificacionesApi Api
+@using Quorum.Web.Pages.Comunicacion.Componentes
 @inject NavigationManager Navigation
+@inject IServiceProvider Services
 
-@* Campana de avisos: resumen por la API al entrar y cada minuto. El tiempo real (SignalR) lo agrega el módulo de Comunicación llamando a
-   Refrescar() (o reemplazando el sondeo). *@
+@* Campana de avisos: resumen por la API al entrar, al llegar un aviso por el tiempo real (SignalR) y cada minuto por si la conexión se cae. *@
 <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" LockScroll="true" @bind-Open="_abierto" aria-label="@L["Notificaciones"]">
     <ActivatorContent Context="menu">
         <MudBadge Content="@_resumen.Unread" Visible="@(_resumen.Unread > 0)" Color="Color.Warning" Overlap="true" Max="99">
@@ -62,11 +63,26 @@
     private PeriodicTimer? _timer;
     private readonly CancellationTokenSource _cts = new();
 
+    private RealtimeClient? _realtime;
+
     protected override async Task OnInitializedAsync()
     {
+        _realtime = RealtimeClient.Get(Services);
+        _realtime.NotificationReceived += OnNotificacion;
         await RefrescarAsync();
         _ = SondearAsync();
+        try
+        {
+            await _realtime.EnsureStartedAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Sin tiempo real la campana sigue con el sondeo.
+            await Console.Error.WriteLineAsync(ex.Message);
+        }
     }
+
+    private void OnNotificacion(NotificationDto notification) => _ = RefrescarAsync();
 
     /// <summary>Vuelve a pedir el resumen (lo puede llamar el tiempo real).</summary>
     public async Task RefrescarAsync()
@@ -116,6 +132,8 @@
 
     public void Dispose()
     {
+        if (_realtime is not null)
+            _realtime.NotificationReceived -= OnNotificacion;
         _cts.Cancel();
         _timer?.Dispose();
         _cts.Dispose();

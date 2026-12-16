@@ -117,17 +117,4 @@
   <data name="NoEquipmentMine" xml:space="preserve"><value>Cuando la empresa te asigne un equipo o una suscripción lo vas a ver acá.</value></data>
   <data name="NoEquipmentText" xml:space="preserve"><value>Esta persona no tiene equipos ni suscripciones asignados.</value></data>
   <data name="EquipmentHelp" xml:space="preserve"><value>Si algo no coincide con lo que tenés, avisale a RRHH.</value></data>
-  <data name="inventory.duplicateCode" xml:space="preserve"><value>Ya existe un activo con el código {0}.</value></data>
-  <data name="inventory.assetNotAvailable" xml:space="preserve"><value>El activo no está disponible para asignar.</value></data>
-  <data name="inventory.assetNotAssigned" xml:space="preserve"><value>El activo no está asignado.</value></data>
-  <data name="inventory.invalidStatus" xml:space="preserve"><value>Estado inválido para esta acción.</value></data>
-  <data name="inventory.assetHasHistory" xml:space="preserve"><value>El activo tiene asignaciones registradas: dalo de baja (Retirado) en lugar de eliminarlo.</value></data>
-  <data name="inventory.noSeatsAvailable" xml:space="preserve"><value>No quedan puestos libres en la suscripción.</value></data>
-  <data name="inventory.seatAlreadyAssigned" xml:space="preserve"><value>La persona ya tiene un puesto de esta suscripción.</value></data>
-  <data name="inventory.seatsBelowUsage" xml:space="preserve"><value>Hay {0} puestos asignados: liberá puestos antes de reducir la cantidad.</value></data>
-  <data name="inventory.subscriptionEnded" xml:space="preserve"><value>La suscripción está dada de baja.</value></data>
-  <data name="inventory.noRenewalDate" xml:space="preserve"><value>La suscripción no tiene fecha de renovación.</value></data>
-  <data name="inventory.invalidDate" xml:space="preserve"><value>La fecha no es válida para el historial del activo.</value></data>
-  <data name="inventory.personInactive" xml:space="preserve"><value>La persona está inactiva.</value></data>
-  <data name="inventory.subscriptionHasHistory" xml:space="preserve"><value>La suscripción tuvo puestos asignados: cargá la fecha de baja en lugar de eliminarla.</value></data>
 </root>

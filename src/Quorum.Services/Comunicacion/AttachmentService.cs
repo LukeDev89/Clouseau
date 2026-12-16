@@ -1,8 +1,8 @@
-using System.Security.Cryptography;
 using Quorum.Contracts.Comunicacion;
 using Quorum.Contracts.Errores;
 using Quorum.Model.Comunicacion;
 using Quorum.Model.Sistema;
+using Quorum.Services.Sistema;
 
 namespace Quorum.Services.Comunicacion;
 
@@ -27,16 +27,6 @@ public static class AttachmentRules
 	/// <summary>Images the web previews inline. SVG is excluded on purpose (it can carry scripts).</summary>
 	public static bool IsPreviewableImage(string? contentType) => contentType is not null && PreviewableImages.Contains(contentType);
 
-	/// <summary>File name without path parts nor control characters (max 200).</summary>
-	public static string SafeName(string? fileName)
-	{
-		var name = Path.GetFileName((fileName ?? string.Empty).Replace('\\', '/'));
-		name = new string(name.Where(c => !char.IsControl(c) && c is not '"' and not '<' and not '>').ToArray()).Trim();
-		if (name.Length == 0)
-			name = "archivo";
-		return name.Length <= 200 ? name : name[^200..];
-	}
-
 	/// <summary>Content type stored: the declared one when it looks valid, octet-stream otherwise.</summary>
 	public static string SafeContentType(string? contentType) =>
 		!string.IsNullOrWhiteSpace(contentType) && contentType.Length <= 100 && contentType.Contains('/') && !contentType.Any(char.IsWhiteSpace)
@@ -44,7 +34,7 @@ public static class AttachmentRules
 			: "application/octet-stream";
 }
 
-public sealed class AttachmentService(QuorumDbContext db, IWallAccess access) : IAttachmentService
+public sealed class AttachmentService(QuorumDbContext db, IWallAccess access, IFileStorage files) : IAttachmentService
 {
 	public async Task<AttachmentDto> UploadAsync(string fileName, string? contentType, Stream content, long length, CancellationToken cancellationToken = default)
 	{
@@ -58,15 +48,7 @@ public sealed class AttachmentService(QuorumDbContext db, IWallAccess access) : 
 		if (buffer.Length == 0)
 			throw new ValidationRuleException("El archivo está vacío.");
 		var bytes = buffer.ToArray();
-		var file = new StoredFile
-		{
-			Name = AttachmentRules.SafeName(fileName),
-			ContentType = AttachmentRules.SafeContentType(contentType),
-			Size = bytes.LongLength,
-			Sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes)),
-			Content = bytes,
-		};
-		db.Add(file);
+		var file = files.Add(fileName, AttachmentRules.SafeContentType(contentType), bytes);
 		await db.SaveChangesAsync(cancellationToken);
 		return new AttachmentDto(file.Id, file.Name, file.ContentType, file.Size, AttachmentRules.IsPreviewableImage(file.ContentType));
 	}
@@ -79,8 +61,8 @@ public sealed class AttachmentService(QuorumDbContext db, IWallAccess access) : 
 			|| await db.Set<StoredFile>().AnyAsync(f => f.Id == fileId && f.CreatedBy == viewer.UserId && !db.Set<PostAttachment>().Any(a => a.FileId == f.Id), cancellationToken);
 		if (!allowed)
 			throw new NotFoundException("El adjunto no existe.", ErrorCodes.Wall.AttachmentNotFound);
-		var file = await db.Set<StoredFile>().AsNoTracking().FirstAsync(f => f.Id == fileId, cancellationToken);
-		if (file.Content is null)
+		var file = await files.GetAsync(fileId, cancellationToken);
+		if (file?.Content is null)
 			throw new NotFoundException("El adjunto no existe.", ErrorCodes.Wall.AttachmentNotFound);
 		var image = AttachmentRules.IsPreviewableImage(file.ContentType);
 		return new AttachmentContent(file.Name, image ? file.ContentType : "application/octet-stream", file.Content, image);

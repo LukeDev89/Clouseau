@@ -3,12 +3,14 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Quorum.Contracts.Errores;
 using Quorum.Contracts.Reportes;
 using Quorum.Contracts.Seguridad;
 using Quorum.IntegrationTests.Infraestructura;
 using Quorum.Model.Clientes;
 using Quorum.Model.Sistema;
+using Quorum.Services.Sistema;
 using Quorum.Testing;
 
 namespace Quorum.IntegrationTests.Reportes;
@@ -64,7 +66,7 @@ public class ServiceReportTests(ApiFixture fixture)
 	}
 
 	[Fact]
-	public async Task Sending_queues_a_mail_with_a_download_link_to_the_contacts()
+	public async Task Sending_queues_a_mail_with_the_pdf_and_a_download_link_to_the_contacts()
 	{
 		var (contractId, _, managerUser) = await SeedAsync();
 		var (client, _) = await _api.LoginAsync(managerUser, TestData.DefaultPassword);
@@ -74,8 +76,15 @@ public class ServiceReportTests(ApiFixture fixture)
 		var email = Assert.Single(result.Emails);
 		Assert.Equal(1, result.Recipients);
 
-		var mail = await _api.WithDbAsync(db => db.Set<MailOutbox>().SingleAsync(m => m.To == email));
+		var mail = await _api.WithDbAsync(db => db.Set<MailOutbox>().Include(m => m.Attachments).SingleAsync(m => m.To == email));
 		Assert.Equal("reports.serviceReport", mail.Category);
+		var attachment = Assert.Single(mail.Attachments);
+		Assert.Equal("application/pdf", attachment.ContentType);
+		Assert.EndsWith(".pdf", attachment.FileName);
+		Assert.Equal("%PDF", Encoding.ASCII.GetString(attachment.Content[..4]));
+		await using (var scope = _api.Services.CreateAsyncScope())
+			await scope.ServiceProvider.GetRequiredService<IMailOutboxProcessor>().ProcessPendingAsync(500);
+		Assert.Contains(_api.Mail.Sent, m => m.To.Any(t => t.Address == email) && m.Attachments.Count == 1);
 		var link = Regex.Match(mail.HtmlBody, "href=\"([^\"]+)\"").Groups[1].Value;
 		var path = new Uri(WebUtility.HtmlDecode(link)).PathAndQuery;
 

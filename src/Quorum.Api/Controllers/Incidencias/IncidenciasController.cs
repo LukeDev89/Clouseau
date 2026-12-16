@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authorization;
-using Quorum.Api.Controllers.Feedback;
 using Quorum.Contracts.Comun;
 using Quorum.Contracts.Incidencias;
 using Quorum.Services.Incidencias;

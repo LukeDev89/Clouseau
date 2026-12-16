@@ -6,36 +6,9 @@ using Quorum.Web.Servicios;
 
 namespace Quorum.Web.Pages.Horas.Componentes;
 
-/// <summary>Helpers shared by the hours screens: error texts (codes of the module live in Resources/Horas.resx), formats and tones.</summary>
+/// <summary>Helpers shared by the hours screens: formats and tones.</summary>
 public static class HoursUi
 {
-	/// <summary>Text of an API error: the hours resx first (module codes and validation codes), then the common errors.</summary>
-	public static ApiError Error(Exception exception, IStringLocalizer errors, IStringLocalizer hours)
-	{
-		var error = ApiErrors.From(exception, errors);
-		if (error.Errors.Count > 0)
-		{
-			var texts = error.Errors.Values.SelectMany(v => v).Distinct().Select(m => Translate(m, hours) ?? m);
-			return error with { Message = string.Join(" ", texts) };
-		}
-		return Translate(error.Code, hours) is { } text ? error with { Message = text } : error;
-	}
-
-	public static ApiError Show(this ISnackbar snackbar, Exception exception, IStringLocalizer errors, IStringLocalizer hours)
-	{
-		var error = Error(exception, errors, hours);
-		snackbar.Add(error.Message, Severity.Error);
-		return error;
-	}
-
-	public static string? Translate(string? code, IStringLocalizer hours)
-	{
-		if (string.IsNullOrEmpty(code))
-			return null;
-		var text = hours[code];
-		return text.ResourceNotFound ? null : text.Value;
-	}
-
 	/// <summary>Monday of the week of <paramref name="date"/>.</summary>
 	public static DateOnly WeekStartOf(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 

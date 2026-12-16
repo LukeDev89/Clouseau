@@ -94,7 +94,7 @@ else
     private string? _estado;
     private bool _drawer;
 
-    private AbsenceErrorLocalizer Errors => new(L, E);
+    private IStringLocalizer Errors => E;
 
     protected override async Task OnInitializedAsync()
     {

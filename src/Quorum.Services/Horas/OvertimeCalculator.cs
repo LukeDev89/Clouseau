@@ -6,14 +6,21 @@ namespace Quorum.Services.Horas;
 /// <param name="ExpectedHours">Expected hours of the day (workday, half workday or 0).</param>
 /// <param name="LoggedHours">Hours logged that day.</param>
 /// <param name="OvertimeHours">Excess over the workday on a working day, or everything logged on a non working day.</param>
-public sealed record OvertimeDay(Guid PersonId, DateOnly Date, bool IsWorkingDay, decimal ExpectedHours, decimal LoggedHours, decimal OvertimeHours);
+public sealed record OvertimeDay(Guid PersonId, DateOnly Date, TipoDia DayType, bool IsWorkingDay, decimal ExpectedHours, decimal LoggedHours, decimal OvertimeHours);
 
 /// <summary>Overtime of one person in a range.</summary>
-public sealed record OvertimeSummary(Guid PersonId, decimal LoggedHours, decimal ExpectedHours, decimal OvertimeHours, IReadOnlyList<OvertimeDay> Days);
+public sealed record OvertimeSummary(Guid PersonId, decimal LoggedHours, decimal ExpectedHours, decimal OvertimeHours, IReadOnlyList<OvertimeDay> Days)
+{
+	/// <summary>Excess over the workday on working days.</summary>
+	public decimal WorkingDayExcess => Days.Where(d => d.IsWorkingDay).Sum(d => d.OvertimeHours);
+
+	/// <summary>Everything logged on non working days.</summary>
+	public decimal NonWorkingDayHours => Days.Where(d => !d.IsWorkingDay).Sum(d => d.OvertimeHours);
+}
 
 /// <summary>
 /// Overtime as the spec defines it: excess over the workday on a working day plus everything logged on a non working day (weekend, holiday,
-/// full day absence or outside the employment dates). A half day absence expects half a workday. Reused by Reportes ("horas extra").
+/// full day absence or outside the employment dates). A half day absence expects half a workday. Reused by Reportes (overtime report).
 /// </summary>
 public interface IOvertimeCalculator
 {
@@ -30,7 +37,7 @@ public interface IOvertimeCalculator
 public static class OvertimeCalculation
 {
 	public static OvertimeDay Day(Guid personId, DiaCalendario day, decimal logged) =>
-		new(personId, day.Fecha, day.EsHabil, day.HorasEsperadas, logged,
+		new(personId, day.Fecha, day.Tipo, day.EsHabil, day.HorasEsperadas, logged,
 			day.EsHabil ? Math.Max(0m, logged - day.HorasEsperadas) : logged);
 
 	public static OvertimeSummary Calculate(CalendarioPersona calendar, IReadOnlyDictionary<DateOnly, decimal> hoursByDay)

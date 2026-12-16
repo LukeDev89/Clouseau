@@ -34,6 +34,18 @@ public class OvertimeCalculationTests
 	}
 
 	[Fact]
+	public void The_summary_splits_working_day_excess_from_non_working_day_hours()
+	{
+		var holiday = Monday.AddDays(2);
+		var result = OvertimeCalculation.Calculate(Calendar([new FeriadoCalendario(holiday, "Feriado")]),
+			new Dictionary<DateOnly, decimal> { [Monday] = 10m, [holiday] = 3m, [Monday.AddDays(3)] = 7m, [Monday.AddDays(5)] = 1.5m });
+		Assert.Equal(2m, result.WorkingDayExcess);
+		Assert.Equal(4.5m, result.NonWorkingDayHours);
+		Assert.Equal(6.5m, result.OvertimeHours);
+		Assert.Equal(TipoDia.Feriado, result.Days.Single(d => d.Date == holiday).DayType);
+	}
+
+	[Fact]
 	public void Half_day_absence_expects_half_a_workday()
 	{
 		var result = OvertimeCalculation.Calculate(Calendar(absences: [new AusenciaCalendario(Monday, Monday, true)]),

@@ -165,35 +165,4 @@
   <data name="VistaMes" xml:space="preserve"><value>Month</value></data>
   <data name="VistaPrevia" xml:space="preserve"><value>Preview</value></data>
   <data name="VistaSemana" xml:space="preserve"><value>Week</value></data>
-  <data name="timesheets.noPerson" xml:space="preserve"><value>Your user has no person to log hours.</value></data>
-  <data name="timesheets.futureDate" xml:space="preserve"><value>Hours cannot be logged on future days.</value></data>
-  <data name="timesheets.maxHoursPerDay" xml:space="preserve"><value>You exceed the maximum hours per day.</value></data>
-  <data name="timesheets.invalidHours" xml:space="preserve"><value>Hours go from 0.25 to 24, in quarters of an hour (0.25).</value></data>
-  <data name="timesheets.commentRequired" xml:space="preserve"><value>This activity needs a comment.</value></data>
-  <data name="timesheets.overtimeCommentRequired" xml:space="preserve"><value>You exceed the workday: add a comment.</value></data>
-  <data name="timesheets.projectNotAllowed" xml:space="preserve"><value>You are not assigned to that project on that date.</value></data>
-  <data name="timesheets.projectClosed" xml:space="preserve"><value>The project is closed.</value></data>
-  <data name="timesheets.workItemMismatch" xml:space="preserve"><value>The task does not belong to that project.</value></data>
-  <data name="timesheets.activityInactive" xml:space="preserve"><value>The activity is inactive.</value></data>
-  <data name="timesheets.weekLocked" xml:space="preserve"><value>The week is sent or approved and cannot be changed.</value></data>
-  <data name="timesheets.periodClosed" xml:space="preserve"><value>The month is closed.</value></data>
-  <data name="timesheets.invalidStatus" xml:space="preserve"><value>The week is not in a status that allows this action.</value></data>
-  <data name="timesheets.reasonRequired" xml:space="preserve"><value>Give the rejection reason.</value></data>
-  <data name="timesheets.nothingToFill" xml:space="preserve"><value>The day is already complete.</value></data>
-  <data name="timesheets.timerNotRunning" xml:space="preserve"><value>There is no running timer.</value></data>
-  <data name="timesheets.timerRunning" xml:space="preserve"><value>A timer is already running.</value></data>
-  <data name="timesheets.timerTooShort" xml:space="preserve"><value>The timer ran less than a minute.</value></data>
-  <data name="timesheets.periodAlreadyClosed" xml:space="preserve"><value>The month is already closed.</value></data>
-  <data name="timesheets.periodNotClosed" xml:space="preserve"><value>The month is not closed.</value></data>
-  <data name="timesheets.importEmpty" xml:space="preserve"><value>The file has no rows.</value></data>
-  <data name="timesheets.importHasErrors" xml:space="preserve"><value>The file has errors.</value></data>
-  <data name="timesheets.requiredField" xml:space="preserve"><value>A required field is missing.</value></data>
-  <data name="timesheets.import.columns" xml:space="preserve"><value>Missing columns</value></data>
-  <data name="timesheets.import.invalidDate" xml:space="preserve"><value>Invalid date</value></data>
-  <data name="timesheets.import.personNotFound" xml:space="preserve"><value>Unknown person</value></data>
-  <data name="timesheets.import.personNotVisible" xml:space="preserve"><value>Person outside your team</value></data>
-  <data name="timesheets.import.projectNotFound" xml:space="preserve"><value>Unknown project</value></data>
-  <data name="timesheets.import.taskNotFound" xml:space="preserve"><value>Unknown task</value></data>
-  <data name="timesheets.import.activityNotFound" xml:space="preserve"><value>Unknown activity</value></data>
-  <data name="timesheets.import.invalidHours" xml:space="preserve"><value>Invalid hours</value></data>
 </root>

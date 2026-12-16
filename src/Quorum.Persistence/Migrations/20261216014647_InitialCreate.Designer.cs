@@ -13,8 +13,8 @@ using Quorum.Persistence.Context;
 namespace Quorum.Persistence.Migrations;
 
 [DbContext(typeof(QuorumDbContext))]
-[Migration("20261216012942_InitialCreate")]
-partial class _20261216012942_InitialCreate
+[Migration("20261216014647_InitialCreate")]
+partial class _20261216014647_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -3173,6 +3173,47 @@ partial class _20261216012942_InitialCreate
                 b.ToTable("MailOutboxes");
             });
 
+        modelBuilder.Entity("Quorum.Model.Sistema.MailOutboxAttachment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<byte[]>("Content")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(260)
+                    .HasColumnType("character varying(260)");
+
+                b.Property<Guid>("MailOutboxId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MailOutboxId");
+
+                b.ToTable("MailOutboxAttachments");
+            });
+
         modelBuilder.Entity("Quorum.Model.Sistema.MailSettings", b =>
             {
                 b.Property<Guid>("Id")
@@ -4591,6 +4632,15 @@ partial class _20261216012942_InitialCreate
                 b.Navigation("LogoFile");
             });
 
+        modelBuilder.Entity("Quorum.Model.Sistema.MailOutboxAttachment", b =>
+            {
+                b.HasOne("Quorum.Model.Sistema.MailOutbox", null)
+                    .WithMany("Attachments")
+                    .HasForeignKey("MailOutboxId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Quorum.Model.Tableros.SyncRun", b =>
             {
                 b.HasOne("Quorum.Model.Tableros.BoardConnection", "Connection")
@@ -4735,6 +4785,11 @@ partial class _20261216012942_InitialCreate
                 b.Navigation("Sessions");
 
                 b.Navigation("UserRoles");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Sistema.MailOutbox", b =>
+            {
+                b.Navigation("Attachments");
             });
 
         modelBuilder.Entity("Quorum.Model.Tableros.BoardConnection", b =>

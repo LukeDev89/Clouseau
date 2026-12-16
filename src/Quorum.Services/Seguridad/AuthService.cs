@@ -190,7 +190,7 @@ public sealed class AuthService(
 		var baseUrl = (string.IsNullOrWhiteSpace(_options.PublicBaseUrl) ? client.BaseUrl : _options.PublicBaseUrl)?.TrimEnd('/') ?? string.Empty;
 		var link = $"{baseUrl}/restablecer-contrasena?token={Uri.EscapeDataString(token)}";
 		await mail.EnqueueAsync(user.Email, "Quorum: restablecer contraseña",
-			MailTemplates.PasswordReset(user.DisplayName, link, _options.PasswordResetMinutes), "auth.recuperacion", cancellationToken);
+			MailTemplates.PasswordReset(user.DisplayName, link, _options.PasswordResetMinutes), "auth.recuperacion", cancellationToken: cancellationToken);
 		await audit.LogForAsync(user.Id, user.UserName, AuditActions.RecuperacionPedida, nameof(User), user.Id.ToString(), null, cancellationToken);
 	}
 

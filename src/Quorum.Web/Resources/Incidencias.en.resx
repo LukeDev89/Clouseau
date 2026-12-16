@@ -49,7 +49,4 @@
   <data name="StateOpen" xml:space="preserve"><value>Open</value></data>
   <data name="StateInReview" xml:space="preserve"><value>In review</value></data>
   <data name="StateResolved" xml:space="preserve"><value>Resolved</value></data>
-  <data name="incidents.selfReport" xml:space="preserve"><value>You cannot report an incident about yourself.</value></data>
-  <data name="incidents.resolutionNoteRequired" xml:space="preserve"><value>Write a closing note to resolve the incident.</value></data>
-  <data name="incidents.personNotFound" xml:space="preserve"><value>The person does not exist or is inactive.</value></data>
 </root>

@@ -186,7 +186,7 @@ else
     [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
-    private ChainedLocalizer Errs => new(L, E);
+    private IStringLocalizer Errs => E;
     private AssetDto? _asset;
     private bool _notFound;
     private bool _canEdit;

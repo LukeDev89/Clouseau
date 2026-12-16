@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Quorum.Services.Tableros.Providers;
 
 namespace Quorum.Services.Tableros;
@@ -15,16 +14,11 @@ public static class TablerosServiceCollectionExtensions
 	{
 		services.AddOptions<BoardsOptions>().BindConfiguration(BoardsOptions.SectionName);
 
-		services.AddTransient<BoardRetryHandler>();
 		foreach (var name in new[] { BoardHttpClients.AzureDevOps, BoardHttpClients.Jira })
 		{
 			services.AddHttpClient(name)
-				.ConfigureHttpClient((sp, c) =>
-				{
-					c.Timeout = TimeSpan.FromSeconds(Math.Max(5, sp.GetRequiredService<IOptions<BoardsOptions>>().Value.HttpTimeoutSeconds));
-					c.DefaultRequestHeaders.UserAgent.ParseAdd("Quorum/1.0");
-				})
-				.AddHttpMessageHandler<BoardRetryHandler>();
+				.ConfigureHttpClient(c => c.DefaultRequestHeaders.UserAgent.ParseAdd("Quorum/1.0"))
+				.AddBoardResilience();
 		}
 		services.AddSingleton<IBoardProvider, AzureDevOpsBoardProvider>();
 		services.AddSingleton<IBoardProvider, JiraBoardProvider>();

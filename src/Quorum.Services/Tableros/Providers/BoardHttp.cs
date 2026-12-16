@@ -3,8 +3,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
 
 namespace Quorum.Services.Tableros.Providers;
 
@@ -40,74 +43,50 @@ public static class BoardHttpClients
 }
 
 /// <summary>
-/// Standard resilience for board calls: retries transient failures (network, timeout, 408, 429, 5xx) with exponential backoff and jitter,
-/// honoring Retry-After (at most 30 s). Non idempotent requests are only retried on 429 unless marked with <see cref="Idempotent"/>.
+/// Standard resilience for board calls (Microsoft.Extensions.Http.Resilience): retries transient failures (network, timeout, 408, 429, 5xx)
+/// with exponential backoff and jitter, honoring Retry-After (at most 30 s), plus attempt and total timeouts and a circuit breaker. Non
+/// idempotent requests are only retried on 429 unless marked with <see cref="Idempotent"/>.
 /// </summary>
-public sealed class BoardRetryHandler(IOptions<BoardsOptions> options, ILogger<BoardRetryHandler> logger) : DelegatingHandler
+public static class BoardResilience
 {
 	public static readonly HttpRequestOptionsKey<bool> Idempotent = new("Quorum.Boards.Idempotent");
 
-	private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(30);
+	private static readonly TimeSpan MaxDelay = TimeSpan.FromSeconds(30);
 
-	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+	/// <summary>Adds the resilience pipeline to a board HTTP client (also used by the unit tests with a fake server).</summary>
+	public static IHttpClientBuilder AddBoardResilience(this IHttpClientBuilder builder)
 	{
-		var settings = options.Value;
-		var idempotent = request.Method == HttpMethod.Get || request.Method == HttpMethod.Put || request.Method == HttpMethod.Delete || request.Method == HttpMethod.Head
-			|| (request.Options.TryGetValue(Idempotent, out var marked) && marked);
-		var attempt = 0;
-		while (true)
-		{
-			HttpResponseMessage? response = null;
-			try
-			{
-				response = await base.SendAsync(request, cancellationToken);
-				var retry = attempt < settings.MaxRetries && IsTransient(response.StatusCode, idempotent);
-				if (!retry)
-					return response;
-			}
-			catch (Exception ex) when (attempt < settings.MaxRetries && idempotent && IsTransientException(ex, cancellationToken))
-			{
-				logger.LogWarning(ex, "Board call {Method} {Host} failed; retry {Attempt}", request.Method, request.RequestUri?.Host, attempt + 1);
-			}
-
-			var delay = Delay(response, attempt, settings);
-			if (response is not null)
-			{
-				logger.LogWarning("Board call {Method} {Host} answered {Status}; retry {Attempt} in {Delay} ms", request.Method, request.RequestUri?.Host,
-					(int)response.StatusCode, attempt + 1, (int)delay.TotalMilliseconds);
-				response.Dispose();
-			}
-			if (delay > TimeSpan.Zero)
-				await Task.Delay(delay, cancellationToken);
-			attempt++;
-		}
+		builder.ConfigureHttpClient(c => c.Timeout = Timeout.InfiniteTimeSpan);
+		builder.AddStandardResilienceHandler().Configure((o, sp) => Configure(o, sp.GetRequiredService<IOptions<BoardsOptions>>().Value));
+		return builder;
 	}
 
-	internal static bool IsTransient(HttpStatusCode status, bool idempotent) => status switch
+	internal static void Configure(HttpStandardResilienceOptions o, BoardsOptions settings)
 	{
-		HttpStatusCode.TooManyRequests => true,
-		HttpStatusCode.RequestTimeout or HttpStatusCode.InternalServerError or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable
-			or HttpStatusCode.GatewayTimeout => idempotent,
-		_ => false,
-	};
-
-	private static bool IsTransientException(Exception ex, CancellationToken cancellationToken) =>
-		ex is HttpRequestException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested);
-
-	private static TimeSpan Delay(HttpResponseMessage? response, int attempt, BoardsOptions settings)
-	{
-		if (response?.Headers.RetryAfter is { } retryAfter)
-		{
-			var wait = retryAfter.Delta ?? (retryAfter.Date is { } date ? date - DateTimeOffset.UtcNow : TimeSpan.Zero);
-			if (wait > TimeSpan.Zero)
-				return wait > MaxRetryAfter ? MaxRetryAfter : wait;
-		}
-		if (settings.RetryBaseDelayMilliseconds <= 0)
-			return TimeSpan.Zero;
-		var exponential = settings.RetryBaseDelayMilliseconds * Math.Pow(2, attempt);
-		var jitter = Random.Shared.NextDouble() * settings.RetryBaseDelayMilliseconds;
-		return TimeSpan.FromMilliseconds(exponential + jitter);
+		var attempt = TimeSpan.FromSeconds(Math.Max(5, settings.HttpTimeoutSeconds));
+		var retries = Math.Max(0, settings.MaxRetries);
+		o.AttemptTimeout.Timeout = attempt;
+		o.TotalRequestTimeout.Timeout = attempt * (retries + 1) + MaxDelay * retries;
+		o.CircuitBreaker.SamplingDuration = attempt * 2;
+		o.Retry.MaxRetryAttempts = Math.Max(1, retries);
+		o.Retry.BackoffType = DelayBackoffType.Exponential;
+		o.Retry.UseJitter = true;
+		o.Retry.Delay = TimeSpan.FromMilliseconds(Math.Max(0, settings.RetryBaseDelayMilliseconds));
+		o.Retry.MaxDelay = MaxDelay;
+		o.Retry.ShouldRetryAfterHeader = true;
+		o.Retry.ShouldHandle = args => ValueTask.FromResult(retries > 0 && ShouldRetry(args.Outcome, args.Context.GetRequestMessage()));
 	}
+
+	internal static bool ShouldRetry(Outcome<HttpResponseMessage> outcome, HttpRequestMessage? request)
+	{
+		if (outcome.Result?.StatusCode == HttpStatusCode.TooManyRequests)
+			return true;
+		return IsIdempotent(request) && HttpClientResiliencePredicates.IsTransient(outcome);
+	}
+
+	internal static bool IsIdempotent(HttpRequestMessage? request) =>
+		request is not null && (request.Method == HttpMethod.Get || request.Method == HttpMethod.Put || request.Method == HttpMethod.Delete
+			|| request.Method == HttpMethod.Head || (request.Options.TryGetValue(Idempotent, out var marked) && marked));
 }
 
 /// <summary>
@@ -137,7 +116,7 @@ public abstract class BoardHttpProvider(IHttpClientFactory httpClients, string c
 		request.Headers.Authorization = Authorization(credentials);
 		request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 		if (idempotent)
-			request.Options.Set(BoardRetryHandler.Idempotent, true);
+			request.Options.Set(BoardResilience.Idempotent, true);
 
 		HttpResponseMessage response;
 		try

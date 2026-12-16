@@ -125,19 +125,4 @@
   <data name="Description" xml:space="preserve"><value>Description</value></data>
   <data name="DeleteTaskTitle" xml:space="preserve"><value>Delete task</value></data>
   <data name="DeleteTaskFmt" xml:space="preserve"><value>Delete "{0}"?</value></data>
-  <data name="boards.connectionNameTaken" xml:space="preserve"><value>A connection with that name already exists.</value></data>
-  <data name="boards.tokenRequired" xml:space="preserve"><value>Enter the access token.</value></data>
-  <data name="boards.tokenUnreadable" xml:space="preserve"><value>The stored token could not be read: enter it again.</value></data>
-  <data name="boards.invalidBaseUrl" xml:space="preserve"><value>The URL is not valid: it must be https, without user or parameters.</value></data>
-  <data name="boards.authenticationFailed" xml:space="preserve"><value>The board rejected the credentials (expired token or missing scopes).</value></data>
-  <data name="boards.remoteNotFound" xml:space="preserve"><value>The board could not find the resource (wrong URL, organization or project).</value></data>
-  <data name="boards.unreachable" xml:space="preserve"><value>Could not reach the board.</value></data>
-  <data name="boards.remoteError" xml:space="preserve"><value>The board returned an error.</value></data>
-  <data name="boards.syncInProgress" xml:space="preserve"><value>A sync is already running for this connection.</value></data>
-  <data name="boards.connectionInactive" xml:space="preserve"><value>The connection is inactive.</value></data>
-  <data name="boards.linkDuplicated" xml:space="preserve"><value>That project is already linked to that external project.</value></data>
-  <data name="boards.activityTypeNameTaken" xml:space="preserve"><value>An activity type with that name already exists.</value></data>
-  <data name="boards.activityTypeInUse" xml:space="preserve"><value>The activity type has logged hours: deactivate it instead of deleting it.</value></data>
-  <data name="boards.notInternalTask" xml:space="preserve"><value>The task comes from an external board and cannot be edited in Quorum.</value></data>
-  <data name="boards.taskHasHours" xml:space="preserve"><value>The task has logged hours: deactivate it instead of deleting it.</value></data>
 </root>

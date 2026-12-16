@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Quorum.Services.Tableros.Providers;
 
@@ -15,7 +15,7 @@ public sealed record FakeRequest(HttpMethod Method, string PathAndQuery, string 
 
 /// <summary>
 /// Fake board HTTP server in memory: routes by method + path prefix to canned responses (real JSON samples of Azure DevOps and Jira) and records
-/// every request. It sits behind the real <see cref="BoardRetryHandler"/>, as in production.
+/// every request. It sits behind the real resilience pipeline (<see cref="BoardResilience"/>), as in production.
 /// </summary>
 public sealed class FakeBoardServer : HttpMessageHandler
 {
@@ -56,16 +56,23 @@ public sealed class FakeBoardServer : HttpMessageHandler
 		return Json("""{"message":"not found"}""", HttpStatusCode.NotFound);
 	}
 
-	/// <summary>IHttpClientFactory whose clients go through the retry handler and then this fake.</summary>
-	public IHttpClientFactory Factory(int maxRetries = 2) => new Clients(this, maxRetries);
-
-	private sealed class Clients(FakeBoardServer server, int maxRetries) : IHttpClientFactory
+	/// <summary>IHttpClientFactory whose clients go through the board resilience pipeline and then this fake.</summary>
+	public IHttpClientFactory Factory(int maxRetries = 2)
 	{
-		public HttpClient CreateClient(string name)
+		var services = new ServiceCollection();
+		services.AddLogging();
+		services.AddSingleton(Options.Create(new BoardsOptions { MaxRetries = maxRetries, RetryBaseDelayMilliseconds = 0 }));
+		foreach (var name in new[] { BoardHttpClients.AzureDevOps, BoardHttpClients.Jira })
+			services.AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(() => new NonDisposing(this)).AddBoardResilience();
+		return services.BuildServiceProvider().GetRequiredService<IHttpClientFactory>();
+	}
+
+	/// <summary>The factory disposes its handlers; the fake lives as long as the test.</summary>
+	private sealed class NonDisposing(FakeBoardServer server) : DelegatingHandler(server)
+	{
+		protected override void Dispose(bool disposing)
 		{
-			var options = Options.Create(new BoardsOptions { MaxRetries = maxRetries, RetryBaseDelayMilliseconds = 0 });
-			var retry = new BoardRetryHandler(options, NullLogger<BoardRetryHandler>.Instance) { InnerHandler = server };
-			return new HttpClient(retry, disposeHandler: false);
+			// The inner fake is shared: not disposed here.
 		}
 	}
 }

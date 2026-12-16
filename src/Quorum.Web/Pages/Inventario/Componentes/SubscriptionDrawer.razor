@@ -120,7 +120,7 @@
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
-    private ChainedLocalizer Errs => new(L, E);
+    private IStringLocalizer Errs => E;
     private MudForm? _form;
     private SubscriptionDto? _current;
     private SaveSubscriptionRequest _model = new();

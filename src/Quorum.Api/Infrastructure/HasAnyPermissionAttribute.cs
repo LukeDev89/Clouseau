@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Filters;
 using Quorum.Contracts.Errores;
 
-namespace Quorum.Api.Controllers.Feedback;
+namespace Quorum.Api.Infrastructure;
 
 /// <summary>
 /// Requires at least one of the permissions ([HasPermission] repeated requires all of them). Without session the [Authorize] of the controller

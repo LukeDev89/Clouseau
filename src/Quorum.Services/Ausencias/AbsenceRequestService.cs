@@ -8,6 +8,7 @@ using Quorum.Model.Personas;
 using Quorum.Model.Sistema;
 using Quorum.Services.Notificaciones;
 using Quorum.Services.Seguridad;
+using Quorum.Services.Sistema;
 
 namespace Quorum.Services.Ausencias;
 
@@ -53,6 +54,7 @@ public static class AbsenceNotificationKinds
 
 public sealed class AbsenceRequestService(
 	QuorumDbContext db,
+	IFileStorage files,
 	ICurrentUser currentUser,
 	IAbsenceAccess access,
 	ICalendarioLaboral calendar,
@@ -275,18 +277,7 @@ public sealed class AbsenceRequestService(
 		if (bytes.Length == 0 || detected is null)
 			throw new ValidationRuleException("Solo se aceptan PDF o imágenes (PNG, JPG, GIF, WEBP).", ErrorCodes.Absences.AttachmentInvalid);
 
-		var name = Path.GetFileName(string.IsNullOrWhiteSpace(fileName) ? "adjunto" : fileName.Trim());
-		if (name.Length > 200)
-			name = name[^200..];
-		var file = new StoredFile
-		{
-			Name = name,
-			ContentType = detected,
-			Size = bytes.Length,
-			Sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant(),
-			Content = bytes,
-		};
-		db.Add(file);
+		var file = files.Add(fileName, detected, bytes, "adjunto");
 		await db.SaveChangesAsync(cancellationToken);
 		return new UploadedFileDto(file.Id, file.Name, file.ContentType, file.Size);
 	}
@@ -300,8 +291,7 @@ public sealed class AbsenceRequestService(
 			throw new ForbiddenException();
 		if (request.AttachmentFileId is not { } fileId)
 			throw new NotFoundException("La solicitud no tiene adjunto.");
-		return await db.Set<StoredFile>().AsNoTracking().FirstOrDefaultAsync(f => f.Id == fileId, cancellationToken)
-			?? throw new NotFoundException("No se encontró el adjunto.");
+		return await files.GetAsync(fileId, cancellationToken) ?? throw new NotFoundException("No se encontró el adjunto.");
 	}
 
 	/// <summary>Counts the days and checks every rule (see <see cref="AbsenceRules.Validate"/>).</summary>

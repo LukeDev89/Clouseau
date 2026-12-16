@@ -109,7 +109,7 @@
 
     private AbsenceTypeDto? Tipo => Tipos.FirstOrDefault(t => t.Id == _typeId);
     private bool PuedeEnviar => _typeId is not null && _desde is not null && _hasta is not null;
-    private AbsenceErrorLocalizer Errors => new(L, E);
+    private IStringLocalizer Errors => E;
 
     protected override void OnParametersSet()
     {
@@ -160,7 +160,7 @@
     {
         if (archivo is not null && archivo.Size > MaxBytes)
         {
-            Snackbar.Add(L["absences.attachmentTooLarge"], Severity.Warning);
+            Snackbar.Add(E["absences.attachmentTooLarge"], Severity.Warning);
             return;
         }
         _archivo = archivo;
@@ -196,7 +196,7 @@
             return;
         if (Tipo?.RequiresAttachment == true && _archivo is null)
         {
-            Snackbar.Add(L["absences.attachmentRequired"], Severity.Warning);
+            Snackbar.Add(E["absences.attachmentRequired"], Severity.Warning);
             return;
         }
         _enviando = true;

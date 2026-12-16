@@ -162,7 +162,7 @@
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
     [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
 
-    private ChainedLocalizer Errs => new(L, E);
+    private IStringLocalizer Errs => E;
     private InventorySummaryDto? _summary;
     private bool _canEdit;
     private int _tab;

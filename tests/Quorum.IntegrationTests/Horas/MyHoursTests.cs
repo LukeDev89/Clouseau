@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Quorum.Contracts.Errores;
+using Quorum.Contracts.Comun;
 using Quorum.Contracts.Horas;
+using Quorum.Contracts.Tableros;
 using Quorum.IntegrationTests.Infraestructura;
 using Quorum.Model.Horas;
 using Quorum.Testing;
@@ -136,6 +138,9 @@ public class MyHoursTests(ApiFixture fixture)
 		// Pinned rows show up in any week.
 		var pin = await me.Client.PostAsJsonAsync("/api/horas/rows/pin", new PinRowRequest { ProjectId = project.Id, ActivityTypeId = development, Pinned = true });
 		Assert.True(pin.IsSuccessStatusCode);
+		var recent = (await me.Client.GetFromJsonAsync<List<RecentRowDto>>("/api/horas/recent-rows"))!;
+		Assert.True(recent[0].IsPinned);
+		Assert.Equal(development, recent[0].ActivityTypeId);
 		var other = await WeekAsync(me.Client, monday.AddDays(-28));
 		Assert.True(Assert.Single(other.Rows).IsPinned);
 
@@ -155,13 +160,18 @@ public class MyHoursTests(ApiFixture fixture)
 		var sprint = await WorkItemAsync(_api, project.Id, me.Person.Id);
 		var someoneElse = await WorkItemAsync(_api, project.Id, null);
 
-		var tasks = (await me.Client.GetFromJsonAsync<MyTasksDto>("/api/horas/my-tasks"))!;
-		Assert.Equal([sprint.Id, backlog.Id], tasks.Tasks.Select(t => t.WorkItemId));
-		Assert.True(tasks.Tasks[0].InCurrentSprint);
-		Assert.DoesNotContain(tasks.Tasks, t => t.WorkItemId == someoneElse.Id);
+		var tasks = (await me.Client.GetFromJsonAsync<PagedResult<MyTaskDto>>("/api/boards/my-tasks"))!.Items;
+		Assert.Equal([sprint.Id, backlog.Id], tasks.Select(t => t.Id));
+		Assert.True(tasks[0].InCurrentSprint);
+		Assert.DoesNotContain(tasks, t => t.Id == someoneElse.Id);
 
-		var search = (await me.Client.GetFromJsonAsync<MyTasksDto>($"/api/horas/my-tasks?search={backlog.ExternalKey}"))!;
-		Assert.Equal(backlog.Id, Assert.Single(search.Tasks).WorkItemId);
+		var search = (await me.Client.GetFromJsonAsync<PagedResult<MyTaskDto>>($"/api/boards/my-tasks?search={backlog.ExternalKey}"))!.Items;
+		Assert.Equal(backlog.Id, Assert.Single(search).Id);
+
+		// A task assigned to the person in a project where they cannot log hours (no assignment) is not offered.
+		var foreign = await ProjectAsync(_api, null);
+		var notAllowed = await WorkItemAsync(_api, foreign.Id, me.Person.Id);
+		Assert.DoesNotContain((await me.Client.GetFromJsonAsync<PagedResult<MyTaskDto>>("/api/boards/my-tasks"))!.Items, t => t.Id == notAllowed.Id);
 
 		var options = (await me.Client.GetFromJsonAsync<EntryOptionsDto>("/api/horas/options"))!;
 		Assert.Contains(options.Projects, p => p.Id == project.Id);

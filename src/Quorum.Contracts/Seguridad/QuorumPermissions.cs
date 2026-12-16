@@ -33,6 +33,8 @@ public static class QuorumPermissions
 		public const string Ver = "Proyectos.Ver";
 		public const string Editar = "Proyectos.Editar";
 		public const string Asignar = "Proyectos.Asignar";
+		/// <summary>Ve todos los proyectos (no solo los que gestiona o en los que está asignado).</summary>
+		public const string VerTodos = "Proyectos.VerTodos";
 	}
 
 	public static class Tableros
@@ -110,7 +112,7 @@ public static class QuorumPermissions
 	[
 		("Personas", [Personas.Ver, Personas.Editar, Personas.VerCostos, Personas.EditarCostos]),
 		("Clientes", [Clientes.Ver, Clientes.Editar, Contratos.Editar]),
-		("Proyectos", [Proyectos.Ver, Proyectos.Editar, Proyectos.Asignar]),
+		("Proyectos", [Proyectos.Ver, Proyectos.Editar, Proyectos.Asignar, Proyectos.VerTodos]),
 		("Tableros", [Tableros.Configurar, Tableros.Sincronizar]),
 		("Horas", [Horas.Cargar, Horas.VerEquipo, Horas.Aprobar, Horas.CerrarPeriodo, Horas.Importar]),
 		("Ausencias", [Ausencias.Solicitar, Ausencias.Aprobar, Ausencias.Configurar]),
@@ -165,7 +167,7 @@ public static class QuorumPermissions
 		]).ToHashSet(StringComparer.Ordinal),
 		[Roles.Finanzas] = Colaborador.Concat(
 		[
-			Personas.Ver, Personas.VerCostos, Personas.EditarCostos, Clientes.Ver, Clientes.Editar, Contratos.Editar, Proyectos.Ver,
+			Personas.Ver, Personas.VerCostos, Personas.EditarCostos, Clientes.Ver, Clientes.Editar, Contratos.Editar, Proyectos.Ver, Proyectos.VerTodos,
 			Horas.CerrarPeriodo, Rag.Ver, Reportes.Horas, Reportes.Costos, Reportes.Rentabilidad, Inventario.Ver,
 		]).ToHashSet(StringComparer.Ordinal),
 		[Roles.Colaborador] = Colaborador.ToHashSet(StringComparer.Ordinal),

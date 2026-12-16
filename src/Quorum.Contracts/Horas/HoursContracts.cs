@@ -120,21 +120,6 @@ public sealed class FillDayRequest : TimeRowKey
 
 public sealed record WeekActionResult(int Affected);
 
-public sealed record MyTaskDto(
-	Guid WorkItemId,
-	Guid ProjectId,
-	string ProjectCode,
-	string ProjectName,
-	string? Key,
-	string Title,
-	string? Type,
-	string? State,
-	string? SprintName,
-	bool InCurrentSprint,
-	string Source,
-	string? Url,
-	decimal? RemainingHours);
-
 public sealed record RecentRowDto(
 	Guid ProjectId,
 	string ProjectCode,
@@ -146,8 +131,6 @@ public sealed record RecentRowDto(
 	string? ActivityName,
 	bool IsPinned,
 	DateOnly LastDate);
-
-public sealed record MyTasksDto(IReadOnlyList<MyTaskDto> Tasks, IReadOnlyList<RecentRowDto> Recent);
 
 public sealed record ProjectOptionDto(Guid Id, string Code, string Name, bool IsInternal, string? Color);
 

@@ -2,7 +2,7 @@ namespace Quorum.Contracts.Errores;
 
 public static partial class ErrorCodes
 {
-	/// <summary>Absences module. The web translates them with Resources/Ausencias.resx (key: code with dots replaced by underscores).</summary>
+	/// <summary>Absences module.</summary>
 	public static class Absences
 	{
 		public const string TypeInactive = "absences.typeInactive";

@@ -145,25 +145,4 @@
   <data name="Tipo" xml:space="preserve"><value>Tipo</value></data>
   <data name="TodosLosEquipos" xml:space="preserve"><value>Todos los equipos</value></data>
   <data name="Tomados" xml:space="preserve"><value>Tomados</value></data>
-  <data name="absences.typeInactive" xml:space="preserve"><value>El tipo de ausencia no está activo.</value></data>
-  <data name="absences.typeNameDuplicated" xml:space="preserve"><value>Ya existe un tipo de ausencia con ese nombre.</value></data>
-  <data name="absences.typeInUse" xml:space="preserve"><value>El tipo tiene solicitudes o saldos: desactivalo en lugar de eliminarlo.</value></data>
-  <data name="absences.invalidRange" xml:space="preserve"><value>La fecha de fin no puede ser anterior a la de inicio.</value></data>
-  <data name="absences.halfDayNotAllowed" xml:space="preserve"><value>Medio día solo se puede pedir para un único día y en tipos que lo permitan.</value></data>
-  <data name="absences.pastDatesNotAllowed" xml:space="preserve"><value>Este tipo de ausencia no se puede pedir con fechas pasadas.</value></data>
-  <data name="absences.noWorkingDays" xml:space="preserve"><value>El rango elegido no tiene días hábiles.</value></data>
-  <data name="absences.maxConsecutiveDaysExceeded" xml:space="preserve"><value>Este tipo permite hasta {0} días seguidos.</value></data>
-  <data name="absences.maxDaysPerYearExceeded" xml:space="preserve"><value>Este tipo permite hasta {0} días por año y ya usaste {1}.</value></data>
-  <data name="absences.insufficientBalance" xml:space="preserve"><value>No tenés saldo suficiente: te quedan {0} días.</value></data>
-  <data name="absences.overlap" xml:space="preserve"><value>Ya tenés una ausencia pendiente o aprobada en esas fechas.</value></data>
-  <data name="absences.attachmentRequired" xml:space="preserve"><value>Este tipo de ausencia requiere un adjunto.</value></data>
-  <data name="absences.attachmentInvalid" xml:space="preserve"><value>Solo se aceptan PDF o imágenes (PNG, JPG, GIF, WEBP).</value></data>
-  <data name="absences.attachmentTooLarge" xml:space="preserve"><value>El adjunto supera los 5 MB.</value></data>
-  <data name="absences.noPerson" xml:space="preserve"><value>Tu usuario no está vinculado a una persona.</value></data>
-  <data name="absences.notPending" xml:space="preserve"><value>La solicitud ya no está pendiente.</value></data>
-  <data name="absences.cannotCancel" xml:space="preserve"><value>Solo se pueden cancelar solicitudes pendientes o aprobadas que todavía no empezaron.</value></data>
-  <data name="absences.rejectionCommentRequired" xml:space="preserve"><value>Indicá el motivo del rechazo.</value></data>
-  <data name="absences.holidayDuplicated" xml:space="preserve"><value>Ya hay un feriado ese día para el mismo alcance.</value></data>
-  <data name="absences.noHolidaysForYear" xml:space="preserve"><value>No hay una lista de feriados incluida para {0}.</value></data>
-  <data name="absences.typeWithoutAllowance" xml:space="preserve"><value>El tipo no tiene días asignados por año: no hay saldo para arrastrar.</value></data>
 </root>

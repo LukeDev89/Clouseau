@@ -10,6 +10,7 @@ using Quorum.Services;
 using Quorum.Services.Ausencias;
 using Quorum.Services.Clientes;
 using Quorum.Services.Comunicacion;
+using Quorum.Services.Comunicacion.Realtime;
 using Quorum.Services.Feedback;
 using Quorum.Services.Horas;
 using Quorum.Services.Incidencias;
@@ -130,6 +131,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapQuorumComunicacion();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapBasslineLicenseStatusEndpoints(configure: o => o.ProductName = QuorumServerLicensePolicy.ProductName);
 // Lo que no es de la API va a la web (rutas del cliente); /api inexistente: 404 JSON.

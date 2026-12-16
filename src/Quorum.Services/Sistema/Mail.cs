@@ -14,14 +14,19 @@ namespace Quorum.Services.Sistema;
 /// <summary>Cola de correos (MailOutbox). Encolar es barato y no falla por el servidor de correo: el worker envía y reintenta.</summary>
 public interface IMailQueue
 {
-	Task EnqueueAsync(string to, string subject, string htmlBody, string? category = null, CancellationToken cancellationToken = default);
+	Task EnqueueAsync(string to, string subject, string htmlBody, string? category = null, IReadOnlyCollection<MailAttachmentData>? attachments = null,
+		CancellationToken cancellationToken = default);
 }
+
+/// <summary>Adjunto de un correo encolado.</summary>
+public sealed record MailAttachmentData(string Name, string ContentType, byte[] Content);
 
 public sealed class MailQueue(QuorumDbContext db, TimeProvider clock) : IMailQueue
 {
-	public async Task EnqueueAsync(string to, string subject, string htmlBody, string? category = null, CancellationToken cancellationToken = default)
+	public async Task EnqueueAsync(string to, string subject, string htmlBody, string? category = null, IReadOnlyCollection<MailAttachmentData>? attachments = null,
+		CancellationToken cancellationToken = default)
 	{
-		db.Set<MailOutbox>().Add(new MailOutbox
+		var item = new MailOutbox
 		{
 			To = to,
 			Subject = subject.Length > 300 ? subject[..300] : subject,
@@ -29,7 +34,10 @@ public sealed class MailQueue(QuorumDbContext db, TimeProvider clock) : IMailQue
 			Status = MailStatus.Pending,
 			NextAttemptAt = clock.GetUtcNow(),
 			Category = category,
-		});
+		};
+		foreach (var attachment in attachments ?? [])
+			item.Attachments.Add(new MailOutboxAttachment { MailOutboxId = item.Id, FileName = attachment.Name, ContentType = attachment.ContentType, Content = attachment.Content });
+		db.Set<MailOutbox>().Add(item);
 		await db.SaveChangesAsync(cancellationToken);
 	}
 }
@@ -127,6 +135,7 @@ public sealed class MailOutboxProcessor(QuorumDbContext db, IQuorumMailTransport
 	{
 		var now = clock.GetUtcNow();
 		var pending = await db.Set<MailOutbox>()
+			.Include(m => m.Attachments)
 			.Where(m => m.Status == MailStatus.Pending && (m.NextAttemptAt == null || m.NextAttemptAt <= now))
 			.OrderBy(m => m.CreatedAt)
 			.Take(batchSize)
@@ -137,6 +146,8 @@ public sealed class MailOutboxProcessor(QuorumDbContext db, IQuorumMailTransport
 			var message = new BasslineMailMessage { Subject = item.Subject, HtmlBody = item.HtmlBody, Category = item.Category };
 			foreach (var to in item.To.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
 				message.To.Add(new MailRecipient(to));
+			foreach (var attachment in item.Attachments)
+				message.Attachments.Add(new MailAttachment { FileName = attachment.FileName, ContentType = attachment.ContentType, Content = attachment.Content });
 
 			BasslineMailResult result;
 			try

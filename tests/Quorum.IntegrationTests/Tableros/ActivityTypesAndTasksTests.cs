@@ -6,6 +6,7 @@ using Quorum.Contracts.Seguridad;
 using Quorum.Contracts.Tableros;
 using Quorum.IntegrationTests.Infraestructura;
 using Quorum.Model.Horas;
+using Quorum.Model.Proyectos;
 using Quorum.Testing;
 
 namespace Quorum.IntegrationTests.Tableros;
@@ -101,10 +102,17 @@ public class ActivityTypesAndTasksTests(ApiFixture fixture)
 		var memberTasks = (await memberClient.GetFromJsonAsync<PagedResult<MyTaskDto>>("/api/boards/my-tasks"))!;
 		Assert.Contains(memberTasks.Items, t => t.Id == task.Id);
 		Assert.DoesNotContain(memberTasks.Items, t => t.Id == assigned.Id);
+		// "My tasks" only offers what the person can log hours on: the assignee sees it once assigned to the project.
 		var (outsiderClient, _) = await _api.LoginAsync(outsiderUser.UserName, TestData.DefaultPassword);
+		Assert.DoesNotContain((await outsiderClient.GetFromJsonAsync<PagedResult<MyTaskDto>>("/api/boards/my-tasks"))!.Items, t => t.Id == assigned.Id);
+		await _api.WithDbAsync(async db =>
+		{
+			db.Add(new ProjectAssignment { ProjectId = project.Id, PersonId = outsider.Id, From = new DateOnly(2024, 1, 1), SoldAllocationPercent = 50, PlannedAllocationPercent = 50 });
+			await db.SaveChangesAsync();
+		});
 		var outsiderTasks = (await outsiderClient.GetFromJsonAsync<PagedResult<MyTaskDto>>("/api/boards/my-tasks"))!;
 		Assert.Contains(outsiderTasks.Items, t => t.Id == assigned.Id);
-		Assert.DoesNotContain(outsiderTasks.Items, t => t.Id == task.Id);
+		Assert.Contains(outsiderTasks.Items, t => t.Id == task.Id); // now on the team: also the unassigned one
 
 		// Done: out of "My tasks". Delete works without hours.
 		var done = await managerClient.PutAsJsonAsync($"/api/boards/internal-tasks/{task.Id}", new SaveInternalTaskRequest { Title = "Capacitación interna", StateCategory = StateCategories.Done });

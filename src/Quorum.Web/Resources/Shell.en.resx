@@ -43,4 +43,9 @@
   <data name="EquipoSubtitulo" xml:space="preserve"><value>Time and time off approvals, and utilization</value></data>
   <data name="ConfiguracionTitulo" xml:space="preserve"><value>Settings</value></data>
   <data name="ConfiguracionSubtitulo" xml:space="preserve"><value>Company, users, email and system parameters</value></data>
+  <data name="Muro" xml:space="preserve"><value>Wall</value></data>
+  <data name="CierreHoras" xml:space="preserve"><value>Period close</value></data>
+  <data name="ImportarHoras" xml:space="preserve"><value>Import hours</value></data>
+  <data name="MisEquipos" xml:space="preserve"><value>My equipment</value></data>
+  <data name="PreferenciasNotificaciones" xml:space="preserve"><value>Notification preferences</value></data>
 </root>

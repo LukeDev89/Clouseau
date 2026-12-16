@@ -344,13 +344,13 @@
         }
         if (hours != 0 && !HoursFormat.IsValid(hours))
         {
-            Snackbar.Add(L["timesheets.invalidHours"], Severity.Warning);
+            Snackbar.Add(E["timesheets.invalidHours"], Severity.Warning);
             await ResetAsync(r, c);
             return;
         }
         if (hours > 0 && _rows[r].Row.ActivityRequiresComment && string.IsNullOrWhiteSpace(cell.Comment))
         {
-            OpenEditor(r, c, L["timesheets.commentRequired"], hours);
+            OpenEditor(r, c, E["timesheets.commentRequired"], hours);
             return;
         }
         await SaveAsync(r, c, hours, cell.Comment);
@@ -381,7 +381,7 @@
         }
         catch (Exception ex)
         {
-            var error = HoursUi.Error(ex, E, L);
+            var error = ApiErrors.From(ex, E);
             if (error.Code is "timesheets.commentRequired" or "timesheets.overtimeCommentRequired")
             {
                 OpenEditor(r, c, error.Message, hours);
@@ -489,7 +489,7 @@
         if (row.ActivityRequiresComment && string.IsNullOrWhiteSpace(_rows[r].Cells[c].Comment))
         {
             var missing = Math.Floor((Week.Days[c].ExpectedHours - DayTotal(c)) / HoursFormat.Step) * HoursFormat.Step;
-            OpenEditor(r, c, L["timesheets.commentRequired"], _rows[r].Cells[c].Hours + missing);
+            OpenEditor(r, c, E["timesheets.commentRequired"], _rows[r].Cells[c].Hours + missing);
             return;
         }
         await PendingAsync(+1);
@@ -508,7 +508,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Show(ex, E, L);
+            Snackbar.Show(ex, E);
         }
         finally
         {

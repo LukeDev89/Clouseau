@@ -154,7 +154,7 @@ else
     private List<BalanceAdjustmentDto> _historial = [];
 
     private AbsenceTypeDto? Tipo => Tipos.FirstOrDefault(t => t.Id == _typeId);
-    private AbsenceErrorLocalizer Errors => new(L, E);
+    private IStringLocalizer Errors => E;
 
     protected override void OnParametersSet()
     {

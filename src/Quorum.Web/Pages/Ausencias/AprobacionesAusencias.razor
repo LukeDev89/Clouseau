@@ -140,7 +140,7 @@
     private string? _comentario;
     private List<Guid> _ids = [];
 
-    private AbsenceErrorLocalizer Errors => new(L, E);
+    private IStringLocalizer Errors => E;
 
     private async Task<PagedResult<AbsenceApprovalItemDto>> CargarAsync(PageQuery q, CancellationToken ct)
     {
@@ -187,7 +187,7 @@
     {
         if (!_aprobar && string.IsNullOrWhiteSpace(_comentario))
         {
-            Snackbar.Add(L["absences.rejectionCommentRequired"], Severity.Warning);
+            Snackbar.Add(E["absences.rejectionCommentRequired"], Severity.Warning);
             return;
         }
         _decidiendo = true;

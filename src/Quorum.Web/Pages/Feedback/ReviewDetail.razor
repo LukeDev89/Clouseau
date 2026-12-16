@@ -168,7 +168,7 @@ else
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
     [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
 
-    private ChainedLocalizer Errs => new(L, E);
+    private IStringLocalizer Errs => E;
     private FeedbackReviewDto? _review;
     private bool _notFound;
     private bool _busy;

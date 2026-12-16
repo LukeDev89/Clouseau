@@ -81,7 +81,7 @@
                             {
                                 @foreach (var error in row.Errors)
                                 {
-                                    <QChipEstado Texto="@(HoursUi.Translate(error, L) ?? error)" Tono="error" />
+                                    <QChipEstado Texto="@(ApiErrors.Text(error, E) ?? error)" Tono="error" />
                                 }
                             }
                         </td>
@@ -147,7 +147,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Show(ex, E, L);
+            Snackbar.Show(ex, E);
         }
         finally
         {

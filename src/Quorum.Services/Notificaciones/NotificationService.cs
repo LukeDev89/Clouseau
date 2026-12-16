@@ -68,7 +68,7 @@ public sealed class NotificationService(QuorumDbContext db, IMailQueue mail, INo
 				created.Add((user.Id, ToDto(n)));
 			}
 			if (pref?.Email == true && !string.IsNullOrWhiteSpace(user.Email))
-				await mail.EnqueueAsync(user.Email, "Quorum: " + message.Title, MailTemplates.Notification(message.Title, message.Body, message.Link), message.Kind, cancellationToken);
+				await mail.EnqueueAsync(user.Email, "Quorum: " + message.Title, MailTemplates.Notification(message.Title, message.Body, message.Link), message.Kind, cancellationToken: cancellationToken);
 		}
 		await db.SaveChangesAsync(cancellationToken);
 		if (created.Count > 0)

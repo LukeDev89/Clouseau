@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Quorum.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261216012942_InitialCreate : Migration
+public partial class _20261216014647_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -536,6 +536,31 @@ public partial class _20261216012942_InitialCreate : Migration
                     name: "FK_FeedbackCriteria_FeedbackCategories_CategoryId",
                     column: x => x.CategoryId,
                     principalTable: "FeedbackCategories",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "MailOutboxAttachments",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                MailOutboxId = table.Column<Guid>(type: "uuid", nullable: false),
+                FileName = table.Column<string>(type: "character varying(260)", maxLength: 260, nullable: false),
+                ContentType = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                Content = table.Column<byte[]>(type: "bytea", nullable: false),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_MailOutboxAttachments", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_MailOutboxAttachments_MailOutboxes_MailOutboxId",
+                    column: x => x.MailOutboxId,
+                    principalTable: "MailOutboxes",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -2466,6 +2491,11 @@ public partial class _20261216012942_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_MailOutboxAttachments_MailOutboxId",
+            table: "MailOutboxAttachments",
+            column: "MailOutboxId");
+
+        migrationBuilder.CreateIndex(
             name: "IX_MailOutboxes_Status_NextAttemptAt",
             table: "MailOutboxes",
             columns: new[] { "Status", "NextAttemptAt" });
@@ -3003,7 +3033,7 @@ public partial class _20261216012942_InitialCreate : Migration
             name: "HrIncidentNotes");
 
         migrationBuilder.DropTable(
-            name: "MailOutboxes");
+            name: "MailOutboxAttachments");
 
         migrationBuilder.DropTable(
             name: "MailSettings");
@@ -3097,6 +3127,9 @@ public partial class _20261216012942_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "HrIncidents");
+
+        migrationBuilder.DropTable(
+            name: "MailOutboxes");
 
         migrationBuilder.DropTable(
             name: "RagFactors");

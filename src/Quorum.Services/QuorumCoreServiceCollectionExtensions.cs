@@ -39,6 +39,7 @@ public static class QuorumCoreServiceCollectionExtensions
 		services.AddScoped<ICompanyService, CompanyService>();
 		services.AddScoped<IAuditQueryService, AuditQueryService>();
 		services.AddScoped<IMailQueue, MailQueue>();
+		services.AddScoped<IFileStorage, FileStorage>();
 		services.AddSingleton<IMailSecretProtector, MailSecretProtector>();
 		services.AddScoped<IQuorumMailTransport, BasslineMailTransport>();
 		services.AddScoped<IMailOutboxProcessor, MailOutboxProcessor>();

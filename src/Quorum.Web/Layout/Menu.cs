@@ -20,7 +20,10 @@ public static class Menu
 	[
 		[
 			new("Inicio", Icons.Material.Outlined.Home, "/", [], Exacto: true),
+			new("Muro", Icons.Material.Outlined.Forum, "/muro", []),
 			new("MisHoras", Icons.Material.Outlined.Schedule, "/horas", [QuorumPermissions.Horas.Cargar]),
+			new("CierreHoras", Icons.Material.Outlined.LockClock, "/horas/cierre", [QuorumPermissions.Horas.CerrarPeriodo]),
+			new("ImportarHoras", Icons.Material.Outlined.UploadFile, "/horas/importar", [QuorumPermissions.Horas.Importar]),
 			new("Ausencias", Icons.Material.Outlined.BeachAccess, "/ausencias", [QuorumPermissions.Ausencias.Solicitar, QuorumPermissions.Ausencias.Aprobar]),
 			new("Proyectos", Icons.Material.Outlined.FolderOpen, "/proyectos", [QuorumPermissions.Proyectos.Ver, QuorumPermissions.Proyectos.Editar, QuorumPermissions.Rag.Ver]),
 			new("Equipo", Icons.Material.Outlined.Groups, "/equipo", [QuorumPermissions.Horas.VerEquipo, QuorumPermissions.Horas.Aprobar, QuorumPermissions.Ausencias.Aprobar]),
@@ -34,6 +37,7 @@ public static class Menu
 				[QuorumPermissions.Feedback.Propio, QuorumPermissions.Feedback.Evaluar, QuorumPermissions.Feedback.Configurar]),
 			new("Incidencias", Icons.Material.Outlined.ReportProblem, "/incidencias", [QuorumPermissions.Incidencias.Reportar, QuorumPermissions.Incidencias.Gestionar]),
 			new("Inventario", Icons.Material.Outlined.Inventory2, "/inventario", [QuorumPermissions.Inventario.Ver]),
+			new("MisEquipos", Icons.Material.Outlined.Laptop, "/inventario/my-equipment", []),
 		],
 		[
 			new("Configuracion", Icons.Material.Outlined.Settings, "/configuracion", [])
@@ -42,8 +46,8 @@ public static class Menu
 				[
 					new("ConfigEmpresa", Icons.Material.Outlined.Apartment, "/configuracion/empresa", [QuorumPermissions.Sistema.Configuracion]),
 					new("ConfigUsuarios", Icons.Material.Outlined.ManageAccounts, "/configuracion/usuarios", [QuorumPermissions.Sistema.Usuarios, QuorumPermissions.Sistema.Roles]),
-					new("ConfigTableros", Icons.Material.Outlined.ViewKanban, "/configuracion/tableros", [QuorumPermissions.Tableros.Configurar]),
-					new("ConfigActividades", Icons.Material.Outlined.Category, "/configuracion/actividades", [QuorumPermissions.Sistema.Configuracion]),
+					new("ConfigTableros", Icons.Material.Outlined.ViewKanban, "/configuracion/tableros", [QuorumPermissions.Tableros.Configurar, QuorumPermissions.Tableros.Sincronizar]),
+					new("ConfigActividades", Icons.Material.Outlined.Category, "/configuracion/tipos-actividad", [QuorumPermissions.Sistema.Configuracion]),
 					new("ConfigAusencias", Icons.Material.Outlined.EventBusy, "/configuracion/tipos-ausencia", [QuorumPermissions.Ausencias.Configurar]),
 					new("ConfigFeriados", Icons.Material.Outlined.Celebration, "/configuracion/feriados", [QuorumPermissions.Ausencias.Configurar]),
 					new("ConfigCorreo", Icons.Material.Outlined.Email, "/configuracion/correo", [QuorumPermissions.Sistema.Configuracion]),

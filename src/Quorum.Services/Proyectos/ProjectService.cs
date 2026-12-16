@@ -23,14 +23,14 @@ public static class ProjectAuditActions
 }
 
 /// <summary>
-/// Who sees and manages projects. Everything: Administrator and Finance (Reportes.Rentabilidad or Reportes.Costos, they need every project for
+/// Who sees and manages projects. Everything: Administrator and whoever has Proyectos.VerTodos (Finance, they need every project for
 /// profitability). Anyone else: the projects they manage or where they are (or were) assigned. Editing needs Proyectos.Editar and assigning
 /// needs Proyectos.Asignar, both on a project the user manages (the Administrator, on any project).
 /// </summary>
 public static class ProjectAccess
 {
 	public static bool SeesAll(ICurrentUser user) =>
-		user.IsAdministrator || user.HasPermission(QuorumPermissions.Reportes.Rentabilidad) || user.HasPermission(QuorumPermissions.Reportes.Costos);
+		user.IsAdministrator || user.HasPermission(QuorumPermissions.Proyectos.VerTodos);
 
 	public static IQueryable<Project> Visible(IQueryable<Project> projects, ICurrentUser user)
 	{

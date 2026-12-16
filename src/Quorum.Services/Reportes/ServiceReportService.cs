@@ -110,8 +110,10 @@ public sealed class ServiceReportService(
 		var link = $"{publicBaseUrl.TrimEnd('/')}/api/reportes/service-report/download/{Uri.EscapeDataString(token)}";
 		var es = CultureInfo.GetCultureInfo("es-AR");
 		var subject = $"Planilla de servicio {report.Month.ToString("MMMM yyyy", es)} · {report.ContractName}";
+		var pdf = await PdfOfAsync(report, cancellationToken);
+		MailAttachmentData[] attachments = [new(pdf.FileName, pdf.ContentType, pdf.Content)];
 		foreach (var contact in recipients)
-			await mail.EnqueueAsync(contact.Email!.Trim(), subject, MailBody(report, contact.Name, link, es), "reports.serviceReport", cancellationToken);
+			await mail.EnqueueAsync(contact.Email!.Trim(), subject, MailBody(report, contact.Name, link, es), "reports.serviceReport", attachments, cancellationToken);
 		var emails = recipients.Select(c => c.Email!.Trim()).ToList();
 		await audit.LogAsync("reports.serviceReport.send", nameof(Contract), report.ContractId.ToString(), new { Month = report.Month, Recipients = emails }, cancellationToken);
 		return new ServiceReportSendResultDto(emails.Count, emails);

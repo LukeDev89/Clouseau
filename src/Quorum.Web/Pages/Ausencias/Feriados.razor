@@ -95,7 +95,7 @@ else
     private HolidayDto _modelo = new();
     private DateTime? _fecha;
 
-    private AbsenceErrorLocalizer Errors => new(L, E);
+    private IStringLocalizer Errors => E;
 
     private List<HolidayDto> Visibles() => (_feriados ?? []).Where(f => _alcance switch
     {

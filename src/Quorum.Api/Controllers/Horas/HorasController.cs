@@ -65,10 +65,10 @@ public sealed class HorasController(ITimesheetService timesheets, ITimerService 
 	public async Task<ActionResult<MonthCalendarDto>> GetMonth([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken) =>
 		Ok(await timesheets.GetMonthAsync(year, month, cancellationToken));
 
-	[HttpGet("my-tasks")]
+	[HttpGet("recent-rows")]
 	[HasPermission(QuorumPermissions.Horas.Cargar)]
-	public async Task<ActionResult<MyTasksDto>> GetMyTasks([FromQuery] string? search, CancellationToken cancellationToken) =>
-		Ok(await timesheets.GetMyTasksAsync(search, cancellationToken));
+	public async Task<ActionResult<IReadOnlyList<RecentRowDto>>> GetRecentRows([FromQuery] string? search, CancellationToken cancellationToken) =>
+		Ok(await timesheets.GetRecentRowsAsync(search, cancellationToken));
 
 	[HttpGet("options")]
 	[HasPermission(QuorumPermissions.Horas.Cargar)]

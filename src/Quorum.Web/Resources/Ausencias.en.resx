@@ -145,25 +145,4 @@
   <data name="Tipo" xml:space="preserve"><value>Type</value></data>
   <data name="TodosLosEquipos" xml:space="preserve"><value>All teams</value></data>
   <data name="Tomados" xml:space="preserve"><value>Taken</value></data>
-  <data name="absences.typeInactive" xml:space="preserve"><value>The time off type is not active.</value></data>
-  <data name="absences.typeNameDuplicated" xml:space="preserve"><value>A time off type with that name already exists.</value></data>
-  <data name="absences.typeInUse" xml:space="preserve"><value>The type has requests or balances: deactivate it instead.</value></data>
-  <data name="absences.invalidRange" xml:space="preserve"><value>The end date cannot be before the start date.</value></data>
-  <data name="absences.halfDayNotAllowed" xml:space="preserve"><value>Half day is only allowed for a single day and on types that allow it.</value></data>
-  <data name="absences.pastDatesNotAllowed" xml:space="preserve"><value>This type cannot be requested for past dates.</value></data>
-  <data name="absences.noWorkingDays" xml:space="preserve"><value>The chosen range has no working days.</value></data>
-  <data name="absences.maxConsecutiveDaysExceeded" xml:space="preserve"><value>This type allows up to {0} consecutive days.</value></data>
-  <data name="absences.maxDaysPerYearExceeded" xml:space="preserve"><value>This type allows up to {0} days per year and you already used {1}.</value></data>
-  <data name="absences.insufficientBalance" xml:space="preserve"><value>Not enough balance: {0} days left.</value></data>
-  <data name="absences.overlap" xml:space="preserve"><value>You already have a pending or approved absence on those dates.</value></data>
-  <data name="absences.attachmentRequired" xml:space="preserve"><value>This type requires an attachment.</value></data>
-  <data name="absences.attachmentInvalid" xml:space="preserve"><value>Only PDF or images (PNG, JPG, GIF, WEBP) are accepted.</value></data>
-  <data name="absences.attachmentTooLarge" xml:space="preserve"><value>The attachment is larger than 5 MB.</value></data>
-  <data name="absences.noPerson" xml:space="preserve"><value>Your user is not linked to a person.</value></data>
-  <data name="absences.notPending" xml:space="preserve"><value>The request is no longer pending.</value></data>
-  <data name="absences.cannotCancel" xml:space="preserve"><value>Only pending requests or approved ones that have not started can be cancelled.</value></data>
-  <data name="absences.rejectionCommentRequired" xml:space="preserve"><value>Enter the rejection reason.</value></data>
-  <data name="absences.holidayDuplicated" xml:space="preserve"><value>There is already a holiday that day for the same scope.</value></data>
-  <data name="absences.noHolidaysForYear" xml:space="preserve"><value>There is no bundled holiday list for {0}.</value></data>
-  <data name="absences.typeWithoutAllowance" xml:space="preserve"><value>The type has no yearly allowance: nothing to carry over.</value></data>
 </root>

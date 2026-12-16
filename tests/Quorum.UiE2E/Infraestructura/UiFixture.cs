@@ -29,6 +29,25 @@ public sealed class UiFixture : IAsyncLifetime
 		Assertions.SetDefaultExpectTimeout(45_000);
 		_playwright = await Playwright.CreateAsync();
 		Browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = !Debugger.IsAttached });
+		await WarmUpAsync();
+	}
+
+	/// <summary>
+	/// La primera carga en frío (compresión de los archivos de la web, JIT de la API) tarda bastante más que las siguientes: se hace una vez acá,
+	/// con espera larga, para que la primera prueba no dependa de eso.
+	/// </summary>
+	private async Task WarmUpAsync()
+	{
+		var page = await NewPageAsync();
+		try
+		{
+			await page.GotoAsync("/login", new PageGotoOptions { Timeout = 180_000 });
+			await page.Locator("#usuario").WaitForAsync(new LocatorWaitForOptions { Timeout = 180_000 });
+		}
+		finally
+		{
+			await page.Context.CloseAsync();
+		}
 	}
 
 	public async Task<IPage> NewPageAsync()
@@ -62,7 +81,8 @@ public sealed class UiFixture : IAsyncLifetime
 			if (_published is not null)
 				return _published;
 			var repo = FindRepoRoot();
-			var output = Path.Combine(Path.GetTempPath(), "quorum-ui-e2e", "web");
+			// Carpeta propia de este repositorio (hash de la ruta): dos clones o worktrees corriendo a la vez no se pisan la publicación.
+			var output = Path.Combine(Path.GetTempPath(), "quorum-ui-e2e", RepoKey(repo), "web");
 			if (Directory.Exists(output))
 				Directory.Delete(output, recursive: true);
 			var psi = new ProcessStartInfo("dotnet", ["publish", Path.Combine(repo, "src", "Quorum.Web", "Quorum.Web.csproj"), "-c", Environment.GetEnvironmentVariable("QUORUM_E2E_CONFIGURATION") ?? "Release", "-o", output, "--nologo"])
@@ -85,6 +105,9 @@ public sealed class UiFixture : IAsyncLifetime
 			PublishGate.Release();
 		}
 	}
+
+	private static string RepoKey(string repo) =>
+		Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(repo).ToLowerInvariant())))[..12];
 
 	private static string FindRepoRoot()
 	{

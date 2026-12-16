@@ -4,34 +4,6 @@ using Quorum.Contracts.Ausencias;
 
 namespace Quorum.Web.Pages.Ausencias.Components;
 
-/// <summary>
-/// Error texts for the Absences module: looks up the code in Resources/Ausencias first (the module's own codes, "absences.*") and then in
-/// the shared Resources/Errores. Pass it to <c>Snackbar.Show(ex, errors)</c> instead of the shared localizer.
-/// </summary>
-public sealed class AbsenceErrorLocalizer(IStringLocalizer module, IStringLocalizer shared) : IStringLocalizer
-{
-	public LocalizedString this[string name]
-	{
-		get
-		{
-			var own = module[name];
-			return own.ResourceNotFound ? shared[name] : own;
-		}
-	}
-
-	public LocalizedString this[string name, params object[] arguments]
-	{
-		get
-		{
-			var own = module[name, arguments];
-			return own.ResourceNotFound ? shared[name, arguments] : own;
-		}
-	}
-
-	public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) =>
-		module.GetAllStrings(includeParentCultures).Concat(shared.GetAllStrings(includeParentCultures));
-}
-
 /// <summary>Formatting helpers shared by the Absences pages.</summary>
 public static class AbsenceUi
 {

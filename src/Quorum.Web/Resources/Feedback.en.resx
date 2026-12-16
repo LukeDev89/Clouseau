@@ -115,16 +115,4 @@
   <data name="CycleStateDraft" xml:space="preserve"><value>Draft</value></data>
   <data name="CycleStateOpen" xml:space="preserve"><value>Open</value></data>
   <data name="CycleStateClosed" xml:space="preserve"><value>Closed</value></data>
-  <data name="feedback.categoryInUse" xml:space="preserve"><value>The category has rated criteria: deactivate them instead of deleting it.</value></data>
-  <data name="feedback.criterionInUse" xml:space="preserve"><value>The criterion already has ratings: deactivate it instead of deleting it.</value></data>
-  <data name="feedback.duplicateName" xml:space="preserve"><value>A category with that name already exists.</value></data>
-  <data name="feedback.invalidCycleState" xml:space="preserve"><value>The cycle is not in a state that allows this action.</value></data>
-  <data name="feedback.cycleNotOpen" xml:space="preserve"><value>The cycle is not open.</value></data>
-  <data name="feedback.noActiveCriteria" xml:space="preserve"><value>Set up at least one active criterion before opening the cycle.</value></data>
-  <data name="feedback.reviewNotEditable" xml:space="preserve"><value>The review was already shared and cannot be changed.</value></data>
-  <data name="feedback.incompleteReview" xml:space="preserve"><value>{0} criteria still need a rating before sharing the review.</value></data>
-  <data name="feedback.notShared" xml:space="preserve"><value>The review is not shared or was already acknowledged.</value></data>
-  <data name="feedback.duplicateReview" xml:space="preserve"><value>That person already has a review with that reviewer in the cycle.</value></data>
-  <data name="feedback.selfReview" xml:space="preserve"><value>The reviewer cannot be the person reviewed.</value></data>
-  <data name="feedback.invalidCriterion" xml:space="preserve"><value>There is a missing or inactive criterion.</value></data>
 </root>

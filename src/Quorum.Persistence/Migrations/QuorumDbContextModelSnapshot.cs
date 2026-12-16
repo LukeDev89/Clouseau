@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216012942_InitialCreate";
+    public override string LastMigrationId => "20261216014647_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3175,6 +3175,47 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("MailOutboxes");
             });
 
+        modelBuilder.Entity("Quorum.Model.Sistema.MailOutboxAttachment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<byte[]>("Content")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(260)
+                    .HasColumnType("character varying(260)");
+
+                b.Property<Guid>("MailOutboxId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MailOutboxId");
+
+                b.ToTable("MailOutboxAttachments");
+            });
+
         modelBuilder.Entity("Quorum.Model.Sistema.MailSettings", b =>
             {
                 b.Property<Guid>("Id")
@@ -4593,6 +4634,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("LogoFile");
             });
 
+        modelBuilder.Entity("Quorum.Model.Sistema.MailOutboxAttachment", b =>
+            {
+                b.HasOne("Quorum.Model.Sistema.MailOutbox", null)
+                    .WithMany("Attachments")
+                    .HasForeignKey("MailOutboxId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Quorum.Model.Tableros.SyncRun", b =>
             {
                 b.HasOne("Quorum.Model.Tableros.BoardConnection", "Connection")
@@ -4737,6 +4787,11 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Sessions");
 
                 b.Navigation("UserRoles");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Sistema.MailOutbox", b =>
+            {
+                b.Navigation("Attachments");
             });
 
         modelBuilder.Entity("Quorum.Model.Tableros.BoardConnection", b =>

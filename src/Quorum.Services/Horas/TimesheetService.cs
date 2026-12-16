@@ -24,7 +24,7 @@ public interface ITimesheetService
 	Task<SaveCellResponse> FillDayAsync(FillDayRequest request, CancellationToken cancellationToken = default);
 	Task<WeekGridDto> SubmitAsync(WeekRequest request, CancellationToken cancellationToken = default);
 	Task<MonthCalendarDto> GetMonthAsync(int year, int month, CancellationToken cancellationToken = default);
-	Task<MyTasksDto> GetMyTasksAsync(string? search, CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<RecentRowDto>> GetRecentRowsAsync(string? search, CancellationToken cancellationToken = default);
 	Task<EntryOptionsDto> GetOptionsAsync(CancellationToken cancellationToken = default);
 	Task<MyWeekSummaryDto> GetMyWeekSummaryAsync(CancellationToken cancellationToken = default);
 
@@ -347,27 +347,10 @@ public sealed class TimesheetService(
 		return new MonthCalendarDto(year, month, personCalendar.HorasEsperadas, hours.Values.Sum(), closed, days);
 	}
 
-	public async Task<MyTasksDto> GetMyTasksAsync(string? search, CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<RecentRowDto>> GetRecentRowsAsync(string? search, CancellationToken cancellationToken = default)
 	{
 		var me = Me;
 		var today = await engine.TodayAsync(cancellationToken);
-		var allowed = engine.AllowedProjects(me, today).Select(p => p.Id);
-		var tasks = db.Set<WorkItem>().AsNoTracking()
-			.Where(w => w.AssigneePersonId == me && w.IsActive && w.StateCategory != StateCategory.Done && allowed.Contains(w.ProjectId));
-		if (PagingExtensions.LikePattern(search) is { } like)
-			tasks = tasks.Where(w => EF.Functions.ILike(w.Title, like) || EF.Functions.ILike(w.ExternalKey ?? string.Empty, like)
-				|| EF.Functions.ILike(w.Project.Code, like) || EF.Functions.ILike(w.Project.Name, like));
-		var list = await tasks
-			.Select(w => new
-			{
-				w.Id, w.ProjectId, w.Project.Code, w.Project.Name, w.ExternalKey, w.Title, w.Type, w.State, w.SprintName, w.Source, w.Url, w.RemainingHours,
-				w.StateCategory,
-				InSprint = w.SprintStart != null && w.SprintStart <= today && (w.SprintEnd == null || w.SprintEnd >= today),
-			})
-			.OrderByDescending(w => w.InSprint).ThenByDescending(w => w.StateCategory == StateCategory.InProgress).ThenBy(w => w.Code).ThenBy(w => w.Title)
-			.Take(60)
-			.ToListAsync(cancellationToken);
-
 		var since = today.AddDays(-35);
 		var recentKeys = await db.Set<TimeEntry>().AsNoTracking().Where(e => e.PersonId == me && e.Date >= since)
 			.GroupBy(e => new { e.ProjectId, e.WorkItemId, e.ActivityTypeId })
@@ -387,10 +370,7 @@ public sealed class TimesheetService(
 			.Where(r => search is null || (r.ProjectCode + " " + r.ProjectName + " " + r.WorkItemTitle + " " + r.WorkItemKey + " " + r.ActivityName).Contains(search.Trim(), StringComparison.OrdinalIgnoreCase))
 			.OrderByDescending(r => r.IsPinned).ThenByDescending(r => r.LastDate)
 			.ToList();
-
-		return new MyTasksDto(
-			list.Select(w => new MyTaskDto(w.Id, w.ProjectId, w.Code, w.Name, w.ExternalKey, w.Title, w.Type, w.State, w.SprintName, w.InSprint, w.Source.ToString(), w.Url, w.RemainingHours)).ToList(),
-			recent);
+		return recent;
 	}
 
 	public async Task<EntryOptionsDto> GetOptionsAsync(CancellationToken cancellationToken = default)

@@ -8,6 +8,7 @@ using Quorum.Model.Personas;
 using Quorum.Model.Proyectos;
 using Quorum.Model.Reportes;
 using Quorum.Model.Tableros;
+using Quorum.Services.Horas;
 using Quorum.Services.Reportes.Calculation;
 
 namespace Quorum.Services.Reportes;
@@ -31,6 +32,7 @@ public sealed class ReportsService(
 	IReportAccessService accessService,
 	IReportDataLoader loader,
 	ICalendarioLaboral calendar,
+	IOvertimeCalculator overtimeCalculator,
 	TimeProvider clock) : IReportsService
 {
 	/// <summary>Longest range of a report (months).</summary>
@@ -207,25 +209,16 @@ public sealed class ReportsService(
 		var access = await accessService.GetAsync(cancellationToken);
 		var people = await PeopleInScope(access, query.PersonId, query.From, query.To, cancellationToken);
 		var ids = people.Select(p => p.Id).ToList();
-		var calendars = await calendar.ObtenerAsync(ids, query.From, query.To, cancellationToken);
-		var hours = (await db.Set<TimeEntry>().AsNoTracking()
-				.Where(e => ids.Contains(e.PersonId) && e.Date >= query.From && e.Date <= query.To)
-				.GroupBy(e => new { e.PersonId, e.Date })
-				.Select(g => new { g.Key.PersonId, g.Key.Date, Hours = g.Sum(e => e.Hours) })
-				.ToListAsync(cancellationToken))
-			.GroupBy(e => e.PersonId)
-			.ToDictionary(g => g.Key, g => (IReadOnlyDictionary<DateOnly, decimal>)g.ToDictionary(e => e.Date, e => e.Hours));
+		var overtime = await overtimeCalculator.CalculateAsync(ids, query.From, query.To, cancellationToken: cancellationToken);
 
 		var rows = new List<OvertimeRowDto>();
 		foreach (var person in people)
 		{
-			if (!calendars.TryGetValue(person.Id, out var cal) || !hours.TryGetValue(person.Id, out var byDay))
+			if (!overtime.TryGetValue(person.Id, out var summary) || summary.OvertimeHours <= 0)
 				continue;
-			var summary = WorkloadCalculator.Overtime(cal.Dias, byDay);
-			if (summary.Total <= 0)
-				continue;
-			rows.Add(new OvertimeRowDto(person.Id, person.Name, summary.WorkingDayExcess, summary.NonWorkingDayHours, summary.Total,
-				summary.Days.Select(d => new OvertimeDayDto(d.Date, d.DayType.ToString(), d.ExpectedHours, d.Hours, d.OvertimeHours)).ToList()));
+			rows.Add(new OvertimeRowDto(person.Id, person.Name, summary.WorkingDayExcess, summary.NonWorkingDayHours, summary.OvertimeHours,
+				summary.Days.Where(d => d.OvertimeHours > 0)
+					.Select(d => new OvertimeDayDto(d.Date, d.DayType.ToString(), d.ExpectedHours, d.LoggedHours, d.OvertimeHours)).ToList()));
 		}
 		rows = rows.OrderByDescending(r => r.TotalOvertime).ThenBy(r => r.PersonName, StringComparer.CurrentCulture).ToList();
 		return new OvertimeReportDto(rows, rows.Sum(r => r.TotalOvertime));

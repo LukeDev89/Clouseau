@@ -22,6 +22,9 @@ public static class ApiErrors
 		{
 			case ApiException api:
 				var (code, detail, errors, args) = Parse(api.Content);
+				// Los mensajes por campo pueden ser códigos (los validadores devuelven códigos de Resources/Errores): se traducen uno por uno.
+				if (errors.Count > 0)
+					detail = string.Join(" ", errors.Values.SelectMany(v => v).Distinct().Select(m => Localize(m, errores) ?? m));
 				var text = Localize(code, errores, args) ?? detail ?? Localize(DefaultCode(api.StatusCode), errores) ?? api.ReasonPhrase ?? api.Message;
 				return new ApiError(api.StatusCode, code ?? (errors.Count > 0 ? "general.validacion" : DefaultCode(api.StatusCode)), text, errors);
 			case HttpRequestException:
@@ -42,6 +45,9 @@ public static class ApiErrors
 		snackbar.Add(error.Message, Severity.Error);
 		return error;
 	}
+
+	/// <summary>Texto de un código de error (Resources/Errores) o null si no hay.</summary>
+	public static string? Text(string? code, IStringLocalizer errores) => Localize(code, errores);
 
 	private static readonly IReadOnlyDictionary<string, string[]> Empty = new Dictionary<string, string[]>();
 

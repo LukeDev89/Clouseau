@@ -79,7 +79,7 @@ public sealed class DailyDigestService(
 			var html = await BuildAsync(user.UserId, user.DisplayName, since, cancellationToken);
 			if (html is not null)
 			{
-				await mail.EnqueueAsync(user.Email!, "Quorum: tu resumen del muro", html, WallNotificationKinds.DailyDigest, cancellationToken);
+				await mail.EnqueueAsync(user.Email!, "Quorum: tu resumen del muro", html, WallNotificationKinds.DailyDigest, cancellationToken: cancellationToken);
 				sent++;
 			}
 			if (state is null)

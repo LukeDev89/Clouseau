@@ -134,6 +134,7 @@ public static class TestSettings
 		Set("BasslineServerLicense__BackgroundRefresh", "false");
 		Set("RateLimiting__Enabled", "false");
 		Set("Correo__WorkerEnabled", "false");
+		Set("Boards__WorkerEnabled", "false");
 		Set("ExchangeRate__Enabled", "false");
 		Set("ExchangeRate__ProviderUrl", "http://127.0.0.1:9/");
 		Set("BASSLINE_LOGS_DIR", Path.Combine(AppContext.BaseDirectory, "test-logs"));

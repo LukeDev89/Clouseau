@@ -1,7 +1,6 @@
 @page "/configuracion/tableros"
 @attribute [RequierePermiso(QuorumPermissions.Tableros.Configurar, QuorumPermissions.Tableros.Sincronizar)]
 @using Quorum.Contracts.Tableros
-@using Quorum.Web.Pages.Tableros.Componentes
 @inject ITablerosApi Api
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
@@ -271,7 +270,7 @@ else
         }
         catch (Exception ex)
         {
-            Snackbar.Show(ex, E, L);
+            Snackbar.Show(ex, E);
             _connections ??= [];
         }
     }
@@ -300,7 +299,7 @@ else
     /// <summary>Translated code plus the detail of the board (the detail comes from the board, without secrets).</summary>
     private string ErrorText(string? code, string? detail)
     {
-        var text = BoardErrors.Text(code, L);
+        var text = ApiErrors.Text(code, E);
         if (text is null)
             return detail ?? L["UnknownError"];
         return string.IsNullOrWhiteSpace(detail) ? text : $"{text} ({detail})";
@@ -361,7 +360,7 @@ else
         }
         catch (Exception ex)
         {
-            Snackbar.Show(ex, E, L);
+            Snackbar.Show(ex, E);
         }
         finally
         {
@@ -387,7 +386,7 @@ else
         }
         catch (Exception ex)
         {
-            Snackbar.Show(ex, E, L);
+            Snackbar.Show(ex, E);
         }
         finally
         {
@@ -408,7 +407,7 @@ else
         }
         catch (Exception ex)
         {
-            Snackbar.Show(ex, E, L);
+            Snackbar.Show(ex, E);
         }
     }
 
@@ -426,7 +425,7 @@ else
         }
         catch (Exception ex)
         {
-            Snackbar.Show(ex, E, L);
+            Snackbar.Show(ex, E);
         }
         finally
         {

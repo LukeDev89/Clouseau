@@ -115,16 +115,4 @@
   <data name="CycleStateDraft" xml:space="preserve"><value>Borrador</value></data>
   <data name="CycleStateOpen" xml:space="preserve"><value>Abierto</value></data>
   <data name="CycleStateClosed" xml:space="preserve"><value>Cerrado</value></data>
-  <data name="feedback.categoryInUse" xml:space="preserve"><value>La categoría tiene criterios ya calificados: desactivá sus criterios en lugar de eliminarla.</value></data>
-  <data name="feedback.criterionInUse" xml:space="preserve"><value>El criterio ya tiene calificaciones: desactivalo en lugar de eliminarlo.</value></data>
-  <data name="feedback.duplicateName" xml:space="preserve"><value>Ya existe una categoría con ese nombre.</value></data>
-  <data name="feedback.invalidCycleState" xml:space="preserve"><value>El ciclo no está en un estado que permita esta acción.</value></data>
-  <data name="feedback.cycleNotOpen" xml:space="preserve"><value>El ciclo no está abierto.</value></data>
-  <data name="feedback.noActiveCriteria" xml:space="preserve"><value>Configurá al menos un criterio activo antes de abrir el ciclo.</value></data>
-  <data name="feedback.reviewNotEditable" xml:space="preserve"><value>La evaluación ya se compartió y no se puede modificar.</value></data>
-  <data name="feedback.incompleteReview" xml:space="preserve"><value>Faltan calificar {0} criterio(s) para poder compartir la evaluación.</value></data>
-  <data name="feedback.notShared" xml:space="preserve"><value>La evaluación no está compartida o ya tiene acuse de recibo.</value></data>
-  <data name="feedback.duplicateReview" xml:space="preserve"><value>Esa persona ya tiene una evaluación con ese evaluador en el ciclo.</value></data>
-  <data name="feedback.selfReview" xml:space="preserve"><value>El evaluador no puede ser la misma persona evaluada.</value></data>
-  <data name="feedback.invalidCriterion" xml:space="preserve"><value>Hay un criterio inexistente o inactivo.</value></data>
 </root>

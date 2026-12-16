@@ -38,8 +38,9 @@ public interface IHorasApi
 	[Get("/api/horas/month")]
 	Task<MonthCalendarDto> GetMonthAsync([Query] int year, [Query] int month, CancellationToken cancellationToken = default);
 
-	[Get("/api/horas/my-tasks")]
-	Task<MyTasksDto> GetMyTasksAsync([Query] string? search = null, CancellationToken cancellationToken = default);
+	/// <summary>Recent and pinned rows of the current person (the assigned tasks come from <c>/api/boards/my-tasks</c>).</summary>
+	[Get("/api/horas/recent-rows")]
+	Task<IReadOnlyList<RecentRowDto>> GetRecentRowsAsync([Query] string? search = null, CancellationToken cancellationToken = default);
 
 	[Get("/api/horas/options")]
 	Task<EntryOptionsDto> GetOptionsAsync(CancellationToken cancellationToken = default);

@@ -5,6 +5,7 @@ using Quorum.Model.Proyectos;
 using Quorum.Model.Reportes;
 using Quorum.Model.Sistema;
 using Quorum.Model.Tableros;
+using Quorum.Services.Inventario;
 using Quorum.Services.Reportes.Calculation;
 
 namespace Quorum.Services.Reportes;
@@ -18,7 +19,7 @@ public interface IReportDataLoader
 	Task<ProfitabilityInput> ProfitabilityInputAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
 }
 
-public sealed class ReportDataLoader(QuorumDbContext db, ICostoHora costoHora) : IReportDataLoader
+public sealed class ReportDataLoader(QuorumDbContext db, ICostoHora costoHora, IInventoryCostService inventoryCosts) : IReportDataLoader
 {
 	private CompanyProfile? _company;
 
@@ -39,6 +40,11 @@ public sealed class ReportDataLoader(QuorumDbContext db, ICostoHora costoHora) :
 			.Where(o => o.Month >= start && o.Month <= end)
 			.Select(o => new OverheadFact(o.Month, o.ProjectId, o.Amount, o.Currency))
 			.ToListAsync(cancellationToken);
+		// Inventory (software subscriptions and asset depreciation) is a general operating cost, spread by hours; the calculator converts its
+		// currency to the reporting one like any other overhead.
+		overheads.AddRange((await inventoryCosts.GetMonthlyCostsAsync(start, end, cancellationToken))
+			.Where(c => c.Total != 0)
+			.Select(c => new OverheadFact(c.Month, null, c.Total, c.Currency)));
 
 		var contracts = await db.Set<Contract>().AsNoTracking()
 			.Where(c => c.StartDate <= end && (c.EndDate == null || c.EndDate >= start) || c.BillingMode == BillingMode.FixedPrice)

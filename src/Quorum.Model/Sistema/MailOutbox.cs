@@ -14,4 +14,14 @@ public class MailOutbox : AuditableEntity
 	public DateTimeOffset? SentAt { get; set; }
 	public DateTimeOffset? NextAttemptAt { get; set; }
 	public string? Category { get; set; }
+	public List<MailOutboxAttachment> Attachments { get; set; } = [];
+}
+
+/// <summary>Adjunto de un correo encolado (se guarda con el correo para poder reintentar el envío).</summary>
+public class MailOutboxAttachment : AuditableEntity
+{
+	public Guid MailOutboxId { get; set; }
+	public string FileName { get; set; } = string.Empty;
+	public string ContentType { get; set; } = "application/octet-stream";
+	public byte[] Content { get; set; } = [];
 }

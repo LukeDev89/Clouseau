@@ -105,7 +105,7 @@ public sealed class UserAdminService(
 		await db.SaveChangesAsync(cancellationToken);
 
 		if (user.Email is not null)
-			await mail.EnqueueAsync(user.Email, "Quorum: tu usuario", MailTemplates.Welcome(user.DisplayName, user.UserName, password, _options.PublicBaseUrl), "usuarios.bienvenida", cancellationToken);
+			await mail.EnqueueAsync(user.Email, "Quorum: tu usuario", MailTemplates.Welcome(user.DisplayName, user.UserName, password, _options.PublicBaseUrl), "usuarios.bienvenida", cancellationToken: cancellationToken);
 		await audit.LogAsync(AuditActions.UsuarioCreado, nameof(User), user.Id.ToString(), new { user.UserName, roles = roles.Select(r => r.Name) }, cancellationToken);
 		return await GetAsync(user.Id, cancellationToken);
 	}
@@ -160,7 +160,7 @@ public sealed class UserAdminService(
 		var queued = false;
 		if (generated && user.Email is not null)
 		{
-			await mail.EnqueueAsync(user.Email, "Quorum: contraseña nueva", MailTemplates.Welcome(user.DisplayName, user.UserName, password, _options.PublicBaseUrl), "usuarios.blanqueo", cancellationToken);
+			await mail.EnqueueAsync(user.Email, "Quorum: contraseña nueva", MailTemplates.Welcome(user.DisplayName, user.UserName, password, _options.PublicBaseUrl), "usuarios.blanqueo", cancellationToken: cancellationToken);
 			queued = true;
 		}
 		await audit.LogAsync(AuditActions.ContrasenaBlanqueada, nameof(User), user.Id.ToString(), null, cancellationToken);

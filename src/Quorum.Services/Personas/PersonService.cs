@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using FluentValidation;
 using Quorum.Contracts.Comun;
 using Quorum.Contracts.Errores;
@@ -8,6 +7,7 @@ using Quorum.Model.Proyectos;
 using Quorum.Model.Seguridad;
 using Quorum.Model.Sistema;
 using Quorum.Services.Seguridad;
+using Quorum.Services.Sistema;
 
 namespace Quorum.Services.Personas;
 
@@ -108,6 +108,7 @@ public sealed class UpdateProfileRequestValidator : AbstractValidator<UpdateProf
 
 public sealed class PersonService(
 	QuorumDbContext db,
+	IFileStorage files,
 	ICurrentUser currentUser,
 	IVisibilityService visibility,
 	IAuditLogger audit,
@@ -472,21 +473,13 @@ public sealed class PersonService(
 		{
 			var bytes = AvatarRules.Decode(request.ContentType, request.Base64)
 				?? throw new ValidationRuleException("La imagen tiene que ser PNG, JPG, WEBP o GIF de hasta 1 MB.", ErrorCodes.People.InvalidAvatar);
-			file = new StoredFile
-			{
-				Name = FileNameOf(request.FileName),
-				ContentType = request.ContentType.ToLowerInvariant(),
-				Size = bytes.Length,
-				Sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes)),
-				Content = bytes,
-			};
-			db.Add(file);
+			file = files.Add(request.FileName, request.ContentType.ToLowerInvariant(), bytes, "avatar");
 		}
 		var previous = person.AvatarFileId;
 		person.AvatarFileId = file?.Id;
 		await db.SaveChangesAsync(cancellationToken);
 		if (previous is { } old)
-			await db.Set<StoredFile>().Where(f => f.Id == old).ExecuteDeleteAsync(cancellationToken);
+			await files.DeleteAsync(old, cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.AvatarChanged, nameof(Person), personId.ToString(), new { Removed = file is null }, cancellationToken);
 	}
 
@@ -517,12 +510,6 @@ public sealed class PersonService(
 	}
 
 	private static NotFoundException NotFound(string message = "No se encontró la persona.") => new(message);
-
-	private static string FileNameOf(string? name)
-	{
-		var clean = string.IsNullOrWhiteSpace(name) ? "avatar" : Path.GetFileName(name.Trim());
-		return clean.Length > 200 ? clean[..200] : clean;
-	}
 
 	internal static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

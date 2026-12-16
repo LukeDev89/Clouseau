@@ -7,8 +7,8 @@ using Quorum.Services.Seguridad;
 namespace Quorum.Services.Reportes;
 
 /// <summary>
-/// What the current user can see in the reports. <see cref="Full"/>: Administrator, or Reportes.Costos / Reportes.Rentabilidad (finance-wide
-/// permissions): every project and person. Otherwise (a manager): the projects they manage and their people (<see cref="IVisibilityService"/>).
+/// What the current user can see in the reports. <see cref="Full"/>: Administrator, Proyectos.VerTodos, or Reportes.Costos / Reportes.Rentabilidad
+/// (finance-wide permissions): every project and person. Otherwise (a manager): the projects they manage and their people (<see cref="IVisibilityService"/>).
 /// </summary>
 public sealed class ReportAccess(bool full, Guid? personId, VisibleScope people, IReadOnlySet<Guid> managedProjectIds)
 {
@@ -71,6 +71,7 @@ public sealed class ReportAccessService(QuorumDbContext db, ICurrentUser current
 		_rag ??= await BuildAsync(IsFull() || currentUser.HasPermission(QuorumPermissions.Rag.Configurar), cancellationToken);
 
 	private bool IsFull() => currentUser.IsAdministrator
+		|| currentUser.HasPermission(QuorumPermissions.Proyectos.VerTodos)
 		|| currentUser.HasPermission(QuorumPermissions.Reportes.Costos)
 		|| currentUser.HasPermission(QuorumPermissions.Reportes.Rentabilidad);
 

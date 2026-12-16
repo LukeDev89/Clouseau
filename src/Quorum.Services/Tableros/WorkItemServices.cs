@@ -176,7 +176,7 @@ public sealed class InternalTaskService(QuorumDbContext db, ICurrentUser current
 	}
 }
 
-/// <summary>"My tasks": what the current person can load hours on (timesheet side panel).</summary>
+/// <summary>"My tasks": what the current person can load hours on (the only source of the timesheet side panel).</summary>
 public interface IMyTasksService
 {
 	Task<PagedResult<MyTaskDto>> ListAsync(MyTasksQuery query, CancellationToken cancellationToken = default);
@@ -194,9 +194,10 @@ public sealed class MyTasksService(QuorumDbContext db, ICurrentUser currentUser,
 		var assignedProjects = db.Set<ProjectAssignment>()
 			.Where(a => a.PersonId == personId && a.From <= today && (a.To == null || a.To >= today))
 			.Select(a => a.ProjectId);
+		// Only projects where the person can log hours (internal ones or with a current assignment), the same rule as the timesheet.
 		var items = db.Set<WorkItem>().AsNoTracking()
 			.Where(w => w.IsActive && w.Project.Status != ProjectStatus.Closed)
-			.Where(w => w.AssigneePersonId == personId
+			.Where(w => (w.AssigneePersonId == personId && (w.Project.IsInternal || assignedProjects.Contains(w.ProjectId)))
 				|| (w.Source == WorkItemSource.Internal && w.AssigneePersonId == null && assignedProjects.Contains(w.ProjectId)));
 		if (!query.IncludeDone)
 			items = items.Where(w => w.StateCategory != StateCategory.Done);

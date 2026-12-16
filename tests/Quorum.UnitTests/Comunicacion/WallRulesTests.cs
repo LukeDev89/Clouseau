@@ -3,6 +3,7 @@ using Quorum.Contracts.Seguridad;
 using Quorum.Model.Comunicacion;
 using Quorum.Model.Seguridad;
 using Quorum.Services.Comunicacion;
+using Quorum.Services.Sistema;
 
 namespace Quorum.UnitTests.Comunicacion;
 
@@ -164,7 +165,7 @@ public class WallRulesTests
 	[InlineData("", "archivo")]
 	public void File_names_lose_paths_and_markup(string name, string expected)
 	{
-		Assert.Equal(expected, AttachmentRules.SafeName(name));
+		Assert.Equal(expected, FileStorage.SafeName(name));
 	}
 
 	[Theory]

@@ -125,19 +125,4 @@
   <data name="Description" xml:space="preserve"><value>Descripción</value></data>
   <data name="DeleteTaskTitle" xml:space="preserve"><value>Eliminar tarea</value></data>
   <data name="DeleteTaskFmt" xml:space="preserve"><value>¿Eliminar "{0}"?</value></data>
-  <data name="boards.connectionNameTaken" xml:space="preserve"><value>Ya existe una conexión con ese nombre.</value></data>
-  <data name="boards.tokenRequired" xml:space="preserve"><value>Ingresá el token de acceso.</value></data>
-  <data name="boards.tokenUnreadable" xml:space="preserve"><value>No se pudo leer el token guardado: volvé a ingresarlo.</value></data>
-  <data name="boards.invalidBaseUrl" xml:space="preserve"><value>La URL no es válida: tiene que ser https, sin usuario ni parámetros.</value></data>
-  <data name="boards.authenticationFailed" xml:space="preserve"><value>El tablero rechazó las credenciales (token vencido o sin permisos).</value></data>
-  <data name="boards.remoteNotFound" xml:space="preserve"><value>El tablero no encontró el recurso (URL, organización o proyecto incorrectos).</value></data>
-  <data name="boards.unreachable" xml:space="preserve"><value>No se pudo conectar con el tablero.</value></data>
-  <data name="boards.remoteError" xml:space="preserve"><value>El tablero respondió con un error.</value></data>
-  <data name="boards.syncInProgress" xml:space="preserve"><value>Ya hay una sincronización en curso para esta conexión.</value></data>
-  <data name="boards.connectionInactive" xml:space="preserve"><value>La conexión está inactiva.</value></data>
-  <data name="boards.linkDuplicated" xml:space="preserve"><value>Ese proyecto ya está vinculado con ese proyecto externo.</value></data>
-  <data name="boards.activityTypeNameTaken" xml:space="preserve"><value>Ya existe un tipo de actividad con ese nombre.</value></data>
-  <data name="boards.activityTypeInUse" xml:space="preserve"><value>El tipo de actividad tiene horas cargadas: desactivalo en lugar de eliminarlo.</value></data>
-  <data name="boards.notInternalTask" xml:space="preserve"><value>La tarea viene de un tablero externo y no se puede editar desde Quorum.</value></data>
-  <data name="boards.taskHasHours" xml:space="preserve"><value>La tarea tiene horas cargadas: desactivala en lugar de eliminarla.</value></data>
 </root>

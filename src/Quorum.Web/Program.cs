@@ -8,6 +8,7 @@ using MudBlazor.Services;
 using Quorum.Contracts.Comun;
 using Quorum.Web;
 using Quorum.Web.Licencia;
+using Quorum.Web.Pages.Comunicacion.Componentes;
 using Quorum.Web.Servicios;
 using Refit;
 
@@ -31,6 +32,7 @@ builder.Services.AddSingleton<LocalizationState>();
 builder.Services.AddSingleton<AuthSession>();
 builder.Services.AddSingleton<SesionVencida>();
 builder.Services.AddScoped<EncabezadoPagina>();
+builder.Services.AddQuorumComunicacionWeb();
 builder.Services.AddScoped<JwtAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<JwtAuthStateProvider>());
 builder.Services.AddAuthorizationCore();
