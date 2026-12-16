@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216001440_InitialCreate";
+    public override string LastMigrationId => "20261216005412_ModuloAusencias_PastDatesCancellationAdjustments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -80,6 +80,42 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AbsenceBalances");
             });
 
+        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalanceAdjustment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AbsenceBalanceId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("Days")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("numeric(6,2)");
+
+                b.Property<string>("Note")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AbsenceBalanceId");
+
+                b.ToTable("AbsenceBalanceAdjustments");
+            });
+
         modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceRequest", b =>
             {
                 b.Property<Guid>("Id")
@@ -90,6 +126,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid?>("AttachmentFileId")
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("CancelledAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Comment")
                     .HasMaxLength(2000)
@@ -159,6 +198,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.Property<bool>("AllowHalfDay")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("AllowPastDates")
                     .HasColumnType("boolean");
 
                 b.Property<int?>("AllowanceStartsMonth")
@@ -3356,6 +3398,17 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("AbsenceType");
 
                 b.Navigation("Person");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalanceAdjustment", b =>
+            {
+                b.HasOne("Quorum.Model.Ausencias.AbsenceBalance", "AbsenceBalance")
+                    .WithMany()
+                    .HasForeignKey("AbsenceBalanceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("AbsenceBalance");
             });
 
         modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceRequest", b =>

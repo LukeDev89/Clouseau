@@ -5,11 +5,17 @@ namespace Quorum.Services.Ausencias;
 public static class AusenciasServiceCollectionExtensions
 {
 	/// <summary>
-	/// Servicios del módulo Ausencias. Ya lo invoca Quorum.Api/Program.cs: el módulo registra acá sus servicios (y workers en la API) sin tocar
-	/// archivos compartidos. Los validadores de FluentValidation se registran solos (AddQuorumCore).
+	/// Absences module services (invoked from Quorum.Api/Program.cs). FluentValidation validators are registered by AddQuorumCore.
 	/// </summary>
 	public static IServiceCollection AddQuorumAusencias(this IServiceCollection services)
 	{
+		services.AddScoped<IAbsenceAccess, AbsenceAccess>();
+		services.AddScoped<AbsenceApproverFinder>();
+		services.AddScoped<AbsenceBalanceCalculator>();
+		services.AddScoped<IAbsenceRequestService, AbsenceRequestService>();
+		services.AddScoped<IAbsenceConfigurationService, AbsenceConfigurationService>();
+		services.AddScoped<IHolidayService, HolidayService>();
+		services.AddScoped<ITeamCalendarService, TeamCalendarService>();
 		return services;
 	}
 }

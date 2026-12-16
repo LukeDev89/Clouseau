@@ -14,6 +14,8 @@ public class AbsenceType : AuditableEntity
 	public int? AllowanceStartsMonth { get; set; }
 	public bool CountsWorkingDaysOnly { get; set; } = true;
 	public bool AllowHalfDay { get; set; }
+	/// <summary>Allows requests that start in the past (for example, sick leave reported after the fact).</summary>
+	public bool AllowPastDates { get; set; }
 	public string? HelperMessage { get; set; }
 	public string? Color { get; set; }
 	public bool IsActive { get; set; } = true;

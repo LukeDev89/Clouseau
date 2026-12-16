@@ -24,4 +24,6 @@ public class AbsenceRequest : AuditableEntity
 	public User? DecidedBy { get; set; }
 	public DateTimeOffset? DecidedAt { get; set; }
 	public string? DecisionComment { get; set; }
+	/// <summary>When the requester cancelled it (pending, or approved before it started).</summary>
+	public DateTimeOffset? CancelledAt { get; set; }
 }
