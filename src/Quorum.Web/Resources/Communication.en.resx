@@ -103,4 +103,47 @@
   <data name="Kind_system" xml:space="preserve"><value>System notifications</value></data>
   <data name="KindHelp_system" xml:space="preserve"><value>General news from Quorum</value></data>
   <data name="Kind_system_welcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="MembersOneFmt" xml:space="preserve"><value>{0} member</value></data>
+  <data name="MembersCountFmt" xml:space="preserve"><value>{0} members</value></data>
+  <data name="CommentsOneFmt" xml:space="preserve"><value>{0} comment</value></data>
+  <data name="NewPostsOneFmt" xml:space="preserve"><value>{0} new post</value></data>
+  <data name="Kind_absences_requested" xml:space="preserve"><value>Absence requests</value></data>
+  <data name="KindHelp_absences_requested" xml:space="preserve"><value>Someone in your team requested an absence</value></data>
+  <data name="Kind_absences_decided" xml:space="preserve"><value>Answers to my absences</value></data>
+  <data name="KindHelp_absences_decided" xml:space="preserve"><value>An absence you requested was approved or rejected</value></data>
+  <data name="Kind_absences_cancelled" xml:space="preserve"><value>Cancelled absences</value></data>
+  <data name="KindHelp_absences_cancelled" xml:space="preserve"><value>Someone in your team cancelled an absence</value></data>
+  <data name="Kind_hours_weekSubmitted" xml:space="preserve"><value>Weeks to approve</value></data>
+  <data name="KindHelp_hours_weekSubmitted" xml:space="preserve"><value>Someone in your team submitted a week of hours</value></data>
+  <data name="Kind_hours_weekApproved" xml:space="preserve"><value>Approved weeks</value></data>
+  <data name="KindHelp_hours_weekApproved" xml:space="preserve"><value>A week of hours you submitted was approved</value></data>
+  <data name="Kind_hours_weekRejected" xml:space="preserve"><value>Rejected weeks</value></data>
+  <data name="KindHelp_hours_weekRejected" xml:space="preserve"><value>A week of hours you submitted was rejected</value></data>
+  <data name="Kind_hours_incompleteReminder" xml:space="preserve"><value>Missing hours</value></data>
+  <data name="KindHelp_hours_incompleteReminder" xml:space="preserve"><value>Reminder when your week is missing hours</value></data>
+  <data name="Kind_hours_submitReminder" xml:space="preserve"><value>Submit reminder</value></data>
+  <data name="KindHelp_hours_submitReminder" xml:space="preserve"><value>Reminder to submit your week of hours</value></data>
+  <data name="Kind_feedback_cycleOpened" xml:space="preserve"><value>Feedback cycles</value></data>
+  <data name="KindHelp_feedback_cycleOpened" xml:space="preserve"><value>A review cycle you take part in was opened</value></data>
+  <data name="Kind_feedback_reviewShared" xml:space="preserve"><value>Shared reviews</value></data>
+  <data name="KindHelp_feedback_reviewShared" xml:space="preserve"><value>A review was shared with you</value></data>
+  <data name="Kind_feedback_reviewAcknowledged" xml:space="preserve"><value>Acknowledged reviews</value></data>
+  <data name="KindHelp_feedback_reviewAcknowledged" xml:space="preserve"><value>The reviewed person acknowledged the review</value></data>
+  <data name="Kind_feedback_comment" xml:space="preserve"><value>Comments on reviews</value></data>
+  <data name="KindHelp_feedback_comment" xml:space="preserve"><value>Someone commented on a review you take part in</value></data>
+  <data name="Kind_incidents_created" xml:space="preserve"><value>New incidents</value></data>
+  <data name="KindHelp_incidents_created" xml:space="preserve"><value>An incident was reported</value></data>
+  <data name="Kind_incidents_stateChanged" xml:space="preserve"><value>Incident changes</value></data>
+  <data name="KindHelp_incidents_stateChanged" xml:space="preserve"><value>An incident you reported changed its state</value></data>
+  <data name="Kind_incidents_note" xml:space="preserve"><value>Incident notes</value></data>
+  <data name="KindHelp_incidents_note" xml:space="preserve"><value>A note was added to an incident you follow</value></data>
+  <data name="Kind_inventory_assetAssigned" xml:space="preserve"><value>Assigned equipment</value></data>
+  <data name="KindHelp_inventory_assetAssigned" xml:space="preserve"><value>An inventory asset was assigned to you</value></data>
+  <data name="Kind_inventory_renewalSoon" xml:space="preserve"><value>Subscription renewals</value></data>
+  <data name="KindHelp_inventory_renewalSoon" xml:space="preserve"><value>A subscription is about to expire</value></data>
+  <data name="Kind_rag_published" xml:space="preserve"><value>RAG reports</value></data>
+  <data name="KindHelp_rag_published" xml:space="preserve"><value>The RAG status of one of your projects was published</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Other notices</value></data>
+  <data name="PrefsSection" xml:space="preserve"><value>Notices</value></data>
+  <data name="PrefsSectionText" xml:space="preserve"><value>Choose how each notice reaches you.</value></data>
 </root>

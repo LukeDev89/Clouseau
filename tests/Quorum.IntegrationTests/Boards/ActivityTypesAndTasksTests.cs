@@ -65,6 +65,30 @@ public class ActivityTypesAndTasksTests(ApiFixture fixture)
 	}
 
 	[Fact]
+	public async Task Each_activity_type_counts_its_own_time_entries()
+	{
+		// The settings screen showed the counts moved between rows from one run to another: each type must count only its entries.
+		var admin = await _api.AdminAsync();
+		async Task<ActivityTypeDto> CreateAsync(string name) =>
+			(await (await admin.PostAsJsonAsync("/api/boards/activity-types", new SaveActivityTypeRequest { Name = TestData.Unique(name) })).Content.ReadFromJsonAsync<ActivityTypeDto>())!;
+		var few = await CreateAsync("Pocas");
+		var many = await CreateAsync("Muchas");
+		var person = await _api.WithDbAsync(db => TestData.PersonAsync(db));
+		var project = await _api.WithDbAsync(db => TestData.ProjectAsync(db, null, person.Id));
+		await _api.WithDbAsync(async db =>
+		{
+			var sheet = new Timesheet { PersonId = person.Id, WeekStart = new DateOnly(2026, 11, 30) };
+			foreach (var (type, day) in new[] { (few.Id, 0), (many.Id, 1), (many.Id, 2), (many.Id, 3) })
+				db.Add(new TimeEntry { Timesheet = sheet, PersonId = person.Id, Date = sheet.WeekStart.AddDays(day), ProjectId = project.Id, ActivityTypeId = type, Hours = 1m });
+			await db.SaveChangesAsync();
+		});
+
+		var list = (await admin.GetFromJsonAsync<List<ActivityTypeDto>>("/api/boards/activity-types?includeInactive=true"))!;
+		Assert.Equal(1, list.Single(a => a.Id == few.Id).EntryCount);
+		Assert.Equal(3, list.Single(a => a.Id == many.Id).EntryCount);
+	}
+
+	[Fact]
 	public async Task The_project_manager_manages_internal_tasks_and_the_team_sees_them_in_my_tasks()
 	{
 		var (manager, managerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));

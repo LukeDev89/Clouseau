@@ -125,4 +125,10 @@
   <data name="Description" xml:space="preserve"><value>Description</value></data>
   <data name="DeleteTaskTitle" xml:space="preserve"><value>Delete task</value></data>
   <data name="DeleteTaskFmt" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="LinksCountOneFmt" xml:space="preserve"><value>{0} link</value></data>
+  <data name="KpiActiveOneFmt" xml:space="preserve"><value>{0} active</value></data>
+  <data name="KpiLinksOneFmt" xml:space="preserve"><value>across {0} link</value></data>
+  <data name="LinksOneFmt" xml:space="preserve"><value>{0} link</value></data>
+  <data name="ActiveItemsOneFmt" xml:space="preserve"><value>{0} active task</value></data>
+  <data name="KpiNoErrors" xml:space="preserve"><value>No errors</value></data>
 </root>

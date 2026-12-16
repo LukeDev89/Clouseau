@@ -6,58 +6,58 @@
 @inject IDialogService Dialogs
 
 @* Settings > Activity types: catalog used when loading hours (development, meeting, support...). *@
-<QPageHeader Title="@L["ActivityTypesTitle"]" Subtitle="@L["ActivityTypesSubtitle"]" Back="/settings" />
-
-@if (_types is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="d-flex gap-2 mb-4 flex-wrap align-center">
-        <MudSwitch T="bool" Value="_includeInactive" ValueChanged="ToggleInactiveAsync" Label="@L["ShowInactive"]" Color="Color.Primary" Class="flex-grow-1" />
+<QPageHeader Title="@L["ActivityTypesTitle"]" Subtitle="@L["ActivityTypesSubtitle"]" Back="/settings">
+    <Actions>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="activity-new">@L["NewActivityType"]</MudButton>
-    </div>
+    </Actions>
+</QPageHeader>
 
-    @if (_types.Count == 0)
-    {
-        <QEmptyState Icon="@Icons.Material.Outlined.Category" Title="@L["NoActivityTypes"]" Text="@L["NoActivityTypesText"]">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" OnClick="New">@L["NewActivityType"]</MudButton>
-        </QEmptyState>
-    }
-    else
-    {
-        <div class="q-table-paper">
-            <MudTable T="ActivityTypeDto" Items="_types" Hover="true" Elevation="0" Class="q-table" Breakpoint="Breakpoint.Sm" OnRowClick="r => Edit(r.Item!)"
-                      RowClass="cursor-pointer">
-                <HeaderContent>
-                    <MudTh>@L["Name"]</MudTh>
-                    <MudTh>@L["RequiresComment"]</MudTh>
-                    <MudTh>@L["BillableDefault"]</MudTh>
-                    <MudTh>@L["EntryCount"]</MudTh>
-                    <MudTh>@C["Status"]</MudTh>
-                    <MudTh Style="width:60px"></MudTh>
-                </HeaderContent>
-                <RowTemplate>
-                    <MudTd DataLabel="@L["Name"]">
+<QPageShell>
+    <QToolbar>
+        <MudSwitch T="bool" Value="_includeInactive" ValueChanged="ToggleInactiveAsync" Label="@L["ShowInactive"]" Color="Color.Primary" />
+    </QToolbar>
+
+    <QSection Title="@L["ActivityTypesTitle"]" Icon="@Icons.Material.Outlined.Category" Flush="true">
+        <QDataTable TItem="ActivityTypeDto" Items="_types" Bare="true" OnClick="Edit">
+            <Columns>
+                <MudTh>@L["Name"]</MudTh>
+                <MudTh>@L["RequiresComment"]</MudTh>
+                <MudTh>@L["BillableDefault"]</MudTh>
+                <MudTh Class="q-col-num">@L["EntryCount"]</MudTh>
+                <MudTh>@C["Status"]</MudTh>
+                <MudTh Class="q-col-actions" />
+            </Columns>
+            <Row>
+                <MudTd DataLabel="@L["Name"]">
+                    <span class="activity-name">
                         <span class="q-dot" style="background:@(context.Color ?? "#9ca3af")"></span>
                         <span data-testid="activity-name">@context.Name</span>
-                    </MudTd>
-                    <MudTd DataLabel="@L["RequiresComment"]">@(context.RequiresComment ? C["Yes"] : C["No"])</MudTd>
-                    <MudTd DataLabel="@L["BillableDefault"]">@(context.IsBillableDefault ? C["Yes"] : C["No"])</MudTd>
-                    <MudTd DataLabel="@L["EntryCount"]">@context.EntryCount.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
-                    <MudTd DataLabel="@C["Status"]">
-                        <QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" />
-                    </MudTd>
-                    <MudTd>
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Delete"]" OnClick="() => DeleteAsync(context)"
-                                       Disabled="@(context.EntryCount > 0)" title="@(context.EntryCount > 0 ? L["ActivityInUseHint"].Value : null)" />
-                    </MudTd>
-                </RowTemplate>
-            </MudTable>
-        </div>
-    }
-}
+                    </span>
+                </MudTd>
+                <MudTd DataLabel="@L["RequiresComment"]">@(context.RequiresComment ? C["Yes"] : C["No"])</MudTd>
+                <MudTd DataLabel="@L["BillableDefault"]">@(context.IsBillableDefault ? C["Yes"] : C["No"])</MudTd>
+                <MudTd DataLabel="@L["EntryCount"]" Class="q-col-num" data-testid="activity-entries">@context.EntryCount.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                <MudTd DataLabel="@C["Status"]">
+                    <QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" />
+                </MudTd>
+                <MudTd Class="q-col-actions">
+                    <span @onclick:stopPropagation="true">
+                        <MudTooltip Text="@C["Edit"]">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@C["Edit"]" OnClick="() => Edit(context)" />
+                        </MudTooltip>
+                        <MudTooltip Text="@(context.EntryCount > 0 ? L["ActivityInUseHint"].Value : C["Delete"].Value)">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Delete"]" OnClick="() => DeleteAsync(context)"
+                                           Disabled="@(context.EntryCount > 0)" />
+                        </MudTooltip>
+                    </span>
+                </MudTd>
+            </Row>
+            <EmptyState>
+                <QEmptyState Icon="@Icons.Material.Outlined.Category" Title="@L["NoActivityTypes"]" Text="@L["NoActivityTypesText"]" Compact="true" />
+            </EmptyState>
+        </QDataTable>
+    </QSection>
+</QPageShell>
 
 <QDrawer @bind-Open="_drawerOpen" Title="@(_editing is null ? L["NewActivityType"] : _editing.Name)" Icon="@Icons.Material.Outlined.Category">
     <ChildContent>

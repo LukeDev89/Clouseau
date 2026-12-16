@@ -7,75 +7,69 @@
 @inject IDialogService Dialogs
 
 @* Assignments of a project: role, period, sold % vs planned %, rate override and hours loaded in the period. *@
-@if (_items is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="d-flex gap-2 mb-3 flex-wrap align-center">
-        <QFilterPill Text="@L["CurrentAssignments"]" Active="_onlyCurrent" OnClick="() => _onlyCurrent = true" />
-        <QFilterPill Text="@C["All"]" Active="!_onlyCurrent" OnClick="() => _onlyCurrent = false" />
-        <MudSpacer />
-        @if (CanAssign)
-        {
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="() => OpenDrawer(null)" data-testid="assignment-new">@L["NewAssignment"]</MudButton>
-        }
-    </div>
-    @if (Visible().Count == 0)
-    {
-        <QEmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L["NoAssignments"]" Text="@L["NoAssignmentsText"]" Compact="true" />
-    }
-    else
-    {
-        <MudSimpleTable Hover="true" Elevation="0" Class="q-table" data-testid="assignments">
-            <thead>
-                <tr>
-                    <th>@C["Person"]</th><th>@L["JobRole"]</th><th>@L["Period"]</th><th style="min-width:180px">@L["SoldVsPlanned"]</th>
-                    <th style="text-align:right">@L["BillRateOverride"]</th><th style="text-align:right">@L["LoadedHours"]</th><th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var a in Visible())
+<div class="q-stack">
+    <QToolbar>
+        <ChildContent>
+            <QFilterPill Text="@L["CurrentAssignments"]" Active="_onlyCurrent" OnClick="() => _onlyCurrent = true" />
+            <QFilterPill Text="@C["All"]" Active="!_onlyCurrent" OnClick="() => _onlyCurrent = false" />
+        </ChildContent>
+        <Actions>
+            @if (CanAssign)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="() => OpenDrawer(null)" data-testid="assignment-new">@L["NewAssignment"]</MudButton>
+            }
+        </Actions>
+    </QToolbar>
+    <QSection Title="@L["AssignmentsTab"]" Subtitle="@L["SoldVsPlannedHelp"]" Icon="@Icons.Material.Outlined.People" Flush="true">
+        <QDataTable TItem="AssignmentDto" Items="@(_items is null ? null : Visible())" Bare="true" data-testid="assignments">
+            <Columns>
+                <MudTh>@C["Person"]</MudTh>
+                <MudTh>@L["JobRole"]</MudTh>
+                <MudTh>@L["Period"]</MudTh>
+                <MudTh Class="assignment-col-alloc">@L["SoldVsPlanned"]</MudTh>
+                <MudTh Class="q-col-num">@L["BillRateOverride"]</MudTh>
+                <MudTh Class="q-col-num">@L["LoadedHours"]</MudTh>
+                @if (CanAssign)
                 {
-                    <tr>
-                        <td>
-                            <div style="font-weight:600">@a.PersonName</div>
-                            @if (!a.IsCurrent)
-                            {
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["NotCurrent"]</MudText>
-                            }
-                        </td>
-                        <td>@(a.JobRoleName ?? "-")</td>
-                        <td>@a.From.ToString("d", CultureInfo.CurrentCulture) - @(a.To?.ToString("d", CultureInfo.CurrentCulture) ?? L["Open"])</td>
-                        <td>
-                            <div class="d-flex align-center gap-2">
-                                <MudText Typo="Typo.caption" Style="width:52px">@L["Sold"]</MudText>
-                                <MudProgressLinear Value="(double)a.SoldAllocationPercent" Color="Color.Info" Rounded="true" Size="Size.Small" Class="flex-grow-1" />
-                                <MudText Typo="Typo.caption" Style="width:40px;text-align:right">@a.SoldAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture)%</MudText>
-                            </div>
-                            <div class="d-flex align-center gap-2">
-                                <MudText Typo="Typo.caption" Style="width:52px">@L["Planned"]</MudText>
-                                <MudProgressLinear Value="(double)a.PlannedAllocationPercent" Color="@(a.PlannedAllocationPercent > a.SoldAllocationPercent ? Color.Warning : Color.Primary)" Rounded="true" Size="Size.Small" Class="flex-grow-1" />
-                                <MudText Typo="Typo.caption" Style="width:40px;text-align:right">@a.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture)%</MudText>
-                            </div>
-                        </td>
-                        <td style="text-align:right">@(a.BillRateOverride is { } rate ? $"{Currency} {rate.ToString("N2", CultureInfo.CurrentCulture)}" : "-")</td>
-                        <td style="text-align:right">@a.LoadedHours.ToString("N1", CultureInfo.CurrentCulture)</td>
-                        <td style="text-align:right;white-space:nowrap">
-                            @if (CanAssign)
-                            {
-                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenDrawer(a)" aria-label="@C["Edit"]" />
-                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(a)" aria-label="@C["Delete"]" />
-                            }
-                        </td>
-                    </tr>
+                    <MudTh Class="q-col-actions" />
                 }
-            </tbody>
-        </MudSimpleTable>
-        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">@L["SoldVsPlannedHelp"]</MudText>
-    }
-}
+            </Columns>
+            <Row>
+                <MudTd DataLabel="@C["Person"]">
+                    <div class="assignment-person">@context.PersonName</div>
+                    @if (!context.IsCurrent)
+                    {
+                        <div class="assignment-meta">@L["NotCurrent"]</div>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["JobRole"]">@(context.JobRoleName ?? "-")</MudTd>
+                <MudTd DataLabel="@L["Period"]">@context.From.ToString("d", CultureInfo.CurrentCulture) - @(context.To?.ToString("d", CultureInfo.CurrentCulture) ?? L["Open"])</MudTd>
+                <MudTd DataLabel="@L["SoldVsPlanned"]">
+                    <div class="assignment-alloc">
+                        <span>@L["Sold"]</span>
+                        <MudProgressLinear Value="(double)context.SoldAllocationPercent" Color="Color.Info" Rounded="true" Size="Size.Small" />
+                        <span class="assignment-alloc-value">@context.SoldAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</span>
+                        <span>@L["Planned"]</span>
+                        <MudProgressLinear Value="(double)context.PlannedAllocationPercent" Color="@(context.PlannedAllocationPercent > context.SoldAllocationPercent ? Color.Warning : Color.Primary)" Rounded="true" Size="Size.Small" />
+                        <span class="assignment-alloc-value">@context.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</span>
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="@L["BillRateOverride"]" Class="q-col-num">@(context.BillRateOverride is { } rate ? $"{Currency} {rate.ToString("N2", CultureInfo.CurrentCulture)}" : "-")</MudTd>
+                <MudTd DataLabel="@L["LoadedHours"]" Class="q-col-num">@context.LoadedHours.ToString("N1", CultureInfo.CurrentCulture) h</MudTd>
+                @if (CanAssign)
+                {
+                    <MudTd Class="q-col-actions">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenDrawer(context)" aria-label="@C["Edit"]" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
+                    </MudTd>
+                }
+            </Row>
+            <EmptyState>
+                <QEmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L["NoAssignments"]" Text="@L["NoAssignmentsText"]" Compact="true" />
+            </EmptyState>
+        </QDataTable>
+    </QSection>
+</div>
 
 <QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewAssignment"] : _editing.PersonName)" Icon="@Icons.Material.Outlined.PersonAdd">
     <ChildContent>
@@ -91,10 +85,10 @@ else
             <div class="q-form-grid">
                 <DateField @bind-Value="_from" Label="@C["From"]" Required="true" />
                 <DateField @bind-Value="_model.To" Label="@C["To"]" Clearable="true" />
-                <MudNumericField T="decimal" @bind-Value="_model.SoldAllocationPercent" Label="@L["SoldPercent"]" Variant="Variant.Outlined" Min="0" Max="100" Adornment="Adornment.End" AdornmentText="%" />
-                <MudNumericField T="decimal" @bind-Value="_model.PlannedAllocationPercent" Label="@L["PlannedPercent"]" Variant="Variant.Outlined" Min="0" Max="100" Adornment="Adornment.End" AdornmentText="%" />
+                <MudNumericField T="decimal" @bind-Value="_model.SoldAllocationPercent" Label="@L["SoldPercent"]" Variant="Variant.Outlined" Min="0" Max="100" Adornment="Adornment.End" AdornmentText="%" Culture="CultureInfo.CurrentCulture" />
+                <MudNumericField T="decimal" @bind-Value="_model.PlannedAllocationPercent" Label="@L["PlannedPercent"]" Variant="Variant.Outlined" Min="0" Max="100" Adornment="Adornment.End" AdornmentText="%" Culture="CultureInfo.CurrentCulture" />
                 <MudNumericField T="decimal?" @bind-Value="_model.BillRateOverride" Label="@L["BillRateOverride"]" Variant="Variant.Outlined" Min="0" Format="N2" Clearable="true"
-                                 HelperText="@L["BillRateOverrideHelp"]" Adornment="Adornment.Start" AdornmentText="@Currency" />
+                                 HelperText="@L["BillRateOverrideHelp"]" Adornment="Adornment.Start" AdornmentText="@Currency" Culture="CultureInfo.CurrentCulture" />
             </div>
         </MudStack>
     </ChildContent>

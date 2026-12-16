@@ -1,0 +1,60 @@
+/* Ocupación del equipo: selector de mes, barras con el texto a la derecha y el detalle de proyectos al expandir. */
+.occupancy-month {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.occupancy-month-name {
+    min-width: 150px;
+    text-align: center;
+    text-transform: capitalize;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+::deep .occupancy-col-bar {
+    min-width: 220px;
+}
+
+.occupancy-person {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.occupancy-name {
+    font-weight: var(--q-fw-semibold);
+}
+
+.occupancy-meta {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.occupancy-bar {
+    display: grid;
+    grid-template-columns: minmax(80px, 1fr) auto;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.occupancy-bar-text {
+    min-width: 104px;
+    text-align: right;
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-medium);
+    font-variant-numeric: tabular-nums;
+    color: var(--q-text);
+}
+
+.occupancy-bar-text.over {
+    font-weight: var(--q-fw-bold);
+    color: var(--q-error);
+}
+
+.occupancy-detail {
+    padding: 0 var(--q-space-6) !important;
+    background: var(--q-sidebar);
+}

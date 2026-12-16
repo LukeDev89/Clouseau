@@ -3,6 +3,7 @@
 @inject IJSRuntime JS
 @inject IServiceProvider Services
 @inject ISnackbar Snackbar
+@inject Microsoft.Extensions.Logging.ILogger<WallFeed> Logger
 
 @* Feed of the wall (a channel or everything the user sees): pages on scroll, new posts arrive in real time, edits/reactions/comments refresh. *@
 <div class="q-feed" data-testid="wall-feed">
@@ -10,7 +11,7 @@
     {
         <button type="button" class="q-feed-new" @onclick="ShowNewAsync" data-testid="wall-new">
             <MudIcon Icon="@Icons.Material.Outlined.ArrowUpward" Size="Size.Small" />
-            @string.Format(CultureInfo.CurrentCulture, L["NewPostsFmt"].Value, _newCount)
+            @string.Format(CultureInfo.CurrentCulture, L[_newCount == 1 ? "NewPostsOneFmt" : "NewPostsFmt"].Value, _newCount)
         </button>
     }
     @if (_posts.Count == 0 && _loading)
@@ -120,11 +121,12 @@
         {
             try
             {
-                _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Comunicacion/Componentes/WallFeed.razor.js");
+                _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Communication/Components/WallFeed.razor.js");
             }
-            catch (JSException)
+            catch (JSException ex)
             {
-                // Without the module the "load more" button still works.
+                // Without the module the "load more" button still works: a warning in the log, not the error banner.
+                Logger.LogWarning(ex, "The wall feed script could not be loaded");
             }
         }
         try

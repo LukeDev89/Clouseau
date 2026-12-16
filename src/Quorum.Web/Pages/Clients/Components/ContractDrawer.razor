@@ -33,15 +33,15 @@
                             <MudSelectItem Value="@("USD")">USD</MudSelectItem>
                             <MudSelectItem Value="@("EUR")">EUR</MudSelectItem>
                         </MudSelect>
-                        <MudNumericField T="decimal?" @bind-Value="_model.MonthlyHours" Label="@L["MonthlyHours"]" Variant="Variant.Outlined" Min="0" ReadOnly="!CanEdit" Clearable="true" />
-                        <MudNumericField T="decimal?" @bind-Value="_model.TotalHours" Label="@L["TotalHours"]" Variant="Variant.Outlined" Min="0" ReadOnly="!CanEdit" Clearable="true" />
+                        <MudNumericField T="decimal?" @bind-Value="_model.MonthlyHours" Label="@L["MonthlyHours"]" Variant="Variant.Outlined" Min="0" ReadOnly="!CanEdit" Culture="CultureInfo.CurrentCulture" Clearable="true" />
+                        <MudNumericField T="decimal?" @bind-Value="_model.TotalHours" Label="@L["TotalHours"]" Variant="Variant.Outlined" Min="0" ReadOnly="!CanEdit" Culture="CultureInfo.CurrentCulture" Clearable="true" />
                         @if (_model.BillingMode == BillingModes.FixedPrice)
                         {
-                            <MudNumericField T="decimal?" @bind-Value="_model.FixedAmount" Label="@L["FixedAmount"]" Variant="Variant.Outlined" Min="0" Format="N2" ReadOnly="!CanEdit" Required="true" />
+                            <MudNumericField T="decimal?" @bind-Value="_model.FixedAmount" Label="@L["FixedAmount"]" Variant="Variant.Outlined" Min="0" Format="N2" ReadOnly="!CanEdit" Culture="CultureInfo.CurrentCulture" Required="true" />
                         }
                         @if (_model.BillingMode == BillingModes.Retainer)
                         {
-                            <MudNumericField T="decimal?" @bind-Value="_model.MonthlyFee" Label="@L["MonthlyFee"]" Variant="Variant.Outlined" Min="0" Format="N2" ReadOnly="!CanEdit" Required="true" />
+                            <MudNumericField T="decimal?" @bind-Value="_model.MonthlyFee" Label="@L["MonthlyFee"]" Variant="Variant.Outlined" Min="0" Format="N2" ReadOnly="!CanEdit" Culture="CultureInfo.CurrentCulture" Required="true" />
                         }
                     </div>
                     <MudText Typo="Typo.caption" Color="Color.Secondary">@L["BillingModeHelp_" + _model.BillingMode]</MudText>
@@ -51,56 +51,56 @@
 
             @if (_contract is not null)
             {
-                <MudDivider Class="my-4" />
-                <MudText Typo="Typo.h6">@L["SaleRates"]</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-3">@L["SaleRatesHelp"]</MudText>
+                <MudDivider Class="my-6" />
+                <h3 class="q-subheading">@L["SaleRates"]</h3>
+                <p class="contract-help">@L["SaleRatesHelp"]</p>
                 @if (CanEdit)
                 {
-                    <div class="d-flex gap-2 flex-wrap align-center mb-3">
-                        <MudSelect T="Guid?" @bind-Value="_rateRole" Label="@L["JobRole"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:160px"
+                    <div class="contract-rate-add">
+                        <MudSelect T="Guid?" @bind-Value="_rateRole" Label="@L["JobRole"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
                                    ToStringFunc="@(id => _roles.FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty)">
                             @foreach (var role in _roles)
                             {
                                 <MudSelectItem T="Guid?" Value="role.Id">@role.Name</MudSelectItem>
                             }
                         </MudSelect>
-                        <MudSelect T="Guid?" @bind-Value="_rateSeniority" Label="@L["Seniority"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:140px"
+                        <MudSelect T="Guid?" @bind-Value="_rateSeniority" Label="@L["Seniority"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
                                    ToStringFunc="@(id => _seniorities.FirstOrDefault(s => s.Id == id)?.Name ?? string.Empty)">
                             @foreach (var seniority in _seniorities)
                             {
                                 <MudSelectItem T="Guid?" Value="seniority.Id">@seniority.Name</MudSelectItem>
                             }
                         </MudSelect>
-                        <MudNumericField T="decimal" @bind-Value="_rateValue" Label="@string.Format(CultureInfo.CurrentCulture, L["HourlyRateFmt"].Value, _contract.Currency)" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Format="N2" Style="max-width:160px" />
+                        <MudNumericField T="decimal" @bind-Value="_rateValue" Label="@string.Format(CultureInfo.CurrentCulture, L["HourlyRateFmt"].Value, _contract.Currency)" Variant="Variant.Outlined"
+                                         Margin="Margin.Dense" Min="0" Format="N2" Culture="CultureInfo.CurrentCulture" />
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddRateAsync" data-testid="rate-add">@L["Add"]</MudButton>
                     </div>
                 }
-                @if (_contract.Rates.Count == 0)
-                {
-                    <QEmptyState Icon="@Icons.Material.Outlined.PriceChange" Title="@L["NoRates"]" Compact="true" />
-                }
-                else
-                {
-                    <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="q-table" data-testid="rates">
-                        <thead><tr><th>@L["JobRole"]</th><th>@L["Seniority"]</th><th style="text-align:right">@L["HourlyRate"]</th><th></th></tr></thead>
-                        <tbody>
-                            @foreach (var rate in _contract.Rates)
-                            {
-                                <tr>
-                                    <td>@(rate.JobRoleName ?? L["AnyRole"])</td>
-                                    <td>@(rate.SeniorityName ?? L["AnySeniority"])</td>
-                                    <td style="text-align:right">@_contract.Currency @rate.HourlyRate.ToString("N2", CultureInfo.CurrentCulture)</td>
-                                    <td style="text-align:right">
-                                        @if (CanEdit)
-                                        {
-                                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteRateAsync(rate)" aria-label="@C["Delete"]" />
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </MudSimpleTable>
-                }
+                <QDataTable TItem="ContractRateDto" Items="_contract.Rates" Dense="true" data-testid="rates">
+                    <Columns>
+                        <MudTh>@L["JobRole"]</MudTh>
+                        <MudTh>@L["Seniority"]</MudTh>
+                        <MudTh Class="q-col-num">@L["HourlyRate"]</MudTh>
+                        @if (CanEdit)
+                        {
+                            <MudTh Class="q-col-actions" />
+                        }
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["JobRole"]">@(context.JobRoleName ?? L["AnyRole"])</MudTd>
+                        <MudTd DataLabel="@L["Seniority"]">@(context.SeniorityName ?? L["AnySeniority"])</MudTd>
+                        <MudTd DataLabel="@L["HourlyRate"]" Class="q-col-num">@_contract.Currency @context.HourlyRate.ToString("N2", CultureInfo.CurrentCulture)</MudTd>
+                        @if (CanEdit)
+                        {
+                            <MudTd Class="q-col-actions">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteRateAsync(context)" aria-label="@C["Delete"]" />
+                            </MudTd>
+                        }
+                    </Row>
+                    <EmptyState>
+                        <QEmptyState Icon="@Icons.Material.Outlined.PriceChange" Title="@L["NoRates"]" Compact="true" />
+                    </EmptyState>
+                </QDataTable>
             }
         }
     </ChildContent>

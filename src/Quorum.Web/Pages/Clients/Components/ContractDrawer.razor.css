@@ -1,0 +1,20 @@
+/* Contrato: texto de ayuda de las tarifas y la fila para agregar una tarifa (rol, seniority, valor y botón). */
+.contract-help {
+    margin: calc(var(--q-space-3) * -1) 0 var(--q-space-4);
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.contract-rate-add {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: center;
+    gap: var(--q-space-2);
+    margin-bottom: var(--q-space-4);
+}
+
+@media (max-width: 760px) {
+    .contract-rate-add {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

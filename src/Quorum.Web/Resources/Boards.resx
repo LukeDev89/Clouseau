@@ -125,4 +125,10 @@
   <data name="Description" xml:space="preserve"><value>Descripción</value></data>
   <data name="DeleteTaskTitle" xml:space="preserve"><value>Eliminar tarea</value></data>
   <data name="DeleteTaskFmt" xml:space="preserve"><value>¿Eliminar "{0}"?</value></data>
+  <data name="LinksCountOneFmt" xml:space="preserve"><value>{0} vínculo</value></data>
+  <data name="KpiActiveOneFmt" xml:space="preserve"><value>{0} activa</value></data>
+  <data name="KpiLinksOneFmt" xml:space="preserve"><value>en {0} vínculo</value></data>
+  <data name="LinksOneFmt" xml:space="preserve"><value>{0} vínculo</value></data>
+  <data name="ActiveItemsOneFmt" xml:space="preserve"><value>{0} tarea activa</value></data>
+  <data name="KpiNoErrors" xml:space="preserve"><value>Sin errores</value></data>
 </root>

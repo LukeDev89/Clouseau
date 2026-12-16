@@ -68,7 +68,7 @@
   <data name="Open" xml:space="preserve"><value>abierta</value></data>
   <data name="OpenProjects" xml:space="preserve"><value>Abiertos</value></data>
   <data name="OverBudget" xml:space="preserve"><value>Presupuesto excedido</value></data>
-  <data name="OverallocatedAlertFmt" xml:space="preserve"><value>{0} persona(s) con más del 100 % planificado en el mes.</value></data>
+  <data name="OverallocatedAlertFmt" xml:space="preserve"><value>{0} personas con más del 100 % planificado en el mes.</value></data>
   <data name="OverallocatedHelp" xml:space="preserve"><value>Asignada por encima del 100 % en algún día del mes.</value></data>
   <data name="Period" xml:space="preserve"><value>Período</value></data>
   <data name="PlannedHours" xml:space="preserve"><value>Horas planificadas</value></data>
@@ -111,4 +111,5 @@
   <data name="Project" xml:space="preserve"><value>Proyecto</value></data>
   <data name="Sold" xml:space="preserve"><value>Vendido</value></data>
   <data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
+  <data name="OverallocatedAlertOneFmt" xml:space="preserve"><value>{0} persona con más del 100 % planificado en el mes.</value></data>
 </root>

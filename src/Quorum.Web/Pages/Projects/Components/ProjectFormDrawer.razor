@@ -45,10 +45,10 @@
                     <MudSwitch @bind-Value="_model.IsBillable" Label="@L["IsBillable"]" Color="Color.Primary" />
                 </div>
                 <MudDivider />
-                <MudText Typo="Typo.subtitle2">@L["Budget"]</MudText>
+                <h3 class="q-subheading">@L["Budget"]</h3>
                 <div class="q-form-grid">
-                    <MudNumericField T="decimal?" @bind-Value="_model.BudgetHours" Label="@L["BudgetHours"]" Variant="Variant.Outlined" Min="0" Clearable="true" />
-                    <MudNumericField T="decimal?" @bind-Value="_model.BudgetAmount" Label="@L["BudgetAmount"]" Variant="Variant.Outlined" Min="0" Format="N2" Clearable="true" />
+                    <MudNumericField T="decimal?" @bind-Value="_model.BudgetHours" Label="@L["BudgetHours"]" Variant="Variant.Outlined" Min="0" Clearable="true" Culture="CultureInfo.CurrentCulture" />
+                    <MudNumericField T="decimal?" @bind-Value="_model.BudgetAmount" Label="@L["BudgetAmount"]" Variant="Variant.Outlined" Min="0" Format="N2" Clearable="true" Culture="CultureInfo.CurrentCulture" />
                     <MudSelect T="string" @bind-Value="_model.Currency" Label="@L["Currency"]" Variant="Variant.Outlined">
                         <MudSelectItem Value="@("ARS")">ARS</MudSelectItem>
                         <MudSelectItem Value="@("USD")">USD</MudSelectItem>

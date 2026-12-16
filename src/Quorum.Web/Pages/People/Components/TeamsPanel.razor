@@ -4,49 +4,54 @@
 @inject IDialogService Dialogs
 
 @* Teams: cards with lead and current members; drawer with data and member periods. *@
-<div class="d-flex gap-2 mb-3 flex-wrap align-center">
-    <QFilterPill Text="@L["ActiveTeams"]" Active="!_includeInactive" OnClick="() => FilterAsync(false)" />
-    <QFilterPill Text="@C["All"]" Active="_includeInactive" OnClick="() => FilterAsync(true)" />
-    <MudSpacer />
-    @if (CanEdit)
+<div class="q-stack">
+    <QToolbar>
+        <ChildContent>
+            <QFilterPill Text="@L["ActiveTeams"]" Active="!_includeInactive" OnClick="() => FilterAsync(false)" />
+            <QFilterPill Text="@C["All"]" Active="_includeInactive" OnClick="() => FilterAsync(true)" />
+        </ChildContent>
+        <Actions>
+            @if (CanEdit)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenAsync(null)" data-testid="team-new">@L["NewTeam"]</MudButton>
+            }
+        </Actions>
+    </QToolbar>
+
+    @if (_teams is null)
     {
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenAsync(null)" data-testid="team-new">@L["NewTeam"]</MudButton>
+        <QLoading />
+    }
+    else if (_teams.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoTeams"]" Text="@L["NoTeamsText"]" />
+    }
+    else
+    {
+        <div class="team-grid">
+            @foreach (var team in _teams)
+            {
+                <div class="q-card team-card" @onclick="() => OpenAsync(team)" data-testid="team-card">
+                    <div class="team-card-top">
+                        <MudIcon Icon="@Icons.Material.Outlined.Groups" Color="Color.Primary" />
+                        <span class="team-card-name">@team.Name</span>
+                        @if (!team.IsActive)
+                        {
+                            <QStatusChip Text="@C["Inactive"]" />
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(team.Description))
+                    {
+                        <div class="team-card-text">@team.Description</div>
+                    }
+                    <div class="team-card-meta">
+                        @L["Lead"]: @(team.LeadName ?? "-") · @string.Format(CultureInfo.CurrentCulture, L[team.CurrentMembers == 1 ? "MembersOneFmt" : "MembersFmt"].Value, team.CurrentMembers)
+                    </div>
+                </div>
+            }
+        </div>
     }
 </div>
-
-@if (_teams is null)
-{
-    <QLoading />
-}
-else if (_teams.Count == 0)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoTeams"]" Text="@L["NoTeamsText"]" />
-}
-else
-{
-    <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
-        @foreach (var team in _teams)
-        {
-            <div class="q-card pa-4" style="cursor:pointer" @onclick="() => OpenAsync(team)" data-testid="team-card">
-                <div class="d-flex align-center gap-2">
-                    <MudIcon Icon="@Icons.Material.Outlined.Groups" Color="Color.Primary" />
-                    <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@team.Name</b></MudText>
-                    @if (!team.IsActive)
-                    {
-                        <QStatusChip Text="@C["Inactive"]" />
-                    }
-                </div>
-                @if (!string.IsNullOrWhiteSpace(team.Description))
-                {
-                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">@team.Description</MudText>
-                }
-                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">
-                    @L["Lead"]: @(team.LeadName ?? "-") · @string.Format(CultureInfo.CurrentCulture, L["MembersFmt"].Value, team.CurrentMembers)
-                </MudText>
-            </div>
-        }
-    </div>
-}
 
 <QDrawer @bind-Open="_drawer" Title="@(_editing?.Name ?? L["NewTeam"])" Icon="@Icons.Material.Outlined.Groups">
     <ChildContent>
@@ -58,15 +63,13 @@ else
             @if (_editing is not null && _detail is not null)
             {
                 <MudDivider />
-                <div class="d-flex align-center">
-                    <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["Members"]</MudText>
-                </div>
+                <h3 class="q-subheading">@L["Members"]</h3>
                 @if (CanEdit)
                 {
-                    <div class="d-flex gap-2 flex-wrap align-end">
-                        <div style="flex:2;min-width:200px"><QPersonPicker @bind-Value="_newMember" Label="@C["Person"]" Dense="true" /></div>
-                        <div style="flex:1;min-width:140px"><DateField @bind-Value="_memberFrom" Label="@C["From"]" /></div>
-                        <div style="flex:1;min-width:140px"><DateField @bind-Value="_memberTo" Label="@C["To"]" Clearable="true" /></div>
+                    <div class="team-member-add">
+                        <div class="team-member-person"><QPersonPicker @bind-Value="_newMember" Label="@C["Person"]" Dense="true" /></div>
+                        <DateField @bind-Value="_memberFrom" Label="@C["From"]" />
+                        <DateField @bind-Value="_memberTo" Label="@C["To"]" Clearable="true" />
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="AddMemberAsync" StartIcon="@Icons.Material.Filled.Add" data-testid="member-add">@L["Add"]</MudButton>
                     </div>
                 }
@@ -82,7 +85,7 @@ else
                             @foreach (var m in _detail.Members)
                             {
                                 <tr>
-                                    <td>@m.PersonName<div class="mud-typography-caption" style="color:#6b7280">@m.JobRoleName</div></td>
+                                    <td>@m.PersonName<div class="team-card-meta">@m.JobRoleName</div></td>
                                     <td>@m.From.ToString("d", CultureInfo.CurrentCulture)</td>
                                     <td>
                                         @if (CanEdit)

@@ -4,88 +4,80 @@
 @inject IDialogService Dialogs
 
 @* Job roles (name, hierarchy, color) and seniorities (name, order) side by side, edited inline in a small drawer. *@
-<div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
-    <div class="q-card pa-4">
-        <div class="d-flex align-center mb-2">
-            <MudText Typo="Typo.h6" Class="flex-grow-1">@L["JobRoles"]</MudText>
+<div class="q-columns q-columns--even">
+    <QSection Title="@L["JobRoles"]" Icon="@Icons.Material.Outlined.WorkOutline" Flush="true">
+        <Actions>
             @if (CanEdit)
             {
-                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenRole(null)" data-testid="role-new">@L["NewJobRole"]</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenRole(null)" data-testid="role-new">@L["NewJobRole"]</MudButton>
             }
-        </div>
-        @if (_roles is null)
-        {
-            <QLoading />
-        }
-        else if (_roles.Count == 0)
-        {
-            <QEmptyState Icon="@Icons.Material.Outlined.WorkOutline" Title="@L["NoJobRoles"]" Compact="true" />
-        }
-        else
-        {
-            <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="q-table">
-                <thead><tr><th>@L["Name"]</th><th style="text-align:right">@L["Hierarchy"]</th><th style="text-align:right">@L["People"]</th><th></th></tr></thead>
-                <tbody>
-                    @foreach (var role in _roles)
+        </Actions>
+        <ChildContent>
+            <QDataTable TItem="JobRoleDto" Items="_roles" Bare="true" Dense="true">
+                <Columns>
+                    <MudTh>@L["Name"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Hierarchy"]</MudTh>
+                    <MudTh Class="q-col-num">@L["People"]</MudTh>
+                    @if (CanEdit)
                     {
-                        <tr>
-                            <td><span class="q-dot" style="background:@(role.Color ?? "#9ca3af")"></span> @role.Name</td>
-                            <td style="text-align:right">@role.Hierarchy</td>
-                            <td style="text-align:right">@role.PeopleCount</td>
-                            <td style="text-align:right">
-                                @if (CanEdit)
-                                {
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenRole(role)" aria-label="@C["Edit"]" />
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteRoleAsync(role)" aria-label="@C["Delete"]" />
-                                }
-                            </td>
-                        </tr>
+                        <MudTh Class="q-col-actions" />
                     }
-                </tbody>
-            </MudSimpleTable>
-        }
-    </div>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Name"]"><span class="q-dot" style="background:@(context.Color ?? "#9ca3af")"></span>@context.Name</MudTd>
+                    <MudTd DataLabel="@L["Hierarchy"]" Class="q-col-num">@context.Hierarchy</MudTd>
+                    <MudTd DataLabel="@L["People"]" Class="q-col-num">@context.PeopleCount</MudTd>
+                    @if (CanEdit)
+                    {
+                        <MudTd Class="q-col-actions">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenRole(context)" aria-label="@C["Edit"]" />
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteRoleAsync(context)" aria-label="@C["Delete"]" />
+                        </MudTd>
+                    }
+                </Row>
+                <EmptyState>
+                    <QEmptyState Icon="@Icons.Material.Outlined.WorkOutline" Title="@L["NoJobRoles"]" Compact="true" />
+                </EmptyState>
+            </QDataTable>
+        </ChildContent>
+    </QSection>
 
-    <div class="q-card pa-4">
-        <div class="d-flex align-center mb-2">
-            <MudText Typo="Typo.h6" Class="flex-grow-1">@L["Seniorities"]</MudText>
+    <QSection Title="@L["Seniorities"]" Icon="@Icons.Material.Outlined.Stairs" Flush="true">
+        <Actions>
             @if (CanEdit)
             {
-                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenSeniority(null)">@L["NewSeniority"]</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenSeniority(null)">@L["NewSeniority"]</MudButton>
             }
-        </div>
-        @if (_seniorities is null)
-        {
-            <QLoading />
-        }
-        else if (_seniorities.Count == 0)
-        {
-            <QEmptyState Icon="@Icons.Material.Outlined.Stairs" Title="@L["NoSeniorities"]" Compact="true" />
-        }
-        else
-        {
-            <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="q-table">
-                <thead><tr><th>@L["Name"]</th><th style="text-align:right">@L["Order"]</th><th style="text-align:right">@L["People"]</th><th></th></tr></thead>
-                <tbody>
-                    @foreach (var seniority in _seniorities)
+        </Actions>
+        <ChildContent>
+            <QDataTable TItem="SeniorityDto" Items="_seniorities" Bare="true" Dense="true">
+                <Columns>
+                    <MudTh>@L["Name"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Order"]</MudTh>
+                    <MudTh Class="q-col-num">@L["People"]</MudTh>
+                    @if (CanEdit)
                     {
-                        <tr>
-                            <td>@seniority.Name</td>
-                            <td style="text-align:right">@seniority.Order</td>
-                            <td style="text-align:right">@seniority.PeopleCount</td>
-                            <td style="text-align:right">
-                                @if (CanEdit)
-                                {
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenSeniority(seniority)" aria-label="@C["Edit"]" />
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteSeniorityAsync(seniority)" aria-label="@C["Delete"]" />
-                                }
-                            </td>
-                        </tr>
+                        <MudTh Class="q-col-actions" />
                     }
-                </tbody>
-            </MudSimpleTable>
-        }
-    </div>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Name"]">@context.Name</MudTd>
+                    <MudTd DataLabel="@L["Order"]" Class="q-col-num">@context.Order</MudTd>
+                    <MudTd DataLabel="@L["People"]" Class="q-col-num">@context.PeopleCount</MudTd>
+                    @if (CanEdit)
+                    {
+                        <MudTd Class="q-col-actions">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenSeniority(context)" aria-label="@C["Edit"]" />
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteSeniorityAsync(context)" aria-label="@C["Delete"]" />
+                        </MudTd>
+                    }
+                </Row>
+                <EmptyState>
+                    <QEmptyState Icon="@Icons.Material.Outlined.Stairs" Title="@L["NoSeniorities"]" Compact="true" />
+                </EmptyState>
+            </QDataTable>
+        </ChildContent>
+    </QSection>
 </div>
 
 <QDrawer @bind-Open="_roleDrawer" Title="@(_role is null ? L["NewJobRole"] : _role.Name)" Icon="@Icons.Material.Outlined.WorkOutline">

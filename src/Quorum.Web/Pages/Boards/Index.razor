@@ -6,25 +6,8 @@
 @inject IDialogService Dialogs
 
 @* Settings > Boards: connections to Azure DevOps and Jira, test, last sync, history and "Sync now". *@
-<QPageHeader Title="@L["BoardsTitle"]" Subtitle="@L["BoardsSubtitle"]" Back="/settings" />
-
-@if (_connections is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="q-grid mb-6" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
-        <QKpi Title="@L["KpiConnections"]" Value="@_connections.Count.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.ViewKanban"
-              Detail="@string.Format(CultureInfo.CurrentCulture, L["KpiActiveFmt"].Value, _connections.Count(c => c.IsActive))" />
-        <QKpi Title="@L["KpiItems"]" Value="@_connections.Sum(c => c.ActiveItemCount).ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.TaskAlt"
-              Detail="@string.Format(CultureInfo.CurrentCulture, L["KpiLinksFmt"].Value, _connections.Sum(c => c.LinkCount))" />
-        <QKpi Title="@L["KpiLastSync"]" Value="@LastSync()" Icon="@Icons.Material.Outlined.Sync"
-              Detail="@(_connections.Any(c => c.LastSyncStatus == SyncStates.Failed) ? L["KpiWithErrors"].Value : null)" />
-    </div>
-
-    <div class="d-flex gap-2 mb-4 flex-wrap align-center">
-        <MudText Typo="Typo.h6" Class="flex-grow-1">@L["Connections"]</MudText>
+<QPageHeader Title="@L["BoardsTitle"]" Subtitle="@L["BoardsSubtitle"]" Back="/settings">
+    <Actions>
         @if (_canConfigureSystem)
         {
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Category" Href="/settings/activity-types">@L["ActivityTypesTitle"]</MudButton>
@@ -34,77 +17,97 @@ else
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Checklist" Href="/settings/boards/internal-tasks">@L["InternalTasks"]</MudButton>
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="board-new">@L["NewConnection"]</MudButton>
         }
-    </div>
+    </Actions>
+</QPageHeader>
 
-    @if (_connections.Count == 0)
+<QPageShell>
+    @if (_connections is null)
     {
-        <QEmptyState Icon="@Icons.Material.Outlined.ViewKanban" Title="@L["NoConnections"]" Text="@L["NoConnectionsText"]">
-            @if (_canConfigure)
-            {
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" OnClick="New">@L["NewConnection"]</MudButton>
-            }
-        </QEmptyState>
+        <QLoading Fill="true" />
     }
     else
     {
-        <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
-            @foreach (var c in _connections)
+        <QStatGrid>
+            <QKpi Title="@L["KpiConnections"]" Value="@_connections.Count.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.ViewKanban"
+                  Detail="@Count(_connections.Count(c => c.IsActive), "KpiActiveOneFmt", "KpiActiveFmt")" />
+            <QKpi Title="@L["KpiItems"]" Value="@_connections.Sum(c => c.ActiveItemCount).ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.TaskAlt"
+                  Detail="@Count(_connections.Sum(c => c.LinkCount), "KpiLinksOneFmt", "KpiLinksFmt")" />
+            <QKpi Title="@L["KpiLastSync"]" Value="@LastSync()" Icon="@Icons.Material.Outlined.Sync"
+                  Detail="@(_connections.Any(c => c.LastSyncStatus == SyncStates.Failed) ? L["KpiWithErrors"].Value : L["KpiNoErrors"].Value)" />
+        </QStatGrid>
+
+        <QSection Title="@L["Connections"]" Icon="@Icons.Material.Outlined.ViewKanban" Plain="true">
+            @if (_connections.Count == 0)
             {
-                <div class="q-card pa-4 d-flex flex-column gap-2" data-testid="connection-card">
-                    <div class="d-flex align-center gap-2">
-                        <MudIcon Icon="@(c.Provider == BoardProviders.Jira ? Icons.Material.Outlined.BugReport : Icons.Material.Outlined.Cloud)" Color="Color.Primary" />
-                        <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@c.Name</b></MudText>
-                        <QStatusChip Text="@(c.IsActive ? C["Active"] : C["Inactive"])" Tone="@(c.IsActive ? "success" : "default")" Point="true" />
-                    </div>
-                    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="word-break:break-all">@ProviderName(c.Provider) · @c.BaseUrl</MudText>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@string.Format(CultureInfo.CurrentCulture, L["LinksFmt"].Value, c.LinkCount)</MudChip>
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@string.Format(CultureInfo.CurrentCulture, L["ActiveItemsFmt"].Value, c.ActiveItemCount)</MudChip>
-                        @if (c.PushHoursBack)
-                        {
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info">@L["PushesHours"]</MudChip>
-                        }
-                    </div>
-                    <div class="d-flex align-center gap-2" data-testid="connection-sync-state">
-                        @if (c.LastSyncAt is null)
-                        {
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@L["NeverSynced"]</MudText>
-                        }
-                        else
-                        {
-                            <QStatusChip Text="@SyncText(c.LastSyncStatus)" Tone="@SyncTone(c.LastSyncStatus)" Point="true" />
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@c.LastSyncAt.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudText>
-                        }
-                    </div>
-                    @if (c.LastSyncStatus == SyncStates.Failed)
+                <QEmptyState Icon="@Icons.Material.Outlined.ViewKanban" Title="@L["NoConnections"]" Text="@L["NoConnectionsText"]" />
+            }
+            else
+            {
+                <div class="board-grid">
+                    @foreach (var c in _connections)
                     {
-                        <MudAlert Severity="Severity.Error" Dense="true">@ErrorText(c.LastSyncErrorCode, c.LastSyncError)</MudAlert>
+                        <div class="q-card board-card" data-testid="connection-card">
+                            <div class="board-card-top">
+                                <MudIcon Icon="@(c.Provider == BoardProviders.Jira ? Icons.Material.Outlined.BugReport : Icons.Material.Outlined.Cloud)" Color="Color.Primary" />
+                                <span class="board-card-name">@c.Name</span>
+                                <QStatusChip Text="@(c.IsActive ? C["Active"] : C["Inactive"])" Tone="@(c.IsActive ? "success" : "default")" Point="true" />
+                            </div>
+                            <div class="board-card-url">@ProviderName(c.Provider) · @c.BaseUrl</div>
+                            <div class="board-card-chips">
+                                <QStatusChip Text="@Count(c.LinkCount, "LinksOneFmt", "LinksFmt")" />
+                                <QStatusChip Text="@Count(c.ActiveItemCount, "ActiveItemsOneFmt", "ActiveItemsFmt")" />
+                                @if (c.PushHoursBack)
+                                {
+                                    <QStatusChip Text="@L["PushesHours"]" Tone="info" />
+                                }
+                            </div>
+                            <div class="board-card-sync" data-testid="connection-sync-state">
+                                @if (c.LastSyncAt is null)
+                                {
+                                    <span class="board-card-meta">@L["NeverSynced"]</span>
+                                }
+                                else
+                                {
+                                    <QStatusChip Text="@SyncText(c.LastSyncStatus)" Tone="@SyncTone(c.LastSyncStatus)" Point="true" />
+                                    <span class="board-card-meta">@c.LastSyncAt.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</span>
+                                }
+                            </div>
+                            @if (c.LastSyncStatus == SyncStates.Failed)
+                            {
+                                <MudAlert Severity="Severity.Error" Dense="true">@ErrorText(c.LastSyncErrorCode, c.LastSyncError)</MudAlert>
+                            }
+                            <div class="board-card-actions">
+                                @if (_canSync)
+                                {
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Sync"
+                                               Disabled="@(!c.IsActive || _syncing.Contains(c.Id))" OnClick="() => SyncAsync(c)" data-testid="connection-sync">
+                                        @(_syncing.Contains(c.Id) ? L["Syncing"] : L["SyncNow"])
+                                    </MudButton>
+                                }
+                                <span class="board-card-spacer"></span>
+                                @if (_canConfigure)
+                                {
+                                    <MudTooltip Text="@L["Links"]">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Link" Size="Size.Small" Href="@($"/settings/boards/{c.Id}/links")" aria-label="@L["Links"]" data-testid="connection-links" />
+                                    </MudTooltip>
+                                }
+                                <MudTooltip Text="@L["History"]">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.History" Size="Size.Small" OnClick="() => OpenHistory(c)" aria-label="@L["History"]" data-testid="connection-history" />
+                                </MudTooltip>
+                                @if (_canConfigure)
+                                {
+                                    <MudTooltip Text="@C["Edit"]">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => Edit(c)" aria-label="@C["Edit"]" data-testid="connection-edit" />
+                                    </MudTooltip>
+                                }
+                            </div>
+                        </div>
                     }
-                    <div class="d-flex gap-1 flex-wrap mt-auto pt-2">
-                        @if (_canSync)
-                        {
-                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Sync"
-                                       Disabled="@(!c.IsActive || _syncing.Contains(c.Id))" OnClick="() => SyncAsync(c)" data-testid="connection-sync">
-                                @(_syncing.Contains(c.Id) ? L["Syncing"] : L["SyncNow"])
-                            </MudButton>
-                        }
-                        @if (_canConfigure)
-                        {
-                            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Link" Href="@($"/settings/boards/{c.Id}/links")"
-                                       data-testid="connection-links">@L["Links"]</MudButton>
-                        }
-                        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.History" OnClick="() => OpenHistory(c)"
-                                   data-testid="connection-history">@L["History"]</MudButton>
-                        @if (_canConfigure)
-                        {
-                            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => Edit(c)" data-testid="connection-edit">@C["Edit"]</MudButton>
-                        }
-                    </div>
                 </div>
             }
-        </div>
+        </QSection>
     }
-}
+</QPageShell>
 
 @* Connection drawer *@
 <QDrawer @bind-Open="_drawerOpen" Title="@(_editing is null ? L["NewConnection"] : _editing.Name)" Icon="@Icons.Material.Outlined.ViewKanban">
@@ -176,7 +179,7 @@ else
 </QDrawer>
 
 @* History drawer *@
-<QDrawer @bind-Open="_historyOpen" Title="@(string.Format(CultureInfo.CurrentCulture, L["HistoryFmt"].Value, _history?.Name))" Icon="@Icons.Material.Outlined.History">
+<QDrawer @bind-Open="_historyOpen" Title="@(_history is null ? L["History"] : string.Format(CultureInfo.CurrentCulture, L["HistoryFmt"].Value, _history.Name))" Icon="@Icons.Material.Outlined.History">
     <ChildContent>
         @if (_history is not null)
         {
@@ -203,7 +206,7 @@ else
                         <QStatusChip Text="@SyncText(context.Status)" Tone="@SyncTone(context.Status)" Point="true" />
                         @if (context.Status == SyncStates.Failed)
                         {
-                            <MudText Typo="Typo.caption" Color="Color.Error" Style="display:block;max-width:260px">@ErrorText(context.ErrorCode, context.Error)</MudText>
+                            <div class="board-run-error">@ErrorText(context.ErrorCode, context.Error)</div>
                         }
                     </MudTd>
                     <MudTd>@context.ItemsUpserted</MudTd>
@@ -239,6 +242,8 @@ else
     private BoardConnectionDto? _history;
 
     private bool IsJira => _model.Provider == BoardProviders.Jira;
+
+    private string Count(int n, string one, string many) => string.Format(CultureInfo.CurrentCulture, L[n == 1 ? one : many].Value, n);
 
     private string TokenHelp
     {

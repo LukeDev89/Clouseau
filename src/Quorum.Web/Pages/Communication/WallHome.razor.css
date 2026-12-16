@@ -1,14 +1,20 @@
+/* Muro en el inicio: anuncios destacados, caja para publicar y las últimas publicaciones, separados con el ritmo de la sección. */
+.q-home-wall {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-4);
+}
+
 .q-home-announcement {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
+    gap: var(--q-space-2);
+    padding: 10px var(--q-space-3);
+    border-radius: var(--q-radius);
     background: #fffbeb;
     border-left: 3px solid var(--q-warning);
     color: #78350f;
-    font-size: 13px;
+    font-size: var(--q-fs-sm);
     text-decoration: none;
 }
 

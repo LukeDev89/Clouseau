@@ -7,219 +7,240 @@
 @inject IDialogService Dialogs
 @inject NavigationManager Nav
 
-<QPageHeader Title="@(_person?.FullName ?? L["PeopleTitle"])" Subtitle="@L["PersonCardSubtitle"]" Back="/people" />
-
-@if (_error)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L["PersonUnavailable"]" Text="@L["PersonUnavailableText"]">
-        <MudButton Variant="Variant.Outlined" Href="/people" Class="mt-4">@C["Back"]</MudButton>
-    </QEmptyState>
-}
-else if (_person is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="q-card pa-4 mb-4 d-flex align-center gap-4 flex-wrap" data-testid="person-pageHeader">
-        <PersonAvatar PersonId="_person.Id" HasAvatar="_person.HasAvatar" Name="@_person.FullName" Size="Size.Large" Version="_avatarVersion" Style="width:72px;height:72px;font-size:1.5rem" />
-        <div class="flex-grow-1" style="min-width:220px">
-            <MudText Typo="Typo.h5" Style="font-weight:700">@_person.FullName</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary">
-                @_person.JobRoleName@(_person.SeniorityName is null ? null : " · " + _person.SeniorityName)@(_person.ManagerName is null ? null : " · " + L["ReportsTo"] + " " + _person.ManagerName)
-            </MudText>
-            <div class="d-flex gap-2 mt-2 flex-wrap">
-                <QStatusChip Text="@(_person.IsActive ? C["Active"] : C["Inactive"])" Tone="@(_person.IsActive ? "success" : "default")" Point="true" />
-                @if (_person.IsExternal)
-                {
-                    <QStatusChip Text="@(L["External"] + (_person.ExternalCompany is null ? null : " · " + _person.ExternalCompany))" Tone="info" />
-                }
-                @if (_person.DirectReports > 0)
-                {
-                    <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["DirectReportsFmt"].Value, _person.DirectReports)" />
-                }
-            </div>
-        </div>
-        @if (_person.CanEdit)
+<QPageHeader Title="@(_person?.FullName ?? L["PeopleTitle"])" Subtitle="@Subtitle" Back="/people">
+    <Actions>
+        @if (_person?.CanEdit == true)
         {
-            <div class="d-flex flex-column gap-2 align-end">
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => _form = true" data-testid="person-edit">@C["Edit"]</MudButton>
-                <AvatarPicker CanRemove="_person.HasAvatar" Selected="SetAvatarAsync" Removed="RemoveAvatarAsync" />
-            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => _form = true" data-testid="person-edit">@C["Edit"]</MudButton>
         }
-    </div>
+    </Actions>
+</QPageHeader>
 
-    <MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4">
-        <MudTabPanel Text="@L["DataTab"]" Icon="@Icons.Material.Outlined.Info">
-            <div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
-                <div class="q-card pa-4">
-                    <MudText Typo="Typo.h6" Class="mb-3">@L["PersonalData"]</MudText>
-                    @Field(L["Email"], _person.Email)
-                    @Field(L["Phone"], _person.Phone)
-                    @Field(L["DocumentNumber"], _person.DocumentNumber)
-                    @Field(L["BirthDate"], _person.BirthDate?.ToString("d", CultureInfo.CurrentCulture))
-                    @Field(L["Province"], _person.Province)
-                    @Field(L["Location"], _person.Location)
-                </div>
-                <div class="q-card pa-4">
-                    <MudText Typo="Typo.h6" Class="mb-3">@L["WorkData"]</MudText>
-                    @Field(L["JobRole"], _person.JobRoleName)
-                    @Field(L["Seniority"], _person.SeniorityName)
-                    @Field(L["Manager"], _person.ManagerName)
-                    @Field(L["HireDate"], _person.HireDate.ToString("d", CultureInfo.CurrentCulture))
-                    @Field(L["TerminationDate"], _person.TerminationDate?.ToString("d", CultureInfo.CurrentCulture))
-                    @Field(L["WorkdayHours"], _person.WorkdayHours?.ToString("0.##", CultureInfo.CurrentCulture) ?? L["CompanyWorkday"])
-                </div>
-            </div>
-        </MudTabPanel>
-
-        <MudTabPanel Text="@L["TeamsTab"]" Icon="@Icons.Material.Outlined.Groups" BadgeData="@CurrentTeamsBadge()" BadgeColor="Color.Primary">
-            @if (_person.Teams.Count == 0)
-            {
-                <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoTeamsForPerson"]" Compact="true" />
-            }
-            else
-            {
-                <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-                    <thead><tr><th>@L["Team"]</th><th>@C["From"]</th><th>@C["To"]</th><th>@C["Status"]</th></tr></thead>
-                    <tbody>
-                        @foreach (var t in _person.Teams)
-                        {
-                            <tr>
-                                <td>@t.TeamName @if (t.IsLead) { <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">@L["Lead"]</MudChip> }</td>
-                                <td>@t.From.ToString("d", CultureInfo.CurrentCulture)</td>
-                                <td>@(t.To?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</td>
-                                <td><QStatusChip Text="@(IsCurrent(t.From, t.To) ? L["Current"] : L["Past"])" Tone="@(IsCurrent(t.From, t.To) ? "success" : "default")" Point="true" /></td>
-                            </tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-            }
-        </MudTabPanel>
-
-        <MudTabPanel Text="@L["ProjectsTab"]" Icon="@Icons.Material.Outlined.FolderOpen">
-            @if (_assignments is null)
-            {
-                <QLoading />
-            }
-            else if (_assignments.Count == 0)
-            {
-                <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoAssignments"]" Compact="true" />
-            }
-            else
-            {
-                <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-                    <thead><tr><th>@L["Project"]</th><th>@L["JobRole"]</th><th>@C["From"]</th><th>@C["To"]</th><th style="text-align:right">@L["Sold"]</th><th style="text-align:right">@L["Planned"]</th><th>@C["Status"]</th></tr></thead>
-                    <tbody>
-                        @foreach (var a in _assignments)
-                        {
-                            <tr style="cursor:pointer" @onclick="@(() => Nav.NavigateTo($"/projects/{a.ProjectId}"))">
-                                <td><b>@a.ProjectCode</b> · @a.ProjectName<div class="mud-typography-caption" style="color:#6b7280">@a.ClientName</div></td>
-                                <td>@a.JobRoleName</td>
-                                <td>@a.From.ToString("d", CultureInfo.CurrentCulture)</td>
-                                <td>@(a.To?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</td>
-                                <td style="text-align:right">@a.SoldAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</td>
-                                <td style="text-align:right">@a.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</td>
-                                <td><QStatusChip Text="@(a.IsCurrent ? L["Current"] : L["Past"])" Tone="@(a.IsCurrent ? "success" : "default")" Point="true" /></td>
-                            </tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-            }
-        </MudTabPanel>
-
-        @if (_person.CanSeeCosts)
-        {
-            <MudTabPanel Text="@L["CostsTab"]" Icon="@Icons.Material.Outlined.Payments">
-                <PersonCosts PersonId="_person.Id" CanEdit="_person.CanEditCosts" />
-            </MudTabPanel>
-        }
-
-        <MudTabPanel Text="@L["ExternalAccountsTab"]" Icon="@Icons.Material.Outlined.Link">
-            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@L["ExternalAccountsHelp"]</MudAlert>
-            @if (_person.CanEdit)
-            {
-                <div class="d-flex justify-end mb-3">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenAccount(null)" data-testid="account-new">@L["NewExternalAccount"]</MudButton>
-                </div>
-            }
-            @if (_person.ExternalAccounts.Count == 0)
-            {
-                <QEmptyState Icon="@Icons.Material.Outlined.LinkOff" Title="@L["NoExternalAccounts"]" Compact="true" />
-            }
-            else
-            {
-                <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-                    <thead><tr><th>@L["Provider"]</th><th>@L["ExternalId"]</th><th>@L["DisplayName"]</th><th>@L["Email"]</th><th></th></tr></thead>
-                    <tbody>
-                        @foreach (var account in _person.ExternalAccounts)
-                        {
-                            <tr>
-                                <td><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L["Provider_" + account.Provider]</MudChip></td>
-                                <td>@account.ExternalId</td>
-                                <td>@(account.DisplayName ?? "-")</td>
-                                <td>@(account.Email ?? "-")</td>
-                                <td style="text-align:right">
+<QPageShell>
+    @if (_error)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L["PersonUnavailable"]" Text="@L["PersonUnavailableText"]" Fill="true">
+            <MudButton Variant="Variant.Outlined" Href="/people">@C["Back"]</MudButton>
+        </QEmptyState>
+    }
+    else if (_person is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="detail-tabs">
+            <MudTabs Elevation="0" Rounded="false" ApplyEffectsToContainer="true">
+                <MudTabPanel Text="@L["DataTab"]" Icon="@Icons.Material.Outlined.Info">
+                    <div class="q-columns">
+                        <QSection data-testid="person-pageHeader">
+                            <div class="q-profile-identity">
+                                <PersonAvatar PersonId="_person.Id" HasAvatar="_person.HasAvatar" Name="@_person.FullName" Size="Size.Large" Version="_avatarVersion" Class="q-profile-avatar" />
+                                <div class="q-profile-identity-text">
+                                    <h2 class="q-profile-name">@_person.FullName</h2>
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                        @_person.JobRoleName@(_person.SeniorityName is null ? null : " · " + _person.SeniorityName)@(_person.ManagerName is null ? null : " · " + L["ReportsTo"] + " " + _person.ManagerName)
+                                    </MudText>
+                                    <div class="person-chips">
+                                        <QStatusChip Text="@(_person.IsActive ? C["Active"] : C["Inactive"])" Tone="@(_person.IsActive ? "success" : "default")" Point="true" />
+                                        @if (_person.IsExternal)
+                                        {
+                                            <QStatusChip Text="@(L["External"] + (_person.ExternalCompany is null ? null : " · " + _person.ExternalCompany))" Tone="info" />
+                                        }
+                                        @if (_person.DirectReports > 0)
+                                        {
+                                            <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["DirectReportsFmt"].Value, _person.DirectReports)" />
+                                        }
+                                    </div>
                                     @if (_person.CanEdit)
                                     {
-                                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenAccount(account)" aria-label="@C["Edit"]" />
-                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAccountAsync(account)" aria-label="@C["Delete"]" />
+                                        <AvatarPicker CanRemove="_person.HasAvatar" Selected="SetAvatarAsync" Removed="RemoveAvatarAsync" />
                                     }
-                                </td>
-                            </tr>
+                                </div>
+                            </div>
+                            <MudDivider Class="my-6" />
+                            <h3 class="q-subheading">@L["PersonalData"]</h3>
+                            <QInfoList>
+                                <QInfoItem Label="@L["Email"]">@Text(_person.Email)</QInfoItem>
+                                <QInfoItem Label="@L["Phone"]">@Text(_person.Phone)</QInfoItem>
+                                <QInfoItem Label="@L["DocumentNumber"]">@Text(_person.DocumentNumber)</QInfoItem>
+                                <QInfoItem Label="@L["BirthDate"]">@Text(_person.BirthDate?.ToString("d", CultureInfo.CurrentCulture))</QInfoItem>
+                                <QInfoItem Label="@L["Province"]">@Text(_person.Province)</QInfoItem>
+                                <QInfoItem Label="@L["Location"]">@Text(_person.Location)</QInfoItem>
+                            </QInfoList>
+                        </QSection>
+                        <QSection Title="@L["WorkData"]" Icon="@Icons.Material.Outlined.Work">
+                            <QInfoList>
+                                <QInfoItem Label="@L["JobRole"]">@Text(_person.JobRoleName)</QInfoItem>
+                                <QInfoItem Label="@L["Seniority"]">@Text(_person.SeniorityName)</QInfoItem>
+                                <QInfoItem Label="@L["Manager"]">@Text(_person.ManagerName)</QInfoItem>
+                                <QInfoItem Label="@L["HireDate"]">@_person.HireDate.ToString("d", CultureInfo.CurrentCulture)</QInfoItem>
+                                <QInfoItem Label="@L["TerminationDate"]">@Text(_person.TerminationDate?.ToString("d", CultureInfo.CurrentCulture))</QInfoItem>
+                                <QInfoItem Label="@L["WorkdayHours"]">@(_person.WorkdayHours is { } h ? h.ToString("0.##", CultureInfo.CurrentCulture) + " h" : L["CompanyWorkday"])</QInfoItem>
+                            </QInfoList>
+                        </QSection>
+                    </div>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L["TeamsTab"]" Icon="@Icons.Material.Outlined.Groups">
+                    <QSection Title="@L["TeamsTab"]" Icon="@Icons.Material.Outlined.Groups" Flush="true">
+                        <QDataTable TItem="PersonTeamDto" Items="_person.Teams" Bare="true">
+                            <Columns>
+                                <MudTh>@L["Team"]</MudTh>
+                                <MudTh>@C["From"]</MudTh>
+                                <MudTh>@C["To"]</MudTh>
+                                <MudTh>@C["Status"]</MudTh>
+                            </Columns>
+                            <Row>
+                                <MudTd DataLabel="@L["Team"]">
+                                    <span class="person-team">
+                                        @context.TeamName
+                                        @if (context.IsLead)
+                                        {
+                                            <QStatusChip Text="@L["Lead"]" Tone="info" />
+                                        }
+                                    </span>
+                                </MudTd>
+                                <MudTd DataLabel="@C["From"]">@context.From.ToString("d", CultureInfo.CurrentCulture)</MudTd>
+                                <MudTd DataLabel="@C["To"]">@(context.To?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</MudTd>
+                                <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(IsCurrent(context.From, context.To) ? L["Current"] : L["Past"])" Tone="@(IsCurrent(context.From, context.To) ? "success" : "default")" Point="true" /></MudTd>
+                            </Row>
+                            <EmptyState>
+                                <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoTeamsForPerson"]" Compact="true" />
+                            </EmptyState>
+                        </QDataTable>
+                    </QSection>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L["ProjectsTab"]" Icon="@Icons.Material.Outlined.FolderOpen">
+                    <QSection Title="@L["ProjectsTab"]" Icon="@Icons.Material.Outlined.FolderOpen" Flush="true">
+                        <QDataTable TItem="PersonAssignmentDto" Items="_assignments" Bare="true" OnClick="@(a => Nav.NavigateTo($"/projects/{a.ProjectId}"))">
+                            <Columns>
+                                <MudTh>@L["Project"]</MudTh>
+                                <MudTh>@L["JobRole"]</MudTh>
+                                <MudTh>@C["From"]</MudTh>
+                                <MudTh>@C["To"]</MudTh>
+                                <MudTh Class="q-col-num">@L["Sold"]</MudTh>
+                                <MudTh Class="q-col-num">@L["Planned"]</MudTh>
+                                <MudTh>@C["Status"]</MudTh>
+                            </Columns>
+                            <Row>
+                                <MudTd DataLabel="@L["Project"]">
+                                    <div class="person-name">@context.ProjectCode · @context.ProjectName</div>
+                                    <div class="person-meta">@context.ClientName</div>
+                                </MudTd>
+                                <MudTd DataLabel="@L["JobRole"]">@Text(context.JobRoleName)</MudTd>
+                                <MudTd DataLabel="@C["From"]">@context.From.ToString("d", CultureInfo.CurrentCulture)</MudTd>
+                                <MudTd DataLabel="@C["To"]">@(context.To?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</MudTd>
+                                <MudTd DataLabel="@L["Sold"]" Class="q-col-num">@context.SoldAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</MudTd>
+                                <MudTd DataLabel="@L["Planned"]" Class="q-col-num">@context.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</MudTd>
+                                <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsCurrent ? L["Current"] : L["Past"])" Tone="@(context.IsCurrent ? "success" : "default")" Point="true" /></MudTd>
+                            </Row>
+                            <EmptyState>
+                                <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoAssignments"]" Compact="true" />
+                            </EmptyState>
+                        </QDataTable>
+                    </QSection>
+                </MudTabPanel>
+
+                @if (_person.CanSeeCosts)
+                {
+                    <MudTabPanel Text="@L["CostsTab"]" Icon="@Icons.Material.Outlined.Payments">
+                        <PersonCosts PersonId="_person.Id" CanEdit="_person.CanEditCosts" />
+                    </MudTabPanel>
+                }
+
+                <MudTabPanel Text="@L["ExternalAccountsTab"]" Icon="@Icons.Material.Outlined.Link">
+                    <QSection Title="@L["ExternalAccountsTab"]" Subtitle="@L["ExternalAccountsHelp"]" Icon="@Icons.Material.Outlined.Link" Flush="true">
+                        <Actions>
+                            @if (_person.CanEdit)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenAccount(null)" data-testid="account-new">@L["NewExternalAccount"]</MudButton>
+                            }
+                        </Actions>
+                        <ChildContent>
+                            <QDataTable TItem="ExternalAccountDto" Items="_person.ExternalAccounts" Bare="true">
+                                <Columns>
+                                    <MudTh>@L["Provider"]</MudTh>
+                                    <MudTh>@L["ExternalId"]</MudTh>
+                                    <MudTh>@L["DisplayName"]</MudTh>
+                                    <MudTh>@L["Email"]</MudTh>
+                                    @if (_person.CanEdit)
+                                    {
+                                        <MudTh Class="q-col-actions" />
+                                    }
+                                </Columns>
+                                <Row>
+                                    <MudTd DataLabel="@L["Provider"]"><QStatusChip Text="@L["Provider_" + context.Provider]" /></MudTd>
+                                    <MudTd DataLabel="@L["ExternalId"]">@context.ExternalId</MudTd>
+                                    <MudTd DataLabel="@L["DisplayName"]">@Text(context.DisplayName)</MudTd>
+                                    <MudTd DataLabel="@L["Email"]">@Text(context.Email)</MudTd>
+                                    @if (_person.CanEdit)
+                                    {
+                                        <MudTd Class="q-col-actions">
+                                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenAccount(context)" aria-label="@C["Edit"]" />
+                                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAccountAsync(context)" aria-label="@C["Delete"]" />
+                                        </MudTd>
+                                    }
+                                </Row>
+                                <EmptyState>
+                                    <QEmptyState Icon="@Icons.Material.Outlined.LinkOff" Title="@L["NoExternalAccounts"]" Compact="true" />
+                                </EmptyState>
+                            </QDataTable>
+                        </ChildContent>
+                    </QSection>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L["UserTab"]" Icon="@Icons.Material.Outlined.ManageAccounts">
+                    <QSection Title="@L["UserTab"]" Icon="@Icons.Material.Outlined.ManageAccounts">
+                        <Actions>
+                            @if (_canManageUsers)
+                            {
+                                <MudButton Variant="Variant.Outlined" Href="/settings/users" StartIcon="@Icons.Material.Outlined.OpenInNew">@L["ManageUsers"]</MudButton>
+                            }
+                        </Actions>
+                        <ChildContent>
+                            @if (_person.LinkedUser is { } user)
+                            {
+                                <QInfoList>
+                                    <QInfoItem Label="@L["UserName"]">@user.UserName</QInfoItem>
+                                    <QInfoItem Label="@C["Status"]"><QStatusChip Text="@(user.IsActive ? C["Active"] : C["Inactive"])" Tone="@(user.IsActive ? "success" : "default")" Point="true" /></QInfoItem>
+                                    <QInfoItem Label="@L["LastLogin"]">@(user.LastLoginAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? L["Never"])</QInfoItem>
+                                </QInfoList>
+                            }
+                            else
+                            {
+                                <QEmptyState Icon="@Icons.Material.Outlined.NoAccounts" Title="@L["NoLinkedUser"]" Text="@L["NoLinkedUserText"]" Compact="true" />
+                            }
+                        </ChildContent>
+                    </QSection>
+                </MudTabPanel>
+            </MudTabs>
+        </div>
+
+        <PersonFormDrawer @bind-Open="_form" Person="_person" Saved="OnSaved" />
+
+        <QDrawer @bind-Open="_accountDrawer" Title="@(_account is null ? L["NewExternalAccount"] : L["EditExternalAccount"])" Icon="@Icons.Material.Outlined.Link">
+            <ChildContent>
+                <MudStack Spacing="3">
+                    <MudSelect T="string" @bind-Value="_accountModel.Provider" Label="@L["Provider"]" Variant="Variant.Outlined">
+                        @foreach (var provider in ExternalProviders.All)
+                        {
+                            <MudSelectItem Value="provider">@L["Provider_" + provider]</MudSelectItem>
                         }
-                    </tbody>
-                </MudSimpleTable>
-            }
-        </MudTabPanel>
-
-        <MudTabPanel Text="@L["UserTab"]" Icon="@Icons.Material.Outlined.ManageAccounts">
-            @if (_person.LinkedUser is { } user)
-            {
-                <div class="q-card pa-4" style="max-width:520px">
-                    @Field(L["UserName"], user.UserName)
-                    @Field(C["Status"], user.IsActive ? C["Active"] : C["Inactive"])
-                    @Field(L["LastLogin"], user.LastLoginAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? L["Never"])
-                    @if (_canManageUsers)
-                    {
-                        <MudButton Variant="Variant.Outlined" Href="/settings/users" StartIcon="@Icons.Material.Outlined.OpenInNew" Class="mt-2">@L["ManageUsers"]</MudButton>
-                    }
-                </div>
-            }
-            else
-            {
-                <QEmptyState Icon="@Icons.Material.Outlined.NoAccounts" Title="@L["NoLinkedUser"]" Text="@L["NoLinkedUserText"]" Compact="true">
-                    @if (_canManageUsers)
-                    {
-                        <MudButton Variant="Variant.Outlined" Href="/settings/users" Class="mt-3">@L["ManageUsers"]</MudButton>
-                    }
-                </QEmptyState>
-            }
-        </MudTabPanel>
-    </MudTabs>
-
-    <PersonFormDrawer @bind-Open="_form" Person="_person" Saved="OnSaved" />
-
-    <QDrawer @bind-Open="_accountDrawer" Title="@(_account is null ? L["NewExternalAccount"] : L["EditExternalAccount"])" Icon="@Icons.Material.Outlined.Link">
-        <ChildContent>
-            <MudStack Spacing="3">
-                <MudSelect T="string" @bind-Value="_accountModel.Provider" Label="@L["Provider"]" Variant="Variant.Outlined">
-                    @foreach (var provider in ExternalProviders.All)
-                    {
-                        <MudSelectItem Value="provider">@L["Provider_" + provider]</MudSelectItem>
-                    }
-                </MudSelect>
-                <MudTextField @bind-Value="_accountModel.ExternalId" Label="@L["ExternalId"]" Variant="Variant.Outlined" Required="true" HelperText="@L["ExternalIdHelp"]" MaxLength="200" InputId="account-id" />
-                <MudTextField @bind-Value="_accountModel.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="200" />
-                <MudTextField @bind-Value="_accountModel.Email" Label="@L["Email"]" Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="200" />
-            </MudStack>
-        </ChildContent>
-        <Actions>
-            <MudButton Variant="Variant.Outlined" OnClick="() => _accountDrawer = false">@C["Cancel"]</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAccountAsync" Style="min-width:140px" data-testid="account-save">@C["Save"]</MudButton>
-        </Actions>
-    </QDrawer>
-}
+                    </MudSelect>
+                    <MudTextField @bind-Value="_accountModel.ExternalId" Label="@L["ExternalId"]" Variant="Variant.Outlined" Required="true" HelperText="@L["ExternalIdHelp"]" MaxLength="200" InputId="account-id" />
+                    <MudTextField @bind-Value="_accountModel.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="200" />
+                    <MudTextField @bind-Value="_accountModel.Email" Label="@L["Email"]" Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="200" />
+                </MudStack>
+            </ChildContent>
+            <Actions>
+                <MudButton Variant="Variant.Outlined" OnClick="() => _accountDrawer = false">@C["Cancel"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAccountAsync" Style="min-width:140px" data-testid="account-save">@C["Save"]</MudButton>
+            </Actions>
+        </QDrawer>
+    }
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.People> L { get; set; } = default!;
@@ -261,25 +282,23 @@ else
         }
     }
 
-    private object? CurrentTeamsBadge()
-    {
-        var count = _person?.Teams.Count(t => IsCurrent(t.From, t.To)) ?? 0;
-        return count > 0 ? count : null;
-    }
-
     private static bool IsCurrent(DateOnly from, DateOnly? to)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         return from <= today && (to is null || to >= today);
     }
 
-    private static RenderFragment Field(string label, string? value) => __builder =>
+    private string Subtitle
     {
-        <div class="d-flex py-1" style="border-bottom:1px solid #f1f3f7">
-            <MudText Typo="Typo.body2" Color="Color.Secondary" Style="width:45%">@label</MudText>
-            <MudText Typo="Typo.body2" Style="font-weight:500">@(string.IsNullOrWhiteSpace(value) ? "-" : value)</MudText>
-        </div>
-    };
+        get
+        {
+            if (_person is null)
+                return L["PersonCardSubtitle"];
+            return _person.SeniorityName is null ? _person.JobRoleName : $"{_person.JobRoleName} · {_person.SeniorityName}";
+        }
+    }
+
+    private static string Text(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
 
     private async Task OnSaved(PersonDto saved)
     {

@@ -10,48 +10,48 @@
 }
 else
 {
-    @if (Current is { } current)
-    {
-        <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-            <QKpi Title="@L["CurrentMonthlyCost"]" Value="@Money(current.MonthlyCost, current.Currency)" Icon="@Icons.Material.Outlined.Payments" />
-            <QKpi Title="@L["HourlyCost"]" Value="@Money(current.HourlyCost, current.Currency)" Detail="@string.Format(CultureInfo.CurrentCulture, L["MonthlyHoursFmt"].Value, current.MonthlyHours.ToString("0.##", CultureInfo.CurrentCulture))" Icon="@Icons.Material.Outlined.Timer" />
-            <QKpi Title="@L["ValidSince"]" Value="@current.ValidFrom.ToString("d", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Event" />
-        </div>
-    }
-    @if (CanEdit)
-    {
-        <div class="d-flex justify-end mb-3">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Open(null)" data-testid="cost-new">@L["NewCost"]</MudButton>
-        </div>
-    }
-    @if (_rates.Count == 0)
-    {
-        <QEmptyState Icon="@Icons.Material.Outlined.MoneyOff" Title="@L["NoCosts"]" Text="@L["NoCostsText"]" Compact="true" />
-    }
-    else
-    {
-        <MudSimpleTable Hover="true" Elevation="0" Class="q-table" data-testid="costs">
-            <thead>
-                <tr>
-                    <th>@L["ValidFrom"]</th><th>@L["ValidTo"]</th><th style="text-align:right">@L["MonthlyCost"]</th>
-                    <th style="text-align:right">@L["MonthlyHours"]</th><th style="text-align:right">@L["HourlyCost"]</th><th>@C["Status"]</th><th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var rate in _rates)
+    <div class="q-stack">
+        @if (Current is { } current)
+        {
+            <QStatGrid>
+                <QKpi Title="@L["CurrentMonthlyCost"]" Value="@Money(current.MonthlyCost, current.Currency)" Icon="@Icons.Material.Outlined.Payments" />
+                <QKpi Title="@L["HourlyCost"]" Value="@Money(current.HourlyCost, current.Currency)" Detail="@string.Format(CultureInfo.CurrentCulture, L["MonthlyHoursFmt"].Value, current.MonthlyHours.ToString("0.##", CultureInfo.CurrentCulture))" Icon="@Icons.Material.Outlined.Timer" />
+                <QKpi Title="@L["ValidSince"]" Value="@current.ValidFrom.ToString("d", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Event" />
+            </QStatGrid>
+        }
+        <QSection Title="@L["CostsTab"]" Icon="@Icons.Material.Outlined.Payments" Flush="true">
+            <Actions>
+                @if (CanEdit)
                 {
-                    <tr>
-                        <td>@rate.ValidFrom.ToString("d", CultureInfo.CurrentCulture)</td>
-                        <td>@(rate.ValidTo?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</td>
-                        <td style="text-align:right">@Money(rate.MonthlyCost, rate.Currency)</td>
-                        <td style="text-align:right">@rate.MonthlyHours.ToString("0.##", CultureInfo.CurrentCulture)</td>
-                        <td style="text-align:right">@Money(rate.HourlyCost, rate.Currency)</td>
-                        <td>
-                            @if (rate.IsCurrent)
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Open(null)" data-testid="cost-new">@L["NewCost"]</MudButton>
+                }
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="PersonCostRateDto" Items="_rates" Bare="true" data-testid="costs">
+                    <Columns>
+                        <MudTh>@L["ValidFrom"]</MudTh>
+                        <MudTh>@L["ValidTo"]</MudTh>
+                        <MudTh Class="q-col-num">@L["MonthlyCost"]</MudTh>
+                        <MudTh Class="q-col-num">@L["MonthlyHours"]</MudTh>
+                        <MudTh Class="q-col-num">@L["HourlyCost"]</MudTh>
+                        <MudTh>@C["Status"]</MudTh>
+                        @if (CanEdit)
+                        {
+                            <MudTh Class="q-col-actions" />
+                        }
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["ValidFrom"]">@context.ValidFrom.ToString("d", CultureInfo.CurrentCulture)</MudTd>
+                        <MudTd DataLabel="@L["ValidTo"]">@(context.ValidTo?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</MudTd>
+                        <MudTd DataLabel="@L["MonthlyCost"]" Class="q-col-num">@Money(context.MonthlyCost, context.Currency)</MudTd>
+                        <MudTd DataLabel="@L["MonthlyHours"]" Class="q-col-num">@context.MonthlyHours.ToString("N2", CultureInfo.CurrentCulture)</MudTd>
+                        <MudTd DataLabel="@L["HourlyCost"]" Class="q-col-num">@Money(context.HourlyCost, context.Currency)</MudTd>
+                        <MudTd DataLabel="@C["Status"]">
+                            @if (context.IsCurrent)
                             {
                                 <QStatusChip Text="@L["Current"]" Tone="success" Point="true" />
                             }
-                            else if (rate.ValidFrom > DateOnly.FromDateTime(DateTime.Today))
+                            else if (context.ValidFrom > DateOnly.FromDateTime(DateTime.Today))
                             {
                                 <QStatusChip Text="@L["Future"]" Tone="info" Point="true" />
                             }
@@ -59,19 +59,22 @@ else
                             {
                                 <QStatusChip Text="@L["Past"]" Point="true" />
                             }
-                        </td>
-                        <td style="text-align:right">
-                            @if (CanEdit)
-                            {
-                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => Open(rate)" aria-label="@C["Edit"]" />
-                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(rate)" aria-label="@C["Delete"]" />
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
-    }
+                        </MudTd>
+                        @if (CanEdit)
+                        {
+                            <MudTd Class="q-col-actions">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => Open(context)" aria-label="@C["Edit"]" />
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
+                            </MudTd>
+                        }
+                    </Row>
+                    <EmptyState>
+                        <QEmptyState Icon="@Icons.Material.Outlined.MoneyOff" Title="@L["NoCosts"]" Text="@L["NoCostsText"]" Compact="true" />
+                    </EmptyState>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
+    </div>
 }
 
 <QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewCost"] : L["EditCost"])" Icon="@Icons.Material.Outlined.Payments">
@@ -79,14 +82,14 @@ else
         <MudStack Spacing="3">
             <DateField @bind-Value="_validFrom" Label="@L["ValidFrom"]" Required="true" HelperText="@L["ValidFromHelp"]" />
             <div class="q-form-grid">
-                <MudNumericField T="decimal" @bind-Value="_model.MonthlyCost" Label="@L["MonthlyCost"]" Variant="Variant.Outlined" Min="0" Format="N2" Immediate="true" />
+                <MudNumericField T="decimal" @bind-Value="_model.MonthlyCost" Label="@L["MonthlyCost"]" Variant="Variant.Outlined" Min="0" Format="N2" Immediate="true" Culture="CultureInfo.CurrentCulture" />
                 <MudSelect T="string" @bind-Value="_model.Currency" Label="@L["Currency"]" Variant="Variant.Outlined">
                     <MudSelectItem Value="@("ARS")">ARS</MudSelectItem>
                     <MudSelectItem Value="@("USD")">USD</MudSelectItem>
                     <MudSelectItem Value="@("EUR")">EUR</MudSelectItem>
                 </MudSelect>
                 <MudNumericField T="decimal?" @bind-Value="_model.MonthlyHours" Label="@L["MonthlyHours"]" Variant="Variant.Outlined" Min="0" Max="744" Clearable="true"
-                                 HelperText="@L["MonthlyHoursHelp"]" Immediate="true" />
+                                 HelperText="@L["MonthlyHoursHelp"]" Immediate="true" Culture="CultureInfo.CurrentCulture" />
             </div>
             @if (_model.MonthlyHours is > 0)
             {

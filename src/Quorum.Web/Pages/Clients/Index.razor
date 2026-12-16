@@ -5,47 +5,50 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<QPageHeader Title="@L["ClientsTitle"]" Subtitle="@L["ClientsSubtitle"]" />
-
-<div class="d-flex gap-2 mb-3 flex-wrap">
-    <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => FilterAsync(true)" />
-    <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => FilterAsync(false)" />
-    <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => FilterAsync(null)" />
-</div>
-
-<QTable @ref="_table" TItem="ClientListItemDto" Load="LoadAsync" OnClick="Open" SearchPlaceholder="@L["SearchClients"]">
-    <Tools>
+<QPageHeader Title="@L["ClientsTitle"]" Subtitle="@L["ClientsSubtitle"]">
+    <Actions>
         @if (_canEdit)
         {
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="client-new">@L["NewClient"]</MudButton>
         }
-    </Tools>
-    <Columns>
-        <MudTh><MudTableSortLabel T="ClientListItemDto" SortLabel="Name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel T="ClientListItemDto" SortLabel="Industry">@L["Industry"]</MudTableSortLabel></MudTh>
-        <MudTh Style="text-align:right">@L["Contacts"]</MudTh>
-        <MudTh Style="text-align:right">@L["ActiveContracts"]</MudTh>
-        <MudTh Style="text-align:right">@L["Projects"]</MudTh>
-        <MudTh>@C["Status"]</MudTh>
-    </Columns>
-    <Row>
-        <MudTd DataLabel="@L["Name"]">
-            <div style="font-weight:600">@context.Name</div>
-            @if (context.TaxId is not null)
-            {
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["TaxId"] @context.TaxId</MudText>
-            }
-        </MudTd>
-        <MudTd DataLabel="@L["Industry"]">@(context.Industry ?? "-")</MudTd>
-        <MudTd DataLabel="@L["Contacts"]" Style="text-align:right">@context.Contacts</MudTd>
-        <MudTd DataLabel="@L["ActiveContracts"]" Style="text-align:right">@context.ActiveContracts</MudTd>
-        <MudTd DataLabel="@L["Projects"]" Style="text-align:right">@context.Projects</MudTd>
-        <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
-    </Row>
-    <EmptyState>
-        <QEmptyState Icon="@Icons.Material.Outlined.Business" Title="@L["NoClients"]" Text="@L["NoClientsText"]" Compact="true" />
-    </EmptyState>
-</QTable>
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <QToolbar>
+        <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => FilterAsync(true)" />
+        <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => FilterAsync(false)" />
+        <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => FilterAsync(null)" />
+    </QToolbar>
+
+    <QTable @ref="_table" TItem="ClientListItemDto" Load="LoadAsync" OnClick="Open" SearchPlaceholder="@L["SearchClients"]">
+        <Columns>
+            <MudTh><MudTableSortLabel T="ClientListItemDto" SortLabel="Name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="ClientListItemDto" SortLabel="Industry">@L["Industry"]</MudTableSortLabel></MudTh>
+            <MudTh Class="q-col-num">@L["Contacts"]</MudTh>
+            <MudTh Class="q-col-num">@L["ActiveContracts"]</MudTh>
+            <MudTh Class="q-col-num">@L["Projects"]</MudTh>
+            <MudTh>@C["Status"]</MudTh>
+        </Columns>
+        <Row>
+            <MudTd DataLabel="@L["Name"]">
+                <div class="client-name">@context.Name</div>
+                @if (context.TaxId is not null)
+                {
+                    <div class="client-meta">@L["TaxId"] @context.TaxId</div>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["Industry"]">@(context.Industry ?? "-")</MudTd>
+            <MudTd DataLabel="@L["Contacts"]" Class="q-col-num">@context.Contacts.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd DataLabel="@L["ActiveContracts"]" Class="q-col-num">@context.ActiveContracts.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd DataLabel="@L["Projects"]" Class="q-col-num">@context.Projects.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
+        </Row>
+        <EmptyState>
+            <QEmptyState Icon="@Icons.Material.Outlined.Business" Title="@L["NoClients"]" Text="@L["NoClientsText"]" Compact="true" />
+        </EmptyState>
+    </QTable>
+</QPageShell>
 
 <QDrawer @bind-Open="_drawer" Title="@L["NewClient"]" Icon="@Icons.Material.Outlined.Business">
     <ChildContent>

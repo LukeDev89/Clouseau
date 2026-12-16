@@ -1,0 +1,11 @@
+/* Clientes: nombre en negrita con el CUIT debajo; el resto (toolbar, tabla, estados) viene de la base. */
+.client-name {
+    font-weight: var(--q-fw-semibold);
+}
+
+.client-meta {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+    white-space: nowrap;
+}

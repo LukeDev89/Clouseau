@@ -1,0 +1,5 @@
+/* Tipos de actividad: el punto de color pegado al nombre (también en la tarjeta del celular). */
+.activity-name {
+    display: inline-flex;
+    align-items: center;
+}

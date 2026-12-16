@@ -1,0 +1,28 @@
+/* Asignaciones: barras de vendido / planificado alineadas en una grilla de tres columnas. */
+::deep .assignment-col-alloc {
+    min-width: 220px;
+}
+
+.assignment-person {
+    font-weight: var(--q-fw-semibold);
+}
+
+.assignment-meta {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.assignment-alloc {
+    display: grid;
+    grid-template-columns: auto minmax(80px, 1fr) 48px;
+    align-items: center;
+    gap: var(--q-space-1) var(--q-space-2);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.assignment-alloc-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--q-text);
+}
