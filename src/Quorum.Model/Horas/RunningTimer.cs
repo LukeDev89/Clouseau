@@ -16,6 +16,11 @@ public class RunningTimer : AuditableEntity
 	public WorkItem? WorkItem { get; set; }
 	public Guid? ActivityTypeId { get; set; }
 	public ActivityType? ActivityType { get; set; }
+	/// <summary>Start of the current running segment (when paused, start of the last one).</summary>
 	public DateTimeOffset StartedAt { get; set; }
+	/// <summary>Seconds accumulated by previous segments (pause/resume).</summary>
+	public long AccumulatedSeconds { get; set; }
+	/// <summary>When it was paused (null = running).</summary>
+	public DateTimeOffset? PausedAt { get; set; }
 	public string? Comment { get; set; }
 }
