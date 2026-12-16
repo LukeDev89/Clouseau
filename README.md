@@ -1,0 +1,65 @@
+# Quorum
+
+Gestión de horas, proyectos y equipo de Bassline (reemplaza a Clouseau). Una instalación es una empresa. La API (ASP.NET Core) sirve
+también la web (Blazor WebAssembly + MudBlazor). Base PostgreSQL. Licencia Bassline como servidor delegado (AppId `Quorum-v1.0`).
+
+La especificación funcional está en `docs/ESPECIFICACION.md` y el diseño visual en `docs/DISENO-UI.md`. Las convenciones para trabajar
+en el código, en `CLAUDE.md`.
+
+## Estructura
+
+| Proyecto | Qué tiene |
+| --- | --- |
+| `src/Quorum.Model` | Entidades por módulo (`<Modulo>/`). Guid v7, `AuditableEntity`, DateOnly para fechas, DateTimeOffset UTC para instantes. |
+| `src/Quorum.Persistence` | `QuorumDbContext` (PostgreSQL), una configuración EF por entidad en `Configurations/<Modulo>/`, migración `InitialCreate`. |
+| `src/Quorum.Services` | Reglas de negocio por módulo. Comun (calendario laboral, costo hora, moneda, paginado), Seguridad, Sistema, Notificaciones. |
+| `src/Quorum.Contracts` | DTOs, interfaces Refit `I<Modulo>Api`, permisos (`QuorumPermissions`) y códigos de error. |
+| `src/Quorum.Api` | Controladores, JWT, licencia, workers (correo, cotizaciones), hosting de la web. |
+| `src/Quorum.Web` | Shell, componentes `Q*`, páginas por módulo y recursos es/en. |
+| `tests/Quorum.Testing` | `QuorumApiFactory`, `PostgresServer` (Testcontainers), `TestData`, dobles. |
+| `tests/Quorum.UnitTests` | Reglas puras. |
+| `tests/Quorum.IntegrationTests` | API real contra Postgres. |
+| `tests/Quorum.UiE2E` | Playwright (Chromium) sobre la web publicada. |
+
+## Requisitos
+
+- SDK de .NET 11 y `dotnet-ef` 11.
+- Feed local de Bassline (`../Bassline/ops/nuget`, ver `NuGet.config`).
+- Docker Desktop corriendo para las pruebas de integración y de interfaz (o `QUORUM_TEST_POSTGRES` con una cadena a un Postgres propio).
+- Chromium de Playwright para UiE2E: `pwsh tests/Quorum.UiE2E/bin/Debug/net11.0/playwright.ps1 install chromium`.
+
+## Desarrollo
+
+La base de desarrollo es la base `Quorum` del Postgres de develop. La cadena sin contraseña está en `src/Quorum.Api/appsettings.Development.json`;
+la completa user-secrets (id `quorum-api-dev`):
+
+```
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Database=Quorum;Username=postgres;Password=..." --project src/Quorum.Api
+```
+
+```
+dotnet build Quorum.slnx
+dotnet run --project src/Quorum.Api          # https://localhost:47020 (API + web)
+```
+
+Al arrancar, la API aplica las migraciones y siembra los datos de fábrica (roles, tipos de actividad y de ausencia, feriados, factores RAG,
+canales y el usuario `admin`). Si `Seed:AdminPassword` no está configurada, la contraseña inicial del admin queda en
+`<carpeta de datos>/admin-inicial.txt` y se pide cambiarla en el primer ingreso. En Development la licencia usa el salto de desarrollo
+(`QuorumLicense:DevBypass`, solo en Debug).
+
+Migraciones (una sola mientras no haya producción; si cambia el modelo se regenera):
+
+```
+cd src
+dotnet ef migrations add InitialCreate -p Quorum.Persistence -s Quorum.Persistence -o Migrations
+dotnet ef database update -p Quorum.Persistence -s Quorum.Persistence
+```
+
+## Pruebas
+
+```
+dotnet test Quorum.slnx
+dotnet test tests/Quorum.UnitTests
+dotnet test tests/Quorum.IntegrationTests
+dotnet test tests/Quorum.UiE2E            # publica Quorum.Web en Release (QUORUM_E2E_CONFIGURATION=Debug para Debug)
+```
