@@ -14,6 +14,8 @@ public class HrIncident : AuditableEntity
 	public string Title { get; set; } = string.Empty;
 	public string Description { get; set; } = string.Empty;
 	public string Category { get; set; } = string.Empty;
+	/// <summary>Day the reported event happened.</summary>
+	public DateOnly OccurredOn { get; set; }
 	public IncidentSeverity Severity { get; set; }
 	public IncidentStatus Status { get; set; }
 	public DateTimeOffset? ResolvedAt { get; set; }

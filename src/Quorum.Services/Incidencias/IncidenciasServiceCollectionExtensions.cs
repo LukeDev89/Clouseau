@@ -4,12 +4,10 @@ namespace Quorum.Services.Incidencias;
 
 public static class IncidenciasServiceCollectionExtensions
 {
-	/// <summary>
-	/// Servicios del módulo Incidencias. Ya lo invoca Quorum.Api/Program.cs: el módulo registra acá sus servicios (y workers en la API) sin tocar
-	/// archivos compartidos. Los validadores de FluentValidation se registran solos (AddQuorumCore).
-	/// </summary>
+	/// <summary>HR incidents module services (Program.cs already calls it). FluentValidation validators register themselves.</summary>
 	public static IServiceCollection AddQuorumIncidencias(this IServiceCollection services)
 	{
+		services.AddScoped<IIncidentService, IncidentService>();
 		return services;
 	}
 }

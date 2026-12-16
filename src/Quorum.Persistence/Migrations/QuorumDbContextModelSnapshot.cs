@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216001440_InitialCreate";
+    public override string LastMigrationId => "20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeIncidencia";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1345,6 +1345,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsConfidential")
                     .HasColumnType("boolean");
 
+                b.Property<DateOnly>("OccurredOn")
+                    .HasColumnType("date");
+
                 b.Property<Guid>("ReporterUserId")
                     .HasColumnType("uuid");
 
@@ -1485,6 +1488,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
+                b.Property<int>("UsefulLifeMonths")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
 
                 b.HasIndex("Code")
@@ -1537,7 +1543,50 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AssetAssignments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareLicense", b =>
+        modelBuilder.Entity("Quorum.Model.Inventario.AssetEvent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("At")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<Guid?>("PersonId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("UserName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PersonId");
+
+                b.HasIndex("AssetId", "At");
+
+                b.ToTable("AssetEvents");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscription", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1562,19 +1611,29 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(3)
                     .HasColumnType("character varying(3)");
 
+                b.Property<DateOnly?>("EndDate")
+                    .HasColumnType("date");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
 
                 b.Property<string>("Notes")
-                    .HasColumnType("text");
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
 
                 b.Property<DateOnly?>("RenewalDate")
                     .HasColumnType("date");
 
+                b.Property<DateOnly?>("RenewalNotifiedFor")
+                    .HasColumnType("date");
+
                 b.Property<int>("Seats")
                     .HasColumnType("integer");
+
+                b.Property<DateOnly>("StartDate")
+                    .HasColumnType("date");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -1588,10 +1647,12 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("SoftwareLicenses");
+                b.HasIndex("RenewalDate");
+
+                b.ToTable("SoftwareSubscriptions");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareLicenseAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscriptionAssignment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1605,10 +1666,10 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("From")
                     .HasColumnType("date");
 
-                b.Property<Guid>("LicenseId")
+                b.Property<Guid>("PersonId")
                     .HasColumnType("uuid");
 
-                b.Property<Guid>("PersonId")
+                b.Property<Guid>("SubscriptionId")
                     .HasColumnType("uuid");
 
                 b.Property<DateOnly?>("To")
@@ -1622,11 +1683,11 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("LicenseId");
-
                 b.HasIndex("PersonId");
 
-                b.ToTable("SoftwareLicenseAssignments");
+                b.HasIndex("SubscriptionId");
+
+                b.ToTable("SoftwareSubscriptionAssignments");
             });
 
         modelBuilder.Entity("Quorum.Model.Personas.JobRole", b =>
@@ -3817,23 +3878,41 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareLicenseAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Inventario.AssetEvent", b =>
             {
-                b.HasOne("Quorum.Model.Inventario.SoftwareLicense", "License")
-                    .WithMany("Assignments")
-                    .HasForeignKey("LicenseId")
+                b.HasOne("Quorum.Model.Inventario.Asset", "Asset")
+                    .WithMany("Events")
+                    .HasForeignKey("AssetId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.HasOne("Quorum.Model.Personas.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Asset");
+
+                b.Navigation("Person");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscriptionAssignment", b =>
+            {
+                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.Navigation("License");
+                b.HasOne("Quorum.Model.Inventario.SoftwareSubscription", "Subscription")
+                    .WithMany("Assignments")
+                    .HasForeignKey("SubscriptionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
                 b.Navigation("Person");
+
+                b.Navigation("Subscription");
             });
 
         modelBuilder.Entity("Quorum.Model.Personas.Person", b =>
@@ -4208,9 +4287,11 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Quorum.Model.Inventario.Asset", b =>
             {
                 b.Navigation("Assignments");
+
+                b.Navigation("Events");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareLicense", b =>
+        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscription", b =>
             {
                 b.Navigation("Assignments");
             });

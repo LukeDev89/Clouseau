@@ -5,5 +5,126 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="FeedbackTitulo" xml:space="preserve"><value>Feedback</value></data>
-  <data name="FeedbackSubtitulo" xml:space="preserve"><value>Evaluaciones, objetivos y reconocimientos</value></data>
+  <data name="FeedbackSubtitulo" xml:space="preserve"><value>Evaluaciones de desempeño, objetivos y conversación</value></data>
+  <data name="KpiToReview" xml:space="preserve"><value>Evaluaciones por completar</value></data>
+  <data name="KpiToReviewDetail" xml:space="preserve"><value>Asignadas a vos en el ciclo abierto</value></data>
+  <data name="KpiToAcknowledge" xml:space="preserve"><value>Por confirmar recepción</value></data>
+  <data name="KpiToAcknowledgeDetail" xml:space="preserve"><value>Evaluaciones compartidas con vos</value></data>
+  <data name="KpiCycle" xml:space="preserve"><value>Ciclo en curso</value></data>
+  <data name="NoOpenCycle" xml:space="preserve"><value>No hay un ciclo abierto</value></data>
+  <data name="TabMine" xml:space="preserve"><value>Mis evaluaciones</value></data>
+  <data name="TabToReview" xml:space="preserve"><value>Para evaluar</value></data>
+  <data name="TabCycles" xml:space="preserve"><value>Ciclos</value></data>
+  <data name="TabCatalog" xml:space="preserve"><value>Criterios</value></data>
+  <data name="MyEvolution" xml:space="preserve"><value>Ver mi evolución</value></data>
+  <data name="NoMine" xml:space="preserve"><value>Todavía no tenés evaluaciones</value></data>
+  <data name="NoMineText" xml:space="preserve"><value>Cuando tu evaluador comparta tu feedback lo vas a ver acá.</value></data>
+  <data name="NoToReview" xml:space="preserve"><value>No hay evaluaciones</value></data>
+  <data name="NoToReviewText" xml:space="preserve"><value>Cuando se abra un ciclo vas a ver acá las evaluaciones de tu equipo.</value></data>
+  <data name="AssignedToMe" xml:space="preserve"><value>Asignadas a mí</value></data>
+  <data name="MyTeam" xml:space="preserve"><value>Mi equipo</value></data>
+  <data name="AllReviews" xml:space="preserve"><value>Todas</value></data>
+  <data name="SearchReviews" xml:space="preserve"><value>Buscar por persona, evaluador o ciclo</value></data>
+  <data name="SearchCycles" xml:space="preserve"><value>Buscar ciclos</value></data>
+  <data name="Cycle" xml:space="preserve"><value>Ciclo</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Evaluador</value></data>
+  <data name="Evaluated" xml:space="preserve"><value>Persona evaluada</value></data>
+  <data name="Average" xml:space="preserve"><value>Promedio</value></data>
+  <data name="SharedOn" xml:space="preserve"><value>Compartida</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Order" xml:space="preserve"><value>Orden</value></data>
+  <data name="Period" xml:space="preserve"><value>Período</value></data>
+  <data name="Progress" xml:space="preserve"><value>Avance</value></data>
+  <data name="ProgressFmt" xml:space="preserve"><value>{0} de {1} compartidas · {2} con acuse</value></data>
+  <data name="NoReviewsYet" xml:space="preserve"><value>Sin evaluaciones generadas</value></data>
+  <data name="NoCycles" xml:space="preserve"><value>Todavía no hay ciclos</value></data>
+  <data name="NoCyclesText" xml:space="preserve"><value>Creá un ciclo (por ejemplo, Semestre 1) y abrilo para generar las evaluaciones.</value></data>
+  <data name="NewCycle" xml:space="preserve"><value>Nuevo ciclo</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
+  <data name="EndDate" xml:space="preserve"><value>Fin</value></data>
+  <data name="OpenCycle" xml:space="preserve"><value>Abrir ciclo</value></data>
+  <data name="OpenCycleHelp" xml:space="preserve"><value>Al abrir el ciclo se genera una evaluación por cada persona activa, con su responsable como evaluador. Los evaluadores reciben un aviso.</value></data>
+  <data name="OpenCycleConfirm" xml:space="preserve"><value>Se van a generar las evaluaciones y avisar a los evaluadores. ¿Continuar?</value></data>
+  <data name="CycleOpenedFmt" xml:space="preserve"><value>Ciclo abierto: {0} evaluaciones generadas.</value></data>
+  <data name="WithoutReviewer" xml:space="preserve"><value>Sin evaluador (no tienen responsable activo)</value></data>
+  <data name="CloseCycle" xml:space="preserve"><value>Cerrar ciclo</value></data>
+  <data name="CloseCycleConfirm" xml:space="preserve"><value>Con el ciclo cerrado no se pueden completar ni compartir evaluaciones. ¿Cerrar?</value></data>
+  <data name="ReopenCycle" xml:space="preserve"><value>Reabrir</value></data>
+  <data name="SeeReviews" xml:space="preserve"><value>Ver evaluaciones</value></data>
+  <data name="AddReview" xml:space="preserve"><value>Agregar evaluación</value></data>
+  <data name="AddReviewHelp" xml:space="preserve"><value>Para quien no tiene responsable o para sumar otro evaluador.</value></data>
+  <data name="ReviewAdded" xml:space="preserve"><value>Evaluación agregada.</value></data>
+  <data name="NoCatalog" xml:space="preserve"><value>Sin criterios de evaluación</value></data>
+  <data name="NoCatalogText" xml:space="preserve"><value>Cargá el catálogo sugerido (desempeño técnico, compromiso, trabajo en equipo y crecimiento) o armá el tuyo.</value></data>
+  <data name="LoadDefaults" xml:space="preserve"><value>Cargar catálogo sugerido</value></data>
+  <data name="NewCategory" xml:space="preserve"><value>Nueva categoría</value></data>
+  <data name="EditCategory" xml:space="preserve"><value>Editar categoría</value></data>
+  <data name="NewCriterion" xml:space="preserve"><value>Nuevo criterio</value></data>
+  <data name="EditCriterion" xml:space="preserve"><value>Editar criterio</value></data>
+  <data name="NoCriteria" xml:space="preserve"><value>Sin criterios.</value></data>
+  <data name="ShowInactive" xml:space="preserve"><value>Ver inactivos</value></data>
+  <data name="CriterionInactiveHelp" xml:space="preserve"><value>Un criterio inactivo no se pide en los ciclos nuevos; lo ya calificado se conserva.</value></data>
+  <data name="DeleteCategoryConfirm" xml:space="preserve"><value>Se eliminan la categoría y sus criterios. Esta acción no se puede deshacer.</value></data>
+  <data name="Review" xml:space="preserve"><value>Evaluación</value></data>
+  <data name="ReviewOfFmt" xml:space="preserve"><value>Evaluación de {0}</value></data>
+  <data name="ReviewNotFound" xml:space="preserve"><value>No se encontró la evaluación</value></data>
+  <data name="ReviewNotFoundText" xml:space="preserve"><value>No existe o no tenés acceso.</value></data>
+  <data name="SharedOnFmt" xml:space="preserve"><value>Compartida el {0}</value></data>
+  <data name="AcknowledgedOnFmt" xml:space="preserve"><value>recibida el {0}</value></data>
+  <data name="SeeHistory" xml:space="preserve"><value>Ver historial</value></data>
+  <data name="ChangeReviewer" xml:space="preserve"><value>Cambiar evaluador</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Confirmar recepción</value></data>
+  <data name="Acknowledged" xml:space="preserve"><value>Recepción confirmada.</value></data>
+  <data name="CycleNotOpenHelp" xml:space="preserve"><value>El ciclo no está abierto: la evaluación no se puede completar.</value></data>
+  <data name="CriterionCommentPlaceholder" xml:space="preserve"><value>Comentario (opcional)</value></data>
+  <data name="NotRated" xml:space="preserve"><value>Sin calificar</value></data>
+  <data name="Rating1" xml:space="preserve"><value>Deficiente</value></data>
+  <data name="Rating2" xml:space="preserve"><value>Regular</value></data>
+  <data name="Rating3" xml:space="preserve"><value>Bueno</value></data>
+  <data name="Rating4" xml:space="preserve"><value>Excelente</value></data>
+  <data name="Strengths" xml:space="preserve"><value>Fortalezas</value></data>
+  <data name="StrengthsHelp" xml:space="preserve"><value>Lo que hace muy bien y conviene sostener</value></data>
+  <data name="Improvements" xml:space="preserve"><value>Áreas de mejora</value></data>
+  <data name="ImprovementsHelp" xml:space="preserve"><value>Qué puede mejorar y cómo</value></data>
+  <data name="Goals" xml:space="preserve"><value>Objetivos</value></data>
+  <data name="GoalsHelp" xml:space="preserve"><value>Objetivos concretos para el próximo período</value></data>
+  <data name="SaveDraft" xml:space="preserve"><value>Guardar borrador</value></data>
+  <data name="DraftSaved" xml:space="preserve"><value>Borrador guardado.</value></data>
+  <data name="Share" xml:space="preserve"><value>Compartir</value></data>
+  <data name="ShareConfirm" xml:space="preserve"><value>La persona evaluada va a ver la evaluación y ya no se podrá modificar. ¿Compartir?</value></data>
+  <data name="Shared" xml:space="preserve"><value>Evaluación compartida.</value></data>
+  <data name="Conversation" xml:space="preserve"><value>Conversación</value></data>
+  <data name="NoComments" xml:space="preserve"><value>Sin comentarios todavía.</value></data>
+  <data name="WriteComment" xml:space="preserve"><value>Escribí un comentario</value></data>
+  <data name="Send" xml:space="preserve"><value>Enviar</value></data>
+  <data name="History" xml:space="preserve"><value>Historial de feedback</value></data>
+  <data name="HistoryOfFmt" xml:space="preserve"><value>Historial de {0}</value></data>
+  <data name="HistorySubtitle" xml:space="preserve"><value>Evolución por categoría a lo largo de los ciclos</value></data>
+  <data name="HistoryForbidden" xml:space="preserve"><value>No podés ver el feedback de esta persona.</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>Sin evaluaciones</value></data>
+  <data name="NoHistoryText" xml:space="preserve"><value>Todavía no hay evaluaciones visibles para esta persona.</value></data>
+  <data name="Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Overall" xml:space="preserve"><value>Promedio general</value></data>
+  <data name="ScaleHelp" xml:space="preserve"><value>Escala: 1 Deficiente, 2 Regular, 3 Bueno, 4 Excelente. Las flechas comparan con el ciclo anterior.</value></data>
+  <data name="Reviews" xml:space="preserve"><value>Evaluaciones</value></data>
+  <data name="ReviewStatePending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="ReviewStateInProgress" xml:space="preserve"><value>En curso</value></data>
+  <data name="ReviewStateShared" xml:space="preserve"><value>Compartida</value></data>
+  <data name="ReviewStateAcknowledged" xml:space="preserve"><value>Recibida</value></data>
+  <data name="CycleStateDraft" xml:space="preserve"><value>Borrador</value></data>
+  <data name="CycleStateOpen" xml:space="preserve"><value>Abierto</value></data>
+  <data name="CycleStateClosed" xml:space="preserve"><value>Cerrado</value></data>
+  <data name="feedback.categoryInUse" xml:space="preserve"><value>La categoría tiene criterios ya calificados: desactivá sus criterios en lugar de eliminarla.</value></data>
+  <data name="feedback.criterionInUse" xml:space="preserve"><value>El criterio ya tiene calificaciones: desactivalo en lugar de eliminarlo.</value></data>
+  <data name="feedback.duplicateName" xml:space="preserve"><value>Ya existe una categoría con ese nombre.</value></data>
+  <data name="feedback.invalidCycleState" xml:space="preserve"><value>El ciclo no está en un estado que permita esta acción.</value></data>
+  <data name="feedback.cycleNotOpen" xml:space="preserve"><value>El ciclo no está abierto.</value></data>
+  <data name="feedback.noActiveCriteria" xml:space="preserve"><value>Configurá al menos un criterio activo antes de abrir el ciclo.</value></data>
+  <data name="feedback.reviewNotEditable" xml:space="preserve"><value>La evaluación ya se compartió y no se puede modificar.</value></data>
+  <data name="feedback.incompleteReview" xml:space="preserve"><value>Faltan calificar {0} criterio(s) para poder compartir la evaluación.</value></data>
+  <data name="feedback.notShared" xml:space="preserve"><value>La evaluación no está compartida o ya tiene acuse de recibo.</value></data>
+  <data name="feedback.duplicateReview" xml:space="preserve"><value>Esa persona ya tiene una evaluación con ese evaluador en el ciclo.</value></data>
+  <data name="feedback.selfReview" xml:space="preserve"><value>El evaluador no puede ser la misma persona evaluada.</value></data>
+  <data name="feedback.invalidCriterion" xml:space="preserve"><value>Hay un criterio inexistente o inactivo.</value></data>
 </root>
