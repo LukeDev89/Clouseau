@@ -3,11 +3,7 @@
 @inject IAbsencesApi Api
 
 @* Home widget (used by Home: keep the name): absences to approve, my pending requests and my next absence. *@
-<MudPaper Class="q-card pa-4" Elevation="0" data-testid="PendingAbsencesHome">
-    <div class="d-flex align-center mb-2">
-        <MudIcon Icon="@Icons.Material.Outlined.BeachAccess" Color="Color.Primary" Class="mr-2" />
-        <MudText Typo="Typo.h6" Class="flex-grow-1">@L["PendingAbsencesHomeTitle"]</MudText>
-    </div>
+<QSection Title="@L["PendingAbsencesHomeTitle"]" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="PendingAbsencesHome">
     @if (_data is null)
     {
         <MudSkeleton Height="24px" />
@@ -15,28 +11,30 @@
     }
     else
     {
-        <MudStack Spacing="2">
-            @if (_data.CanApprove)
-            {
-                <MudLink Href="/absences?tab=approvals" Class="d-flex align-center gap-2" data-testid="home-absences-approve">
-                    <MudChip T="string" Size="Size.Small" Color="@(_data.ToApprove > 0 ? Color.Warning : Color.Default)">@_data.ToApprove</MudChip>
-                    @L["ToApprove"]
-                </MudLink>
-            }
-            <MudLink Href="/absences" Class="d-flex align-center gap-2">
-                <MudChip T="string" Size="Size.Small" Color="@(_data.MyPending > 0 ? Color.Info : Color.Default)">@_data.MyPending</MudChip>
-                @L["MyPending"]
-            </MudLink>
-            @if (_data.NextAbsence is { } next)
-            {
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
-                    <span class="q-dot" style="background:@AbsenceUi.Color(next.TypeColor)"></span>
+        @if (_data.CanApprove)
+        {
+            <a class="q-list-row pah-link" href="/absences?tab=approvals" data-testid="home-absences-approve">
+                <div class="q-list-row-main q-list-row-title">@L["ToApprove"]</div>
+                <MudChip T="string" Size="Size.Small" Color="@(_data.ToApprove > 0 ? Color.Warning : Color.Default)">@_data.ToApprove.ToString("N0", CultureInfo.CurrentCulture)</MudChip>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+            </a>
+        }
+        <a class="q-list-row pah-link" href="/absences">
+            <div class="q-list-row-main q-list-row-title">@L["MyPending"]</div>
+            <MudChip T="string" Size="Size.Small" Color="@(_data.MyPending > 0 ? Color.Info : Color.Default)">@_data.MyPending.ToString("N0", CultureInfo.CurrentCulture)</MudChip>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+        </a>
+        @if (_data.NextAbsence is { } next)
+        {
+            <div class="q-list-row">
+                <span class="q-dot" style="background:@AbsenceUi.Color(next.TypeColor)"></span>
+                <div class="q-list-row-main q-list-row-meta">
                     @string.Format(CultureInfo.CurrentCulture, L["NextFmt"].Value, next.TypeName, AbsenceUi.Range(next.StartDate, next.EndDate, next.HalfDay, L))
-                </MudText>
-            }
-        </MudStack>
+                </div>
+            </div>
+        }
     }
-</MudPaper>
+</QSection>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;

@@ -3,73 +3,86 @@
 @inject IDialogService Dialogs
 
 @* Team > Hour approvals: weeks of the visible people; approve or reject (one by one or in batch), with the detail of the week. *@
-<div data-testid="HourApprovals">
-    <div class="d-flex flex-wrap gap-2 mb-3">
+<div class="q-stack ha-list" data-testid="HourApprovals">
+    <QToolbar>
         @foreach (var (status, text) in Filters)
         {
             <QFilterPill Text="@text" Active="@(_status == status)" OnClick="() => FilterAsync(status)" />
         }
-    </div>
+    </QToolbar>
 
-    <QTable @ref="_table" TItem="TimesheetSummaryDto" Load="LoadAsync" SearchPlaceholder="@L["SearchPerson"]" OnClick="OpenAsync">
-        <Tools>
+    <QSection Title="@L["WeeksTitle"]" Icon="@Icons.Material.Outlined.CalendarViewWeek" Flush="true">
+        <Actions>
             @if (_canApprove && _selection.Count > 0)
             {
-                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.ThumbDown" OnClick="RejectSelectionAsync"
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Close" OnClick="RejectSelectionAsync"
                            data-testid="reject-selection">@string.Format(CultureInfo.CurrentCulture, L["RejectSelectionFmt"].Value, _selection.Count)</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ThumbUp" OnClick="ApproveSelectionAsync"
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Check" OnClick="ApproveSelectionAsync"
                            data-testid="approve-selection">@string.Format(CultureInfo.CurrentCulture, L["ApproveSelectionFmt"].Value, _selection.Count)</MudButton>
             }
-        </Tools>
-        <Columns>
-            @if (_canApprove)
-            {
-                <MudTh Style="width:48px"></MudTh>
-            }
-            <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="Person">@C["Person"]</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="WeekStart">@L["Week"]</MudTableSortLabel></MudTh>
-            <MudTh Style="text-align:right">@L["Hours"]</MudTh>
-            <MudTh>@C["Status"]</MudTh>
-            <MudTh>@L["Sent"]</MudTh>
-            <MudTh></MudTh>
-        </Columns>
-        <Row>
-            @if (_canApprove)
-            {
-                <MudTd>
-                    <div @onclick:stopPropagation="true">
-                        <MudCheckBox T="bool" Value="_selection.Contains(context.Id)" ValueChanged="v => Select(context, v)" Dense="true"
-                                     Disabled="@(context.Status != TimesheetStates.Submitted)" Color="Color.Primary" aria-label="@C["Person"]" />
-                    </div>
-                </MudTd>
-            }
-            <MudTd><b>@context.PersonName</b></MudTd>
-            <MudTd>@HoursUi.WeekRange(context.WeekStart, L)</MudTd>
-            <MudTd Style="text-align:right">@HoursUi.Hours(context.TotalHours)</MudTd>
-            <MudTd>
-                <QStatusChip Text="@L["Status" + context.Status]" Tone="@HoursUi.StatusTone(context.Status)" />
-                @if (context.RejectionReason is { Length: > 0 } reason)
-                {
-                    <MudTooltip Text="@reason"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Error" /></MudTooltip>
-                }
-            </MudTd>
-            <MudTd>@context.SubmittedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
-            <MudTd Style="text-align:right">
-                @if (_canApprove && context.Status == TimesheetStates.Submitted)
-                {
-                    <div @onclick:stopPropagation="true" class="d-inline-flex">
-                        <MudIconButton Icon="@Icons.Material.Outlined.ThumbUp" Size="Size.Small" Color="Color.Success" OnClick="() => ApproveAsync(context.Id)"
-                                       aria-label="@L["Approve"]" title="@L["Approve"]" data-testid="approve-row" />
-                        <MudIconButton Icon="@Icons.Material.Outlined.ThumbDown" Size="Size.Small" Color="Color.Error" OnClick="() => RejectAsync([context.Id])"
-                                       aria-label="@L["Reject"]" title="@L["Reject"]" />
-                    </div>
-                }
-            </MudTd>
-        </Row>
-        <EmptyState>
-            <QEmptyState Icon="@Icons.Material.Outlined.DoneAll" Title="@L["NoWeeksTitle"]" Text="@L["NoWeeksText"]" Compact="true" />
-        </EmptyState>
-    </QTable>
+        </Actions>
+        <ChildContent>
+            <QTable @ref="_table" TItem="TimesheetSummaryDto" Load="LoadAsync" SearchPlaceholder="@L["SearchPerson"]" OnClick="OpenAsync" Bare="true">
+                <Columns>
+                    @if (_canApprove)
+                    {
+                        <MudTh Class="ha-col-check">
+                            <MudCheckBox T="bool" Value="@(_selectable.Count > 0 && _selectable.All(_selection.Contains))" ValueChanged="SelectAll" Dense="true"
+                                         Disabled="@(_selectable.Count == 0)" Color="Color.Primary" aria-label="@L["SelectAll"]" data-testid="select-all-weeks" />
+                        </MudTh>
+                    }
+                    <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="Person">@C["Person"]</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="WeekStart">@L["Week"]</MudTableSortLabel></MudTh>
+                    <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                    <MudTh>@C["Status"]</MudTh>
+                    <MudTh>@L["Sent"]</MudTh>
+                    <MudTh Class="q-col-actions">@C["Actions"]</MudTh>
+                </Columns>
+                <Row>
+                    @if (_canApprove)
+                    {
+                        <MudTd DataLabel="@L["Select"]" Class="ha-col-check">
+                            <div @onclick:stopPropagation="true">
+                                <MudCheckBox T="bool" Value="_selection.Contains(context.Id)" ValueChanged="v => Select(context, v)" Dense="true"
+                                             Disabled="@(context.Status != TimesheetStates.Submitted)" Color="Color.Primary" aria-label="@L["Select"]" />
+                            </div>
+                        </MudTd>
+                    }
+                    <MudTd DataLabel="@C["Person"]"><b>@context.PersonName</b></MudTd>
+                    <MudTd DataLabel="@L["Week"]">@HoursUi.WeekRange(context.WeekStart, L)</MudTd>
+                    <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@HoursUi.Hours(context.TotalHours) h</MudTd>
+                    <MudTd DataLabel="@C["Status"]">
+                        <div class="ha-status">
+                            <QStatusChip Text="@L["Status" + context.Status]" Tone="@HoursUi.StatusTone(context.Status)" Point="true" />
+                            @if (context.RejectionReason is { Length: > 0 } reason)
+                            {
+                                <MudTooltip Text="@reason"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Error" /></MudTooltip>
+                            }
+                        </div>
+                    </MudTd>
+                    <MudTd DataLabel="@L["Sent"]">@(context.SubmittedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</MudTd>
+                    <MudTd DataLabel="@C["Actions"]" Class="q-col-actions">
+                        @if (_canApprove && context.Status == TimesheetStates.Submitted)
+                        {
+                            <div @onclick:stopPropagation="true" class="ha-row-actions">
+                                <MudTooltip Text="@L["Approve"]">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Check" Size="Size.Small" Color="Color.Success" OnClick="() => ApproveAsync(context.Id)"
+                                                   aria-label="@L["Approve"]" data-testid="approve-row" />
+                                </MudTooltip>
+                                <MudTooltip Text="@L["Reject"]">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" Color="Color.Error" OnClick="() => RejectAsync([context.Id])"
+                                                   aria-label="@L["Reject"]" />
+                                </MudTooltip>
+                            </div>
+                        }
+                    </MudTd>
+                </Row>
+                <EmptyState>
+                    <QEmptyState Icon="@Icons.Material.Outlined.DoneAll" Title="@L["NoWeeksTitle"]" Text="@L["NoWeeksText"]" Compact="true" />
+                </EmptyState>
+            </QTable>
+        </ChildContent>
+    </QSection>
 </div>
 
 <QDrawer @bind-Open="_drawer" Title="@(_detail is null ? L["WeekDetail"] : _detail.PersonName + " · " + HoursUi.WeekRange(_detail.WeekStart, L))"
@@ -81,15 +94,19 @@
         }
         else
         {
-            <div class="d-flex align-center gap-2 mb-3">
-                <QStatusChip Text="@L["Status" + _detail.Status]" Tone="@HoursUi.StatusTone(_detail.Status)" />
-                <MudText Typo="Typo.body2">@string.Format(CultureInfo.CurrentCulture, L["ProgressWeekFmt"].Value, HoursUi.Hours(_detail.TotalHours), HoursUi.Hours(_detail.ExpectedHours))</MudText>
+            <div class="ha-detail">
+                <div class="ha-detail-head">
+                    <QStatusChip Text="@L["Status" + _detail.Status]" Tone="@HoursUi.StatusTone(_detail.Status)" Point="true" />
+                    <span>@string.Format(CultureInfo.CurrentCulture, L["ProgressWeekFmt"].Value, HoursUi.Hours(_detail.TotalHours), HoursUi.Hours(_detail.ExpectedHours))</span>
+                </div>
+                @if (_detail.RejectionReason is { Length: > 0 } reason)
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true">@reason</MudAlert>
+                }
+                <div class="q-table-paper">
+                    <WeekGrid Week="_detail" ReadOnly="true" />
+                </div>
             </div>
-            @if (_detail.RejectionReason is { Length: > 0 } reason)
-            {
-                <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@reason</MudAlert>
-            }
-            <WeekGrid Week="_detail" ReadOnly="true" />
         }
     </ChildContent>
     <Actions>
@@ -111,6 +128,7 @@
     private QTable<TimesheetSummaryDto>? _table;
     private string? _status = TimesheetStates.Submitted;
     private readonly HashSet<Guid> _selection = [];
+    private List<Guid> _selectable = [];
     private bool _canApprove;
     private bool _drawer;
     private WeekGridDto? _detail;
@@ -129,8 +147,21 @@
             _canApprove = (await AuthTask).User.Has(QuorumPermissions.TimeTracking.Approve);
     }
 
-    private Task<PagedResult<TimesheetSummaryDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
-        Api.ListTimesheetsAsync(new TimesheetQuery { Status = _status }.With(q), ct);
+    private async Task<PagedResult<TimesheetSummaryDto>> LoadAsync(PageQuery q, CancellationToken ct)
+    {
+        var result = await Api.ListTimesheetsAsync(new TimesheetQuery { Status = _status }.With(q), ct);
+        _selectable = result.Items.Where(i => i.Status == TimesheetStates.Submitted).Select(i => i.Id).ToList();
+        _selection.IntersectWith(_selectable);
+        return result;
+    }
+
+    private void SelectAll(bool value)
+    {
+        if (value)
+            _selection.UnionWith(_selectable);
+        else
+            _selection.Clear();
+    }
 
     private async Task FilterAsync(string? status)
     {

@@ -1,0 +1,54 @@
+/* Feriados: navegador de año y fecha con su día de la semana en la misma celda. */
+.hol-year {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.hol-year-text {
+    min-width: 56px;
+    text-align: center;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.hol-date {
+    font-variant-numeric: tabular-nums;
+}
+
+.hol-dow {
+    margin-left: var(--q-space-2);
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+    text-transform: capitalize;
+}
+
+.hol-actions {
+    display: inline-flex;
+    gap: var(--q-space-1);
+}
+
+/* Celular: cada fila es una tarjeta apilada; sin líneas entre sus campos y con una línea entre filas para que se distingan.
+   Pedido a la base: este estilo de tabla apilada para todas las tablas. */
+@media (max-width: 959.98px) {
+    .hol-list ::deep .mud-table-body .mud-table-cell {
+        border-bottom: 0;
+        padding-top: var(--q-space-1);
+        padding-bottom: var(--q-space-1);
+    }
+
+    .hol-list ::deep .mud-table-body .mud-table-cell:first-child {
+        padding-top: var(--q-space-3);
+    }
+
+    .hol-list ::deep .mud-table-body .mud-table-cell:last-child {
+        padding-bottom: var(--q-space-3);
+        border-bottom: 1px solid var(--q-border-table);
+    }
+
+    .hol-list ::deep .mud-table-body .mud-table-cell.q-col-actions {
+        width: auto;
+        justify-content: space-between;
+    }
+}

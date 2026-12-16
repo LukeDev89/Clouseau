@@ -1,106 +1,175 @@
+/* Grilla semanal de horas: tabla propia (celdas editables con teclado), con el mismo aspecto que las tablas de la base.
+   Va dentro de una QSection Flush (Mis horas) o de un borde de tabla (detalle de aprobación). */
 .q-hgrid-wrap {
-    background: #fff;
-    border: 1px solid #e5e8f0;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
-    overflow: visible;
+    min-width: 0;
 }
 
 .q-hgrid-hint {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    font-size: 12px;
-    color: #6b7280;
-    border-bottom: 1px solid #eef1f6;
+    gap: var(--q-space-2);
+    padding: 0 var(--q-space-6) var(--q-space-3);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.q-hgrid-help {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-2);
 }
 
 .q-hgrid-scroll {
     overflow: visible;
 }
 
-@media (max-width: 1100px) {
-    .q-hgrid-scroll { overflow-x: auto; }
-}
-
 .q-hgrid {
     width: 100%;
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 14px;
-    color: #0D141C;
-    min-width: 760px;
+    font-size: var(--q-fs-base);
+    color: var(--q-nav-text);
+}
+
+.q-hcol-day {
+    width: 72px;
+}
+
+.q-hcol-total {
+    width: 88px;
 }
 
 .q-hgrid th {
-    background: #F8F9FA;
-    border-bottom: 2px solid #D0DBE7;
-    color: #4F7396;
-    font-size: 12px;
-    font-weight: 600;
+    background: var(--q-sidebar);
+    border-top: 1px solid var(--q-border-table);
+    border-bottom: 2px solid var(--q-border-table);
+    color: var(--q-table-head);
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
     text-transform: uppercase;
     letter-spacing: .5px;
-    padding: 8px 4px;
+    padding: var(--q-space-2) var(--q-space-1);
     text-align: center;
-    position: sticky;
-    top: 0;
-    z-index: 2;
 }
 
 .q-hgrid th.q-hrow-h {
     text-align: left;
-    padding-left: 16px;
-    min-width: 260px;
+    padding-left: var(--q-space-6);
 }
 
-.q-hday-name { font-size: 11px; }
-.q-hday-date { font-size: 16px; font-weight: 700; color: #1f2937; letter-spacing: 0; }
-.q-hday-marks { height: 18px; color: #6b7280; }
+.q-hday-date {
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-bold);
+    color: var(--q-text);
+    letter-spacing: 0;
+}
 
-.q-hgrid th.today { color: #2563eb; }
+.q-hday-marks {
+    height: 18px;
+    color: var(--q-text-2);
+}
+
+.q-hgrid th.today {
+    color: var(--q-primary);
+}
+
 .q-hgrid th.today .q-hday-date {
     color: #fff;
-    background: #2563eb;
-    border-radius: 12px;
+    background: var(--q-primary);
+    border-radius: var(--q-radius-card);
     display: inline-block;
     min-width: 26px;
 }
-.q-hgrid th.holiday .q-hday-marks { color: #8b5cf6; }
-.q-hgrid th.absence .q-hday-marks { color: #0288d1; }
-.q-hgrid th.incomplete { box-shadow: inset 0 -3px 0 #EF4444; }
+
+.q-hgrid th.holiday .q-hday-marks {
+    color: #8b5cf6;
+}
+
+.q-hgrid th.absence .q-hday-marks {
+    color: var(--q-info);
+}
+
+.q-hgrid th.incomplete {
+    box-shadow: inset 0 -3px 0 var(--q-error);
+}
 
 .q-hgrid td {
-    border-bottom: 1px solid #eef1f6;
+    border-bottom: 1px solid var(--q-border-table);
     padding: 0;
     height: 52px;
 }
 
-.q-hgrid td.weekend, .q-hgrid th.weekend { background: #f8f9fa; }
-.q-hgrid td.holiday { background: #f5f3ff; }
-.q-hgrid td.absence { background: #eff8fd; }
+/* Fin de semana, feriado y ausencia pintan toda la columna: cabecera, celdas y total. */
+.q-hgrid .weekend {
+    background: var(--q-empty);
+}
 
-.q-hrow { padding: 6px 8px 6px 16px !important; max-width: 340px; }
-.q-hrow-text { min-width: 0; flex: 1; }
+.q-hgrid .holiday {
+    background: #f5f3ff;
+}
+
+.q-hgrid .absence {
+    background: #eff8fd;
+}
+
+.q-hrow {
+    padding: var(--q-space-1) var(--q-space-2) var(--q-space-1) var(--q-space-6) !important;
+    overflow: hidden;
+}
+
+.q-hrow-line {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    min-width: 0;
+}
+
+.q-hrow-text {
+    min-width: 0;
+    flex: 1;
+}
+
 .q-hrow-title {
-    font-weight: 600;
+    font-weight: var(--q-fw-semibold);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.q-hrow-title a { color: inherit; text-decoration: none; }
-.q-hrow-title a:hover { color: #2563eb; text-decoration: underline; }
-.q-hrow-sub {
-    font-size: 12px;
-    color: #6b7280;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.q-hrow-actions { display: flex; opacity: .35; transition: opacity .2s; }
-tr:hover .q-hrow-actions, .q-hrow-actions:focus-within { opacity: 1; }
 
-.q-hc { position: relative; width: 84px; min-width: 72px; text-align: center; }
+.q-hrow-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.q-hrow-title a:hover {
+    color: var(--q-primary);
+    text-decoration: underline;
+}
+
+.q-hrow-sub {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.q-hrow-actions {
+    display: flex;
+    opacity: .35;
+    transition: opacity .2s;
+}
+
+tr:hover .q-hrow-actions,
+.q-hrow-actions:focus-within {
+    opacity: 1;
+}
+
+.q-hc {
+    position: relative;
+    text-align: center;
+}
 
 .q-hcell {
     width: 100%;
@@ -109,19 +178,35 @@ tr:hover .q-hrow-actions, .q-hrow-actions:focus-within { opacity: 1; }
     background: transparent;
     text-align: center;
     font: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    color: #0D141C;
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-nav-text);
     outline: none;
-    padding: 0 18px 0 6px;
+    padding: 0 var(--q-space-4) 0 var(--q-space-1);
     transition: background .15s, box-shadow .15s;
 }
 
-.q-hcell:hover:not([readonly]) { background: #eff6ff; }
-.q-hcell:focus { background: #fff; box-shadow: inset 0 0 0 2px #3B82F6; }
-.q-hcell[readonly] { color: #6b7280; cursor: default; }
-.q-hc.saving .q-hcell { color: #94a3b8; }
-.q-hc.error .q-hcell { box-shadow: inset 0 0 0 2px #EF4444; }
+.q-hcell:hover:not([readonly]) {
+    background: var(--q-primary-hover-bg);
+}
+
+.q-hcell:focus {
+    background: #fff;
+    box-shadow: inset 0 0 0 2px var(--q-border-input-focus);
+}
+
+.q-hcell[readonly] {
+    color: var(--q-text-2);
+    cursor: default;
+}
+
+.q-hc.saving .q-hcell {
+    color: var(--q-text-disabled);
+}
+
+.q-hc.error .q-hcell {
+    box-shadow: inset 0 0 0 2px var(--q-error);
+}
 
 .q-hc-note {
     position: absolute;
@@ -129,7 +214,7 @@ tr:hover .q-hrow-actions, .q-hrow-actions:focus-within { opacity: 1; }
     right: 0;
     border-style: solid;
     border-width: 0 9px 9px 0;
-    border-color: transparent #F59E0B transparent transparent;
+    border-color: transparent var(--q-warning) transparent transparent;
     pointer-events: none;
 }
 
@@ -139,7 +224,7 @@ tr:hover .q-hrow-actions, .q-hrow-actions:focus-within { opacity: 1; }
     bottom: 2px;
     border: 0;
     background: transparent;
-    color: #9ca3af;
+    color: var(--q-text-3);
     cursor: pointer;
     padding: 2px;
     line-height: 0;
@@ -147,8 +232,20 @@ tr:hover .q-hrow-actions, .q-hrow-actions:focus-within { opacity: 1; }
     opacity: 0;
     transition: opacity .15s;
 }
-.q-hc:hover .q-hc-btn, .q-hc:focus-within .q-hc-btn { opacity: 1; }
-.q-hc-btn:hover { color: #2563eb; background: #eff6ff; }
+
+::deep .q-hc-btn-icon.mud-icon-root {
+    font-size: 14px;
+}
+
+.q-hc:hover .q-hc-btn,
+.q-hc:focus-within .q-hc-btn {
+    opacity: 1;
+}
+
+.q-hc-btn:hover {
+    color: var(--q-primary);
+    background: var(--q-primary-hover-bg);
+}
 
 .q-hc-pop {
     position: absolute;
@@ -157,36 +254,160 @@ tr:hover .q-hrow-actions, .q-hrow-actions:focus-within { opacity: 1; }
     z-index: 20;
     width: 320px;
     background: #fff;
-    border: 1px solid #e5e8f0;
-    border-radius: 12px;
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
     box-shadow: 0 10px 30px rgba(15, 23, 42, .18);
-    padding: 12px;
+    padding: var(--q-space-3);
     text-align: left;
     animation: q-pop-in .15s ease-out;
 }
-.q-hc-pop.right { left: auto; right: 0; }
-.q-hc-pop-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #1f2937; }
+
+.q-hc-pop.right {
+    left: auto;
+    right: 0;
+}
+
+.q-hc-pop-title {
+    font-size: var(--q-fs-sm);
+    font-weight: var(--q-fw-semibold);
+    margin-bottom: var(--q-space-2);
+    color: var(--q-text);
+}
+
+::deep .q-hc-pop-alert {
+    margin-bottom: var(--q-space-2);
+}
+
+.q-hc-pop-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    margin-top: var(--q-space-2);
+}
+
+::deep .q-hc-pop-hours {
+    max-width: 90px;
+}
 
 @keyframes q-pop-in {
     from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: none; }
 }
 
-.q-htot { text-align: center; font-weight: 700; width: 90px; background: #fafbfc; }
-.q-htot-h { width: 90px; }
+.q-htot {
+    text-align: center;
+    font-weight: var(--q-fw-bold);
+    background: var(--q-sidebar);
+}
 
 .q-hgrid tfoot td {
-    background: #F8F9FA;
-    border-top: 2px solid #D0DBE7;
+    background: var(--q-sidebar);
+    border-top: 2px solid var(--q-border-table);
     border-bottom: 0;
     text-align: center;
-    font-size: 13px;
+    font-size: var(--q-fs-sm);
 }
-.q-hgrid tfoot td.q-hrow { font-weight: 600; text-align: left; color: #4F7396; text-transform: uppercase; font-size: 12px; letter-spacing: .5px; }
-.q-hgrid tfoot td span { color: #9ca3af; margin-left: 2px; }
-.q-hfoot.low b { color: #EF4444; }
-.q-hfoot.over b { color: #F59E0B; }
+
+.q-hgrid tfoot td.weekend {
+    background: #f1f3f5;
+}
+
+.q-hgrid tfoot td.q-hrow {
+    font-weight: var(--q-fw-semibold);
+    text-align: left;
+    color: var(--q-table-head);
+    text-transform: uppercase;
+    font-size: var(--q-fs-xs);
+    letter-spacing: .5px;
+}
+
+.q-hgrid tfoot td span {
+    color: var(--q-text-3);
+    margin-left: 2px;
+}
+
+.q-hfoot.low b {
+    color: var(--q-error);
+}
+
+.q-hfoot.over b {
+    color: var(--q-warning);
+}
+
+/* Celular y pantallas angostas: la grilla se desplaza dentro de su tarjeta con la columna de la tarea fija a la izquierda;
+   el comentario de la celda se abre abajo, fijo a la pantalla, para que el desplazamiento no lo recorte. */
+@media (max-width: 1180px) {
+    .q-hgrid-scroll {
+        overflow-x: auto;
+    }
+
+    .q-hgrid {
+        min-width: 720px;
+    }
+
+    .q-hgrid .q-hrow,
+    .q-hgrid th.q-hrow-h {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #fff;
+        box-shadow: 1px 0 0 var(--q-border-table);
+    }
+
+    .q-hgrid th.q-hrow-h,
+    .q-hgrid tfoot td.q-hrow {
+        background: var(--q-sidebar);
+    }
+
+    .q-hc-pop,
+    .q-hc-pop.right {
+        position: fixed;
+        top: auto;
+        left: var(--q-space-4);
+        right: var(--q-space-4);
+        bottom: var(--q-space-4);
+        width: auto;
+        z-index: 1300;
+    }
+}
+
+@media (max-width: 600px) {
+    .q-hgrid {
+        min-width: 600px;
+    }
+
+    .q-hcol-row {
+        width: 150px;
+    }
+
+    .q-hcol-day {
+        width: 56px;
+    }
+
+    .q-hcol-total {
+        width: 64px;
+    }
+
+    .q-hgrid th.q-hrow-h,
+    .q-hrow {
+        padding-left: var(--q-space-3) !important;
+    }
+
+    .q-hrow-actions {
+        display: none;
+    }
+
+    .q-hgrid-hint {
+        padding: 0 var(--q-space-4) var(--q-space-3);
+    }
+
+    .q-hgrid-help {
+        display: none;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
-    .q-hc-pop { animation: none; }
+    .q-hc-pop {
+        animation: none;
+    }
 }

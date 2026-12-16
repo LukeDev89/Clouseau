@@ -6,97 +6,95 @@
 
 <QPageHeader Title="@L["ClosingTitle"]" Subtitle="@L["ClosingSubtitle"]" Back="/hours" />
 
-<div class="d-flex align-center gap-2 mb-4">
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => ChangeYearAsync(-1)" aria-label="@L["PreviousYear"]" />
-    <MudText Typo="Typo.h5" Style="font-weight:700;min-width:70px;text-align:center" data-testid="closing-year">@_year</MudText>
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => ChangeYearAsync(1)" aria-label="@L["NextYear"]" />
-</div>
+<QPageShell>
+    <QToolbar>
+        <div class="pc-year">
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => ChangeYearAsync(-1)" aria-label="@L["PreviousYear"]" />
+            <span class="pc-year-text" data-testid="closing-year">@_year</span>
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => ChangeYearAsync(1)" aria-label="@L["NextYear"]" />
+        </div>
+    </QToolbar>
 
-@if (_periods is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="q-grid">
-        @foreach (var p in _periods)
-        {
-            var period = p;
-            var pending = period.DraftWeeks + period.SubmittedWeeks + period.MissingWeeks;
-            <MudPaper Class="q-card pa-4" Elevation="0" data-testid="@($"closing-month-{period.Month}")">
-                <div class="d-flex align-center mb-2">
-                    <MudText Typo="Typo.h6" Class="flex-grow-1">@HoursUi.MonthName(period.Year, period.Month)</MudText>
-                    <QStatusChip Text="@(period.IsClosed ? L["Closed"] : L["Open"])" Tone="@(period.IsClosed ? "warning" : "success")" Point="true" />
-                </div>
-                <MudText Typo="Typo.h4" Style="font-weight:700">@HoursUi.Hours(period.LoggedHours) <span style="font-size:1rem;font-weight:500;color:#6b7280">h</span></MudText>
-                <div class="d-flex flex-wrap gap-1 my-2">
-                    <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["ApprovedFmt"].Value, period.ApprovedWeeks)" Tone="success" />
-                    @if (period.SubmittedWeeks > 0)
-                    {
-                        <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotApprovedFmt"].Value, period.SubmittedWeeks)" Tone="info" />
-                    }
-                    @if (period.DraftWeeks > 0)
-                    {
-                        <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotSubmittedFmt"].Value, period.DraftWeeks)" Tone="warning" />
-                    }
-                    @if (period.MissingWeeks > 0)
-                    {
-                        <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotLoggedFmt"].Value, period.MissingWeeks)" Tone="error" />
-                    }
-                </div>
-                @if (period.IsClosed)
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">
-                        @string.Format(CultureInfo.CurrentCulture, L["ClosedByFmt"].Value, period.ClosedByName, period.ClosedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
-                    </MudText>
-                }
-                <div class="d-flex gap-2 mt-2">
-                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => ViewAsync(period)" Disabled="@(pending == 0)">@L["ViewPending"]</MudButton>
-                    <MudSpacer />
+    @if (_periods is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="pc-grid">
+            @foreach (var p in _periods)
+            {
+                var period = p;
+                var pending = period.DraftWeeks + period.SubmittedWeeks + period.MissingWeeks;
+                <div class="q-card pc-card" data-testid="@($"closing-month-{period.Month}")">
+                    <div class="pc-card-head">
+                        <h3 class="pc-card-title">@HoursUi.MonthName(period.Year, period.Month)</h3>
+                        <QStatusChip Text="@(period.IsClosed ? L["Closed"] : L["Open"])" Tone="@(period.IsClosed ? "warning" : "success")" Point="true" />
+                    </div>
+                    <div class="pc-hours">@HoursUi.Hours(period.LoggedHours) <span>h</span></div>
+                    <div class="pc-chips">
+                        <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["ApprovedFmt"].Value, period.ApprovedWeeks)" Tone="success" />
+                        @if (period.SubmittedWeeks > 0)
+                        {
+                            <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotApprovedFmt"].Value, period.SubmittedWeeks)" Tone="info" />
+                        }
+                        @if (period.DraftWeeks > 0)
+                        {
+                            <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotSubmittedFmt"].Value, period.DraftWeeks)" Tone="warning" />
+                        }
+                        @if (period.MissingWeeks > 0)
+                        {
+                            <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotLoggedFmt"].Value, period.MissingWeeks)" Tone="error" />
+                        }
+                    </div>
                     @if (period.IsClosed)
                     {
-                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.LockOpen"
-                                   OnClick="() => ReopenAsync(period)">@L["Reopen"]</MudButton>
+                        <div class="pc-closed-by">
+                            @string.Format(CultureInfo.CurrentCulture, L["ClosedByFmt"].Value, period.ClosedByName, period.ClosedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+                        </div>
                     }
-                    else
-                    {
-                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Lock"
-                                   OnClick="() => CloseAsync(period)" data-testid="@($"close-month-{period.Month}")">@L["Close"]</MudButton>
-                    }
+                    <div class="pc-actions">
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PendingActions" OnClick="() => ViewAsync(period)"
+                                   Disabled="@(pending == 0)">@L["ViewPending"]</MudButton>
+                        @if (period.IsClosed)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.LockOpen"
+                                       OnClick="() => ReopenAsync(period)">@L["Reopen"]</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Lock"
+                                       OnClick="() => CloseAsync(period)" data-testid="@($"close-month-{period.Month}")">@L["Close"]</MudButton>
+                        }
+                    </div>
                 </div>
-            </MudPaper>
-        }
-    </div>
-}
+            }
+        </div>
+    }
+</QPageShell>
 
 <QDrawer @bind-Open="_drawer" Title="@(_detail is null ? L["Pending"] : HoursUi.MonthName(_detail.Period.Year, _detail.Period.Month))" Icon="@Icons.Material.Outlined.PendingActions">
     <ChildContent>
         @if (_detail is null)
         {
-            <QLoading />
-        }
-        else if (_detail.Pending.Count == 0)
-        {
-            <QEmptyState Icon="@Icons.Material.Outlined.DoneAll" Title="@L["NoPendingClosing"]" Compact="true" />
+            <QLoading Compact="true" />
         }
         else
         {
-            <MudSimpleTable Dense="true" Hover="true" Class="q-table" Elevation="0">
-                <thead>
-                    <tr><th>@C["Person"]</th><th>@L["Week"]</th><th>@C["Status"]</th><th style="text-align:right">@L["Hours"]</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in _detail.Pending)
-                    {
-                        <tr>
-                            <td>@item.PersonName</td>
-                            <td>@HoursUi.WeekRange(item.WeekStart, L)</td>
-                            <td><QStatusChip Text="@L["Status" + item.Status]" Tone="@HoursUi.StatusTone(item.Status)" /></td>
-                            <td style="text-align:right">@HoursUi.Hours(item.Hours)</td>
-                        </tr>
-                    }
-                </tbody>
-            </MudSimpleTable>
+            <QDataTable TItem="PeriodPendingDto" Items="_detail.Pending" Dense="true" EmptyTitle="@L["NoPendingClosing"]">
+                <Columns>
+                    <MudTh>@C["Person"]</MudTh>
+                    <MudTh>@L["Week"]</MudTh>
+                    <MudTh>@C["Status"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@C["Person"]">@context.PersonName</MudTd>
+                    <MudTd DataLabel="@L["Week"]">@HoursUi.WeekRange(context.WeekStart, L)</MudTd>
+                    <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@L["Status" + context.Status]" Tone="@HoursUi.StatusTone(context.Status)" /></MudTd>
+                    <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@HoursUi.Hours(context.Hours) h</MudTd>
+                </Row>
+            </QDataTable>
         }
     </ChildContent>
 </QDrawer>

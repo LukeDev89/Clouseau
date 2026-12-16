@@ -52,7 +52,7 @@
   <data name="Paid" xml:space="preserve"><value>Paid</value></data>
   <data name="CountsWorkingDays" xml:space="preserve"><value>Counts working days only (otherwise calendar days)</value></data>
   <data name="Decision" xml:space="preserve"><value>Decision</value></data>
-  <data name="DecisionTextFmt" xml:space="preserve"><value>You are deciding {0} request(s). The person gets notified.</value></data>
+  <data name="DecisionTextFmt" xml:space="preserve"><value>You are deciding {0} requests. Each person gets a notice.</value></data>
   <data name="DownloadAttachment" xml:space="preserve"><value>Download attachment</value></data>
   <data name="SinceMonthFmt" xml:space="preserve"><value>Period from {0}</value></data>
   <data name="Day" xml:space="preserve"><value>Day</value></data>
@@ -90,7 +90,7 @@
   <data name="MaxPerYear" xml:space="preserve"><value>Maximum days per year</value></data>
   <data name="MaxPerYearFmt" xml:space="preserve"><value>Up to {0} per year</value></data>
   <data name="MaxConsecutive" xml:space="preserve"><value>Maximum consecutive days</value></data>
-  <data name="MaxConsecutiveFmt" xml:space="preserve"><value>Up to {0} in a row</value></data>
+  <data name="MaxConsecutiveFmt" xml:space="preserve"><value>Up to {0} days in a row</value></data>
   <data name="MaxCarryover" xml:space="preserve"><value>Maximum to carry over per person</value></data>
   <data name="MaxCarryoverHelp" xml:space="preserve"><value>Empty = everything left.</value></data>
   <data name="HalfDay" xml:space="preserve"><value>Half day</value></data>
@@ -125,7 +125,7 @@
   <data name="ResultFmt" xml:space="preserve"><value>Done: {0} balances created and {1} updated.</value></data>
   <data name="Balance" xml:space="preserve"><value>Balance</value></data>
   <data name="CurrentBalanceFmt" xml:space="preserve"><value>Available: {0} days of {1} {2}.</value></data>
-  <data name="BalanceDetailFmt" xml:space="preserve"><value>{0} allowed · {1} taken · {2} pending</value></data>
+  <data name="BalanceDetailFmt" xml:space="preserve"><value>Assigned: {0} · Taken: {1} · Pending: {2}</value></data>
   <data name="DefaultBalance" xml:space="preserve"><value>Not loaded: uses the type's days</value></data>
   <data name="SelectedFmt" xml:space="preserve"><value>{0} selected</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
@@ -139,10 +139,21 @@
   <data name="NoRequestsText" xml:space="preserve"><value>Use New request to ask for vacation, leave or study days.</value></data>
   <data name="NoTypes" xml:space="preserve"><value>No time off types</value></data>
   <data name="Overwrite" xml:space="preserve"><value>Overwrite balances already loaded</value></data>
-  <data name="OverlapFmt" xml:space="preserve"><value>{0} teammate(s) away those days</value></data>
+  <data name="OverlapFmt" xml:space="preserve"><value>{0} teammates absent on those days</value></data>
   <data name="RequestCancelled" xml:space="preserve"><value>Request cancelled.</value></data>
   <data name="RequestSent" xml:space="preserve"><value>Request sent. You will be notified of the decision.</value></data>
   <data name="Type" xml:space="preserve"><value>Type</value></data>
   <data name="AllTeams" xml:space="preserve"><value>All teams</value></data>
   <data name="TakenDays" xml:space="preserve"><value>Taken</value></data>
+  <data name="OverlapOne" xml:space="preserve"><value>1 teammate absent on those days</value></data>
+  <data name="SelectedOne" xml:space="preserve"><value>1 selected</value></data>
+  <data name="DecisionTextOne" xml:space="preserve"><value>You are deciding 1 request. The person gets a notice.</value></data>
+  <data name="RequestsTitle" xml:space="preserve"><value>Requests</value></data>
+  <data name="Select" xml:space="preserve"><value>Select</value></data>
+  <data name="MaxConsecutiveOne" xml:space="preserve"><value>Up to 1 day in a row</value></data>
+  <data name="DecidedBy" xml:space="preserve"><value>Decided by</value></data>
+  <data name="MyRequestsTitle" xml:space="preserve"><value>My requests</value></data>
+  <data name="BalancesOfFmt" xml:space="preserve"><value>{0} balances {1}</value></data>
+  <data name="NoLimit" xml:space="preserve"><value>No limit</value></data>
+  <data name="HolidaysOfFmt" xml:space="preserve"><value>Holidays {0}</value></data>
 </root>

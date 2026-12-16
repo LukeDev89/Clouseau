@@ -9,7 +9,6 @@
     {
         <MudIcon Icon="@Icons.Material.Outlined.Timer" Color="Color.Secondary" />
         <span class="q-timer-idle">@L["TimerStopped"]</span>
-        <MudSpacer />
         <MudMenu Dense="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Disabled="@(Rows.Count == 0)">
             <ActivatorContent Context="menu">
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.PlayArrow"
@@ -34,7 +33,6 @@
                 <span> · @what</span>
             }
         </span>
-        <MudSpacer />
         @if (_timer.IsPaused)
         {
             <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="ResumeAsync">@L["Resume"]</MudButton>

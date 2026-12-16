@@ -2,26 +2,23 @@
 @inject ISnackbar Snackbar
 
 @* Monthly calendar of "My hours": hours per day against the expected ones; a click opens that week in the grid. *@
-<div class="q-month" data-testid="calendar-monthly">
-    <div class="q-month-head">
-        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => MoveAsync(-1)" aria-label="@L["PreviousMonth"]" />
-        <MudText Typo="Typo.h6" Class="q-month-title">@HoursUi.MonthName(_year, _month)</MudText>
-        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => MoveAsync(1)" aria-label="@L["NextMonth"]" />
-        <MudSpacer />
+<QSection Title="@HoursUi.MonthName(_year, _month)" Icon="@Icons.Material.Outlined.CalendarMonth" data-testid="calendar-monthly">
+    <Actions>
         @if (_data is not null)
         {
             @if (_data.IsClosed)
             {
-                <QStatusChip Text="@L["MonthClosed"]" Tone="warning" />
+                <QStatusChip Text="@L["MonthClosed"]" Tone="warning" Point="true" />
             }
-            <MudText Typo="Typo.body2" Class="ml-3">
-                <b>@HoursUi.Hours(_data.LoggedHours)</b> / @HoursUi.Hours(_data.ExpectedHours) h
-            </MudText>
+            <span class="q-month-total"><b>@HoursUi.Hours(_data.LoggedHours)</b> / @HoursUi.Hours(_data.ExpectedHours) h</span>
         }
-    </div>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => MoveAsync(-1)" aria-label="@L["PreviousMonth"]" data-testid="month-previous" />
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => MoveAsync(1)" aria-label="@L["NextMonth"]" data-testid="month-next" />
+    </Actions>
+    <ChildContent>
     @if (_data is null)
     {
-        <QLoading />
+        <QLoading Compact="true" />
     }
     else
     {
@@ -68,7 +65,8 @@
             <span><i class="weekend"></i>@L["DayNonWorking"]</span>
         </div>
     }
-</div>
+    </ChildContent>
+</QSection>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;

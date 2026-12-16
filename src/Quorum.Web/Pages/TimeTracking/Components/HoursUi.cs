@@ -12,7 +12,8 @@ public static class HoursUi
 	/// <summary>Monday of the week of <paramref name="date"/>.</summary>
 	public static DateOnly WeekStartOf(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 
-	public static string Hours(decimal hours) => hours.ToString("0.##", CultureInfo.CurrentCulture);
+	/// <summary>"7,5" or "1.599" style (current culture: decimal comma and thousands separator in es-AR).</summary>
+	public static string Hours(decimal hours) => hours.ToString("#,##0.##", CultureInfo.CurrentCulture);
 
 	public static string StatusTone(string status) => status switch
 	{

@@ -4,23 +4,27 @@
 @* Team: hour approvals (TimeTracking), absence approvals (Absences) and occupancy (Projects). Each tab is a component of the owning module. *@
 <QPageHeader Title="@L["TeamTitle"]" Subtitle="@L["TeamSubtitle"]" />
 
-<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" ApplyEffectsToContainer="true">
-    @if (_user.HasAny(QuorumPermissions.TimeTracking.Approve, QuorumPermissions.TimeTracking.ViewTeam))
-    {
-        <MudTabPanel Text="@H["HourApprovalsTitle"]">
-            <Quorum.Web.Pages.TimeTracking.HourApprovals />
-        </MudTabPanel>
-    }
-    @if (_user.Has(QuorumPermissions.Absences.Approve))
-    {
-        <MudTabPanel Text="@A["AbsenceApprovalsTitle"]">
-            <Quorum.Web.Pages.Absences.AbsenceApprovals />
-        </MudTabPanel>
-    }
-    <MudTabPanel Text="@P["TeamOccupancyTitle"]">
-        <Quorum.Web.Pages.Projects.TeamOccupancy />
-    </MudTabPanel>
-</MudTabs>
+<QPageShell>
+    <div class="team-tabs-wrap">
+        <MudTabs Elevation="0" Rounded="false" Class="team-tabs" TabPanelsClass="team-tab-panels" ApplyEffectsToContainer="true">
+            @if (_user.HasAny(QuorumPermissions.TimeTracking.Approve, QuorumPermissions.TimeTracking.ViewTeam))
+            {
+                <MudTabPanel Text="@H["HourApprovalsTitle"]" Icon="@Icons.Material.Outlined.AccessTime" data-testid="tab-hours">
+                    <Quorum.Web.Pages.TimeTracking.HourApprovals />
+                </MudTabPanel>
+            }
+            @if (_user.Has(QuorumPermissions.Absences.Approve))
+            {
+                <MudTabPanel Text="@A["AbsenceApprovalsTitle"]" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="tab-absences">
+                    <Quorum.Web.Pages.Absences.AbsenceApprovals />
+                </MudTabPanel>
+            }
+            <MudTabPanel Text="@P["TeamOccupancyTitle"]" Icon="@Icons.Material.Outlined.Groups" data-testid="tab-occupancy">
+                <Quorum.Web.Pages.Projects.TeamOccupancy />
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Shell> L { get; set; } = default!;

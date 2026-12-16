@@ -4,88 +4,99 @@
 @inject IDialogService Dialogs
 
 @* Balances per type and year: bulk yearly load for every active person, year close (carry over) and manual adjustments with a note. *@
-<div class="d-flex gap-3 flex-wrap align-center mb-3">
-    <MudSelect T="Guid?" Value="_typeId" ValueChanged="ChangeTypeAsync" Label="@L["Type"]" Variant="Variant.Outlined" Dense="true" Style="min-width:240px"
-               ToStringFunc="@(id => Types.FirstOrDefault(t => t.Id == id)?.Name ?? string.Empty)" data-testid="balances-type">
-        @foreach (var t in Types)
+<div class="q-stack ab-list">
+    <QToolbar>
+        <MudSelect T="Guid?" Value="_typeId" ValueChanged="ChangeTypeAsync" Label="@L["Type"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="ab-type"
+                   ToStringFunc="@(id => Types.FirstOrDefault(t => t.Id == id)?.Name ?? string.Empty)" data-testid="balances-type">
+            @foreach (var t in Types)
+            {
+                <MudSelectItem T="Guid?" Value="t.Id"><span class="ab-type-item"><span class="q-dot" style="background:@AbsenceUi.Color(t.Color)"></span>@t.Name</span></MudSelectItem>
+            }
+        </MudSelect>
+        <MudNumericField T="int" Value="_year" ValueChanged="ChangeYearAsync" Label="@L["Year"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="2000" Max="2100"
+                         Class="ab-year" Culture="CultureInfo.InvariantCulture" />
+        @if (Type is { AllowanceStartsMonth: > 1 } t)
         {
-            <MudSelectItem T="Guid?" Value="t.Id"><span class="q-dot" style="background:@AbsenceUi.Color(t.Color)"></span> @t.Name</MudSelectItem>
+            <span class="ab-period">@string.Format(CultureInfo.CurrentCulture, L["PeriodOfFmt"].Value, CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(t.AllowanceStartsMonth!.Value), _year, _year + 1)</span>
         }
-    </MudSelect>
-    <MudNumericField T="int" Value="_year" ValueChanged="ChangeYearAsync" Label="@L["Year"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="2000" Max="2100" Style="max-width:140px" />
-    @if (Type is { AllowanceStartsMonth: > 1 } t)
+    </QToolbar>
+
+    @if (_typeId is null)
     {
-        <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["PeriodOfFmt"].Value, CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(t.AllowanceStartsMonth!.Value), _year, _year + 1)</MudText>
+        <QSection>
+            <QEmptyState Icon="@Icons.Material.Outlined.AccountBalanceWallet" Title="@L["ChooseType"]" Text="@L["ChooseTypeText"]" Compact="true" />
+        </QSection>
+    }
+    else
+    {
+        <QSection Title="@string.Format(CultureInfo.CurrentCulture, L["BalancesOfFmt"].Value, Type?.Name, _year)" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" OnClick="() => OpenAdjustment(null)">@L["ManualAdjustment"]</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EventRepeat" OnClick="() => _dialogClosing = true">@L["CloseYear"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.GroupAdd" OnClick="OpenLoad" data-testid="balances-load">@L["AnnualLoad"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QTable @ref="_table" TItem="AbsenceBalanceRowDto" Load="LoadAsync" OnClick="OpenAdjustment" SearchPlaceholder="@L["SearchPerson"]" Bare="true">
+                    <Columns>
+                        <MudTh>@C["Person"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Assigned"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Carryover"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Adjustments"]</MudTh>
+                        <MudTh Class="q-col-num">@L["TakenDays"]</MudTh>
+                        <MudTh Class="q-col-num">@L["StatusPending"]</MudTh>
+                        <MudTh Class="q-col-num">@L["AvailableDays"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@C["Person"]">
+                            <div>@context.PersonName</div>
+                            @if (context.Id is null)
+                            {
+                                <div class="ab-note">@L["DefaultBalance"]</div>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["Assigned"]" Class="q-col-num">@AbsenceUi.Days(context.AllowanceDays)</MudTd>
+                        <MudTd DataLabel="@L["Carryover"]" Class="q-col-num">@AbsenceUi.Days(context.CarriedOverDays)</MudTd>
+                        <MudTd DataLabel="@L["Adjustments"]" Class="q-col-num">@AbsenceUi.Days(context.AdjustmentDays)</MudTd>
+                        <MudTd DataLabel="@L["TakenDays"]" Class="q-col-num">@AbsenceUi.Days(context.ApprovedDays)</MudTd>
+                        <MudTd DataLabel="@L["StatusPending"]" Class="q-col-num">@AbsenceUi.Days(context.PendingDays)</MudTd>
+                        <MudTd DataLabel="@L["AvailableDays"]" Class="q-col-num"><b class="@(context.Available < 0 ? "ab-negative" : null)">@AbsenceUi.Days(context.Available)</b></MudTd>
+                    </Row>
+                </QTable>
+            </ChildContent>
+        </QSection>
     }
 </div>
 
-@if (_typeId is null)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.AccountBalanceWallet" Title="@L["ChooseType"]" Text="@L["ChooseTypeText"]" Compact="true" />
-}
-else
-{
-    <QTable @ref="_table" TItem="AbsenceBalanceRowDto" Load="LoadAsync" OnClick="OpenAdjustment" SearchPlaceholder="@L["SearchPerson"]">
-        <Tools>
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" OnClick="() => OpenAdjustment(null)">@L["ManualAdjustment"]</MudButton>
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EventRepeat" OnClick="() => _dialogClosing = true">@L["CloseYear"]</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.GroupAdd" OnClick="OpenLoad" data-testid="balances-load">@L["AnnualLoad"]</MudButton>
-        </Tools>
-        <Columns>
-            <MudTh>@C["Person"]</MudTh>
-            <MudTh Style="text-align:right">@L["Assigned"]</MudTh>
-            <MudTh Style="text-align:right">@L["Carryover"]</MudTh>
-            <MudTh Style="text-align:right">@L["Adjustments"]</MudTh>
-            <MudTh Style="text-align:right">@L["TakenDays"]</MudTh>
-            <MudTh Style="text-align:right">@L["StatusPending"]</MudTh>
-            <MudTh Style="text-align:right">@L["AvailableDays"]</MudTh>
-        </Columns>
-        <Row>
-            <MudTd>
-                <div>@context.PersonName</div>
-                @if (context.Id is null)
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">@L["DefaultBalance"]</MudText>
-                }
-            </MudTd>
-            <MudTd Style="text-align:right">@AbsenceUi.Days(context.AllowanceDays)</MudTd>
-            <MudTd Style="text-align:right">@AbsenceUi.Days(context.CarriedOverDays)</MudTd>
-            <MudTd Style="text-align:right">@AbsenceUi.Days(context.AdjustmentDays)</MudTd>
-            <MudTd Style="text-align:right">@AbsenceUi.Days(context.ApprovedDays)</MudTd>
-            <MudTd Style="text-align:right">@AbsenceUi.Days(context.PendingDays)</MudTd>
-            <MudTd Style="text-align:right"><b style="@(context.Available < 0 ? "color:#EF4444" : null)">@AbsenceUi.Days(context.Available)</b></MudTd>
-        </Row>
-    </QTable>
-}
-
 @* Yearly load *@
-<MudDialog @bind-Visible="_dialogLoad" Options="DialogsExtensions.Form">
+<MudDialog @bind-Visible="_dialogLoad" Options="DialogsExtensions.Form" Class="q-dialog">
     <TitleContent>
-        <div class="d-flex align-center gap-2"><MudIcon Icon="@Icons.Material.Outlined.GroupAdd" Color="Color.Primary" /><MudText Typo="Typo.h5" Style="font-weight:700">@L["AnnualLoad"]</MudText></div>
+        <div class="ab-dialog-title"><MudIcon Icon="@Icons.Material.Outlined.GroupAdd" Color="Color.Primary" /><span>@L["AnnualLoad"]</span></div>
     </TitleContent>
     <DialogContent>
-        <MudText Typo="Typo.body2" Class="mb-3">@string.Format(CultureInfo.CurrentCulture, L["AnnualLoadTextFmt"].Value, Type?.Name, _year)</MudText>
-        <MudNumericField T="decimal" @bind-Value="_loadDays" Label="@L["AssignedDays"]" Variant="Variant.Outlined" Min="0" Max="365" InputId="load-days" />
+        <p class="ab-dialog-text">@string.Format(CultureInfo.CurrentCulture, L["AnnualLoadTextFmt"].Value, Type?.Name, _year)</p>
+        <MudNumericField T="decimal" @bind-Value="_loadDays" Label="@L["AssignedDays"]" Variant="Variant.Outlined" Min="0" Max="365" InputId="load-days"
+                         Culture="CultureInfo.CurrentCulture" Format="0.##" />
         <MudCheckBox T="bool" @bind-Value="_loadOverwrite" Label="@L["Overwrite"]" Color="Color.Primary" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" OnClick="() => _dialogLoad = false">@C["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAnnualAsync" Style="min-width:140px" data-testid="load-confirm">@L["Load"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAnnualAsync" data-testid="load-confirm">@L["Load"]</MudButton>
     </DialogActions>
 </MudDialog>
 
 @* Year close *@
-<MudDialog @bind-Visible="_dialogClosing" Options="DialogsExtensions.Form">
+<MudDialog @bind-Visible="_dialogClosing" Options="DialogsExtensions.Form" Class="q-dialog">
     <TitleContent>
-        <div class="d-flex align-center gap-2"><MudIcon Icon="@Icons.Material.Outlined.EventRepeat" Color="Color.Primary" /><MudText Typo="Typo.h5" Style="font-weight:700">@L["CloseYear"]</MudText></div>
+        <div class="ab-dialog-title"><MudIcon Icon="@Icons.Material.Outlined.EventRepeat" Color="Color.Primary" /><span>@L["CloseYear"]</span></div>
     </TitleContent>
     <DialogContent>
-        <MudText Typo="Typo.body2" Class="mb-3">@string.Format(CultureInfo.CurrentCulture, L["CloseYearTextFmt"].Value, _year, _year + 1)</MudText>
-        <MudNumericField T="decimal?" @bind-Value="_maxCarryover" Label="@L["MaxCarryover"]" HelperText="@L["MaxCarryoverHelp"]" Variant="Variant.Outlined" Min="0" Clearable="true" />
+        <p class="ab-dialog-text">@string.Format(CultureInfo.CurrentCulture, L["CloseYearTextFmt"].Value, _year, _year + 1)</p>
+        <MudNumericField T="decimal?" @bind-Value="_maxCarryover" Label="@L["MaxCarryover"]" HelperText="@L["MaxCarryoverHelp"]" Variant="Variant.Outlined" Min="0" Clearable="true"
+                         Culture="CultureInfo.CurrentCulture" Format="0.##" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" OnClick="() => _dialogClosing = false">@C["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseYearAsync" Style="min-width:140px">@L["CloseYear"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseYearAsync">@L["CloseYear"]</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -99,29 +110,31 @@ else
             }
             else
             {
-                <MudText Typo="Typo.h6">@_rowAdjustment.PersonName</MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
-                    @string.Format(CultureInfo.CurrentCulture, L["CurrentBalanceFmt"].Value, AbsenceUi.Days(_rowAdjustment.Available), Type?.Name, _year)
-                </MudText>
+                <div>
+                    <h3 class="q-subheading ab-person">@_rowAdjustment.PersonName</h3>
+                    <div class="ab-note">@string.Format(CultureInfo.CurrentCulture, L["CurrentBalanceFmt"].Value, AbsenceUi.Days(_rowAdjustment.Available), Type?.Name, _year)</div>
+                </div>
             }
             <div class="q-form-grid">
-                <MudNumericField T="decimal" @bind-Value="_adjustmentDays" Label="@L["AdjustmentDays"]" HelperText="@L["AdjustmentDaysHelp"]" Variant="Variant.Outlined" Step="0.5m" InputId="adjustment-days" />
+                <MudNumericField T="decimal" @bind-Value="_adjustmentDays" Label="@L["AdjustmentDays"]" HelperText="@L["AdjustmentDaysHelp"]" Variant="Variant.Outlined" Step="0.5m" InputId="adjustment-days"
+                                 Culture="CultureInfo.CurrentCulture" Format="0.##" />
             </div>
             <MudTextField @bind-Value="_adjustmentNote" Label="@L["Note"]" Variant="Variant.Outlined" Lines="2" Required="true" RequiredError="@C["Required"]" MaxLength="500" InputId="adjustment-note" />
             @if (_history.Count > 0)
             {
-                <MudDivider />
-                <MudText Typo="Typo.subtitle2">@L["History"]</MudText>
-                @foreach (var h in _history)
-                {
-                    <div class="d-flex gap-3">
-                        <b style="min-width:48px;text-align:right">@((h.Days > 0 ? "+" : string.Empty) + AbsenceUi.Days(h.Days))</b>
-                        <div>
-                            <div>@h.Note</div>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@h.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) · @h.CreatedByName</MudText>
+                <div>
+                    <h3 class="q-subheading">@L["History"]</h3>
+                    @foreach (var h in _history)
+                    {
+                        <div class="q-list-row">
+                            <b class="ab-history-days">@((h.Days > 0 ? "+" : string.Empty) + AbsenceUi.Days(h.Days))</b>
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@h.Note</div>
+                                <div class="q-list-row-meta">@h.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) · @h.CreatedByName</div>
+                            </div>
                         </div>
-                    </div>
-                }
+                    }
+                </div>
             }
         </MudStack>
     </ChildContent>
