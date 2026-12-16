@@ -1,0 +1,65 @@
+@* Period of a report: whole months (two month pickers) or exact days (range). Raises Changed with the new period. *@
+<div class="d-flex gap-2 flex-wrap align-center">
+    @if (Months)
+    {
+        <MudDatePicker Date="Desde" DateChanged="d => CambiarAsync(d, Hasta)" Label="@L["Desde"]" OpenTo="OpenTo.Month" FixDay="1" DateFormat="MM/yyyy"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:160px" data-testid="periodo-desde" />
+        <MudDatePicker Date="Hasta" DateChanged="d => CambiarAsync(Desde, d)" Label="@L["Hasta"]" OpenTo="OpenTo.Month" FixDay="1" DateFormat="MM/yyyy"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:160px" data-testid="periodo-hasta" />
+    }
+    else
+    {
+        <MudDateRangePicker DateRange="_rango" DateRangeChanged="CambiarRangoAsync" Label="@L["Periodo"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                            Style="max-width:280px" data-testid="periodo" />
+    }
+    <MudButtonGroup Variant="Variant.Outlined" Size="Size.Small">
+        <MudButton OnClick="() => AtajoAsync(0)">@L["EsteMes"]</MudButton>
+        <MudButton OnClick="() => AtajoAsync(-1)">@L["MesAnterior"]</MudButton>
+        @if (Months)
+        {
+            <MudButton OnClick="AnioAsync">@L["EsteAnio"]</MudButton>
+        }
+    </MudButtonGroup>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reportes> L { get; set; } = default!;
+
+    [Parameter] public DateOnly From { get; set; }
+    [Parameter] public DateOnly To { get; set; }
+    [Parameter] public bool Months { get; set; } = true;
+    [Parameter] public EventCallback<(DateOnly From, DateOnly To)> Changed { get; set; }
+
+    private DateTime? Desde => From.ToDateTime(TimeOnly.MinValue);
+    private DateTime? Hasta => To.ToDateTime(TimeOnly.MinValue);
+    private DateRange _rango = new();
+
+    protected override void OnParametersSet() => _rango = new DateRange(Desde, Hasta);
+
+    private Task CambiarAsync(DateTime? desde, DateTime? hasta)
+    {
+        if (desde is null || hasta is null)
+            return Task.CompletedTask;
+        var from = ReportFormat.MonthStart(DateOnly.FromDateTime(desde.Value));
+        var to = ReportFormat.MonthEnd(DateOnly.FromDateTime(hasta.Value));
+        if (to < from)
+            to = ReportFormat.MonthEnd(from);
+        return Changed.InvokeAsync((from, to));
+    }
+
+    private Task CambiarRangoAsync(DateRange? rango)
+    {
+        if (rango?.Start is null || rango.End is null)
+            return Task.CompletedTask;
+        return Changed.InvokeAsync((DateOnly.FromDateTime(rango.Start.Value), DateOnly.FromDateTime(rango.End.Value)));
+    }
+
+    private Task AtajoAsync(int meses)
+    {
+        var mes = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(meses);
+        return Changed.InvokeAsync((mes, ReportFormat.MonthEnd(mes)));
+    }
+
+    private Task AnioAsync() =>
+        Changed.InvokeAsync((new DateOnly(ReportFormat.Today.Year, 1, 1), ReportFormat.MonthEnd(ReportFormat.Today)));
+}

@@ -223,7 +223,7 @@ public class RagTests(ApiFixture fixture)
 			Assert.Equal(project.Id, post.ProjectId);
 			Assert.Equal("RagReport", post.RelatedType);
 			Assert.Contains(project.Code, post.Body);
-			Assert.DoesNotContain("—", post.Body);
+			Assert.DoesNotContain("\u2014", post.Body);
 		}
 		finally
 		{

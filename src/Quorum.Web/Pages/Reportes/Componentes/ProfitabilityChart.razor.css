@@ -1,0 +1,35 @@
+.profit-chart svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.profit-chart .grid { stroke: #e5e8f0; stroke-width: 1; }
+.profit-chart .zero { stroke: #9ca3af; stroke-width: 1; }
+.profit-chart .axis { fill: #6b7280; font-size: 11px; font-family: Inter, sans-serif; }
+.profit-chart rect.revenue { fill: #2563eb; }
+.profit-chart rect.cost { fill: #9ca3af; }
+.profit-chart .margin { fill: none; stroke: #10B981; stroke-width: 2.5; }
+.profit-chart .margin-dot { fill: #10B981; }
+
+.profit-chart .legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    font-size: .8125rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+.profit-chart .legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+
+.profit-chart .legend i.revenue { background: #2563eb; }
+.profit-chart .legend i.cost { background: #9ca3af; }
+.profit-chart .legend i.margin { background: #10B981; }
