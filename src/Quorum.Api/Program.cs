@@ -81,6 +81,10 @@ builder.Services.AddBasslineServerLicense(builder.Configuration, o =>
 	o.IsServerAdministrator = http => Task.FromResult(http.User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.System.Settings));
 	// The service report link the client receives by mail (without a session) keeps working even if the server license fails.
 	o.AdditionalExcludedPaths.Add("/api/reports/service-report/download");
+	// Without a valid server license nobody signs in, not even the administrator: the API (/api) and the real time hub (/hubs, an open
+	// session would keep receiving notifications) answer 503. The web itself and the SDK license endpoints stay open (license screen).
+	o.ProtectedPathPrefixes.Add("/api");
+	o.ProtectedPathPrefixes.Add("/hubs");
 });
 
 builder.Services.AddExceptionHandler<QuorumExceptionHandler>();

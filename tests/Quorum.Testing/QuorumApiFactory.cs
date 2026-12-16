@@ -1,5 +1,10 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Net;
+using Bassline.AspNetCore.Licensing;
+using Bassline.AuthSDK.Licensing;
+using Bassline.AuthSDK.Models;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -16,7 +21,8 @@ namespace Quorum.Testing;
 /// <summary>
 /// The real Quorum.Api (controllers, JWT, EF, migrations and seed) over its own Postgres database, without going out to the network: mail and
 /// exchange rates with test doubles, a controlled clock and the license with the Bassline SDK development bypass (API in Debug + <c>AllowDevelopmentBypass</c> +
-/// Development environment, which the SDK reads from <see cref="IHostEnvironment"/>: see <see cref="DevelopmentForBassline"/>). Program.cs reads the
+/// Development environment, which the SDK reads from <see cref="IHostEnvironment"/>: see <see cref="DevelopmentForBassline"/>) or, with
+/// <see cref="License"/>, the real server license against a fake Bassline. Program.cs reads the
 /// configuration when building the host, so the values go through environment variables (<see cref="TestSettings.Apply"/>).
 /// </summary>
 public sealed class QuorumApiFactory(string connectionString) : WebApplicationFactory<Program>
@@ -34,6 +40,17 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 	/// <summary>Environment variables only for this startup.</summary>
 	public IReadOnlyDictionary<string, string?>? ExtraEnvironment { get; init; }
 
+	/// <summary>
+	/// Real server license against a fake Bassline (without the development bypass). Null = the SDK development bypass, as in most tests.
+	/// </summary>
+	public ServerLicenseEnvironment? License { get; init; }
+
+	/// <summary>Header with which a test simulates a request from another computer of the network (without it, requests come from loopback).</summary>
+	public const string RemoteIpHeader = "X-Test-Remote-Ip";
+
+	private IEnumerable<KeyValuePair<string, string?>> StartupEnvironment =>
+		(License?.Settings ?? new Dictionary<string, string?>()).Concat(ExtraEnvironment ?? new Dictionary<string, string?>());
+
 	/// <summary>Starts the host (migrations and seed included).</summary>
 	public async Task StartAsync()
 	{
@@ -41,7 +58,10 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 		try
 		{
 			TestSettings.Apply(ConnectionString);
-			foreach (var (name, value) in ExtraEnvironment ?? new Dictionary<string, string?>())
+			// The variables of this startup are put back as they were afterwards: a host built later outside this gate (for example
+			// WithWebHostBuilder in a test) must see the common TestSettings, not the real license settings of another API.
+			var previous = StartupEnvironment.Select(v => v.Key).Distinct().ToDictionary(k => k, Environment.GetEnvironmentVariable);
+			foreach (var (name, value) in StartupEnvironment)
 				Environment.SetEnvironmentVariable(name, value);
 			try
 			{
@@ -49,8 +69,40 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 			}
 			finally
 			{
-				foreach (var name in (ExtraEnvironment ?? new Dictionary<string, string?>()).Keys)
-					Environment.SetEnvironmentVariable(name, null);
+				foreach (var (name, value) in previous)
+					Environment.SetEnvironmentVariable(name, value);
+			}
+		}
+		finally
+		{
+			StartGate.Release();
+		}
+	}
+
+	/// <summary>
+	/// Another host over the same database and doubles with extra configuration (<see cref="WebApplicationFactory{TEntryPoint}.WithWebHostBuilder"/>),
+	/// started here under the startup gate. Program.cs reads the connection string and the settings from process-wide environment variables
+	/// when the host is built: built later, lazily, it could read those of another API starting at the same time in another collection.
+	/// </summary>
+	public WebApplicationFactory<Program> StartDerived(Action<IWebHostBuilder> configure)
+	{
+		StartGate.Wait();
+		try
+		{
+			TestSettings.Apply(ConnectionString);
+			var previous = StartupEnvironment.Select(v => v.Key).Distinct().ToDictionary(k => k, Environment.GetEnvironmentVariable);
+			foreach (var (name, value) in StartupEnvironment)
+				Environment.SetEnvironmentVariable(name, value);
+			try
+			{
+				var derived = WithWebHostBuilder(configure);
+				_ = derived.Server;
+				return derived;
+			}
+			finally
+			{
+				foreach (var (name, value) in previous)
+					Environment.SetEnvironmentVariable(name, value);
 			}
 		}
 		finally
@@ -70,7 +122,10 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 			services.AddSingleton<IQuorumMailTransport>(Mail);
 			services.RemoveAll<IExchangeRateProvider>();
 			services.AddSingleton<IExchangeRateProvider>(ExchangeRates);
-			DevelopmentForBassline(services);
+			if (License is null)
+				DevelopmentForBassline(services);
+			else
+				RealLicense(services, License);
 			ConfigureServices?.Invoke(services);
 		});
 	}
@@ -92,6 +147,34 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 			ContentRootFileProvider = testing.ContentRootFileProvider,
 		});
 	}
+
+	/// <summary>
+	/// Real server license: the host stays in Testing (no bypass), the seats of the browsers live in the fake Bassline and the SDK trusts the
+	/// test issuer of the login lease (<c>DevelopmentIssuerKeys</c>, honoured by the SDK only because Quorum.Api is built in Debug and the
+	/// environment is not Production). TestServer does not report the remote address: requests come from loopback (the server itself) unless
+	/// they carry <see cref="RemoteIpHeader"/>.
+	/// </summary>
+	private static void RealLicense(IServiceCollection services, ServerLicenseEnvironment license)
+	{
+		var registered = services.LastOrDefault(d => d.ServiceType == typeof(BasslineAuthConfig) && d.ImplementationFactory is not null)
+			?? throw new InvalidOperationException("Quorum.Api did not register the Bassline SDK configuration (AddBasslineServerLicense).");
+		services.Remove(registered);
+		services.AddSingleton(sp =>
+		{
+			var config = (BasslineAuthConfig)registered.ImplementationFactory!(sp);
+			config.DevelopmentIssuerKeys.Add(FakeBassline.TestIssuerKey);
+			return config;
+		});
+		services.RemoveAll<IDelegatedSeatClient>();
+		services.AddSingleton<IDelegatedSeatClient>(license.Bassline.Seats);
+		services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter());
+	}
+
+	/// <summary>One turn of the server license cycle (refresh or full validation), as the background worker does.</summary>
+	public Task RunLicenseCycleAsync(bool full = true) => Services.GetRequiredService<BasslineServerLicenseWorker>().RunCycleAsync(full);
+
+	/// <summary>State of the server license (SDK).</summary>
+	public ServerLicenseState LicenseState => Services.GetRequiredService<ServerLicenseState>();
 
 	/// <summary>EF context over the test database (to build data with <see cref="TestData"/> or to verify).</summary>
 	public async Task<T> WithDbAsync<T>(Func<QuorumDbContext, Task<T>> action)
@@ -165,4 +248,21 @@ public static class TestSettings
 	}
 
 	private static void Set(string key, string value) => Environment.SetEnvironmentVariable(key, value);
+}
+
+/// <summary>Loopback as the remote address of TestServer requests, unless <see cref="QuorumApiFactory.RemoteIpHeader"/> says otherwise.</summary>
+internal sealed class RemoteIpStartupFilter : IStartupFilter
+{
+	public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+	{
+		app.Use(async (context, nextMiddleware) =>
+		{
+			if (context.Request.Headers.TryGetValue(QuorumApiFactory.RemoteIpHeader, out var value) && IPAddress.TryParse(value.ToString(), out var ip))
+				context.Connection.RemoteIpAddress = ip;
+			else
+				context.Connection.RemoteIpAddress ??= IPAddress.Loopback;
+			await nextMiddleware();
+		});
+		next(app);
+	};
 }

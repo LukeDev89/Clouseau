@@ -43,7 +43,7 @@ public sealed class RealtimeFixture : IAsyncLifetime
 
 	public void Ensure(QuorumApiFactory api)
 	{
-		Factory ??= api.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddTransient<IStartupFilter, MapHubForTestsStartupFilter>()));
+		Factory ??= api.StartDerived(b => b.ConfigureTestServices(s => s.AddTransient<IStartupFilter, MapHubForTestsStartupFilter>()));
 	}
 
 	public async Task DisposeAsync()

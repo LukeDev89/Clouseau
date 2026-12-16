@@ -73,7 +73,7 @@ public sealed class UiFixture : IAsyncLifetime
 	private static string? _published;
 
 	/// <summary>dotnet publish of Quorum.Web in Release; returns the published wwwroot folder.</summary>
-	private static async Task<string> PublishWebAsync()
+	internal static async Task<string> PublishWebAsync()
 	{
 		await PublishGate.WaitAsync();
 		try

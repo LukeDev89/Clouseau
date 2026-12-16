@@ -48,6 +48,14 @@ canales y el usuario `admin`). Si `Seed:AdminPassword` no está configurada, la 
 `AddBasslineServerLicense` + `MapBasslineDelegatedLicenseEndpoints`; la web es cliente delegado). En Development usa el salto de desarrollo
 del SDK (`BasslineServerLicense:AllowDevelopmentBypass`, solo con la API compilada en Debug).
 
+Regla de la licencia del servidor: si no es válida (sin activar, vencida, suspendida o dada de baja) nadie inicia sesión, ni el
+administrador. La API responde 503 en `/api` (login, refresco, cambio de clave, recuperación y todo lo que use una sesión abierta) y en
+`/hubs`; solo quedan abiertos la web, `/health`, los endpoints de licencia del SDK y la descarga del informe de servicio. La web muestra la
+pantalla de licencia del SDK (`BasslineAppShell`), nunca el login: sin activar, vencida o dada de baja ofrece «Activar con una licencia»
+(la clave activa o renueva la licencia del servidor, sin sesión, desde el propio equipo servidor) y «Reintentar»; suspendida, solo
+«Reintentar» (el aviso dice que nadie entra hasta que Bassline la rehabilite). Si la licencia cae con la web abierta (en la app o en el login), el vigía del SDK (`BasslineAuth:ServerLicenseWatchSeconds`,
+60 s por defecto, en `wwwroot/appsettings.json`) o el primer pedido rechazado por la API llevan a esa pantalla.
+
 Migraciones (una sola mientras no haya producción; si cambia el modelo se regenera):
 
 ```
@@ -67,3 +75,9 @@ dotnet test tests/Quorum.UiE2E            # publica Quorum.Web en Release (QUORU
 
 UiE2E incluye `DevelopmentRunTests`, que corre la API como Visual Studio (`dotnet run` en Debug y Development, salto de licencia
 del SDK, web del build de Debug) contra una base propia de Testcontainers, nunca contra la base de desarrollo.
+
+La licencia real del servidor se prueba sin el salto de desarrollo, contra un Bassline falso (`tests/Quorum.Testing/FakeBassline.cs`,
+`ServerLicenseEnvironment` y `ServerLicenseControl`: activar, llevar la licencia a sin activar, vencida, suspendida o dada de baja y
+restaurarla): `Security/ServerLicenseTests` (integración, 503 en todos los caminos de sesión en los cuatro estados) y
+`Shell/ServerLicenseUiTests` (UiE2E con `LicenseUiFixture`: el navegador toma su asiento con la clave, la pantalla de licencia del SDK en
+los cuatro estados, la activación sin sesión y la caída con la sesión del admin abierta, navegando y después de cerrar sesión).
