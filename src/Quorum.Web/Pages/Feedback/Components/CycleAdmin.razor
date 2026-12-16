@@ -3,29 +3,35 @@
 @inject IDialogService Dialogs
 
 @* Cycles (Feedback.Configure): create, open (generates the reviews), close, reopen, delete and add reviews by hand. *@
-<QTable @ref="_table" TItem="FeedbackCycleDto" Load="LoadAsync" OnClick="Edit" SearchPlaceholder="@L["SearchCycles"]">
-    <Tools>
+<div class="cycle-admin">
+<QToolbar>
+    <ChildContent>
+        <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@L["SearchCycles"]" data-testid="cycles-search" />
+    </ChildContent>
+    <Actions>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="cycle-new">@L["NewCycle"]</MudButton>
-    </Tools>
+    </Actions>
+</QToolbar>
+<QTable @ref="_table" TItem="FeedbackCycleDto" Load="LoadAsync" OnClick="Edit" Searchable="false">
     <Columns>
         <MudTh><MudTableSortLabel T="FeedbackCycleDto" SortLabel="name">@L["Name"]</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel T="FeedbackCycleDto" SortLabel="startDate" InitialDirection="SortDirection.Descending">@L["Period"]</MudTableSortLabel></MudTh>
         <MudTh>@C["Status"]</MudTh>
-        <MudTh>@L["Progress"]</MudTh>
+        <MudTh Class="cycle-col-progress">@L["Progress"]</MudTh>
     </Columns>
     <Row>
         <MudTd DataLabel="@L["Name"]"><b>@context.Name</b></MudTd>
         <MudTd DataLabel="@L["Period"]">@Period(context)</MudTd>
         <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@FeedbackTexts.Cycle(L, context.State)" Tone="@FeedbackTexts.Tone(context.State)" Point="true" /></MudTd>
-        <MudTd DataLabel="@L["Progress"]" Style="min-width:180px">
+        <MudTd DataLabel="@L["Progress"]" Class="cycle-col-progress">
             @if (context.Reviews > 0)
             {
                 <MudProgressLinear Color="Color.Primary" Value="@(context.Shared * 100.0 / context.Reviews)" Rounded="true" Size="Size.Small" />
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, context.Shared, context.Reviews, context.Acknowledged)</MudText>
+                <span class="cycle-progress-text">@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, context.Shared, context.Reviews, context.Acknowledged)</span>
             }
             else
             {
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["NoReviewsYet"]</MudText>
+                <span class="cycle-progress-text">@L["NoReviewsYet"]</span>
             }
         </MudTd>
     </Row>
@@ -33,6 +39,7 @@
         <QEmptyState Icon="@Icons.Material.Outlined.EventRepeat" Title="@L["NoCycles"]" Text="@L["NoCyclesText"]" Compact="true" />
     </EmptyState>
 </QTable>
+</div>
 
 <QDrawer @bind-Open="_open" Title="@(_edited?.Name ?? L["NewCycle"])" Icon="@Icons.Material.Outlined.EventRepeat">
     <ChildContent>
@@ -117,6 +124,7 @@
 
     private IStringLocalizer Errs => E;
     private QTable<FeedbackCycleDto>? _table;
+    private string? _search;
     private MudForm? _form;
     private bool _open;
     private bool _saving;
@@ -130,7 +138,20 @@
 
     private bool ReadOnly => _edited?.State == FeedbackCycleState.Closed;
 
-    private Task<PagedResult<FeedbackCycleDto>> LoadAsync(PageQuery q, CancellationToken ct) => Api.CyclesAsync(new FeedbackCycleQuery().With(q), ct);
+    private Task<PagedResult<FeedbackCycleDto>> LoadAsync(PageQuery q, CancellationToken ct) => Api.CyclesAsync(Searched(new FeedbackCycleQuery().With(q)), ct);
+
+    private FeedbackCycleQuery Searched(FeedbackCycleQuery query)
+    {
+        query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+        return query;
+    }
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        if (_table is not null)
+            await _table.ReloadAsync();
+    }
 
     private static string Period(FeedbackCycleDto c) =>
         c.StartDate.ToString("d", CultureInfo.CurrentCulture) + " - " + c.EndDate.ToString("d", CultureInfo.CurrentCulture);

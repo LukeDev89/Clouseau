@@ -5,86 +5,116 @@
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 
-<QPageHeader Title="@L["UsersTitle"]" Subtitle="@L["UsersSubtitle"]" Back="/settings" />
-
-<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4">
-    @if (_canUsers)
-    {
-        <MudTabPanel Text="@L["TabUsers"]" Icon="@Icons.Material.Outlined.Person">
-            <div class="d-flex gap-2 mb-3 flex-wrap">
-                <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => FilterAsync(null)" />
-                <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => FilterAsync(true)" />
-                <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => FilterAsync(false)" />
-            </div>
-            <QTable @ref="_table" TItem="UserListItemDto" Load="LoadAsync" OnClick="EditAsync" SearchPlaceholder="@L["SearchUsers"]">
-                <Tools>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="user-new">
-                        @L["NewUser"]
-                    </MudButton>
-                </Tools>
-                <Columns>
-                    <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="UserName" InitialDirection="SortDirection.Ascending">@L["User"]</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="DisplayName">@L["Name"]</MudTableSortLabel></MudTh>
-                    <MudTh>@L["Roles"]</MudTh>
-                    <MudTh>@C["Status"]</MudTh>
-                    <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="LastLoginAt">@L["LastLogin"]</MudTableSortLabel></MudTh>
-                </Columns>
-                <Row>
-                    <MudTd>@context.UserName</MudTd>
-                    <MudTd>
-                        <div>@context.DisplayName</div>
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Email</MudText>
-                    </MudTd>
-                    <MudTd>@string.Join(", ", context.Roles.Select(RoleLabel))</MudTd>
-                    <MudTd>
-                        @if (context.IsLocked)
-                        {
-                            <QStatusChip Text="@L["Locked"]" Tone="error" Point="true" />
-                        }
-                        else
-                        {
-                            <QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" />
-                        }
-                    </MudTd>
-                    <MudTd>@(context.LastLoginAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</MudTd>
-                </Row>
-            </QTable>
-        </MudTabPanel>
-    }
-    <MudTabPanel Text="@L["TabRoles"]" Icon="@Icons.Material.Outlined.AdminPanelSettings">
-        @if (_roles is null)
+<QPageHeader Title="@L["UsersTitle"]" Subtitle="@L["UsersSubtitle"]" Back="/settings">
+    <Actions>
+        @if (_canUsers && _tab == 0)
         {
-            <QLoading />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="user-new">@L["NewUser"]</MudButton>
         }
-        else
+        else if (_canRoles && RolesTabActive)
         {
-            @if (_canRoles)
-            {
-                <div class="d-flex justify-end mb-3">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenRole(null)">@L["NewRole"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenRole(null)" data-testid="role-new">@L["NewRole"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @* display: contents: keeps the page rhythm and scopes the classes of the blocks. *@
+    <div class="users-page">
+    <MudTabs Elevation="0" Rounded="true" @bind-ActivePanelIndex="_tab">
+        @if (_canUsers)
+        {
+            <MudTabPanel Text="@L["TabUsers"]" Icon="@Icons.Material.Outlined.Person">
+                <div class="users-tab">
+                    <QToolbar>
+                        <ChildContent>
+                            <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => FilterAsync(null)" />
+                            <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => FilterAsync(true)" />
+                            <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => FilterAsync(false)" />
+                        </ChildContent>
+                        <Actions>
+                            <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@L["SearchUsers"]" data-testid="users-search" />
+                        </Actions>
+                    </QToolbar>
+                    <QTable @ref="_table" TItem="UserListItemDto" Load="LoadAsync" OnClick="EditAsync" Searchable="false">
+                        <Columns>
+                            <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="UserName" InitialDirection="SortDirection.Ascending">@L["User"]</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="DisplayName">@L["Name"]</MudTableSortLabel></MudTh>
+                            <MudTh>@L["Roles"]</MudTh>
+                            <MudTh>@C["Status"]</MudTh>
+                            <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="LastLoginAt">@L["LastLogin"]</MudTableSortLabel></MudTh>
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@L["User"]"><b>@context.UserName</b></MudTd>
+                            <MudTd DataLabel="@L["Name"]">
+                                <div class="users-cell">
+                                <span class="users-cell-main">@context.DisplayName</span>
+                                @if (!string.IsNullOrEmpty(context.Email))
+                                {
+                                    <span class="users-cell-meta">@context.Email</span>
+                                }
+                                </div>
+                            </MudTd>
+                            <MudTd DataLabel="@L["Roles"]">@(context.Roles.Count == 0 ? "-" : string.Join(", ", context.Roles.Select(RoleLabel)))</MudTd>
+                            <MudTd DataLabel="@C["Status"]">
+                                @if (context.IsLocked)
+                                {
+                                    <QStatusChip Text="@L["Locked"]" Tone="error" Point="true" />
+                                }
+                                else
+                                {
+                                    <QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" />
+                                }
+                            </MudTd>
+                            <MudTd DataLabel="@L["LastLogin"]">
+                                @if (context.LastLoginAt is { } last)
+                                {
+                                    @last.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
+                                }
+                                else
+                                {
+                                    <span class="users-cell-meta">@L["NeverLoggedIn"]</span>
+                                }
+                            </MudTd>
+                        </Row>
+                    </QTable>
                 </div>
-            }
-            <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
-                @foreach (var role in _roles)
+            </MudTabPanel>
+        }
+        <MudTabPanel Text="@L["TabRoles"]" Icon="@Icons.Material.Outlined.AdminPanelSettings">
+            <div class="users-tab">
+                @if (_roles is null)
                 {
-                    <div class="q-card pa-4" style="cursor:pointer" @onclick="() => OpenRole(role)">
-                        <div class="d-flex align-center gap-2">
-                            <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@RoleLabel(role.Name)</b></MudText>
-                            @if (role.IsSystem)
-                            {
-                                <QStatusChip Text="@L["Factory"]" Tone="info" />
-                            }
-                        </div>
-                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="my-2">@role.Description</MudText>
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">
-                            @string.Format(CultureInfo.CurrentCulture, L["RoleSummaryFmt"].Value, role.Permissions.Count, role.UserCount)
-                        </MudText>
+                    <QLoading Compact="true" />
+                }
+                else
+                {
+                    <div class="roles-grid">
+                        @foreach (var role in _roles)
+                        {
+                            <div class="q-card role-card" @onclick="() => OpenRole(role)" data-testid="role-card">
+                                <div class="role-card-top">
+                                    <span class="role-card-icon"><MudIcon Icon="@Icons.Material.Outlined.AdminPanelSettings" Size="Size.Small" /></span>
+                                    <span class="role-card-name">@RoleLabel(role.Name)</span>
+                                    @if (role.IsSystem)
+                                    {
+                                        <QStatusChip Text="@L["Factory"]" Tone="info" Point="true" />
+                                    }
+                                </div>
+                                @if (!string.IsNullOrEmpty(role.Description))
+                                {
+                                    <div class="role-card-desc">@role.Description</div>
+                                }
+                                <div class="role-card-meta">@RoleSummary(role)</div>
+                            </div>
+                        }
                     </div>
                 }
             </div>
-        }
-    </MudTabPanel>
-</MudTabs>
+        </MudTabPanel>
+    </MudTabs>
+    </div>
+</QPageShell>
 
 @* User drawer *@
 <QDrawer @bind-Open="_drawerUser" Title="@(_editId is null ? L["NewUser"] : L["EditUser"])" Icon="@Icons.Material.Outlined.ManageAccounts">
@@ -113,12 +143,12 @@
                 @if (_edited is not null)
                 {
                     <MudDivider />
-                    <MudText Typo="Typo.subtitle2">@L["Security"]</MudText>
+                    <h3 class="q-subheading">@L["Security"]</h3>
                     @if (_edited.LockoutEnd is { } lockout && lockout > DateTimeOffset.UtcNow)
                     {
                         <MudAlert Severity="Severity.Warning" Dense="true">@string.Format(CultureInfo.CurrentCulture, L["LockedUntilFmt"].Value, lockout.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</MudAlert>
                     }
-                    <div class="d-flex gap-2 flex-wrap">
+                    <div class="users-security">
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Key" OnClick="ResetAsync">@L["Reset"]</MudButton>
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.LockOpen" OnClick="UnlockAsync">@L["Unlock"]</MudButton>
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Logout" OnClick="RevokeAsync">@L["CloseSessions"]</MudButton>
@@ -136,18 +166,18 @@
 @* Role drawer *@
 <QDrawer @bind-Open="_drawerRole" Title="@(_roleEdited is null ? L["NewRole"] : RoleLabel(_roleEdited.Name))" Icon="@Icons.Material.Outlined.AdminPanelSettings">
     <ChildContent>
-        @if (_roleEdited?.IsSystem == true)
-        {
-            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@L["FactoryRoleHelp"]</MudAlert>
-        }
         <MudStack Spacing="3">
+            @if (_roleEdited?.IsSystem == true)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true">@L["FactoryRoleHelp"]</MudAlert>
+            }
             <MudTextField @bind-Value="_role.Name" Label="@L["Name"]" Variant="Variant.Outlined" ReadOnly="ReadOnlyRole" />
             <MudTextField @bind-Value="_role.Description" Label="@L["Description"]" Variant="Variant.Outlined" ReadOnly="ReadOnlyRole" Lines="2" />
             @foreach (var group in _groups)
             {
                 <div>
-                    <MudText Typo="Typo.subtitle2" Class="mb-1">@group.Module</MudText>
-                    <div class="d-flex flex-wrap gap-2">
+                    <h3 class="q-subheading users-permission-group">@group.Module</h3>
+                    <div class="users-permissions">
                         @foreach (var permission in group.Permissions)
                         {
                             <MudCheckBox T="bool" Value="_role.Permissions.Contains(permission)" ValueChanged="v => TogglePermission(permission, v)" Label="@permission"
@@ -180,6 +210,10 @@
     private bool _canUsers;
     private bool _canRoles;
     private bool? _active = true;
+    private string? _search;
+    private int _tab;
+
+    private bool RolesTabActive => _canUsers ? _tab == 1 : _tab == 0;
     private QTable<UserListItemDto>? _table;
     private IReadOnlyList<RoleDto>? _roles;
     private IReadOnlyList<PermissionGroupDto> _groups = [];
@@ -224,7 +258,23 @@
     }
 
     private Task<PagedResult<UserListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
-        UsersApi.ListAsync(new UserQuery { Active = _active }.With(q), ct);
+        UsersApi.ListAsync(WithSearch(new UserQuery { Active = _active }.With(q)), ct);
+
+    private UserQuery WithSearch(UserQuery query)
+    {
+        query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+        return query;
+    }
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        if (_table is not null)
+            await _table.ReloadAsync();
+    }
+
+    private string RoleSummary(RoleDto role) => string.Format(CultureInfo.CurrentCulture,
+        L[role.UserCount == 1 ? "RoleSummaryOneUserFmt" : "RoleSummaryFmt"].Value, role.Permissions.Count, role.UserCount);
 
     private async Task FilterAsync(bool? active)
     {

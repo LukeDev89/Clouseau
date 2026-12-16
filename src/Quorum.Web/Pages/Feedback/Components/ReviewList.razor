@@ -1,27 +1,32 @@
 @inject IFeedbackApi Api
 @inject NavigationManager Navigation
 
-@* List of reviews by scope (about me, to review, visible) with cycle and state filters. A click opens the review. *@
-<div class="d-flex gap-2 mb-3 flex-wrap align-center">
-    <QFilterPill Text="@C["All"]" Active="_state is null" OnClick="() => FilterAsync(null)" />
-    @foreach (var state in States)
-    {
-        <QFilterPill Text="@FeedbackTexts.State(L, state)" Active="_state == state" OnClick="() => FilterAsync(state)" />
-    }
-</div>
-<QTable @ref="_table" TItem="FeedbackReviewListItemDto" Load="LoadAsync" OnClick="Open" SearchPlaceholder="@L["SearchReviews"]">
-    <Tools>
-        @if (_cycles.Count > 0)
-        {
-            <MudSelect T="Guid?" Value="_cycleId" ValueChanged="CycleChangedAsync" Label="@L["Cycle"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                       Clearable="true" Style="min-width:220px">
-                @foreach (var cycle in _cycles)
-                {
-                    <MudSelectItem T="Guid?" Value="cycle.Id">@cycle.Name</MudSelectItem>
-                }
-            </MudSelect>
-        }
-    </Tools>
+@* List of reviews by scope (about me, to review, visible) with cycle, state and text filters in one bar. A click opens the review. *@
+<div class="review-list">
+    <QToolbar>
+        <ChildContent>
+            @ScopeFilters
+            <QFilterPill Text="@C["All"]" Active="_state is null" OnClick="() => FilterAsync(null)" />
+            @foreach (var state in States)
+            {
+                <QFilterPill Text="@FeedbackTexts.State(L, state)" Active="_state == state" OnClick="() => FilterAsync(state)" />
+            }
+        </ChildContent>
+        <Actions>
+            <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@L["SearchReviews"]" data-testid="reviews-search" />
+            @if (_cycles.Count > 0)
+            {
+                <MudSelect T="Guid?" Value="_cycleId" ValueChanged="CycleChangedAsync" Label="@L["Cycle"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Clearable="true" Class="review-cycle">
+                    @foreach (var cycle in _cycles)
+                    {
+                        <MudSelectItem T="Guid?" Value="cycle.Id">@cycle.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+        </Actions>
+    </QToolbar>
+<QTable @ref="_table" TItem="FeedbackReviewListItemDto" Load="LoadAsync" OnClick="Open" Searchable="false">
     <Columns>
         @if (ShowPerson)
         {
@@ -33,7 +38,7 @@
             <MudTh><MudTableSortLabel T="FeedbackReviewListItemDto" SortLabel="reviewer">@L["Reviewer"]</MudTableSortLabel></MudTh>
         }
         <MudTh><MudTableSortLabel T="FeedbackReviewListItemDto" SortLabel="state">@C["Status"]</MudTableSortLabel></MudTh>
-        <MudTh Style="text-align:right">@L["Average"]</MudTh>
+        <MudTh Class="q-col-num">@L["Average"]</MudTh>
         <MudTh>@L["SharedOn"]</MudTh>
     </Columns>
     <Row>
@@ -53,13 +58,14 @@
             <MudTd DataLabel="@L["Reviewer"]">@context.ReviewerName</MudTd>
         }
         <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@FeedbackTexts.State(L, context.State)" Tone="@FeedbackTexts.Tone(context.State)" Point="true" /></MudTd>
-        <MudTd DataLabel="@L["Average"]" Style="text-align:right"><b>@FeedbackTexts.Average(context.Average)</b></MudTd>
+        <MudTd DataLabel="@L["Average"]" Class="q-col-num"><b>@FeedbackTexts.Average(context.Average)</b></MudTd>
         <MudTd DataLabel="@L["SharedOn"]">@(context.SharedAt?.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) ?? "-")</MudTd>
     </Row>
     <EmptyState>
         <QEmptyState Icon="@Icons.Material.Outlined.RateReview" Title="@EmptyTitle" Text="@EmptyText" Compact="true" />
     </EmptyState>
 </QTable>
+</div>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
@@ -71,10 +77,14 @@
     [Parameter] public string? EmptyTitle { get; set; }
     [Parameter] public string? EmptyText { get; set; }
 
+    /// <summary>Extra pills at the start of the bar (scope of the list).</summary>
+    [Parameter] public RenderFragment? ScopeFilters { get; set; }
+
     private static readonly FeedbackReviewState[] States = Enum.GetValues<FeedbackReviewState>();
     private QTable<FeedbackReviewListItemDto>? _table;
     private FeedbackReviewState? _state;
     private Guid? _cycleId;
+    private string? _search;
     private IReadOnlyList<FeedbackCycleDto> _cycles = [];
     private FeedbackReviewScope _loadedScope;
 
@@ -109,7 +119,20 @@
     }
 
     private Task<PagedResult<FeedbackReviewListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
-        Api.ReviewsAsync(new FeedbackReviewQuery { Scope = Scope, State = _state, CycleId = _cycleId }.With(q), ct);
+        Api.ReviewsAsync(WithSearch(new FeedbackReviewQuery { Scope = Scope, State = _state, CycleId = _cycleId }.With(q)), ct);
+
+    private FeedbackReviewQuery WithSearch(FeedbackReviewQuery query)
+    {
+        query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+        return query;
+    }
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        if (_table is not null)
+            await _table.ReloadAsync();
+    }
 
     private async Task FilterAsync(FeedbackReviewState? state)
     {

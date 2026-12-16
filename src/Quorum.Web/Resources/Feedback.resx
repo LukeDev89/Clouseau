@@ -36,7 +36,7 @@
   <data name="Order" xml:space="preserve"><value>Orden</value></data>
   <data name="Period" xml:space="preserve"><value>Período</value></data>
   <data name="Progress" xml:space="preserve"><value>Avance</value></data>
-  <data name="ProgressFmt" xml:space="preserve"><value>{0} de {1} compartidas · {2} con acuse</value></data>
+  <data name="ProgressFmt" xml:space="preserve"><value>Compartidas: {0} de {1} · con acuse: {2}</value></data>
   <data name="NoReviewsYet" xml:space="preserve"><value>Sin evaluaciones generadas</value></data>
   <data name="NoCycles" xml:space="preserve"><value>Todavía no hay ciclos</value></data>
   <data name="NoCyclesText" xml:space="preserve"><value>Creá un ciclo (por ejemplo, Semestre 1) y abrilo para generar las evaluaciones.</value></data>
@@ -115,4 +115,10 @@
   <data name="CycleStateDraft" xml:space="preserve"><value>Borrador</value></data>
   <data name="CycleStateOpen" xml:space="preserve"><value>Abierto</value></data>
   <data name="CycleStateClosed" xml:space="preserve"><value>Cerrado</value></data>
+  <data name="Synthesis" xml:space="preserve"><value>Síntesis</value></data>
+  <data name="Summary" xml:space="preserve"><value>Resumen</value></data>
+  <data name="NothingWritten" xml:space="preserve"><value>Sin completar.</value></data>
+  <data name="NoAverage" xml:space="preserve"><value>Sin calificar</value></data>
+  <data name="AcknowledgedOn" xml:space="preserve"><value>Recibida</value></data>
+  <data name="EvolutionByCategory" xml:space="preserve"><value>Evolución por categoría</value></data>
 </root>

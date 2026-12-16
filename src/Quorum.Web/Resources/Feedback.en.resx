@@ -36,7 +36,7 @@
   <data name="Order" xml:space="preserve"><value>Order</value></data>
   <data name="Period" xml:space="preserve"><value>Period</value></data>
   <data name="Progress" xml:space="preserve"><value>Progress</value></data>
-  <data name="ProgressFmt" xml:space="preserve"><value>{0} of {1} shared · {2} acknowledged</value></data>
+  <data name="ProgressFmt" xml:space="preserve"><value>Shared: {0} of {1} · acknowledged: {2}</value></data>
   <data name="NoReviewsYet" xml:space="preserve"><value>No reviews generated</value></data>
   <data name="NoCycles" xml:space="preserve"><value>No cycles yet</value></data>
   <data name="NoCyclesText" xml:space="preserve"><value>Create a cycle (for example, Semester 1) and open it to generate the reviews.</value></data>
@@ -115,4 +115,10 @@
   <data name="CycleStateDraft" xml:space="preserve"><value>Draft</value></data>
   <data name="CycleStateOpen" xml:space="preserve"><value>Open</value></data>
   <data name="CycleStateClosed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Synthesis" xml:space="preserve"><value>Summary</value></data>
+  <data name="Summary" xml:space="preserve"><value>Overview</value></data>
+  <data name="NothingWritten" xml:space="preserve"><value>Not filled in.</value></data>
+  <data name="NoAverage" xml:space="preserve"><value>Not rated</value></data>
+  <data name="AcknowledgedOn" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="EvolutionByCategory" xml:space="preserve"><value>Evolution by category</value></data>
 </root>

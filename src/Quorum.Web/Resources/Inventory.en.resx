@@ -7,16 +7,16 @@
   <data name="InventoryTitle" xml:space="preserve"><value>Inventory</value></data>
   <data name="InventorySubtitle" xml:space="preserve"><value>Equipment, software subscriptions and assignments</value></data>
   <data name="KpiAssets" xml:space="preserve"><value>Assets</value></data>
-  <data name="KpiAssetsFmt" xml:space="preserve"><value>{0} assigned · {1} available</value></data>
+  <data name="KpiAssetsFmt" xml:space="preserve"><value>Assigned: {0} · available: {1}</value></data>
   <data name="KpiRepair" xml:space="preserve"><value>In repair</value></data>
-  <data name="KpiSeats" xml:space="preserve"><value>Software seats</value></data>
-  <data name="KpiSubscriptionsFmt" xml:space="preserve"><value>{0} active subscriptions</value></data>
-  <data name="KpiRenewals" xml:space="preserve"><value>Upcoming renewals</value></data>
+  <data name="KpiSeats" xml:space="preserve"><value>Seats in use</value></data>
+  <data name="KpiSubscriptionsFmt" xml:space="preserve"><value>Active subscriptions: {0}</value></data>
+  <data name="KpiRenewals" xml:space="preserve"><value>To renew</value></data>
   <data name="KpiRenewalsDetail" xml:space="preserve"><value>Within 30 days or overdue</value></data>
   <data name="KpiMonthlyCost" xml:space="preserve"><value>Cost this month</value></data>
   <data name="KpiMonthlyCostDetail" xml:space="preserve"><value>Subscriptions + equipment depreciation</value></data>
   <data name="TabAssets" xml:space="preserve"><value>Assets</value></data>
-  <data name="TabSubscriptions" xml:space="preserve"><value>Software subscriptions</value></data>
+  <data name="TabSubscriptions" xml:space="preserve"><value>Subscriptions</value></data>
   <data name="MyEquipment" xml:space="preserve"><value>My equipment</value></data>
   <data name="MyEquipmentSubtitle" xml:space="preserve"><value>What the company assigned to you</value></data>
   <data name="SearchAssets" xml:space="preserve"><value>Search by code, brand, model, serial or person</value></data>
@@ -117,4 +117,8 @@
   <data name="NoEquipmentMine" xml:space="preserve"><value>When the company assigns you equipment or a subscription you will see it here.</value></data>
   <data name="NoEquipmentText" xml:space="preserve"><value>This person has no equipment or subscriptions assigned.</value></data>
   <data name="EquipmentHelp" xml:space="preserve"><value>If something does not match what you have, let HR know.</value></data>
+  <data name="Unassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="KpiRepairDetail" xml:space="preserve"><value>Out of use until they come back</value></data>
+  <data name="NoEvents" xml:space="preserve"><value>No events yet</value></data>
+  <data name="NoEventsText" xml:space="preserve"><value>Assignments, returns, status changes and notes show up here.</value></data>
 </root>

@@ -1,37 +1,67 @@
 @page "/settings"
 
+@* Entry of the settings: one card per screen the user can open (title and what it is for), grouped by subject. *@
 <QPageHeader Title="@L["SettingsTitle"]" Subtitle="@L["SettingsSubtitle"]" />
 
-@if (_items.Count == 0)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@C["NoPermissionTitle"]" Text="@C["NoPermissionText"]" />
-}
-else
-{
-    <div class="q-grid">
-        @foreach (var item in _items)
+<QPageShell>
+    @if (_groups.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@C["NoPermissionTitle"]" Text="@C["NoPermissionText"]" Fill="true" />
+    }
+    else
+    {
+        @foreach (var (group, items) in _groups)
         {
-            <a href="@item.Route" class="q-card pa-4 d-flex align-center gap-3" style="text-decoration:none;color:inherit">
-                <MudIcon Icon="@item.Icon" Color="Color.Primary" />
-                <MudText Typo="Typo.subtitle1"><b>@L[item.Key]</b></MudText>
-            </a>
+            <QSection Title="@S["SettingsGroup_" + group]" Subtitle="@S["SettingsGroup_" + group + "_Text"]" Plain="true">
+                <div class="settings-grid">
+                    @foreach (var item in items)
+                    {
+                        <a href="@item.Route" class="q-card settings-card" data-testid="@("settings-" + item.Route[(item.Route.LastIndexOf('/') + 1)..])">
+                            <span class="settings-icon"><MudIcon Icon="@item.Icon" /></span>
+                            <span class="settings-text">
+                                <span class="settings-title">@L[item.Key]</span>
+                                <span class="settings-desc">@S["SettingsItem_" + item.Key]</span>
+                            </span>
+                            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Class="settings-chevron" />
+                        </a>
+                    }
+                </div>
+            </QSection>
         }
-    </div>
-}
+    }
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Shell> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> S { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
-    private List<ItemMenu> _items = [];
+    /// <summary>Group of each entry of the settings menu (the rest go to "Modules").</summary>
+    private static readonly Dictionary<string, string> GroupOf = new(StringComparer.Ordinal)
+    {
+        ["ConfigCompany"] = "Organization",
+        ["ConfigUsers"] = "Organization",
+        ["ConfigAudit"] = "Organization",
+        ["ConfigMail"] = "Integrations",
+        ["ConfigExchangeRates"] = "Integrations",
+        ["ConfigBoards"] = "Integrations",
+    };
+
+    private static readonly string[] GroupOrder = ["Organization", "Modules", "Integrations"];
+
+    private List<(string Group, List<ItemMenu> Items)> _groups = [];
 
     protected override async Task OnInitializedAsync()
     {
         if (AuthTask is null)
             return;
         var user = (await AuthTask).User;
-        _items = Menu.Groups.SelectMany(g => g).Where(i => i.Key == "Settings")
+        var items = Menu.Groups.SelectMany(g => g).Where(i => i.Key == "Settings")
             .SelectMany(i => i.Children).Where(h => Menu.Visible(h, user)).ToList();
+        _groups = items.GroupBy(i => GroupOf.GetValueOrDefault(i.Key, "Modules"))
+            .OrderBy(g => Array.IndexOf(GroupOrder, g.Key))
+            .Select(g => (g.Key, g.ToList()))
+            .ToList();
     }
 }

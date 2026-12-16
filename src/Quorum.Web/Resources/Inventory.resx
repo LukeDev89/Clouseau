@@ -7,16 +7,16 @@
   <data name="InventoryTitle" xml:space="preserve"><value>Inventario</value></data>
   <data name="InventorySubtitle" xml:space="preserve"><value>Equipos, suscripciones de software y asignaciones</value></data>
   <data name="KpiAssets" xml:space="preserve"><value>Activos</value></data>
-  <data name="KpiAssetsFmt" xml:space="preserve"><value>{0} asignados · {1} disponibles</value></data>
+  <data name="KpiAssetsFmt" xml:space="preserve"><value>Asignados: {0} · disponibles: {1}</value></data>
   <data name="KpiRepair" xml:space="preserve"><value>En reparación</value></data>
-  <data name="KpiSeats" xml:space="preserve"><value>Puestos de software</value></data>
-  <data name="KpiSubscriptionsFmt" xml:space="preserve"><value>{0} suscripciones activas</value></data>
-  <data name="KpiRenewals" xml:space="preserve"><value>Renovaciones próximas</value></data>
+  <data name="KpiSeats" xml:space="preserve"><value>Puestos en uso</value></data>
+  <data name="KpiSubscriptionsFmt" xml:space="preserve"><value>Suscripciones activas: {0}</value></data>
+  <data name="KpiRenewals" xml:space="preserve"><value>Por renovar</value></data>
   <data name="KpiRenewalsDetail" xml:space="preserve"><value>En los próximos 30 días o vencidas</value></data>
   <data name="KpiMonthlyCost" xml:space="preserve"><value>Costo del mes</value></data>
   <data name="KpiMonthlyCostDetail" xml:space="preserve"><value>Suscripciones + amortización de equipos</value></data>
   <data name="TabAssets" xml:space="preserve"><value>Activos</value></data>
-  <data name="TabSubscriptions" xml:space="preserve"><value>Suscripciones de software</value></data>
+  <data name="TabSubscriptions" xml:space="preserve"><value>Suscripciones</value></data>
   <data name="MyEquipment" xml:space="preserve"><value>Mis equipos</value></data>
   <data name="MyEquipmentSubtitle" xml:space="preserve"><value>Lo que la empresa te asignó</value></data>
   <data name="SearchAssets" xml:space="preserve"><value>Buscar por código, marca, modelo, serie o persona</value></data>
@@ -117,4 +117,8 @@
   <data name="NoEquipmentMine" xml:space="preserve"><value>Cuando la empresa te asigne un equipo o una suscripción lo vas a ver acá.</value></data>
   <data name="NoEquipmentText" xml:space="preserve"><value>Esta persona no tiene equipos ni suscripciones asignados.</value></data>
   <data name="EquipmentHelp" xml:space="preserve"><value>Si algo no coincide con lo que tenés, avisale a RRHH.</value></data>
+  <data name="Unassigned" xml:space="preserve"><value>Sin asignar</value></data>
+  <data name="KpiRepairDetail" xml:space="preserve"><value>Fuera de uso hasta que vuelvan</value></data>
+  <data name="NoEvents" xml:space="preserve"><value>Sin movimientos todavía</value></data>
+  <data name="NoEventsText" xml:space="preserve"><value>Las asignaciones, devoluciones, cambios de estado y notas aparecen acá.</value></data>
 </root>

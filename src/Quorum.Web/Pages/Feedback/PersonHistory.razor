@@ -2,83 +2,67 @@
 @attribute [RequirePermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
 @inject IFeedbackApi Api
 @inject ISnackbar Snackbar
-@inject NavigationManager Navigation
 
 <QPageHeader Title="@(_history is null ? L["History"] : string.Format(CultureInfo.CurrentCulture, L["HistoryOfFmt"].Value, _history.PersonName))"
              Subtitle="@L["HistorySubtitle"]" Back="/feedback" />
 
-@if (_history is null)
-{
-    @if (_forbidden)
+<QPageShell>
+    @if (_history is null)
     {
-        <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@C["NoPermissionTitle"]" Text="@L["HistoryForbidden"]" />
+        @if (_forbidden)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@C["NoPermissionTitle"]" Text="@L["HistoryForbidden"]" Fill="true" />
+        }
+        else
+        {
+            <QLoading Fill="true" />
+        }
+    }
+    else if (_history.Items.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Timeline" Title="@L["NoHistory"]" Text="@L["NoHistoryText"]" Fill="true" />
     }
     else
     {
-        <QLoading />
-    }
-}
-else if (_history.Items.Count == 0)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.Timeline" Title="@L["NoHistory"]" Text="@L["NoHistoryText"]" />
-}
-else
-{
-    var items = _history.Items;
-    <div class="q-table-paper mb-4">
-        <MudSimpleTable Dense="true" Hover="true" Class="q-table" Style="overflow-x:auto">
-            <thead>
-                <tr>
-                    <th>@L["Category"]</th>
+        var items = _history.Items;
+        @* display: contents: keeps the page rhythm and scopes the classes of the table cells. *@
+        <div class="history">
+        <QSection Title="@L["EvolutionByCategory"]" Subtitle="@L["ScaleHelp"]" Icon="@Icons.Material.Outlined.Timeline" Flush="true">
+            <QDataTable TItem="HistoryRow" Items="_rows" Bare="true">
+                <Columns>
+                    <MudTh>@L["Category"]</MudTh>
                     @foreach (var item in items)
                     {
-                        <th style="text-align:right">@item.CycleName</th>
+                        <MudTh Class="q-col-num">@item.CycleName</MudTh>
                     }
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var category in _categories)
-                {
-                    <tr>
-                        <td>@category.Name</td>
-                        @{ decimal? previous = null; }
-                        @foreach (var item in items)
-                        {
-                            var value = item.Categories.FirstOrDefault(c => c.CategoryId == category.Id)?.Average;
-                            <td style="text-align:right">@Cell(value, previous)</td>
-                            previous = value ?? previous;
-                        }
-                    </tr>
-                }
-                <tr style="font-weight:700">
-                    <td>@L["Overall"]</td>
-                    @{ decimal? last = null; }
-                    @foreach (var average in items.Select(i => i.Average))
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Category"]" Class="@(context.Overall ? "history-overall" : null)">@context.Name</MudTd>
+                    @for (var i = 0; i < items.Count; i++)
                     {
-                        <td style="text-align:right">@Cell(average, last)</td>
-                        last = average ?? last;
+                        var index = i;
+                        <MudTd DataLabel="@items[index].CycleName" Class="@(context.Overall ? "q-col-num history-overall" : "q-col-num")">@Cell(context.Values[index], context.Previous[index])</MudTd>
                     }
-                </tr>
-            </tbody>
-        </MudSimpleTable>
-    </div>
-    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-4 d-block">@L["ScaleHelp"]</MudText>
+                </Row>
+            </QDataTable>
+        </QSection>
 
-    <MudText Typo="Typo.h6" Class="mb-2">@L["Reviews"]</MudText>
-    <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
-        @foreach (var item in items.AsEnumerable().Reverse())
-        {
-            <div class="q-card pa-4" style="cursor:pointer" @onclick="@(() => Navigation.NavigateTo($"/feedback/reviews/{item.ReviewId}"))">
-                <div class="d-flex align-center gap-2">
-                    <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@item.CycleName</b></MudText>
+        <QSection Title="@L["Reviews"]" Icon="@Icons.Material.Outlined.RateReview">
+            @foreach (var item in items.AsEnumerable().Reverse())
+            {
+                <a class="q-list-row history-review" href="@($"/feedback/reviews/{item.ReviewId}")" data-testid="history-review">
+                    <div class="q-list-row-main">
+                        <div class="q-list-row-title">@item.CycleName</div>
+                        <div class="q-list-row-meta">@item.StartDate.ToString("d", CultureInfo.CurrentCulture) - @item.EndDate.ToString("d", CultureInfo.CurrentCulture) · @item.ReviewerName</div>
+                    </div>
                     <QStatusChip Text="@FeedbackTexts.State(L, item.State)" Tone="@FeedbackTexts.Tone(item.State)" Point="true" />
-                </div>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@item.StartDate.ToString("d", CultureInfo.CurrentCulture) - @item.EndDate.ToString("d", CultureInfo.CurrentCulture) · @item.ReviewerName</MudText>
-                <MudText Typo="Typo.h5" Class="mt-2"><b>@FeedbackTexts.Average(item.Average)</b></MudText>
-            </div>
-        }
-    </div>
-}
+                    <span class="history-average">@FeedbackTexts.Average(item.Average)</span>
+                </a>
+            }
+        </QSection>
+        </div>
+    }
+</QPageShell>
 
 @code {
     [Parameter] public Guid PersonId { get; set; }
@@ -88,14 +72,33 @@ else
 
     private FeedbackHistoryDto? _history;
     private bool _forbidden;
-    private IReadOnlyList<(Guid Id, string Name)> _categories = [];
+    private List<HistoryRow> _rows = [];
+
+    /// <summary>One row of the evolution table: the value of each cycle and the last known value before it (for the arrow).</summary>
+    private sealed record HistoryRow(string Name, decimal?[] Values, decimal?[] Previous, bool Overall);
+
+    private static HistoryRow Row(string name, IReadOnlyList<decimal?> values, bool overall)
+    {
+        var previous = new decimal?[values.Count];
+        decimal? last = null;
+        for (var i = 0; i < values.Count; i++)
+        {
+            previous[i] = last;
+            last = values[i] ?? last;
+        }
+        return new HistoryRow(name, values.ToArray(), previous, overall);
+    }
 
     protected override async Task OnParametersSetAsync()
     {
         try
         {
             _history = await Api.HistoryAsync(PersonId);
-            _categories = _history.Items.SelectMany(i => i.Categories).GroupBy(c => c.CategoryId).Select(g => (g.Key, g.First().Name)).ToList();
+            var items = _history.Items;
+            _rows = items.SelectMany(i => i.Categories).GroupBy(c => c.CategoryId)
+                .Select(g => Row(g.First().Name, items.Select(i => i.Categories.FirstOrDefault(c => c.CategoryId == g.Key)?.Average).ToList(), false))
+                .ToList();
+            _rows.Add(Row(L["Overall"], items.Select(i => i.Average).ToList(), true));
         }
         catch (Refit.ApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.NotFound)
         {
@@ -119,7 +122,7 @@ else
         if (previous is { } p && p != v)
         {
             builder.OpenElement(2, "span");
-            builder.AddAttribute(3, "style", $"margin-left:6px;color:{(v > p ? "#10B981" : "#EF4444")}");
+            builder.AddAttribute(3, "class", v > p ? "history-trend history-trend--up" : "history-trend history-trend--down");
             builder.AddAttribute(4, "aria-label", v > p ? "+" : "-");
             builder.AddContent(5, v > p ? "▲" : "▼");
             builder.CloseElement();

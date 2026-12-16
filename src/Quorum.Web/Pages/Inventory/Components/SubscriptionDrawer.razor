@@ -14,13 +14,13 @@
             <MudStack Spacing="3">
                 @if (_current is { } s)
                 {
-                    <div class="d-flex flex-wrap gap-2 align-center">
+                    <div class="subscription-chips">
                         <QStatusChip Text="@(s.IsActive ? C["Active"] : L["Ended"])" Tone="@(s.IsActive ? "success" : "default")" Point="true" />
                         @if (s.RenewalSoon)
                         {
-                            <QStatusChip Text="@RenewalText(s.DaysToRenewal)" Tone="warning" />
+                            <QStatusChip Text="@RenewalText(s.DaysToRenewal)" Tone="warning" Point="true" />
                         }
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["SeatsFmt"].Value, s.UsedSeats, s.Seats) · @L["MonthlyCost"]: @InventoryTexts.Money(s.MonthlyCost, s.Currency)</MudText>
+                        <span class="subscription-meta">@string.Format(CultureInfo.CurrentCulture, L["SeatsFmt"].Value, s.UsedSeats, s.Seats) · @L["MonthlyCost"]: @InventoryTexts.Money(s.MonthlyCost, s.Currency)</span>
                     </div>
                 }
                 <MudForm @ref="_form" ReadOnly="!CanEdit">
@@ -53,40 +53,33 @@
                 @if (_current is { } sub)
                 {
                     <MudDivider />
-                    <MudText Typo="Typo.h6">@L["SeatAssignments"]</MudText>
+                    <h3 class="q-subheading">@L["SeatAssignments"]</h3>
                     @if (CanEdit && sub.IsActive)
                     {
-                        <div class="d-flex gap-2 align-start flex-wrap">
-                            <div class="flex-grow-1" style="min-width:240px"><QPersonPicker @bind-Value="_seatPerson" Label="@L["AssignSeatTo"]" /></div>
-                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="AssignSeatAsync" Disabled="_seatPerson is null" Class="mt-2">@L["AssignSeat"]</MudButton>
+                        <div class="subscription-seat">
+                            <div class="subscription-seat-picker"><QPersonPicker @bind-Value="_seatPerson" Label="@L["AssignSeatTo"]" /></div>
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="AssignSeatAsync" Disabled="_seatPerson is null">@L["AssignSeat"]</MudButton>
                         </div>
                     }
-                    @if (sub.SeatAssignments.Count == 0)
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NoSeats"]</MudText>
-                    }
-                    else
-                    {
-                        <MudSimpleTable Dense="true" Class="q-table">
-                            <thead><tr><th>@C["Person"]</th><th>@C["From"]</th><th>@C["To"]</th><th></th></tr></thead>
-                            <tbody>
-                                @foreach (var seat in sub.SeatAssignments)
+                    <QDataTable TItem="SubscriptionSeatDto" Items="sub.SeatAssignments" EmptyTitle="@L["NoSeats"]" Dense="true">
+                        <Columns>
+                            <MudTh>@C["Person"]</MudTh>
+                            <MudTh>@C["From"]</MudTh>
+                            <MudTh>@C["To"]</MudTh>
+                            <MudTh Class="q-col-actions" />
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@C["Person"]"><span class="@SeatClass(context)">@context.PersonName</span></MudTd>
+                            <MudTd DataLabel="@C["From"]"><span class="@SeatClass(context)">@InventoryTexts.Date(context.From)</span></MudTd>
+                            <MudTd DataLabel="@C["To"]"><span class="@SeatClass(context)">@InventoryTexts.Date(context.To)</span></MudTd>
+                            <MudTd Class="q-col-actions">
+                                @if (CanEdit && context.To is null)
                                 {
-                                    <tr style="@(seat.To is null ? null : "color:#9ca3af")">
-                                        <td>@seat.PersonName</td>
-                                        <td>@InventoryTexts.Date(seat.From)</td>
-                                        <td>@InventoryTexts.Date(seat.To)</td>
-                                        <td style="text-align:right">
-                                            @if (CanEdit && seat.To is null)
-                                            {
-                                                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => ReleaseAsync(seat)">@L["Release"]</MudButton>
-                                            }
-                                        </td>
-                                    </tr>
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => ReleaseAsync(context)">@L["Release"]</MudButton>
                                 }
-                            </tbody>
-                        </MudSimpleTable>
-                    }
+                            </MudTd>
+                        </Row>
+                    </QDataTable>
                 }
             </MudStack>
         }
@@ -118,6 +111,8 @@
     /// <summary>Subscription to show; null = new.</summary>
     [Parameter] public Guid? SubscriptionId { get; set; }
     [Parameter] public bool CanEdit { get; set; }
+
+    private static string? SeatClass(SubscriptionSeatDto seat) => seat.To is null ? null : "subscription-ended";
     [Parameter] public EventCallback OnChanged { get; set; }
 
     private IStringLocalizer Errs => E;
