@@ -1,0 +1,347 @@
+@page "/inventario/assets/{Id:guid}"
+@attribute [RequierePermiso(QuorumPermissions.Inventario.Ver)]
+@inject IInventarioApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Navigation
+
+<QEncabezado Titulo="@(_asset is null ? L["Asset"] : _asset.Code)" Subtitulo="@(_asset is null ? null : InventoryTexts.Model(_asset.Brand, _asset.Model))" Volver="/inventario" />
+
+@if (_asset is null)
+{
+    @if (_notFound)
+    {
+        <QEstadoVacio Icono="@Icons.Material.Outlined.SearchOff" Titulo="@L["AssetNotFound"]" />
+    }
+    else
+    {
+        <QCargando />
+    }
+}
+else
+{
+    var a = _asset;
+    <div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
+        <div>
+            <div class="q-card pa-4 mb-4">
+                <div class="d-flex align-center gap-3 mb-3">
+                    <MudIcon Icon="@InventoryTexts.Icon(a.Type)" Color="Color.Primary" Size="Size.Large" />
+                    <div class="flex-grow-1">
+                        <MudText Typo="Typo.h6">@InventoryTexts.Kind(L, a.Type)</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@a.Code</MudText>
+                    </div>
+                    <div data-testid="asset-status"><QChipEstado Texto="@InventoryTexts.State(L, a.Status)" Tono="@InventoryTexts.Tone(a.Status)" Punto="true" /></div>
+                </div>
+                <div class="q-form-grid">
+                    @foreach (var (label, value) in Fields(a))
+                    {
+                        <div>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@label</MudText>
+                            <MudText>@value</MudText>
+                        </div>
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(a.Specs))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-3 d-block">@L["Specs"]</MudText>
+                    <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@a.Specs</MudText>
+                }
+                @if (!string.IsNullOrEmpty(a.Notes))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-3 d-block">@L["Notes"]</MudText>
+                    <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@a.Notes</MudText>
+                }
+            </div>
+
+            <div class="q-card pa-4 mb-4">
+                <MudText Typo="Typo.h6" Class="mb-2">@L["CurrentHolder"]</MudText>
+                @if (a.AssignedPersonName is { } holder)
+                {
+                    <MudText Typo="Typo.subtitle1" data-testid="asset-holder"><b>@holder</b></MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(a.AssignedFrom))</MudText>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NotAssigned"]</MudText>
+                }
+                @if (_canEdit)
+                {
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        @if (a.Status == AssetState.Available)
+                        {
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="OpenAssign" data-testid="asset-assign">@L["Assign"]</MudButton>
+                        }
+                        @if (a.AssignedPersonId is not null)
+                        {
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AssignmentReturn" OnClick="OpenReturn" data-testid="asset-return">@L["Return"]</MudButton>
+                        }
+                        <MudMenu Label="@L["ChangeStatus"]" Variant="Variant.Outlined" EndIcon="@Icons.Material.Filled.ArrowDropDown">
+                            @foreach (var state in Enum.GetValues<AssetState>().Where(s => s != AssetState.Assigned && s != a.Status))
+                            {
+                                <MudMenuItem OnClick="() => ChangeStatusAsync(state)">@InventoryTexts.State(L, state)</MudMenuItem>
+                            }
+                        </MudMenu>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Edit" OnClick="OpenEdit">@C["Editar"]</MudButton>
+                    </div>
+                }
+            </div>
+
+            @if (a.Assignments.Count > 0)
+            {
+                <div class="q-table-paper mb-4">
+                    <MudSimpleTable Dense="true" Class="q-table">
+                        <thead><tr><th>@C["Persona"]</th><th>@C["Desde"]</th><th>@C["Hasta"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var assignment in a.Assignments)
+                            {
+                                <tr>
+                                    <td>@assignment.PersonName</td>
+                                    <td>@InventoryTexts.Date(assignment.From)</td>
+                                    <td>@(assignment.To is null ? L["Current"] : InventoryTexts.Date(assignment.To))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                </div>
+            }
+        </div>
+
+        <div class="q-card pa-4">
+            <MudText Typo="Typo.h6" Class="mb-2">@L["Timeline"]</MudText>
+            @if (_canEdit)
+            {
+                <div class="d-flex gap-2 align-start mb-3">
+                    <MudTextField @bind-Value="_note" Placeholder="@L["AddNotePlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="flex-grow-1" />
+                    <MudButton Variant="Variant.Outlined" OnClick="AddNoteAsync" Disabled="@string.IsNullOrWhiteSpace(_note)" Class="mt-1">@L["AddNote"]</MudButton>
+                </div>
+            }
+            <MudTimeline TimelinePosition="TimelinePosition.Start" Class="pa-0">
+                @foreach (var ev in a.Timeline)
+                {
+                    <MudTimelineItem Size="Size.Small" Color="@EventColor(ev.Type)">
+                        <div data-testid="asset-event">
+                            <MudText Typo="Typo.body2"><b>@InventoryTexts.Event(L, ev.Type)</b>@EventSuffix(ev)</MudText>
+                            @if (!string.IsNullOrEmpty(ev.Notes))
+                            {
+                                <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@ev.Notes</MudText>
+                            }
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@ev.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)@(ev.UserName is null ? null : " · " + ev.UserName)</MudText>
+                        </div>
+                    </MudTimelineItem>
+                }
+            </MudTimeline>
+        </div>
+    </div>
+}
+
+<QDrawer @bind-Abierto="_editOpen" Titulo="@C["Editar"]" Icono="@Icons.Material.Outlined.Devices">
+    <ChildContent>
+        <AssetForm @ref="_form" Model="_edit" />
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteAsync" Class="mr-auto">@C["Eliminar"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _editOpen = false">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_busy" Style="min-width:140px">@C["Guardar"]</MudButton>
+    </Acciones>
+</QDrawer>
+
+<QDrawer @bind-Abierto="_assignOpen" Titulo="@L["Assign"]" Icono="@Icons.Material.Outlined.PersonAdd">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <QSelectorPersona @bind-Value="_person" Label="@C["Persona"]" Required="true" />
+            <DateOnlyPicker Value="_date" ValueChanged="v => _date = v" Label="@C["Desde"]" Required="true" RequiredError="@C["Requerido"]" />
+            <MudTextField @bind-Value="_moveNotes" Label="@L["Notes"]" Variant="Variant.Outlined" Lines="2" HelperText="@L["AssignNotesHelp"]" />
+        </MudStack>
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _assignOpen = false">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AssignAsync" Disabled="@(_person is null || _busy)" Style="min-width:140px" data-testid="asset-assign-confirm">@L["Assign"]</MudButton>
+    </Acciones>
+</QDrawer>
+
+<QDrawer @bind-Abierto="_returnOpen" Titulo="@L["Return"]" Icono="@Icons.Material.Outlined.AssignmentReturn">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.body2">@string.Format(CultureInfo.CurrentCulture, L["ReturnFromFmt"].Value, _asset?.AssignedPersonName)</MudText>
+            <DateOnlyPicker Value="_date" ValueChanged="v => _date = v" Label="@C["Fecha"]" Required="true" RequiredError="@C["Requerido"]" />
+            <MudSelect T="AssetState" @bind-Value="_returnStatus" Label="@L["StatusAfterReturn"]" Variant="Variant.Outlined">
+                @foreach (var state in Enum.GetValues<AssetState>().Where(s => s != AssetState.Assigned))
+                {
+                    <MudSelectItem Value="state">@InventoryTexts.State(L, state)</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_moveNotes" Label="@L["Notes"]" Variant="Variant.Outlined" Lines="2" HelperText="@L["ReturnNotesHelp"]" />
+        </MudStack>
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _returnOpen = false">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ReturnAsync" Disabled="_busy" Style="min-width:140px" data-testid="asset-return-confirm">@L["Return"]</MudButton>
+    </Acciones>
+</QDrawer>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventario> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private ChainedLocalizer Errs => new(L, E);
+    private AssetDto? _asset;
+    private bool _notFound;
+    private bool _canEdit;
+    private bool _busy;
+    private string? _note;
+
+    private bool _editOpen;
+    private AssetForm? _form;
+    private SaveAssetRequest _edit = new();
+
+    private bool _assignOpen;
+    private bool _returnOpen;
+    private LookupItem? _person;
+    private DateOnly? _date;
+    private string? _moveNotes;
+    private AssetState _returnStatus = AssetState.Available;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AuthTask is not null)
+            _canEdit = (await AuthTask).User.Tiene(QuorumPermissions.Inventario.Editar);
+        try
+        {
+            _asset = await Api.AssetAsync(Id);
+        }
+        catch (Refit.ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            _notFound = true;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+    }
+
+    private IEnumerable<(string Label, string Value)> Fields(AssetDto a)
+    {
+        yield return (L["BrandModel"], InventoryTexts.Model(a.Brand, a.Model));
+        yield return (L["Serial"], a.SerialNumber ?? "-");
+        yield return (L["PurchaseDate"], InventoryTexts.Date(a.PurchaseDate));
+        yield return (L["PurchaseCost"], InventoryTexts.Money(a.PurchaseCost, a.Currency));
+        yield return (L["UsefulLife"], string.Format(CultureInfo.CurrentCulture, L["MonthsFmt"].Value, a.UsefulLifeMonths));
+        yield return (L["MonthlyDepreciation"], InventoryTexts.Money(a.MonthlyDepreciation, a.Currency));
+        yield return (L["BookValue"], InventoryTexts.Money(a.BookValue, a.Currency));
+    }
+
+    private static Color EventColor(AssetEventType type) => type switch
+    {
+        AssetEventType.Assigned => Color.Primary,
+        AssetEventType.Returned => Color.Info,
+        AssetEventType.StatusChanged => Color.Warning,
+        AssetEventType.Created => Color.Success,
+        _ => Color.Default,
+    };
+
+    private string? EventSuffix(AssetEventDto ev) => ev.Type switch
+    {
+        AssetEventType.Assigned or AssetEventType.Returned when ev.PersonName is not null => ": " + ev.PersonName,
+        AssetEventType.StatusChanged when ev.Status is { } s => ": " + InventoryTexts.State(L, s),
+        _ => null,
+    };
+
+    private void OpenEdit()
+    {
+        if (_asset is not { } a)
+            return;
+        _edit = new SaveAssetRequest
+        {
+            Code = a.Code, Type = a.Type, Brand = a.Brand, Model = a.Model, SerialNumber = a.SerialNumber, Specs = a.Specs, PurchaseDate = a.PurchaseDate,
+            PurchaseCost = a.PurchaseCost, Currency = a.Currency, UsefulLifeMonths = a.UsefulLifeMonths, Notes = a.Notes,
+        };
+        _editOpen = true;
+    }
+
+    private void OpenAssign()
+    {
+        _person = null;
+        _date = DateOnly.FromDateTime(DateTime.Today);
+        _moveNotes = null;
+        _assignOpen = true;
+    }
+
+    private void OpenReturn()
+    {
+        _date = DateOnly.FromDateTime(DateTime.Today);
+        _returnStatus = AssetState.Available;
+        _moveNotes = null;
+        _returnOpen = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null || !await _form.ValidateAsync())
+            return;
+        await RunAsync(async () =>
+        {
+            _asset = await Api.UpdateAssetAsync(Id, _edit);
+            _editOpen = false;
+            Snackbar.Add(C["Guardado"], Severity.Success);
+        });
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!await Dialogs.ConfirmarAsync(C["ConfirmarEliminarTitulo"], L["DeleteAssetConfirm"], C["Eliminar"], peligro: true))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.DeleteAssetAsync(Id);
+            Snackbar.Add(C["Eliminado"], Severity.Success);
+            Navigation.NavigateTo("/inventario");
+        });
+    }
+
+    private Task AssignAsync() => _person is null ? Task.CompletedTask : RunAsync(async () =>
+    {
+        _asset = await Api.AssignAssetAsync(Id, new AssignAssetRequest { PersonId = _person.Id, From = _date ?? DateOnly.FromDateTime(DateTime.Today), Notes = _moveNotes });
+        _assignOpen = false;
+        Snackbar.Add(L["AssignedOk"], Severity.Success);
+    });
+
+    private Task ReturnAsync() => RunAsync(async () =>
+    {
+        _asset = await Api.ReturnAssetAsync(Id, new ReturnAssetRequest { Date = _date ?? DateOnly.FromDateTime(DateTime.Today), Status = _returnStatus, Notes = _moveNotes });
+        _returnOpen = false;
+        Snackbar.Add(L["ReturnedOk"], Severity.Success);
+    });
+
+    private async Task ChangeStatusAsync(AssetState state)
+    {
+        if (_asset?.AssignedPersonId is not null && !await Dialogs.ConfirmarAsync(L["ChangeStatus"], L["ChangeStatusAssignedConfirm"]))
+            return;
+        await RunAsync(async () => _asset = await Api.ChangeAssetStatusAsync(Id, new ChangeAssetStatusRequest { Status = state }));
+    }
+
+    private Task AddNoteAsync() => string.IsNullOrWhiteSpace(_note) ? Task.CompletedTask : RunAsync(async () =>
+    {
+        _asset = await Api.AddAssetNoteAsync(Id, new AddAssetNoteRequest { Notes = _note });
+        _note = null;
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

@@ -1,10 +1,407 @@
 @page "/incidencias"
 @attribute [RequierePermiso(QuorumPermissions.Incidencias.Reportar, QuorumPermissions.Incidencias.Gestionar)]
+@inject IIncidenciasApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Navigation
 
-@* Módulo Incidencias: placeholder de la fase 0. Textos en Resources/Incidencias.resx (+ .en.resx). *@
 <QEncabezado Titulo="@L["IncidenciasTitulo"]" Subtitulo="@L["IncidenciasSubtitulo"]" />
-<QEnConstruccion />
+
+@if (_summary is not null)
+{
+    <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+        <QKpi Titulo="@L["KpiOpen"]" Valor="@_summary.Open.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.ReportProblem" />
+        <QKpi Titulo="@L["KpiInReview"]" Valor="@_summary.InReview.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.ManageSearch" />
+        <QKpi Titulo="@L["KpiHigh"]" Valor="@_summary.HighSeverityOpen.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.PriorityHigh" Detalle="@L["KpiHighDetail"]" />
+        <QKpi Titulo="@L["KpiResolved"]" Valor="@_summary.ResolvedLast30Days.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.TaskAlt" Detalle="@L["KpiResolvedDetail"]" />
+    </div>
+}
+
+<div class="d-flex gap-2 mb-3 flex-wrap align-center">
+    <QPildoraFiltro Texto="@C["Todos"]" Activa="_state is null" OnClick="() => FilterAsync(() => _state = null)" />
+    @foreach (var state in Enum.GetValues<IncidentState>())
+    {
+        <QPildoraFiltro Texto="@IncidentTexts.State(L, state)" Activa="_state == state" OnClick="() => FilterAsync(() => _state = state)" />
+    }
+    <MudSpacer />
+    <MudSwitch T="bool" Value="_mine" ValueChanged="v => FilterAsync(() => _mine = v)" Label="@L["OnlyMine"]" Color="Color.Primary" />
+</div>
+
+<QTabla @ref="_table" TItem="IncidentListItemDto" Cargar="LoadAsync" AlHacerClick="i => OpenAsync(i.Id)" PlaceholderBusqueda="@L["Search"]">
+    <Herramientas>
+        <MudSelect T="IncidentSeverityLevel?" Value="_severity" ValueChanged="v => FilterAsync(() => _severity = v)" Label="@L["Severity"]" Variant="Variant.Outlined"
+                   Margin="Margin.Dense" Clearable="true" Style="min-width:150px">
+            @foreach (var s in Enum.GetValues<IncidentSeverityLevel>())
+            {
+                <MudSelectItem T="IncidentSeverityLevel?" Value="s">@IncidentTexts.Severity(L, s)</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="string" Value="_category" ValueChanged="v => FilterAsync(() => _category = v)" Label="@L["Category"]" Variant="Variant.Outlined"
+                   Margin="Margin.Dense" Clearable="true" Style="min-width:180px">
+            @foreach (var c in _categories)
+            {
+                <MudSelectItem T="string" Value="c">@c</MudSelectItem>
+            }
+        </MudSelect>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="incident-new">@L["Report"]</MudButton>
+    </Herramientas>
+    <Columnas>
+        <MudTh><MudTableSortLabel T="IncidentListItemDto" SortLabel="title">@L["Title"]</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel T="IncidentListItemDto" SortLabel="subject">@C["Persona"]</MudTableSortLabel></MudTh>
+        <MudTh>@L["Category"]</MudTh>
+        <MudTh><MudTableSortLabel T="IncidentListItemDto" SortLabel="severity">@L["Severity"]</MudTableSortLabel></MudTh>
+        <MudTh>@C["Estado"]</MudTh>
+        <MudTh><MudTableSortLabel T="IncidentListItemDto" SortLabel="occurredOn">@L["OccurredOn"]</MudTableSortLabel></MudTh>
+        <MudTh>@L["Reporter"]</MudTh>
+    </Columnas>
+    <Fila>
+        <MudTd DataLabel="@L["Title"]">
+            <div class="d-flex align-center gap-1">
+                @if (context.IsConfidential)
+                {
+                    <MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Small" Color="Color.Secondary" Title="@L["Confidential"]" />
+                }
+                <span>@context.Title</span>
+            </div>
+            @if (context.Notes > 0)
+            {
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["NotesFmt"].Value, context.Notes)</MudText>
+            }
+        </MudTd>
+        <MudTd DataLabel="@C["Persona"]">@context.SubjectName</MudTd>
+        <MudTd DataLabel="@L["Category"]">@context.Category</MudTd>
+        <MudTd DataLabel="@L["Severity"]"><QChipEstado Texto="@IncidentTexts.Severity(L, context.Severity)" Tono="@IncidentTexts.SeverityTone(context.Severity)" Punto="true" /></MudTd>
+        <MudTd DataLabel="@C["Estado"]"><QChipEstado Texto="@IncidentTexts.State(L, context.State)" Tono="@IncidentTexts.StateTone(context.State)" /></MudTd>
+        <MudTd DataLabel="@L["OccurredOn"]">@context.OccurredOn.ToString("d", CultureInfo.CurrentCulture)</MudTd>
+        <MudTd DataLabel="@L["Reporter"]">@context.ReporterName</MudTd>
+    </Fila>
+    <EstadoVacio>
+        <QEstadoVacio Icono="@Icons.Material.Outlined.VerifiedUser" Titulo="@L["Empty"]" Texto="@L["EmptyText"]" Compacto="true" />
+    </EstadoVacio>
+</QTabla>
+
+@* Report / edit *@
+<QDrawer @bind-Abierto="_formOpen" Titulo="@(_editId is null ? L["Report"] : L["Edit"])" Icono="@Icons.Material.Outlined.ReportProblem">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                @if (_editId is null)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">@L["ReportHelp"]</MudAlert>
+                }
+                <IncidentPersonPicker @bind-Value="_subject" Label="@L["Subject"]" Required="true" RequiredError="@C["Requerido"]" />
+                <MudTextField @bind-Value="_model.Title" Label="@L["Title"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]" MaxLength="200" InputId="incident-title" />
+                <div class="q-form-grid">
+                    <MudAutocomplete T="string" @bind-Value="_model.Category" SearchFunc="SearchCategoriesAsync" Label="@L["Category"]" Variant="Variant.Outlined"
+                                     CoerceValue="true" Required="true" RequiredError="@C["Requerido"]" MaxItems="null" InputId="incident-category" />
+                    <MudSelect T="IncidentSeverityLevel" @bind-Value="_model.Severity" Label="@L["Severity"]" Variant="Variant.Outlined">
+                        @foreach (var s in Enum.GetValues<IncidentSeverityLevel>())
+                        {
+                            <MudSelectItem Value="s">@IncidentTexts.Severity(L, s)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <DateOnlyPicker Value="_occurredOn" ValueChanged="v => _occurredOn = v" Label="@L["OccurredOn"]" Required="true" RequiredError="@C["Requerido"]" />
+                </div>
+                <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="6" Required="true"
+                              RequiredError="@C["Requerido"]" HelperText="@L["DescriptionHelp"]" InputId="incident-description" />
+                <MudSwitch @bind-Value="_model.IsConfidential" Label="@L["Confidential"]" Color="Color.Primary" />
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["ConfidentialHelp"]</MudText>
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _formOpen = false">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_busy" Style="min-width:140px" data-testid="incident-save">
+            @(_editId is null ? L["Send"] : C["Guardar"])
+        </MudButton>
+    </Acciones>
+</QDrawer>
+
+@* Detail *@
+<QDrawer Abierto="_detail is not null" AbiertoChanged="Close" Titulo="@_detail?.Title" Icono="@Icons.Material.Outlined.ReportProblem">
+    <ChildContent>
+        @if (_detail is { } d)
+        {
+            <MudStack Spacing="3">
+                <div class="d-flex flex-wrap gap-2">
+                    <QChipEstado Texto="@IncidentTexts.State(L, d.State)" Tono="@IncidentTexts.StateTone(d.State)" />
+                    <QChipEstado Texto="@IncidentTexts.Severity(L, d.Severity)" Tono="@IncidentTexts.SeverityTone(d.Severity)" Punto="true" />
+                    <QChipEstado Texto="@d.Category" />
+                    @if (d.IsConfidential)
+                    {
+                        <QChipEstado Texto="@L["Confidential"]" Tono="error" />
+                    }
+                </div>
+                <div class="q-form-grid">
+                    <div><MudText Typo="Typo.caption" Color="Color.Secondary">@L["Subject"]</MudText><MudText>@d.SubjectName</MudText></div>
+                    <div><MudText Typo="Typo.caption" Color="Color.Secondary">@L["OccurredOn"]</MudText><MudText>@d.OccurredOn.ToString("d", CultureInfo.CurrentCulture)</MudText></div>
+                    <div><MudText Typo="Typo.caption" Color="Color.Secondary">@L["Reporter"]</MudText><MudText>@d.ReporterName · @d.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudText></div>
+                    @if (d.ResolvedAt is { } resolved)
+                    {
+                        <div><MudText Typo="Typo.caption" Color="Color.Secondary">@L["ResolvedAt"]</MudText><MudText>@resolved.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudText></div>
+                    }
+                </div>
+                <div>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@L["Description"]</MudText>
+                    <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@d.Description</MudText>
+                </div>
+                <MudDivider />
+                <MudText Typo="Typo.h6">@L["FollowUp"]</MudText>
+                @if (d.Notes.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NoNotes"]</MudText>
+                }
+                else
+                {
+                    <MudTimeline TimelinePosition="TimelinePosition.Start" Class="pa-0">
+                        @foreach (var note in d.Notes)
+                        {
+                            <MudTimelineItem Size="Size.Small" Color="Color.Primary">
+                                <MudText Typo="Typo.body2"><b>@note.AuthorName</b> <span style="color:#9ca3af">· @note.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</span></MudText>
+                                <MudText Typo="Typo.body2" Style="white-space:pre-wrap" data-testid="incident-note">@note.Body</MudText>
+                            </MudTimelineItem>
+                        }
+                    </MudTimeline>
+                }
+                @if (d.Can.AddNote)
+                {
+                    <MudTextField @bind-Value="_note" Label="@(d.Can.Manage && _resolving ? L["ResolutionNote"] : L["NewNote"])" Variant="Variant.Outlined" Lines="3" InputId="incident-note-text" />
+                    <div class="d-flex flex-wrap gap-2">
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="AddNoteAsync" Disabled="@(string.IsNullOrWhiteSpace(_note) || _busy)" data-testid="incident-add-note">@L["AddNote"]</MudButton>
+                    </div>
+                }
+            </MudStack>
+        }
+    </ChildContent>
+    <Acciones>
+        @if (_detail is { Can.Manage: true } m)
+        {
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Edit" OnClick="Edit" Class="mr-auto">@C["Editar"]</MudButton>
+            @if (m.State == IncidentState.Open)
+            {
+                <MudButton Variant="Variant.Outlined" OnClick="() => ChangeStateAsync(IncidentState.InReview)" data-testid="incident-review">@L["StartReview"]</MudButton>
+            }
+            @if (m.State != IncidentState.Resolved)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="ResolveAsync" data-testid="incident-resolve">@L["Resolve"]</MudButton>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Outlined" OnClick="() => ChangeStateAsync(IncidentState.Open)">@L["Reopen"]</MudButton>
+            }
+        }
+        else
+        {
+            <MudButton Variant="Variant.Outlined" OnClick="() => Close(false)">@C["Cerrar"]</MudButton>
+        }
+    </Acciones>
+</QDrawer>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Incidencias> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "id")] public Guid? QueryId { get; set; }
+
+    private ChainedLocalizer Errs => new(L, E);
+    private IncidentSummaryDto? _summary;
+    private IReadOnlyList<string> _categories = [];
+    private QTabla<IncidentListItemDto>? _table;
+    private IncidentState? _state;
+    private IncidentSeverityLevel? _severity;
+    private string? _category;
+    private bool _mine;
+    private bool _busy;
+
+    private bool _formOpen;
+    private MudForm? _form;
+    private Guid? _editId;
+    private SaveIncidentRequest _model = new();
+    private LookupItem? _subject;
+    private DateOnly? _occurredOn;
+
+    private IncidentDto? _detail;
+    private string? _note;
+    private bool _resolving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.WhenAll(LoadSummaryAsync(), LoadCategoriesAsync());
+        if (QueryId is { } id)
+            await OpenAsync(id);
+    }
+
+    private async Task LoadSummaryAsync()
+    {
+        try
+        {
+            _summary = await Api.SummaryAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+    }
+
+    private async Task LoadCategoriesAsync()
+    {
+        try
+        {
+            _categories = await Api.CategoriesAsync();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
+        {
+            _categories = IncidentCategories.Defaults;
+        }
+    }
+
+    private Task<PagedResult<IncidentListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
+        Api.ListAsync(new IncidentQuery { State = _state, Severity = _severity, Category = _category, ReportedByMe = _mine ? true : null }.Con(q), ct);
+
+    private async Task FilterAsync(Action apply)
+    {
+        apply();
+        if (_table is not null)
+            await _table.RecargarAsync();
+    }
+
+    private Task<IEnumerable<string>> SearchCategoriesAsync(string? text, CancellationToken _) =>
+        Task.FromResult(string.IsNullOrWhiteSpace(text)
+            ? _categories.AsEnumerable()
+            : _categories.Where(c => c.Contains(text, StringComparison.CurrentCultureIgnoreCase)));
+
+    private void New()
+    {
+        _editId = null;
+        _subject = null;
+        _occurredOn = DateOnly.FromDateTime(DateTime.Today);
+        _model = new SaveIncidentRequest();
+        _formOpen = true;
+    }
+
+    private void Edit()
+    {
+        if (_detail is not { } d)
+            return;
+        _editId = d.Id;
+        _subject = new LookupItem(d.SubjectPersonId, d.SubjectName);
+        _occurredOn = d.OccurredOn;
+        _model = new SaveIncidentRequest { Title = d.Title, Description = d.Description, Category = d.Category, Severity = d.Severity, IsConfidential = d.IsConfidential };
+        _detail = null;
+        _formOpen = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid || _subject is null || _occurredOn is null)
+            return;
+        _busy = true;
+        try
+        {
+            _model.SubjectPersonId = _subject.Id;
+            _model.OccurredOn = _occurredOn.Value;
+            if (_editId is { } id)
+            {
+                await Api.UpdateAsync(id, _model);
+                Snackbar.Add(C["Guardado"], Severity.Success);
+            }
+            else
+            {
+                await Api.CreateAsync(_model);
+                Snackbar.Add(L["Reported"], Severity.Success);
+            }
+            _formOpen = false;
+            await RefreshAsync();
+            await LoadCategoriesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task OpenAsync(Guid id)
+    {
+        try
+        {
+            _note = null;
+            _resolving = false;
+            _detail = await Api.GetAsync(id);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+    }
+
+    private void Close(bool open)
+    {
+        if (open)
+            return;
+        _detail = null;
+        if (QueryId is not null)
+            Navigation.NavigateTo("/incidencias", replace: true);
+    }
+
+    private async Task AddNoteAsync()
+    {
+        if (_detail is null || string.IsNullOrWhiteSpace(_note))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.AddNoteAsync(_detail.Id, new AddIncidentNoteRequest { Body = _note });
+            _note = null;
+            _detail = await Api.GetAsync(_detail.Id);
+        });
+    }
+
+    private async Task ResolveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_note))
+        {
+            _resolving = true;
+            Snackbar.Add(L["ResolutionNoteNeeded"], Severity.Info);
+            return;
+        }
+        if (await Dialogs.ConfirmarAsync(L["Resolve"], L["ResolveConfirm"], L["Resolve"]))
+            await ChangeStateAsync(IncidentState.Resolved);
+    }
+
+    private Task ChangeStateAsync(IncidentState state) => _detail is null ? Task.CompletedTask : RunAsync(async () =>
+    {
+        _detail = await Api.ChangeStateAsync(_detail.Id, new ChangeIncidentStateRequest { State = state, Note = _note });
+        _note = null;
+        _resolving = false;
+        Snackbar.Add(C["Guardado"], Severity.Success);
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (_table is not null)
+            await _table.RecargarAsync();
+        await LoadSummaryAsync();
+    }
 }

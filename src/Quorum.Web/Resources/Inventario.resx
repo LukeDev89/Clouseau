@@ -5,5 +5,129 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="InventarioTitulo" xml:space="preserve"><value>Inventario</value></data>
-  <data name="InventarioSubtitulo" xml:space="preserve"><value>Equipos, licencias y asignaciones</value></data>
+  <data name="InventarioSubtitulo" xml:space="preserve"><value>Equipos, suscripciones de software y asignaciones</value></data>
+  <data name="KpiAssets" xml:space="preserve"><value>Activos</value></data>
+  <data name="KpiAssetsFmt" xml:space="preserve"><value>{0} asignados · {1} disponibles</value></data>
+  <data name="KpiRepair" xml:space="preserve"><value>En reparación</value></data>
+  <data name="KpiSeats" xml:space="preserve"><value>Puestos de software</value></data>
+  <data name="KpiSubscriptionsFmt" xml:space="preserve"><value>{0} suscripciones activas</value></data>
+  <data name="KpiRenewals" xml:space="preserve"><value>Renovaciones próximas</value></data>
+  <data name="KpiRenewalsDetail" xml:space="preserve"><value>En los próximos 30 días o vencidas</value></data>
+  <data name="KpiMonthlyCost" xml:space="preserve"><value>Costo del mes</value></data>
+  <data name="KpiMonthlyCostDetail" xml:space="preserve"><value>Suscripciones + amortización de equipos</value></data>
+  <data name="TabAssets" xml:space="preserve"><value>Activos</value></data>
+  <data name="TabSubscriptions" xml:space="preserve"><value>Suscripciones de software</value></data>
+  <data name="MyEquipment" xml:space="preserve"><value>Mis equipos</value></data>
+  <data name="MyEquipmentSubtitle" xml:space="preserve"><value>Lo que la empresa te asignó</value></data>
+  <data name="SearchAssets" xml:space="preserve"><value>Buscar por código, marca, modelo, serie o persona</value></data>
+  <data name="SearchSubscriptions" xml:space="preserve"><value>Buscar por nombre o proveedor</value></data>
+  <data name="Asset" xml:space="preserve"><value>Activo</value></data>
+  <data name="AssetNotFound" xml:space="preserve"><value>No se encontró el activo</value></data>
+  <data name="Assets" xml:space="preserve"><value>Equipos</value></data>
+  <data name="Subscriptions" xml:space="preserve"><value>Suscripciones de software</value></data>
+  <data name="NewAsset" xml:space="preserve"><value>Nuevo activo</value></data>
+  <data name="Code" xml:space="preserve"><value>Código</value></data>
+  <data name="CodeHelp" xml:space="preserve"><value>Identificador único (por ejemplo, NB-0042)</value></data>
+  <data name="Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Brand" xml:space="preserve"><value>Marca</value></data>
+  <data name="Model" xml:space="preserve"><value>Modelo</value></data>
+  <data name="BrandModel" xml:space="preserve"><value>Marca y modelo</value></data>
+  <data name="Serial" xml:space="preserve"><value>Número de serie</value></data>
+  <data name="Specs" xml:space="preserve"><value>Características</value></data>
+  <data name="SpecsHelp" xml:space="preserve"><value>Procesador, memoria, disco, pantalla...</value></data>
+  <data name="Purchase" xml:space="preserve"><value>Compra</value></data>
+  <data name="PurchaseDate" xml:space="preserve"><value>Fecha de compra</value></data>
+  <data name="PurchaseCost" xml:space="preserve"><value>Costo de compra</value></data>
+  <data name="Currency" xml:space="preserve"><value>Moneda</value></data>
+  <data name="UsefulLife" xml:space="preserve"><value>Vida útil</value></data>
+  <data name="UsefulLifeHelp" xml:space="preserve"><value>Meses en que se amortiza el costo</value></data>
+  <data name="MonthsFmt" xml:space="preserve"><value>{0} meses</value></data>
+  <data name="MonthlyDepreciation" xml:space="preserve"><value>Amortización mensual</value></data>
+  <data name="BookValue" xml:space="preserve"><value>Valor residual</value></data>
+  <data name="Notes" xml:space="preserve"><value>Notas</value></data>
+  <data name="AssignedTo" xml:space="preserve"><value>Asignado a</value></data>
+  <data name="SinceFmt" xml:space="preserve"><value>Desde el {0}</value></data>
+  <data name="NoAssets" xml:space="preserve"><value>Sin activos</value></data>
+  <data name="NoAssetsText" xml:space="preserve"><value>Cargá las notebooks, monitores y teléfonos de la empresa para saber quién tiene qué.</value></data>
+  <data name="CurrentHolder" xml:space="preserve"><value>Quién lo tiene</value></data>
+  <data name="NotAssigned" xml:space="preserve"><value>No está asignado a nadie.</value></data>
+  <data name="Current" xml:space="preserve"><value>Actual</value></data>
+  <data name="Assign" xml:space="preserve"><value>Asignar</value></data>
+  <data name="AssignNotesHelp" xml:space="preserve"><value>Accesorios entregados, estado del equipo...</value></data>
+  <data name="AssignedOk" xml:space="preserve"><value>Activo asignado.</value></data>
+  <data name="Return" xml:space="preserve"><value>Registrar devolución</value></data>
+  <data name="ReturnFromFmt" xml:space="preserve"><value>Devolución de {0}</value></data>
+  <data name="StatusAfterReturn" xml:space="preserve"><value>Estado en que queda</value></data>
+  <data name="ReturnNotesHelp" xml:space="preserve"><value>Estado en que se recibió, faltantes...</value></data>
+  <data name="ReturnedOk" xml:space="preserve"><value>Devolución registrada.</value></data>
+  <data name="ChangeStatus" xml:space="preserve"><value>Cambiar estado</value></data>
+  <data name="ChangeStatusAssignedConfirm" xml:space="preserve"><value>El activo está asignado: al cambiar el estado se registra la devolución. ¿Continuar?</value></data>
+  <data name="DeleteAssetConfirm" xml:space="preserve"><value>Solo se puede eliminar un activo que nunca se asignó; si no, dalo de baja como Retirado.</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Línea de tiempo</value></data>
+  <data name="AddNote" xml:space="preserve"><value>Agregar</value></data>
+  <data name="AddNotePlaceholder" xml:space="preserve"><value>Agregar una nota (service, garantía, accesorios...)</value></data>
+  <data name="EventCreated" xml:space="preserve"><value>Alta</value></data>
+  <data name="EventUpdated" xml:space="preserve"><value>Datos modificados</value></data>
+  <data name="EventAssigned" xml:space="preserve"><value>Asignado</value></data>
+  <data name="EventReturned" xml:space="preserve"><value>Devuelto</value></data>
+  <data name="EventStatusChanged" xml:space="preserve"><value>Cambio de estado</value></data>
+  <data name="EventNote" xml:space="preserve"><value>Nota</value></data>
+  <data name="KindLaptop" xml:space="preserve"><value>Notebook</value></data>
+  <data name="KindMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="KindPhone" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="KindPeripheral" xml:space="preserve"><value>Periférico</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Otro</value></data>
+  <data name="StateAvailable" xml:space="preserve"><value>Disponible</value></data>
+  <data name="StateAssigned" xml:space="preserve"><value>Asignado</value></data>
+  <data name="StateRepair" xml:space="preserve"><value>En reparación</value></data>
+  <data name="StateLost" xml:space="preserve"><value>Perdido</value></data>
+  <data name="StateRetired" xml:space="preserve"><value>Retirado</value></data>
+  <data name="PeriodMonthly" xml:space="preserve"><value>Mensual</value></data>
+  <data name="PeriodAnnual" xml:space="preserve"><value>Anual</value></data>
+  <data name="PeriodOneTime" xml:space="preserve"><value>Pago único</value></data>
+  <data name="NewSubscription" xml:space="preserve"><value>Nueva suscripción</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Vendor" xml:space="preserve"><value>Proveedor</value></data>
+  <data name="Seats" xml:space="preserve"><value>Puestos</value></data>
+  <data name="SeatsFmt" xml:space="preserve"><value>{0} de {1} puestos en uso</value></data>
+  <data name="BillingPeriod" xml:space="preserve"><value>Facturación</value></data>
+  <data name="Cost" xml:space="preserve"><value>Costo</value></data>
+  <data name="CostHelp" xml:space="preserve"><value>Total del período por todos los puestos</value></data>
+  <data name="MonthlyCost" xml:space="preserve"><value>Costo mensual</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
+  <data name="RenewalDate" xml:space="preserve"><value>Renovación</value></data>
+  <data name="EndDate" xml:space="preserve"><value>Baja</value></data>
+  <data name="EndDateHelp" xml:space="preserve"><value>Último día que se paga</value></data>
+  <data name="Ended" xml:space="preserve"><value>Dada de baja</value></data>
+  <data name="RenewalSoon" xml:space="preserve"><value>Por renovar</value></data>
+  <data name="IncludeEnded" xml:space="preserve"><value>Incluir dadas de baja</value></data>
+  <data name="RenewalInFmt" xml:space="preserve"><value>Renueva en {0} días</value></data>
+  <data name="RenewalToday" xml:space="preserve"><value>Renueva hoy</value></data>
+  <data name="RenewalOverdueFmt" xml:space="preserve"><value>Renovación vencida hace {0} días</value></data>
+  <data name="Renew" xml:space="preserve"><value>Registrar renovación</value></data>
+  <data name="RenewedFmt" xml:space="preserve"><value>Próxima renovación: {0}.</value></data>
+  <data name="SeatAssignments" xml:space="preserve"><value>Puestos asignados</value></data>
+  <data name="AssignSeatTo" xml:space="preserve"><value>Asignar un puesto a</value></data>
+  <data name="AssignSeat" xml:space="preserve"><value>Asignar</value></data>
+  <data name="Release" xml:space="preserve"><value>Liberar</value></data>
+  <data name="NoSeats" xml:space="preserve"><value>Ningún puesto asignado.</value></data>
+  <data name="NoSubscriptions" xml:space="preserve"><value>Sin suscripciones</value></data>
+  <data name="NoSubscriptionsText" xml:space="preserve"><value>Registrá lo que la empresa paga (Office, IDEs, herramientas) para controlar puestos, costos y renovaciones.</value></data>
+  <data name="NoEquipment" xml:space="preserve"><value>Sin equipos asignados</value></data>
+  <data name="NoEquipmentMine" xml:space="preserve"><value>Cuando la empresa te asigne un equipo o una suscripción lo vas a ver acá.</value></data>
+  <data name="NoEquipmentText" xml:space="preserve"><value>Esta persona no tiene equipos ni suscripciones asignados.</value></data>
+  <data name="EquipmentHelp" xml:space="preserve"><value>Si algo no coincide con lo que tenés, avisale a RRHH.</value></data>
+  <data name="inventory.duplicateCode" xml:space="preserve"><value>Ya existe un activo con el código {0}.</value></data>
+  <data name="inventory.assetNotAvailable" xml:space="preserve"><value>El activo no está disponible para asignar.</value></data>
+  <data name="inventory.assetNotAssigned" xml:space="preserve"><value>El activo no está asignado.</value></data>
+  <data name="inventory.invalidStatus" xml:space="preserve"><value>Estado inválido para esta acción.</value></data>
+  <data name="inventory.assetHasHistory" xml:space="preserve"><value>El activo tiene asignaciones registradas: dalo de baja (Retirado) en lugar de eliminarlo.</value></data>
+  <data name="inventory.noSeatsAvailable" xml:space="preserve"><value>No quedan puestos libres en la suscripción.</value></data>
+  <data name="inventory.seatAlreadyAssigned" xml:space="preserve"><value>La persona ya tiene un puesto de esta suscripción.</value></data>
+  <data name="inventory.seatsBelowUsage" xml:space="preserve"><value>Hay {0} puestos asignados: liberá puestos antes de reducir la cantidad.</value></data>
+  <data name="inventory.subscriptionEnded" xml:space="preserve"><value>La suscripción está dada de baja.</value></data>
+  <data name="inventory.noRenewalDate" xml:space="preserve"><value>La suscripción no tiene fecha de renovación.</value></data>
+  <data name="inventory.invalidDate" xml:space="preserve"><value>La fecha no es válida para el historial del activo.</value></data>
+  <data name="inventory.personInactive" xml:space="preserve"><value>La persona está inactiva.</value></data>
+  <data name="inventory.subscriptionHasHistory" xml:space="preserve"><value>La suscripción tuvo puestos asignados: cargá la fecha de baja en lugar de eliminarla.</value></data>
 </root>
