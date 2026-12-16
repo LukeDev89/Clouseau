@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Infraestructura compartida de pruebas: Postgres (Testcontainers), Quorum.Api en memoria o en Kestrel, dobles (correo, cotizaciones,
+       reloj) y TestData para armar escenarios (personas, proyectos, equipos, usuarios con roles). No es un proyecto de pruebas. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Quorum.Api\Quorum.Api.csproj" />
+  </ItemGroup>
+
+</Project>
