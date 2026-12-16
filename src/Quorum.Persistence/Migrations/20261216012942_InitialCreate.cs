@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Quorum.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261216001440_InitialCreate : Migration
+public partial class _20261216012942_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -25,6 +25,7 @@ public partial class _20261216001440_InitialCreate : Migration
                 AllowanceStartsMonth = table.Column<int>(type: "integer", nullable: true),
                 CountsWorkingDaysOnly = table.Column<bool>(type: "boolean", nullable: false),
                 AllowHalfDay = table.Column<bool>(type: "boolean", nullable: false),
+                AllowPastDates = table.Column<bool>(type: "boolean", nullable: false),
                 HelperMessage = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                 Color = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
                 IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -72,6 +73,7 @@ public partial class _20261216001440_InitialCreate : Migration
                 PurchaseDate = table.Column<DateOnly>(type: "date", nullable: true),
                 PurchaseCost = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: true),
                 Currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                UsefulLifeMonths = table.Column<int>(type: "integer", nullable: false),
                 Status = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
                 Notes = table.Column<string>(type: "text", nullable: true),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -100,6 +102,7 @@ public partial class _20261216001440_InitialCreate : Migration
                 IsActive = table.Column<bool>(type: "boolean", nullable: false),
                 LastSyncAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 LastSyncStatus = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
+                LastSyncErrorCode = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                 LastSyncError = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
@@ -273,6 +276,31 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "PublishedWorklogs",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                TimeEntryId = table.Column<Guid>(type: "uuid", nullable: false),
+                WorkItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                ConnectionId = table.Column<Guid>(type: "uuid", nullable: false),
+                Provider = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                ExternalWorklogId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                Hours = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: false),
+                RemainingSubtracted = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: false),
+                PublishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                LastError = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                Attempts = table.Column<int>(type: "integer", nullable: false),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_PublishedWorklogs", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "RagFactors",
             columns: table => new
             {
@@ -332,7 +360,7 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "SoftwareLicenses",
+            name: "SoftwareSubscriptions",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -342,8 +370,11 @@ public partial class _20261216001440_InitialCreate : Migration
                 Cost = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                 Currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
                 BillingPeriod = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                StartDate = table.Column<DateOnly>(type: "date", nullable: false),
+                EndDate = table.Column<DateOnly>(type: "date", nullable: true),
                 RenewalDate = table.Column<DateOnly>(type: "date", nullable: true),
-                Notes = table.Column<string>(type: "text", nullable: true),
+                RenewalNotifiedFor = table.Column<DateOnly>(type: "date", nullable: true),
+                Notes = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
                 UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -351,7 +382,7 @@ public partial class _20261216001440_InitialCreate : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_SoftwareLicenses", x => x.Id);
+                table.PrimaryKey("PK_SoftwareSubscriptions", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -403,6 +434,9 @@ public partial class _20261216001440_InitialCreate : Migration
                 FinishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 Status = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
                 ItemsUpserted = table.Column<int>(type: "integer", nullable: false),
+                ItemsDeactivated = table.Column<int>(type: "integer", nullable: false),
+                Trigger = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                ErrorCode = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                 Error = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
@@ -725,6 +759,37 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "AssetEvents",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                AssetId = table.Column<Guid>(type: "uuid", nullable: false),
+                At = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                Kind = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                PersonId = table.Column<Guid>(type: "uuid", nullable: true),
+                Status = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
+                Notes = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                UserId = table.Column<Guid>(type: "uuid", nullable: true),
+                UserName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AssetEvents", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AssetEvents_Assets_AssetId",
+                    column: x => x.AssetId,
+                    principalTable: "Assets",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_AssetEvents_Persons_PersonId",
+                    column: x => x.PersonId,
+                    principalTable: "Persons",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
             name: "FeedbackReviews",
             columns: table => new
             {
@@ -764,6 +829,27 @@ public partial class _20261216001440_InitialCreate : Migration
                     principalTable: "Persons",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "HoursReminderLogs",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                PersonId = table.Column<Guid>(type: "uuid", nullable: false),
+                Kind = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                ReferenceDate = table.Column<DateOnly>(type: "date", nullable: false),
+                SentAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_HoursReminderLogs", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_HoursReminderLogs_Persons_PersonId",
+                    column: x => x.PersonId,
+                    principalTable: "Persons",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -868,11 +954,11 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "SoftwareLicenseAssignments",
+            name: "SoftwareSubscriptionAssignments",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
-                LicenseId = table.Column<Guid>(type: "uuid", nullable: false),
+                SubscriptionId = table.Column<Guid>(type: "uuid", nullable: false),
                 PersonId = table.Column<Guid>(type: "uuid", nullable: false),
                 From = table.Column<DateOnly>(type: "date", nullable: false),
                 To = table.Column<DateOnly>(type: "date", nullable: true),
@@ -883,17 +969,17 @@ public partial class _20261216001440_InitialCreate : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_SoftwareLicenseAssignments", x => x.Id);
+                table.PrimaryKey("PK_SoftwareSubscriptionAssignments", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_SoftwareLicenseAssignments_Persons_PersonId",
+                    name: "FK_SoftwareSubscriptionAssignments_Persons_PersonId",
                     column: x => x.PersonId,
                     principalTable: "Persons",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
                 table.ForeignKey(
-                    name: "FK_SoftwareLicenseAssignments_SoftwareLicenses_LicenseId",
-                    column: x => x.LicenseId,
-                    principalTable: "SoftwareLicenses",
+                    name: "FK_SoftwareSubscriptionAssignments_SoftwareSubscriptions_Subsc~",
+                    column: x => x.SubscriptionId,
+                    principalTable: "SoftwareSubscriptions",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -953,6 +1039,30 @@ public partial class _20261216001440_InitialCreate : Migration
                     principalTable: "Persons",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.SetNull);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AbsenceBalanceAdjustments",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                AbsenceBalanceId = table.Column<Guid>(type: "uuid", nullable: false),
+                Days = table.Column<decimal>(type: "numeric(6,2)", precision: 6, scale: 2, nullable: false),
+                Note = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AbsenceBalanceAdjustments", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AbsenceBalanceAdjustments_AbsenceBalances_AbsenceBalanceId",
+                    column: x => x.AbsenceBalanceId,
+                    principalTable: "AbsenceBalances",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -1088,56 +1198,6 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "WorkItems",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uuid", nullable: false),
-                ProjectId = table.Column<Guid>(type: "uuid", nullable: false),
-                Source = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                ExternalId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                ExternalKey = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                Url = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
-                Title = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
-                Type = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                State = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                StateCategory = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                AssigneeName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                AssigneePersonId = table.Column<Guid>(type: "uuid", nullable: true),
-                SprintName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                SprintStart = table.Column<DateOnly>(type: "date", nullable: true),
-                SprintEnd = table.Column<DateOnly>(type: "date", nullable: true),
-                OriginalEstimateHours = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
-                RemainingHours = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
-                CompletedHours = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
-                StoryPoints = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
-                Priority = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                ParentExternalId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                ExternalChangedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                ClosedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_WorkItems", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_WorkItems_Persons_AssigneePersonId",
-                    column: x => x.AssigneePersonId,
-                    principalTable: "Persons",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.SetNull);
-                table.ForeignKey(
-                    name: "FK_WorkItems_Projects_ProjectId",
-                    column: x => x.ProjectId,
-                    principalTable: "Projects",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Restrict);
-            });
-
-        migrationBuilder.CreateTable(
             name: "Channels",
             columns: table => new
             {
@@ -1217,6 +1277,7 @@ public partial class _20261216001440_InitialCreate : Migration
                 DecidedById = table.Column<Guid>(type: "uuid", nullable: true),
                 DecidedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 DecisionComment = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                CancelledAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
                 UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -1316,6 +1377,7 @@ public partial class _20261216001440_InitialCreate : Migration
                 Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                 Description = table.Column<string>(type: "text", nullable: false),
                 Category = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                OccurredOn = table.Column<DateOnly>(type: "date", nullable: false),
                 Severity = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
                 Status = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
                 ResolvedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -1361,6 +1423,29 @@ public partial class _20261216001440_InitialCreate : Migration
                 table.ForeignKey(
                     name: "FK_Mentions_Users_MentionedUserId",
                     column: x => x.MentionedUserId,
+                    principalTable: "Users",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "NotificationDigestStates",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                LastSentAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_NotificationDigestStates", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_NotificationDigestStates_Users_UserId",
+                    column: x => x.UserId,
                     principalTable: "Users",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
@@ -1591,16 +1676,36 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "RunningTimers",
+            name: "WorkItems",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
-                PersonId = table.Column<Guid>(type: "uuid", nullable: false),
                 ProjectId = table.Column<Guid>(type: "uuid", nullable: false),
-                WorkItemId = table.Column<Guid>(type: "uuid", nullable: true),
-                ActivityTypeId = table.Column<Guid>(type: "uuid", nullable: true),
-                StartedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                Comment = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                Source = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                BoardConnectionId = table.Column<Guid>(type: "uuid", nullable: true),
+                ProjectBoardLinkId = table.Column<Guid>(type: "uuid", nullable: true),
+                ExternalId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                ExternalKey = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                Url = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                Title = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                Description = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true),
+                Type = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                State = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                StateCategory = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                AssigneeName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                AssigneePersonId = table.Column<Guid>(type: "uuid", nullable: true),
+                SprintName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                SprintStart = table.Column<DateOnly>(type: "date", nullable: true),
+                SprintEnd = table.Column<DateOnly>(type: "date", nullable: true),
+                OriginalEstimateHours = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
+                RemainingHours = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
+                CompletedHours = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
+                StoryPoints = table.Column<decimal>(type: "numeric(8,2)", precision: 8, scale: 2, nullable: true),
+                Priority = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                ParentExternalId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                ExternalChangedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                ClosedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                IsActive = table.Column<bool>(type: "boolean", nullable: false),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
                 UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -1608,31 +1713,31 @@ public partial class _20261216001440_InitialCreate : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_RunningTimers", x => x.Id);
+                table.PrimaryKey("PK_WorkItems", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_RunningTimers_ActivityTypes_ActivityTypeId",
-                    column: x => x.ActivityTypeId,
-                    principalTable: "ActivityTypes",
+                    name: "FK_WorkItems_BoardConnections_BoardConnectionId",
+                    column: x => x.BoardConnectionId,
+                    principalTable: "BoardConnections",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Restrict);
+                table.ForeignKey(
+                    name: "FK_WorkItems_Persons_AssigneePersonId",
+                    column: x => x.AssigneePersonId,
+                    principalTable: "Persons",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.SetNull);
                 table.ForeignKey(
-                    name: "FK_RunningTimers_Persons_PersonId",
-                    column: x => x.PersonId,
-                    principalTable: "Persons",
+                    name: "FK_WorkItems_ProjectBoardLinks_ProjectBoardLinkId",
+                    column: x => x.ProjectBoardLinkId,
+                    principalTable: "ProjectBoardLinks",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                    onDelete: ReferentialAction.SetNull);
                 table.ForeignKey(
-                    name: "FK_RunningTimers_Projects_ProjectId",
+                    name: "FK_WorkItems_Projects_ProjectId",
                     column: x => x.ProjectId,
                     principalTable: "Projects",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
-                table.ForeignKey(
-                    name: "FK_RunningTimers_WorkItems_WorkItemId",
-                    column: x => x.WorkItemId,
-                    principalTable: "WorkItems",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.SetNull);
             });
 
         migrationBuilder.CreateTable(
@@ -1672,6 +1777,7 @@ public partial class _20261216001440_InitialCreate : Migration
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
                 ChannelId = table.Column<Guid>(type: "uuid", nullable: false),
                 AuthorUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                 Body = table.Column<string>(type: "text", nullable: false),
                 IsPinned = table.Column<bool>(type: "boolean", nullable: false),
                 IsAnnouncement = table.Column<bool>(type: "boolean", nullable: false),
@@ -1732,6 +1838,96 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "PinnedTimeRows",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                PersonId = table.Column<Guid>(type: "uuid", nullable: false),
+                ProjectId = table.Column<Guid>(type: "uuid", nullable: false),
+                WorkItemId = table.Column<Guid>(type: "uuid", nullable: true),
+                ActivityTypeId = table.Column<Guid>(type: "uuid", nullable: true),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_PinnedTimeRows", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_PinnedTimeRows_ActivityTypes_ActivityTypeId",
+                    column: x => x.ActivityTypeId,
+                    principalTable: "ActivityTypes",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_PinnedTimeRows_Persons_PersonId",
+                    column: x => x.PersonId,
+                    principalTable: "Persons",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_PinnedTimeRows_Projects_ProjectId",
+                    column: x => x.ProjectId,
+                    principalTable: "Projects",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_PinnedTimeRows_WorkItems_WorkItemId",
+                    column: x => x.WorkItemId,
+                    principalTable: "WorkItems",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "RunningTimers",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                PersonId = table.Column<Guid>(type: "uuid", nullable: false),
+                ProjectId = table.Column<Guid>(type: "uuid", nullable: false),
+                WorkItemId = table.Column<Guid>(type: "uuid", nullable: true),
+                ActivityTypeId = table.Column<Guid>(type: "uuid", nullable: true),
+                StartedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                AccumulatedSeconds = table.Column<long>(type: "bigint", nullable: false),
+                PausedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                Comment = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_RunningTimers", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_RunningTimers_ActivityTypes_ActivityTypeId",
+                    column: x => x.ActivityTypeId,
+                    principalTable: "ActivityTypes",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_RunningTimers_Persons_PersonId",
+                    column: x => x.PersonId,
+                    principalTable: "Persons",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_RunningTimers_Projects_ProjectId",
+                    column: x => x.ProjectId,
+                    principalTable: "Projects",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Restrict);
+                table.ForeignKey(
+                    name: "FK_RunningTimers_WorkItems_WorkItemId",
+                    column: x => x.WorkItemId,
+                    principalTable: "WorkItems",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.SetNull);
+            });
+
+        migrationBuilder.CreateTable(
             name: "TimeEntries",
             columns: table => new
             {
@@ -1786,6 +1982,50 @@ public partial class _20261216001440_InitialCreate : Migration
                     principalTable: "WorkItems",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.SetNull);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "TimesheetRows",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                TimesheetId = table.Column<Guid>(type: "uuid", nullable: false),
+                ProjectId = table.Column<Guid>(type: "uuid", nullable: false),
+                WorkItemId = table.Column<Guid>(type: "uuid", nullable: true),
+                ActivityTypeId = table.Column<Guid>(type: "uuid", nullable: true),
+                Order = table.Column<int>(type: "integer", nullable: false),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_TimesheetRows", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_TimesheetRows_ActivityTypes_ActivityTypeId",
+                    column: x => x.ActivityTypeId,
+                    principalTable: "ActivityTypes",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_TimesheetRows_Projects_ProjectId",
+                    column: x => x.ProjectId,
+                    principalTable: "Projects",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_TimesheetRows_Timesheets_TimesheetId",
+                    column: x => x.TimesheetId,
+                    principalTable: "Timesheets",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_TimesheetRows_WorkItems_WorkItemId",
+                    column: x => x.WorkItemId,
+                    principalTable: "WorkItems",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -1934,6 +2174,11 @@ public partial class _20261216001440_InitialCreate : Migration
             });
 
         migrationBuilder.CreateIndex(
+            name: "IX_AbsenceBalanceAdjustments_AbsenceBalanceId",
+            table: "AbsenceBalanceAdjustments",
+            column: "AbsenceBalanceId");
+
+        migrationBuilder.CreateIndex(
             name: "IX_AbsenceBalances_AbsenceTypeId",
             table: "AbsenceBalances",
             column: "AbsenceTypeId");
@@ -1989,6 +2234,16 @@ public partial class _20261216001440_InitialCreate : Migration
         migrationBuilder.CreateIndex(
             name: "IX_AssetAssignments_PersonId",
             table: "AssetAssignments",
+            column: "PersonId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AssetEvents_AssetId_At",
+            table: "AssetEvents",
+            columns: new[] { "AssetId", "At" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AssetEvents_PersonId",
+            table: "AssetEvents",
             column: "PersonId");
 
         migrationBuilder.CreateIndex(
@@ -2174,6 +2429,12 @@ public partial class _20261216001440_InitialCreate : Migration
             .Annotation("Npgsql:NullsDistinct", false);
 
         migrationBuilder.CreateIndex(
+            name: "IX_HoursReminderLogs_PersonId_Kind_ReferenceDate",
+            table: "HoursReminderLogs",
+            columns: new[] { "PersonId", "Kind", "ReferenceDate" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_HrIncidentNotes_AuthorUserId",
             table: "HrIncidentNotes",
             column: "AuthorUserId");
@@ -2218,6 +2479,12 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "IX_Mentions_TargetType_TargetId",
             table: "Mentions",
             columns: new[] { "TargetType", "TargetId" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_NotificationDigestStates_UserId",
+            table: "NotificationDigestStates",
+            column: "UserId",
+            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_NotificationPreferences_UserId_Kind",
@@ -2310,6 +2577,26 @@ public partial class _20261216001440_InitialCreate : Migration
             column: "SeniorityId");
 
         migrationBuilder.CreateIndex(
+            name: "IX_PinnedTimeRows_ActivityTypeId",
+            table: "PinnedTimeRows",
+            column: "ActivityTypeId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PinnedTimeRows_PersonId",
+            table: "PinnedTimeRows",
+            column: "PersonId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PinnedTimeRows_ProjectId",
+            table: "PinnedTimeRows",
+            column: "ProjectId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PinnedTimeRows_WorkItemId",
+            table: "PinnedTimeRows",
+            column: "WorkItemId");
+
+        migrationBuilder.CreateIndex(
             name: "IX_PostAttachments_FileId",
             table: "PostAttachments",
             column: "FileId");
@@ -2328,6 +2615,11 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "IX_Posts_ChannelId_CreatedAt",
             table: "Posts",
             columns: new[] { "ChannelId", "CreatedAt" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Posts_CreatedAt",
+            table: "Posts",
+            column: "CreatedAt");
 
         migrationBuilder.CreateIndex(
             name: "IX_Posts_RelatedType_RelatedId",
@@ -2384,6 +2676,17 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "IX_Projects_Status",
             table: "Projects",
             column: "Status");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PublishedWorklogs_TimeEntryId",
+            table: "PublishedWorklogs",
+            column: "TimeEntryId",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PublishedWorklogs_WorkItemId",
+            table: "PublishedWorklogs",
+            column: "WorkItemId");
 
         migrationBuilder.CreateIndex(
             name: "IX_RagFactors_Name",
@@ -2469,14 +2772,19 @@ public partial class _20261216001440_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
-            name: "IX_SoftwareLicenseAssignments_LicenseId",
-            table: "SoftwareLicenseAssignments",
-            column: "LicenseId");
+            name: "IX_SoftwareSubscriptionAssignments_PersonId",
+            table: "SoftwareSubscriptionAssignments",
+            column: "PersonId");
 
         migrationBuilder.CreateIndex(
-            name: "IX_SoftwareLicenseAssignments_PersonId",
-            table: "SoftwareLicenseAssignments",
-            column: "PersonId");
+            name: "IX_SoftwareSubscriptionAssignments_SubscriptionId",
+            table: "SoftwareSubscriptionAssignments",
+            column: "SubscriptionId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SoftwareSubscriptions_RenewalDate",
+            table: "SoftwareSubscriptions",
+            column: "RenewalDate");
 
         migrationBuilder.CreateIndex(
             name: "IX_StoredFiles_Sha256",
@@ -2538,6 +2846,26 @@ public partial class _20261216001440_InitialCreate : Migration
         migrationBuilder.CreateIndex(
             name: "IX_TimeEntries_WorkItemId",
             table: "TimeEntries",
+            column: "WorkItemId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_TimesheetRows_ActivityTypeId",
+            table: "TimesheetRows",
+            column: "ActivityTypeId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_TimesheetRows_ProjectId",
+            table: "TimesheetRows",
+            column: "ProjectId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_TimesheetRows_TimesheetId",
+            table: "TimesheetRows",
+            column: "TimesheetId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_TimesheetRows_WorkItemId",
+            table: "TimesheetRows",
             column: "WorkItemId");
 
         migrationBuilder.CreateIndex(
@@ -2606,24 +2934,37 @@ public partial class _20261216001440_InitialCreate : Migration
             columns: new[] { "AssigneePersonId", "IsActive" });
 
         migrationBuilder.CreateIndex(
-            name: "IX_WorkItems_ProjectId_Source_ExternalId",
+            name: "IX_WorkItems_BoardConnectionId",
             table: "WorkItems",
-            columns: new[] { "ProjectId", "Source", "ExternalId" },
-            unique: true)
-            .Annotation("Npgsql:NullsDistinct", false);
+            column: "BoardConnectionId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_WorkItems_ProjectBoardLinkId",
+            table: "WorkItems",
+            column: "ProjectBoardLinkId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_WorkItems_ProjectId_BoardConnectionId_ExternalId",
+            table: "WorkItems",
+            columns: new[] { "ProjectId", "BoardConnectionId", "ExternalId" },
+            unique: true,
+            filter: "\"ExternalId\" IS NOT NULL");
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropTable(
-            name: "AbsenceBalances");
+            name: "AbsenceBalanceAdjustments");
 
         migrationBuilder.DropTable(
             name: "AbsenceRequests");
 
         migrationBuilder.DropTable(
             name: "AssetAssignments");
+
+        migrationBuilder.DropTable(
+            name: "AssetEvents");
 
         migrationBuilder.DropTable(
             name: "AuditLogs");
@@ -2656,6 +2997,9 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "Holidays");
 
         migrationBuilder.DropTable(
+            name: "HoursReminderLogs");
+
+        migrationBuilder.DropTable(
             name: "HrIncidentNotes");
 
         migrationBuilder.DropTable(
@@ -2666,6 +3010,9 @@ public partial class _20261216001440_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "Mentions");
+
+        migrationBuilder.DropTable(
+            name: "NotificationDigestStates");
 
         migrationBuilder.DropTable(
             name: "NotificationPreferences");
@@ -2689,13 +3036,16 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "PersonExternalAccounts");
 
         migrationBuilder.DropTable(
+            name: "PinnedTimeRows");
+
+        migrationBuilder.DropTable(
             name: "PostAttachments");
 
         migrationBuilder.DropTable(
             name: "ProjectAssignments");
 
         migrationBuilder.DropTable(
-            name: "ProjectBoardLinks");
+            name: "PublishedWorklogs");
 
         migrationBuilder.DropTable(
             name: "RagReportItems");
@@ -2710,7 +3060,7 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "RunningTimers");
 
         migrationBuilder.DropTable(
-            name: "SoftwareLicenseAssignments");
+            name: "SoftwareSubscriptionAssignments");
 
         migrationBuilder.DropTable(
             name: "SyncRuns");
@@ -2725,13 +3075,16 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "TimeEntries");
 
         migrationBuilder.DropTable(
+            name: "TimesheetRows");
+
+        migrationBuilder.DropTable(
             name: "UserRoles");
 
         migrationBuilder.DropTable(
             name: "UserSessions");
 
         migrationBuilder.DropTable(
-            name: "AbsenceTypes");
+            name: "AbsenceBalances");
 
         migrationBuilder.DropTable(
             name: "Assets");
@@ -2752,10 +3105,7 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "RagReports");
 
         migrationBuilder.DropTable(
-            name: "SoftwareLicenses");
-
-        migrationBuilder.DropTable(
-            name: "BoardConnections");
+            name: "SoftwareSubscriptions");
 
         migrationBuilder.DropTable(
             name: "ActivityTypes");
@@ -2770,6 +3120,9 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "Roles");
 
         migrationBuilder.DropTable(
+            name: "AbsenceTypes");
+
+        migrationBuilder.DropTable(
             name: "FeedbackCategories");
 
         migrationBuilder.DropTable(
@@ -2779,10 +3132,16 @@ public partial class _20261216001440_InitialCreate : Migration
             name: "Posts");
 
         migrationBuilder.DropTable(
+            name: "ProjectBoardLinks");
+
+        migrationBuilder.DropTable(
             name: "Channels");
 
         migrationBuilder.DropTable(
             name: "Users");
+
+        migrationBuilder.DropTable(
+            name: "BoardConnections");
 
         migrationBuilder.DropTable(
             name: "Projects");

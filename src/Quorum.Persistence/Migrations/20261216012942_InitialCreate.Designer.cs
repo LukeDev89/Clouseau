@@ -13,8 +13,8 @@ using Quorum.Persistence.Context;
 namespace Quorum.Persistence.Migrations;
 
 [DbContext(typeof(QuorumDbContext))]
-[Migration("20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeIncidencia")]
-partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeIncidencia
+[Migration("20261216012942_InitialCreate")]
+partial class _20261216012942_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -78,6 +78,42 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.ToTable("AbsenceBalances");
             });
 
+        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalanceAdjustment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AbsenceBalanceId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("Days")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("numeric(6,2)");
+
+                b.Property<string>("Note")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AbsenceBalanceId");
+
+                b.ToTable("AbsenceBalanceAdjustments");
+            });
+
         modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceRequest", b =>
             {
                 b.Property<Guid>("Id")
@@ -88,6 +124,9 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
 
                 b.Property<Guid?>("AttachmentFileId")
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("CancelledAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Comment")
                     .HasMaxLength(2000)
@@ -157,6 +196,9 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .HasColumnType("uuid");
 
                 b.Property<bool>("AllowHalfDay")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("AllowPastDates")
                     .HasColumnType("boolean");
 
                 b.Property<int?>("AllowanceStartsMonth")
@@ -681,6 +723,37 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.ToTable("Notifications");
             });
 
+        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationDigestState", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("LastSentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId")
+                    .IsUnique();
+
+                b.ToTable("NotificationDigestStates");
+            });
+
         modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationPreference", b =>
             {
                 b.Property<Guid>("Id")
@@ -760,6 +833,10 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
 
+                b.Property<string>("Title")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -769,6 +846,8 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.HasKey("Id");
 
                 b.HasIndex("AuthorUserId");
+
+                b.HasIndex("CreatedAt");
 
                 b.HasIndex("ChannelId", "CreatedAt");
 
@@ -1101,6 +1180,33 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.ToTable("FeedbackScores");
             });
 
+        modelBuilder.Entity("Quorum.Model.Horas.HoursReminderLog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly>("ReferenceDate")
+                    .HasColumnType("date");
+
+                b.Property<DateTimeOffset>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PersonId", "Kind", "ReferenceDate")
+                    .IsUnique();
+
+                b.ToTable("HoursReminderLogs");
+            });
+
         modelBuilder.Entity("Quorum.Model.Horas.PeriodClose", b =>
             {
                 b.Property<Guid>("Id")
@@ -1146,10 +1252,55 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     });
             });
 
+        modelBuilder.Entity("Quorum.Model.Horas.PinnedTimeRow", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("ActivityTypeId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("WorkItemId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ActivityTypeId");
+
+                b.HasIndex("PersonId");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("WorkItemId");
+
+                b.ToTable("PinnedTimeRows");
+            });
+
         modelBuilder.Entity("Quorum.Model.Horas.RunningTimer", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
+
+                b.Property<long>("AccumulatedSeconds")
+                    .HasColumnType("bigint");
 
                 b.Property<Guid?>("ActivityTypeId")
                     .HasColumnType("uuid");
@@ -1163,6 +1314,9 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
 
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("PausedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("PersonId")
                     .HasColumnType("uuid");
@@ -1318,6 +1472,51 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .IsUnique();
 
                 b.ToTable("Timesheets");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Horas.TimesheetRow", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("ActivityTypeId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Order")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("TimesheetId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("WorkItemId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ActivityTypeId");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("TimesheetId");
+
+                b.HasIndex("WorkItemId");
+
+                b.ToTable("TimesheetRows");
             });
 
         modelBuilder.Entity("Quorum.Model.Incidencias.HrIncident", b =>
@@ -3193,6 +3392,10 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
+                b.Property<string>("LastSyncErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<string>("LastSyncStatus")
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
@@ -3236,6 +3439,69 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.ToTable("BoardConnections");
             });
 
+        modelBuilder.Entity("Quorum.Model.Tableros.PublishedWorklog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ConnectionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ExternalWorklogId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<decimal>("Hours")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Provider")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<DateTimeOffset?>("PublishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("RemainingSubtracted")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<Guid>("TimeEntryId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkItemId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TimeEntryId")
+                    .IsUnique();
+
+                b.HasIndex("WorkItemId");
+
+                b.ToTable("PublishedWorklogs");
+            });
+
         modelBuilder.Entity("Quorum.Model.Tableros.SyncRun", b =>
             {
                 b.Property<Guid>("Id")
@@ -3254,8 +3520,15 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .HasMaxLength(4000)
                     .HasColumnType("character varying(4000)");
 
+                b.Property<string>("ErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<DateTimeOffset?>("FinishedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("ItemsDeactivated")
+                    .HasColumnType("integer");
 
                 b.Property<int>("ItemsUpserted")
                     .HasColumnType("integer");
@@ -3267,6 +3540,10 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .IsRequired()
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
+
+                b.Property<string>("Trigger")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3293,6 +3570,9 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.Property<Guid?>("AssigneePersonId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("BoardConnectionId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset?>("ClosedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -3305,6 +3585,10 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
 
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
 
                 b.Property<DateTimeOffset?>("ExternalChangedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3331,6 +3615,9 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.Property<string>("Priority")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<Guid?>("ProjectBoardLinkId")
+                    .HasColumnType("uuid");
 
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
@@ -3388,12 +3675,15 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
 
                 b.HasKey("Id");
 
+                b.HasIndex("BoardConnectionId");
+
+                b.HasIndex("ProjectBoardLinkId");
+
                 b.HasIndex("AssigneePersonId", "IsActive");
 
-                var index = b.HasIndex("ProjectId", "Source", "ExternalId")
-                    .IsUnique();
-
-                NpgsqlIndexBuilderExtensions.AreNullsDistinct(index, false);
+                b.HasIndex("ProjectId", "BoardConnectionId", "ExternalId")
+                    .IsUnique()
+                    .HasFilter("\"ExternalId\" IS NOT NULL");
 
                 b.ToTable("WorkItems");
             });
@@ -3415,6 +3705,17 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.Navigation("AbsenceType");
 
                 b.Navigation("Person");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalanceAdjustment", b =>
+            {
+                b.HasOne("Quorum.Model.Ausencias.AbsenceBalance", "AbsenceBalance")
+                    .WithMany()
+                    .HasForeignKey("AbsenceBalanceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("AbsenceBalance");
             });
 
         modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceRequest", b =>
@@ -3581,6 +3882,17 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationDigestState", b =>
+            {
+                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationPreference", b =>
             {
                 b.HasOne("Quorum.Model.Seguridad.User", "User")
@@ -3717,6 +4029,17 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.Navigation("Review");
             });
 
+        modelBuilder.Entity("Quorum.Model.Horas.HoursReminderLog", b =>
+            {
+                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Person");
+            });
+
         modelBuilder.Entity("Quorum.Model.Horas.PeriodClose", b =>
             {
                 b.HasOne("Quorum.Model.Seguridad.User", "ClosedBy")
@@ -3725,6 +4048,39 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.Navigation("ClosedBy");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Horas.PinnedTimeRow", b =>
+            {
+                b.HasOne("Quorum.Model.Tableros.ActivityType", "ActivityType")
+                    .WithMany()
+                    .HasForeignKey("ActivityTypeId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Tableros.WorkItem", "WorkItem")
+                    .WithMany()
+                    .HasForeignKey("WorkItemId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.Navigation("ActivityType");
+
+                b.Navigation("Person");
+
+                b.Navigation("Project");
+
+                b.Navigation("WorkItem");
             });
 
         modelBuilder.Entity("Quorum.Model.Horas.RunningTimer", b =>
@@ -3817,6 +4173,39 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                 b.Navigation("DecidedBy");
 
                 b.Navigation("Person");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Horas.TimesheetRow", b =>
+            {
+                b.HasOne("Quorum.Model.Tableros.ActivityType", "ActivityType")
+                    .WithMany()
+                    .HasForeignKey("ActivityTypeId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Horas.Timesheet", "Timesheet")
+                    .WithMany()
+                    .HasForeignKey("TimesheetId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Tableros.WorkItem", "WorkItem")
+                    .WithMany()
+                    .HasForeignKey("WorkItemId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.Navigation("ActivityType");
+
+                b.Navigation("Project");
+
+                b.Navigation("Timesheet");
+
+                b.Navigation("WorkItem");
             });
 
         modelBuilder.Entity("Quorum.Model.Incidencias.HrIncident", b =>
@@ -4220,6 +4609,16 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
                     .HasForeignKey("AssigneePersonId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.HasOne("Quorum.Model.Tableros.BoardConnection", "BoardConnection")
+                    .WithMany()
+                    .HasForeignKey("BoardConnectionId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Quorum.Model.Proyectos.ProjectBoardLink", "ProjectBoardLink")
+                    .WithMany()
+                    .HasForeignKey("ProjectBoardLinkId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Quorum.Model.Proyectos.Project", "Project")
                     .WithMany()
                     .HasForeignKey("ProjectId")
@@ -4228,7 +4627,11 @@ partial class _20261216005859_ModuloRrhh_SuscripcionesEventosDeActivoYFechaDeInc
 
                 b.Navigation("AssigneePerson");
 
+                b.Navigation("BoardConnection");
+
                 b.Navigation("Project");
+
+                b.Navigation("ProjectBoardLink");
             });
 
         modelBuilder.Entity("Quorum.Model.Clientes.Client", b =>
