@@ -10,5 +10,190 @@
   <data name="TiposActividadSubtitulo" xml:space="preserve"><value>Actividades para imputar horas</value></data>
   <data name="AprobacionesHorasTitulo" xml:space="preserve"><value>Aprobaciones de horas</value></data>
   <data name="MiSemanaInicioTitulo" xml:space="preserve"><value>Mi semana</value></data>
-  <data name="PendientesHorasInicioTitulo" xml:space="preserve"><value>Pendientes de horas</value></data>
+  <data name="PendientesHorasInicioTitulo" xml:space="preserve"><value>Semanas para aprobar</value></data>
+  <data name="RangoSemanaFmt" xml:space="preserve"><value>{0} al {1}</value></data>
+  <data name="SinTarea" xml:space="preserve"><value>Sin tarea</value></data>
+  <data name="Abierto" xml:space="preserve"><value>Abierto</value></data>
+  <data name="Actividad" xml:space="preserve"><value>Actividad</value></data>
+  <data name="Agregar" xml:space="preserve"><value>Agregar</value></data>
+  <data name="AgregarFila" xml:space="preserve"><value>Agregar fila</value></data>
+  <data name="AgregarFilaManual" xml:space="preserve"><value>Agregar fila (proyecto y actividad)</value></data>
+  <data name="AnioAnterior" xml:space="preserve"><value>Año anterior</value></data>
+  <data name="AnioSiguiente" xml:space="preserve"><value>Año siguiente</value></data>
+  <data name="AprobadasFmt" xml:space="preserve"><value>{0} aprobadas</value></data>
+  <data name="Aprobar" xml:space="preserve"><value>Aprobar</value></data>
+  <data name="AprobarSeleccionFmt" xml:space="preserve"><value>Aprobar ({0})</value></data>
+  <data name="AprobarSeleccionTextoFmt" xml:space="preserve"><value>Se van a aprobar {0} semanas.</value></data>
+  <data name="AprobarSeleccionTitulo" xml:space="preserve"><value>Aprobar semanas</value></data>
+  <data name="ArchivoMuyGrande" xml:space="preserve"><value>No se pudo leer el archivo (máximo 5 MB).</value></data>
+  <data name="AyudaTeclado" xml:space="preserve"><value>Escribí 1,5 o 1:30 · Tab y flechas para moverte · Enter baja · F2 comentario · Esc deshace</value></data>
+  <data name="BuscarPersona" xml:space="preserve"><value>Buscar persona</value></data>
+  <data name="BuscarTarea" xml:space="preserve"><value>Buscar tarea o proyecto</value></data>
+  <data name="Cerrado" xml:space="preserve"><value>Cerrado</value></data>
+  <data name="CerradoPorFmt" xml:space="preserve"><value>Cerrado por {0} el {1}</value></data>
+  <data name="Cerrar" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="CerrarMesPendientesFmt" xml:space="preserve"><value>{0} tiene {1} semanas sin enviar o sin cargar y {2} sin aprobar. Si lo cerrás nadie podrá cargar ni corregir horas de ese mes.</value></data>
+  <data name="CerrarMesTextoFmt" xml:space="preserve"><value>Todas las semanas de {0} están aprobadas. Al cerrarlo nadie podrá cargar ni corregir horas de ese mes.</value></data>
+  <data name="CerrarMesTitulo" xml:space="preserve"><value>Cerrar el mes</value></data>
+  <data name="CierreTitulo" xml:space="preserve"><value>Cierre de período</value></data>
+  <data name="CierreSubtitulo" xml:space="preserve"><value>Cerrá y reabrí los meses de horas</value></data>
+  <data name="Comentario" xml:space="preserve"><value>Comentario</value></data>
+  <data name="ComentarioF2" xml:space="preserve"><value>Comentario (F2)</value></data>
+  <data name="ComentarioPlaceholder" xml:space="preserve"><value>Qué hiciste</value></data>
+  <data name="ComentarioSinHoras" xml:space="preserve"><value>Un comentario necesita horas en la celda.</value></data>
+  <data name="CompletarDia" xml:space="preserve"><value>Completar día</value></data>
+  <data name="CompletarDiaFmt" xml:space="preserve"><value>Completar {0} en esta fila</value></data>
+  <data name="CopiaFilasFmt" xml:space="preserve"><value>Se copiaron {0} filas de la semana anterior.</value></data>
+  <data name="CopiaSinFilas" xml:space="preserve"><value>No hay filas nuevas para copiar de la semana anterior.</value></data>
+  <data name="CopiarSemanaAnterior" xml:space="preserve"><value>Copiar semana anterior</value></data>
+  <data name="DelSprint" xml:space="preserve"><value>Del sprint actual</value></data>
+  <data name="DescargarPlantilla" xml:space="preserve"><value>Descargar plantilla</value></data>
+  <data name="Descartar" xml:space="preserve"><value>Descartar</value></data>
+  <data name="DescartarTemporizadorTexto" xml:space="preserve"><value>El tiempo del temporizador no se va a cargar.</value></data>
+  <data name="DescartarTemporizadorTitulo" xml:space="preserve"><value>Descartar el temporizador</value></data>
+  <data name="Desfijar" xml:space="preserve"><value>Desfijar fila</value></data>
+  <data name="DetalleSemana" xml:space="preserve"><value>Detalle de la semana</value></data>
+  <data name="DetenerYCargar" xml:space="preserve"><value>Detener y cargar</value></data>
+  <data name="DiaWorking" xml:space="preserve"><value>Día hábil</value></data>
+  <data name="DiaHalfDay" xml:space="preserve"><value>Media jornada de ausencia</value></data>
+  <data name="DiaNonWorking" xml:space="preserve"><value>Fin de semana</value></data>
+  <data name="DiaHoliday" xml:space="preserve"><value>Feriado</value></data>
+  <data name="DiaAbsence" xml:space="preserve"><value>Ausencia aprobada</value></data>
+  <data name="DiaOutOfContract" xml:space="preserve"><value>Fuera de la relación laboral</value></data>
+  <data name="ElegirArchivo" xml:space="preserve"><value>Elegir archivo CSV</value></data>
+  <data name="Enviada" xml:space="preserve"><value>Enviada</value></data>
+  <data name="EnviarSemana" xml:space="preserve"><value>Enviar semana</value></data>
+  <data name="EnviarSemanaIncompletaFmt" xml:space="preserve"><value>Hay días con horas sin cargar: {0}. ¿Enviar la semana igual?</value></data>
+  <data name="EnviarSemanaTextoFmt" xml:space="preserve"><value>Vas a enviar {0} h para aprobar. Después no vas a poder modificarlas salvo que la rechacen.</value></data>
+  <data name="EnviarSemanaTitulo" xml:space="preserve"><value>Enviar la semana</value></data>
+  <data name="EstadoDraft" xml:space="preserve"><value>Borrador</value></data>
+  <data name="EstadoSubmitted" xml:space="preserve"><value>Enviada</value></data>
+  <data name="EstadoApproved" xml:space="preserve"><value>Aprobada</value></data>
+  <data name="EstadoRejected" xml:space="preserve"><value>Rechazada</value></data>
+  <data name="EstadoMissing" xml:space="preserve"><value>Sin cargar</value></data>
+  <data name="Fijar" xml:space="preserve"><value>Fijar fila en todas las semanas</value></data>
+  <data name="FilaDesfijada" xml:space="preserve"><value>La fila ya no está fijada.</value></data>
+  <data name="FilaFijada" xml:space="preserve"><value>Fila fijada: aparece en todas tus semanas.</value></data>
+  <data name="FilaTarea" xml:space="preserve"><value>Proyecto / tarea</value></data>
+  <data name="FilasConErrores" xml:space="preserve"><value>Con errores</value></data>
+  <data name="FilasTotales" xml:space="preserve"><value>Filas</value></data>
+  <data name="FilasValidas" xml:space="preserve"><value>Válidas</value></data>
+  <data name="FiltroPendientes" xml:space="preserve"><value>Para aprobar</value></data>
+  <data name="GrillaVaciaLectura" xml:space="preserve"><value>La semana no tiene horas.</value></data>
+  <data name="GrillaVaciaTexto" xml:space="preserve"><value>Agregá filas desde Mis tareas, con el botón + o copiando la semana anterior.</value></data>
+  <data name="GrillaVaciaTitulo" xml:space="preserve"><value>Semana sin filas</value></data>
+  <data name="GuardadoAutomatico" xml:space="preserve"><value>Guardado</value></data>
+  <data name="Guardando" xml:space="preserve"><value>Guardando…</value></data>
+  <data name="Horas" xml:space="preserve"><value>Horas</value></data>
+  <data name="HorasNoValidas" xml:space="preserve"><value>No se entienden esas horas. Probá con 1,5 o 1:30.</value></data>
+  <data name="HorasSinCargarFmt" xml:space="preserve"><value>Te faltan {0} h: {1}.</value></data>
+  <data name="Hoy" xml:space="preserve"><value>Hoy</value></data>
+  <data name="Importada" xml:space="preserve"><value>Importada</value></data>
+  <data name="ImportadasFmt" xml:space="preserve"><value>Se importaron {0} filas.</value></data>
+  <data name="ImportarFilasFmt" xml:space="preserve"><value>Importar {0} filas válidas</value></data>
+  <data name="ImportarFormato" xml:space="preserve"><value>Separado por punto y coma (o coma), con encabezado opcional. Persona por correo, proyecto por código y tarea por clave externa o nombre. Horas como 1,5 o 1:30.</value></data>
+  <data name="ImportarPaso1" xml:space="preserve"><value>Archivo</value></data>
+  <data name="ImportarSubtitulo" xml:space="preserve"><value>Cargá horas desde un CSV con vista previa</value></data>
+  <data name="ImportarTitulo" xml:space="preserve"><value>Importar horas</value></data>
+  <data name="IniciarTemporizador" xml:space="preserve"><value>Iniciar temporizador</value></data>
+  <data name="Interno" xml:space="preserve"><value>interno</value></data>
+  <data name="IrAAprobar" xml:space="preserve"><value>Ir a aprobar</value></data>
+  <data name="IrAMisHoras" xml:space="preserve"><value>Ir a mis horas</value></data>
+  <data name="LeyendaCompleto" xml:space="preserve"><value>Completo</value></data>
+  <data name="LeyendaIncompleto" xml:space="preserve"><value>Incompleto</value></data>
+  <data name="Linea" xml:space="preserve"><value>Línea</value></data>
+  <data name="LoteConErroresFmt" xml:space="preserve"><value>{0} semanas no se pudieron procesar (ya no estaban enviadas o no son de tu equipo).</value></data>
+  <data name="MesAnterior" xml:space="preserve"><value>Mes anterior</value></data>
+  <data name="MesCerrado" xml:space="preserve"><value>Mes cerrado</value></data>
+  <data name="MesCerradoOk" xml:space="preserve"><value>Mes cerrado.</value></data>
+  <data name="MesReabiertoOk" xml:space="preserve"><value>Mes reabierto.</value></data>
+  <data name="MesSiguiente" xml:space="preserve"><value>Mes siguiente</value></data>
+  <data name="MisTareas" xml:space="preserve"><value>Mis tareas</value></data>
+  <data name="MotivoRechazo" xml:space="preserve"><value>Motivo del rechazo</value></data>
+  <data name="NoDisponible" xml:space="preserve"><value>Tu usuario no tiene una persona asociada para cargar horas.</value></data>
+  <data name="OtrasAsignadas" xml:space="preserve"><value>Otras asignadas</value></data>
+  <data name="Pausar" xml:space="preserve"><value>Pausar</value></data>
+  <data name="PegarCsv" xml:space="preserve"><value>O pegá el contenido del CSV</value></data>
+  <data name="Pendientes" xml:space="preserve"><value>Pendientes</value></data>
+  <data name="PideComentario" xml:space="preserve"><value>pide comentario</value></data>
+  <data name="ProgresoSemanaFmt" xml:space="preserve"><value>{0} de {1} h</value></data>
+  <data name="QuitarFila" xml:space="preserve"><value>Quitar fila</value></data>
+  <data name="QuitarFilaTextoFmt" xml:space="preserve"><value>La fila tiene {0} h esta semana y se van a borrar.</value></data>
+  <data name="QuitarFilaTitulo" xml:space="preserve"><value>Quitar la fila</value></data>
+  <data name="Reabrir" xml:space="preserve"><value>Reabrir</value></data>
+  <data name="ReabrirMesTextoFmt" xml:space="preserve"><value>{0} vuelve a aceptar cambios de horas.</value></data>
+  <data name="ReabrirMesTitulo" xml:space="preserve"><value>Reabrir el mes</value></data>
+  <data name="Reanudar" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="Rechazar" xml:space="preserve"><value>Rechazar</value></data>
+  <data name="RechazarSeleccionFmt" xml:space="preserve"><value>Rechazar ({0})</value></data>
+  <data name="RechazarSemana" xml:space="preserve"><value>Rechazar la semana</value></data>
+  <data name="RecientesYFijadas" xml:space="preserve"><value>Fijadas y recientes</value></data>
+  <data name="RestanFmt" xml:space="preserve"><value>restan {0} h</value></data>
+  <data name="Resultado" xml:space="preserve"><value>Resultado</value></data>
+  <data name="Revisar" xml:space="preserve"><value>Revisar</value></data>
+  <data name="Semana" xml:space="preserve"><value>Semana</value></data>
+  <data name="SemanaAnterior" xml:space="preserve"><value>Semana anterior</value></data>
+  <data name="SemanaAnteriorSinEnviarFmt" xml:space="preserve"><value>La semana del {0} no está enviada.</value></data>
+  <data name="SemanaAprobada" xml:space="preserve"><value>Semana aprobada.</value></data>
+  <data name="SemanaAprobadaFmt" xml:space="preserve"><value>Aprobada por {0} el {1}.</value></data>
+  <data name="SemanaEnviada" xml:space="preserve"><value>Semana enviada para aprobar.</value></data>
+  <data name="SemanaEnviadaFmt" xml:space="preserve"><value>Enviada el {0}: espera la aprobación.</value></data>
+  <data name="SemanaRechazada" xml:space="preserve"><value>Semana rechazada:</value></data>
+  <data name="SemanaRechazadaOk" xml:space="preserve"><value>Semana rechazada.</value></data>
+  <data name="SemanaRechazadaTexto" xml:space="preserve"><value>Corregila y volvé a enviarla.</value></data>
+  <data name="SemanaSiguiente" xml:space="preserve"><value>Semana siguiente</value></data>
+  <data name="SemanasAprobadasFmt" xml:space="preserve"><value>Se aprobaron {0} semanas.</value></data>
+  <data name="SemanasRechazadasFmt" xml:space="preserve"><value>Se rechazaron {0} semanas.</value></data>
+  <data name="SinAprobarFmt" xml:space="preserve"><value>{0} sin aprobar</value></data>
+  <data name="SinCargarFmt" xml:space="preserve"><value>{0} sin cargar</value></data>
+  <data name="SinEnviarFmt" xml:space="preserve"><value>{0} sin enviar</value></data>
+  <data name="SinPendientesCierre" xml:space="preserve"><value>Todas las semanas del mes están aprobadas.</value></data>
+  <data name="SinPendientesHoras" xml:space="preserve"><value>No tenés semanas para aprobar.</value></data>
+  <data name="SinProyectos" xml:space="preserve"><value>No estás asignado a ningún proyecto vigente y no hay proyectos internos.</value></data>
+  <data name="SinSemanasTexto" xml:space="preserve"><value>No hay semanas con este filtro.</value></data>
+  <data name="SinSemanasTitulo" xml:space="preserve"><value>Nada por acá</value></data>
+  <data name="SinTareas" xml:space="preserve"><value>No tenés tareas asignadas abiertas.</value></data>
+  <data name="SoloErrores" xml:space="preserve"><value>Solo filas con errores</value></data>
+  <data name="Tarea" xml:space="preserve"><value>Tarea</value></data>
+  <data name="TemporizadorCargadoFmt" xml:space="preserve"><value>Se cargaron {0} h hoy.</value></data>
+  <data name="TemporizadorDetenido" xml:space="preserve"><value>Medí lo que hacés con el temporizador</value></data>
+  <data name="TemporizadorYaCorre" xml:space="preserve"><value>Ya hay un temporizador en marcha.</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="TotalDia" xml:space="preserve"><value>Total del día</value></data>
+  <data name="Valida" xml:space="preserve"><value>Válida</value></data>
+  <data name="VerPendientes" xml:space="preserve"><value>Ver pendientes</value></data>
+  <data name="VistaMes" xml:space="preserve"><value>Mes</value></data>
+  <data name="VistaPrevia" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="VistaSemana" xml:space="preserve"><value>Semana</value></data>
+  <data name="timesheets.noPerson" xml:space="preserve"><value>Tu usuario no tiene una persona asociada para cargar horas.</value></data>
+  <data name="timesheets.futureDate" xml:space="preserve"><value>No se pueden cargar horas en días futuros.</value></data>
+  <data name="timesheets.maxHoursPerDay" xml:space="preserve"><value>Superás el máximo de horas por día.</value></data>
+  <data name="timesheets.invalidHours" xml:space="preserve"><value>Las horas van de 0,25 a 24, en cuartos de hora (0,25).</value></data>
+  <data name="timesheets.commentRequired" xml:space="preserve"><value>Esta actividad pide un comentario.</value></data>
+  <data name="timesheets.overtimeCommentRequired" xml:space="preserve"><value>Superás la jornada: agregá un comentario.</value></data>
+  <data name="timesheets.projectNotAllowed" xml:space="preserve"><value>No estás asignado a ese proyecto en esa fecha.</value></data>
+  <data name="timesheets.projectClosed" xml:space="preserve"><value>El proyecto está cerrado.</value></data>
+  <data name="timesheets.workItemMismatch" xml:space="preserve"><value>La tarea no es de ese proyecto.</value></data>
+  <data name="timesheets.activityInactive" xml:space="preserve"><value>La actividad está inactiva.</value></data>
+  <data name="timesheets.weekLocked" xml:space="preserve"><value>La semana está enviada o aprobada y no se puede modificar.</value></data>
+  <data name="timesheets.periodClosed" xml:space="preserve"><value>El mes está cerrado.</value></data>
+  <data name="timesheets.invalidStatus" xml:space="preserve"><value>La semana no está en un estado que permita esta acción.</value></data>
+  <data name="timesheets.reasonRequired" xml:space="preserve"><value>Indicá el motivo del rechazo.</value></data>
+  <data name="timesheets.nothingToFill" xml:space="preserve"><value>El día ya está completo.</value></data>
+  <data name="timesheets.timerNotRunning" xml:space="preserve"><value>No hay un temporizador en marcha.</value></data>
+  <data name="timesheets.timerRunning" xml:space="preserve"><value>Ya hay un temporizador en marcha.</value></data>
+  <data name="timesheets.timerTooShort" xml:space="preserve"><value>El temporizador corrió menos de un minuto.</value></data>
+  <data name="timesheets.periodAlreadyClosed" xml:space="preserve"><value>El mes ya está cerrado.</value></data>
+  <data name="timesheets.periodNotClosed" xml:space="preserve"><value>El mes no está cerrado.</value></data>
+  <data name="timesheets.importEmpty" xml:space="preserve"><value>El archivo no tiene filas.</value></data>
+  <data name="timesheets.importHasErrors" xml:space="preserve"><value>El archivo tiene errores.</value></data>
+  <data name="timesheets.requiredField" xml:space="preserve"><value>Falta un dato obligatorio.</value></data>
+  <data name="timesheets.import.columns" xml:space="preserve"><value>Faltan columnas</value></data>
+  <data name="timesheets.import.invalidDate" xml:space="preserve"><value>Fecha inválida</value></data>
+  <data name="timesheets.import.personNotFound" xml:space="preserve"><value>Persona inexistente</value></data>
+  <data name="timesheets.import.personNotVisible" xml:space="preserve"><value>Persona fuera de tu equipo</value></data>
+  <data name="timesheets.import.projectNotFound" xml:space="preserve"><value>Proyecto inexistente</value></data>
+  <data name="timesheets.import.taskNotFound" xml:space="preserve"><value>Tarea inexistente</value></data>
+  <data name="timesheets.import.activityNotFound" xml:space="preserve"><value>Actividad inexistente</value></data>
+  <data name="timesheets.import.invalidHours" xml:space="preserve"><value>Horas inválidas</value></data>
 </root>

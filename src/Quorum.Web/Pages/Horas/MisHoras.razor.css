@@ -1,0 +1,29 @@
+.q-mh-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.q-mh-nav, .q-mh-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.q-mh-week { font-size: 1.15rem; font-weight: 700; color: #1f2937; min-width: 210px; text-align: center; }
+.q-mh-save { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #6b7280; min-width: 140px; }
+.q-mh-alert-sub { font-size: 13px; opacity: .85; }
+
+.q-mh-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+    align-items: start;
+}
+
+.q-mh-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.q-mh-progress { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #6b7280; }
+.q-mh-progress span { white-space: nowrap; }
+
+@media (max-width: 1100px) {
+    .q-mh-layout { grid-template-columns: minmax(0, 1fr); }
+}

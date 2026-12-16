@@ -1,0 +1,183 @@
+@page "/horas/cierre"
+@attribute [RequierePermiso(QuorumPermissions.Horas.CerrarPeriodo)]
+@inject IHorasApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<QEncabezado Titulo="@L["CierreTitulo"]" Subtitulo="@L["CierreSubtitulo"]" Volver="/horas" />
+
+<div class="d-flex align-center gap-2 mb-4">
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => CambiarAnioAsync(-1)" aria-label="@L["AnioAnterior"]" />
+    <MudText Typo="Typo.h5" Style="font-weight:700;min-width:70px;text-align:center" data-testid="cierre-anio">@_anio</MudText>
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => CambiarAnioAsync(1)" aria-label="@L["AnioSiguiente"]" />
+</div>
+
+@if (_periodos is null)
+{
+    <QCargando />
+}
+else
+{
+    <div class="q-grid">
+        @foreach (var p in _periodos)
+        {
+            var periodo = p;
+            var pendientes = periodo.DraftWeeks + periodo.SubmittedWeeks + periodo.MissingWeeks;
+            <MudPaper Class="q-card pa-4" Elevation="0" data-testid="@($"cierre-mes-{periodo.Month}")">
+                <div class="d-flex align-center mb-2">
+                    <MudText Typo="Typo.h6" Class="flex-grow-1">@HoursUi.MonthName(periodo.Year, periodo.Month)</MudText>
+                    <QChipEstado Texto="@(periodo.IsClosed ? L["Cerrado"] : L["Abierto"])" Tono="@(periodo.IsClosed ? "warning" : "success")" Punto="true" />
+                </div>
+                <MudText Typo="Typo.h4" Style="font-weight:700">@HoursUi.Hours(periodo.LoggedHours) <span style="font-size:1rem;font-weight:500;color:#6b7280">h</span></MudText>
+                <div class="d-flex flex-wrap gap-1 my-2">
+                    <QChipEstado Texto="@string.Format(CultureInfo.CurrentCulture, L["AprobadasFmt"].Value, periodo.ApprovedWeeks)" Tono="success" />
+                    @if (periodo.SubmittedWeeks > 0)
+                    {
+                        <QChipEstado Texto="@string.Format(CultureInfo.CurrentCulture, L["SinAprobarFmt"].Value, periodo.SubmittedWeeks)" Tono="info" />
+                    }
+                    @if (periodo.DraftWeeks > 0)
+                    {
+                        <QChipEstado Texto="@string.Format(CultureInfo.CurrentCulture, L["SinEnviarFmt"].Value, periodo.DraftWeeks)" Tono="warning" />
+                    }
+                    @if (periodo.MissingWeeks > 0)
+                    {
+                        <QChipEstado Texto="@string.Format(CultureInfo.CurrentCulture, L["SinCargarFmt"].Value, periodo.MissingWeeks)" Tono="error" />
+                    }
+                </div>
+                @if (periodo.IsClosed)
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @string.Format(CultureInfo.CurrentCulture, L["CerradoPorFmt"].Value, periodo.ClosedByName, periodo.ClosedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+                    </MudText>
+                }
+                <div class="d-flex gap-2 mt-2">
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => VerAsync(periodo)" Disabled="@(pendientes == 0)">@L["VerPendientes"]</MudButton>
+                    <MudSpacer />
+                    @if (periodo.IsClosed)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.LockOpen"
+                                   OnClick="() => ReabrirAsync(periodo)">@L["Reabrir"]</MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Lock"
+                                   OnClick="() => CerrarAsync(periodo)" data-testid="@($"cerrar-mes-{periodo.Month}")">@L["Cerrar"]</MudButton>
+                    }
+                </div>
+            </MudPaper>
+        }
+    </div>
+}
+
+<QDrawer @bind-Abierto="_drawer" Titulo="@(_detalle is null ? L["Pendientes"] : HoursUi.MonthName(_detalle.Period.Year, _detalle.Period.Month))" Icono="@Icons.Material.Outlined.PendingActions">
+    <ChildContent>
+        @if (_detalle is null)
+        {
+            <QCargando />
+        }
+        else if (_detalle.Pending.Count == 0)
+        {
+            <QEstadoVacio Icono="@Icons.Material.Outlined.DoneAll" Titulo="@L["SinPendientesCierre"]" Compacto="true" />
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Hover="true" Class="q-table" Elevation="0">
+                <thead>
+                    <tr><th>@C["Persona"]</th><th>@L["Semana"]</th><th>@C["Estado"]</th><th style="text-align:right">@L["Horas"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _detalle.Pending)
+                    {
+                        <tr>
+                            <td>@item.PersonName</td>
+                            <td>@HoursUi.WeekRange(item.WeekStart, L)</td>
+                            <td><QChipEstado Texto="@L["Estado" + item.Status]" Tono="@HoursUi.StatusTone(item.Status)" /></td>
+                            <td style="text-align:right">@HoursUi.Hours(item.Hours)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </ChildContent>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Horas> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    private int _anio = DateTime.Today.Year;
+    private IReadOnlyList<PeriodDto>? _periodos;
+    private bool _drawer;
+    private PeriodSummaryDto? _detalle;
+
+    protected override Task OnInitializedAsync() => CargarAsync();
+
+    private async Task CargarAsync()
+    {
+        try
+        {
+            _periodos = await Api.ListPeriodsAsync(_anio);
+        }
+        catch (Exception ex)
+        {
+            _periodos = [];
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private async Task CambiarAnioAsync(int delta)
+    {
+        _anio += delta;
+        _periodos = null;
+        await CargarAsync();
+    }
+
+    private async Task VerAsync(PeriodDto periodo)
+    {
+        _detalle = null;
+        _drawer = true;
+        try
+        {
+            _detalle = await Api.GetPeriodAsync(periodo.Year, periodo.Month);
+        }
+        catch (Exception ex)
+        {
+            _drawer = false;
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private async Task CerrarAsync(PeriodDto periodo)
+    {
+        var pendientes = periodo.DraftWeeks + periodo.SubmittedWeeks + periodo.MissingWeeks;
+        var texto = pendientes == 0
+            ? string.Format(CultureInfo.CurrentCulture, L["CerrarMesTextoFmt"].Value, HoursUi.MonthName(periodo.Year, periodo.Month))
+            : string.Format(CultureInfo.CurrentCulture, L["CerrarMesPendientesFmt"].Value, HoursUi.MonthName(periodo.Year, periodo.Month),
+                periodo.MissingWeeks + periodo.DraftWeeks, periodo.SubmittedWeeks);
+        if (!await Dialogs.ConfirmarAsync(L["CerrarMesTitulo"], texto, L["Cerrar"], peligro: pendientes > 0))
+            return;
+        await EjecutarAsync(() => Api.ClosePeriodAsync(periodo.Year, periodo.Month), L["MesCerradoOk"]);
+    }
+
+    private async Task ReabrirAsync(PeriodDto periodo)
+    {
+        if (!await Dialogs.ConfirmarAsync(L["ReabrirMesTitulo"], string.Format(CultureInfo.CurrentCulture, L["ReabrirMesTextoFmt"].Value, HoursUi.MonthName(periodo.Year, periodo.Month)), L["Reabrir"]))
+            return;
+        await EjecutarAsync(() => Api.ReopenPeriodAsync(periodo.Year, periodo.Month), L["MesReabiertoOk"]);
+    }
+
+    private async Task EjecutarAsync(Func<Task<PeriodDto>> accion, string ok)
+    {
+        try
+        {
+            await accion();
+            Snackbar.Add(ok, Severity.Success);
+            await CargarAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+    }
+}

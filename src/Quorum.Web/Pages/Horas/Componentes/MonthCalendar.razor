@@ -1,0 +1,137 @@
+@inject IHorasApi Api
+@inject ISnackbar Snackbar
+
+@* Monthly calendar of "My hours": hours per day against the expected ones; a click opens that week in the grid. *@
+<div class="q-month" data-testid="calendario-mensual">
+    <div class="q-month-head">
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => MoverAsync(-1)" aria-label="@L["MesAnterior"]" />
+        <MudText Typo="Typo.h6" Class="q-month-title">@HoursUi.MonthName(_year, _month)</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => MoverAsync(1)" aria-label="@L["MesSiguiente"]" />
+        <MudSpacer />
+        @if (_data is not null)
+        {
+            @if (_data.IsClosed)
+            {
+                <QChipEstado Texto="@L["MesCerrado"]" Tono="warning" />
+            }
+            <MudText Typo="Typo.body2" Class="ml-3">
+                <b>@HoursUi.Hours(_data.LoggedHours)</b> / @HoursUi.Hours(_data.ExpectedHours) h
+            </MudText>
+        }
+    </div>
+    @if (_data is null)
+    {
+        <QCargando />
+    }
+    else
+    {
+        <div class="q-month-grid">
+            @for (var i = 0; i < 7; i++)
+            {
+                <div class="q-month-dow">@HoursUi.DayShort(Monday.AddDays(i))</div>
+            }
+            @for (var i = 0; i < Offset; i++)
+            {
+                <div class="q-month-cell empty"></div>
+            }
+            @foreach (var day in _data.Days)
+            {
+                var d = day;
+                <button type="button" class="q-month-cell @Klass(d)" @onclick="() => OnDayClick.InvokeAsync(d.Date)" title="@Title(d)">
+                    <span class="q-month-num">@d.Date.Day</span>
+                    @if (d.Detail is { Length: > 0 } detail)
+                    {
+                        <span class="q-month-detail">@detail</span>
+                    }
+                    @if (d.LoggedHours > 0 || d.ExpectedHours > 0)
+                    {
+                        <span class="q-month-hours">
+                            <b>@HoursUi.Hours(d.LoggedHours)</b>
+                            @if (d.ExpectedHours > 0)
+                            {
+                                <span>/@HoursUi.Hours(d.ExpectedHours)</span>
+                            }
+                        </span>
+                    }
+                    @if (d.ExpectedHours > 0)
+                    {
+                        <span class="q-month-bar"><span style="width:@(Math.Min(100, (int)(d.LoggedHours * 100 / d.ExpectedHours)))%"></span></span>
+                    }
+                </button>
+            }
+        </div>
+        <div class="q-month-legend">
+            <span><i class="ok"></i>@L["LeyendaCompleto"]</span>
+            <span><i class="low"></i>@L["LeyendaIncompleto"]</span>
+            <span><i class="holiday"></i>@L["DiaHoliday"]</span>
+            <span><i class="absence"></i>@L["DiaAbsence"]</span>
+            <span><i class="weekend"></i>@L["DiaNonWorking"]</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Horas> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    [Parameter] public DateOnly Initial { get; set; }
+    [Parameter] public EventCallback<DateOnly> OnDayClick { get; set; }
+
+    private static readonly DateOnly Monday = new(2024, 1, 1);
+    private int _year;
+    private int _month;
+    private MonthCalendarDto? _data;
+
+    private int Offset => _data is null ? 0 : ((int)_data.Days[0].Date.DayOfWeek + 6) % 7;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _year = Initial.Year;
+        _month = Initial.Month;
+        await CargarAsync();
+    }
+
+    private async Task MoverAsync(int delta)
+    {
+        var date = new DateOnly(_year, _month, 1).AddMonths(delta);
+        (_year, _month) = (date.Year, date.Month);
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _data = null;
+        try
+        {
+            _data = await Api.GetMonthAsync(_year, _month);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private static string Klass(MonthDayDto d)
+    {
+        var classes = new List<string>();
+        if (d.Kind is DayKinds.NonWorking or DayKinds.OutOfContract)
+            classes.Add("weekend");
+        if (d.Kind == DayKinds.Holiday)
+            classes.Add("holiday");
+        if (d.Kind is DayKinds.Absence or DayKinds.HalfDay)
+            classes.Add("absence");
+        if (d.ExpectedHours > 0 && !d.IsFuture)
+            classes.Add(d.LoggedHours >= d.ExpectedHours ? "ok" : "low");
+        if (d.IsFuture)
+            classes.Add("future");
+        return string.Join(' ', classes);
+    }
+
+    private string Title(MonthDayDto d)
+    {
+        var parts = new List<string> { d.Date.ToString("D", CultureInfo.CurrentCulture), L["Dia" + d.Kind].Value };
+        if (d.WeekStatus is { } status)
+            parts.Add(L["Estado" + status].Value);
+        return string.Join(" · ", parts);
+    }
+}

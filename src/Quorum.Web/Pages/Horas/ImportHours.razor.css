@@ -1,0 +1,11 @@
+.q-import-format {
+    display: block;
+    background: #f8f9fa;
+    border: 1px solid #e5e8f0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    overflow-x: auto;
+}
+
+.q-import-file { cursor: pointer; text-transform: none; }

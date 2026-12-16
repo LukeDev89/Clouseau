@@ -1,10 +1,76 @@
-@* Módulo Horas: componente que otra pantalla del shell incluye (placeholder de la fase 0). *@
+@inject IHorasApi Api
+
+@* Inicio > Mi semana: progress of the current week, missing days and pending sends. *@
 <MudPaper Class="q-card pa-4" Elevation="0" data-testid="MiSemanaInicio">
-    <MudText Typo="Typo.h6" Class="mb-2">@L["MiSemanaInicioTitulo"]</MudText>
-    <MudText Typo="Typo.body2" Color="Color.Secondary">@C["EnConstruccion"]</MudText>
+    <div class="d-flex align-center mb-2">
+        <MudText Typo="Typo.h6" Class="flex-grow-1">@L["MiSemanaInicioTitulo"]</MudText>
+        @if (_data is not null)
+        {
+            <QChipEstado Texto="@L["Estado" + _data.Status]" Tono="@HoursUi.StatusTone(_data.Status)" />
+        }
+    </div>
+    @if (_error)
+    {
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NoDisponible"]</MudText>
+    }
+    else if (_data is null)
+    {
+        <MudSkeleton Height="24px" />
+        <MudSkeleton Height="12px" />
+    }
+    else
+    {
+        var porcentaje = _data.ExpectedHours <= 0 ? 100 : Math.Min(100, (double)(_data.LoggedHours * 100 / _data.ExpectedHours));
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@HoursUi.WeekRange(_data.WeekStart, L)</MudText>
+        <div class="d-flex align-baseline gap-1 mt-1">
+            <MudText Typo="Typo.h4" Style="font-weight:700" data-testid="mi-semana-horas">@HoursUi.Hours(_data.LoggedHours)</MudText>
+            <MudText Typo="Typo.body1" Color="Color.Secondary">/ @HoursUi.Hours(_data.ExpectedHours) h</MudText>
+        </div>
+        <MudProgressLinear Value="porcentaje" Color="@(porcentaje >= 100 ? Color.Success : Color.Primary)" Rounded="true" Size="Size.Medium" Class="my-2" />
+        @if (_data.RejectionReason is { Length: > 0 } motivo && _data.Status == TimesheetStates.Rejected)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@L["SemanaRechazada"] @motivo</MudAlert>
+        }
+        @if (_data.IncompleteDates.Count > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2" data-testid="aviso-sin-cargar">
+                @string.Format(CultureInfo.CurrentCulture, L["HorasSinCargarFmt"].Value, HoursUi.Hours(_data.MissingHours),
+                    string.Join(", ", _data.IncompleteDates.Select(d => HoursUi.DayShort(d) + " " + d.Day)))
+            </MudAlert>
+        }
+        @if (_data.PendingPreviousWeek is { } anterior)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">
+                @string.Format(CultureInfo.CurrentCulture, L["SemanaAnteriorSinEnviarFmt"].Value, HoursUi.WeekRange(anterior, L))
+                <MudLink Href="@($"/horas?semana={anterior:yyyy-MM-dd}")" Class="ml-1">@L["Revisar"]</MudLink>
+            </MudAlert>
+        }
+        <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/horas" EndIcon="@Icons.Material.Filled.ArrowForward" Class="px-0">@L["IrAMisHoras"]</MudButton>
+    }
 </MudPaper>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Horas> L { get; set; } = default!;
-    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private MyWeekSummaryDto? _data;
+    private bool _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null && !(await AuthTask).User.Tiene(QuorumPermissions.Horas.Cargar))
+        {
+            _error = true;
+            return;
+        }
+        try
+        {
+            _data = await Api.GetMyWeekSummaryAsync();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // A user without a person has no week: the card says so instead of failing Inicio.
+            _error = true;
+        }
+    }
 }

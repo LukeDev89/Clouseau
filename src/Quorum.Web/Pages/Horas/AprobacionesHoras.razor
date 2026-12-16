@@ -1,10 +1,236 @@
-@* Módulo Horas: componente que otra pantalla del shell incluye (placeholder de la fase 0). *@
-<MudPaper Class="q-card pa-4" Elevation="0" data-testid="AprobacionesHoras">
-    <MudText Typo="Typo.h6" Class="mb-2">@L["AprobacionesHorasTitulo"]</MudText>
-    <MudText Typo="Typo.body2" Color="Color.Secondary">@C["EnConstruccion"]</MudText>
-</MudPaper>
+@inject IHorasApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Equipo > Aprobaciones de horas: weeks of the visible people; approve or reject (one by one or in batch), with the detail of the week. *@
+<div data-testid="AprobacionesHoras">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var (estado, texto) in Filtros)
+        {
+            <QPildoraFiltro Texto="@texto" Activa="@(_estado == estado)" OnClick="() => FiltrarAsync(estado)" />
+        }
+    </div>
+
+    <QTabla @ref="_tabla" TItem="TimesheetSummaryDto" Cargar="CargarAsync" PlaceholderBusqueda="@L["BuscarPersona"]" AlHacerClick="AbrirAsync">
+        <Herramientas>
+            @if (_puedeAprobar && _seleccion.Count > 0)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.ThumbDown" OnClick="RechazarSeleccionAsync"
+                           data-testid="rechazar-seleccion">@string.Format(CultureInfo.CurrentCulture, L["RechazarSeleccionFmt"].Value, _seleccion.Count)</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ThumbUp" OnClick="AprobarSeleccionAsync"
+                           data-testid="aprobar-seleccion">@string.Format(CultureInfo.CurrentCulture, L["AprobarSeleccionFmt"].Value, _seleccion.Count)</MudButton>
+            }
+        </Herramientas>
+        <Columnas>
+            @if (_puedeAprobar)
+            {
+                <MudTh Style="width:48px"></MudTh>
+            }
+            <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="Person">@C["Persona"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="WeekStart">@L["Semana"]</MudTableSortLabel></MudTh>
+            <MudTh Style="text-align:right">@L["Horas"]</MudTh>
+            <MudTh>@C["Estado"]</MudTh>
+            <MudTh>@L["Enviada"]</MudTh>
+            <MudTh></MudTh>
+        </Columnas>
+        <Fila>
+            @if (_puedeAprobar)
+            {
+                <MudTd>
+                    <div @onclick:stopPropagation="true">
+                        <MudCheckBox T="bool" Value="_seleccion.Contains(context.Id)" ValueChanged="v => Seleccionar(context, v)" Dense="true"
+                                     Disabled="@(context.Status != TimesheetStates.Submitted)" Color="Color.Primary" aria-label="@C["Persona"]" />
+                    </div>
+                </MudTd>
+            }
+            <MudTd><b>@context.PersonName</b></MudTd>
+            <MudTd>@HoursUi.WeekRange(context.WeekStart, L)</MudTd>
+            <MudTd Style="text-align:right">@HoursUi.Hours(context.TotalHours)</MudTd>
+            <MudTd>
+                <QChipEstado Texto="@L["Estado" + context.Status]" Tono="@HoursUi.StatusTone(context.Status)" />
+                @if (context.RejectionReason is { Length: > 0 } motivo)
+                {
+                    <MudTooltip Text="@motivo"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Error" /></MudTooltip>
+                }
+            </MudTd>
+            <MudTd>@context.SubmittedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd Style="text-align:right">
+                @if (_puedeAprobar && context.Status == TimesheetStates.Submitted)
+                {
+                    <div @onclick:stopPropagation="true" class="d-inline-flex">
+                        <MudIconButton Icon="@Icons.Material.Outlined.ThumbUp" Size="Size.Small" Color="Color.Success" OnClick="() => AprobarAsync(context.Id)"
+                                       aria-label="@L["Aprobar"]" title="@L["Aprobar"]" data-testid="aprobar-fila" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.ThumbDown" Size="Size.Small" Color="Color.Error" OnClick="() => RechazarAsync([context.Id])"
+                                       aria-label="@L["Rechazar"]" title="@L["Rechazar"]" />
+                    </div>
+                }
+            </MudTd>
+        </Fila>
+        <EstadoVacio>
+            <QEstadoVacio Icono="@Icons.Material.Outlined.DoneAll" Titulo="@L["SinSemanasTitulo"]" Texto="@L["SinSemanasTexto"]" Compacto="true" />
+        </EstadoVacio>
+    </QTabla>
+</div>
+
+<QDrawer @bind-Abierto="_drawer" Titulo="@(_detalle is null ? L["DetalleSemana"] : _detalle.PersonName + " · " + HoursUi.WeekRange(_detalle.WeekStart, L))"
+         Icono="@Icons.Material.Outlined.CalendarViewWeek">
+    <ChildContent>
+        @if (_detalle is null)
+        {
+            <QCargando />
+        }
+        else
+        {
+            <div class="d-flex align-center gap-2 mb-3">
+                <QChipEstado Texto="@L["Estado" + _detalle.Status]" Tono="@HoursUi.StatusTone(_detalle.Status)" />
+                <MudText Typo="Typo.body2">@string.Format(CultureInfo.CurrentCulture, L["ProgresoSemanaFmt"].Value, HoursUi.Hours(_detalle.TotalHours), HoursUi.Hours(_detalle.ExpectedHours))</MudText>
+            </div>
+            @if (_detalle.RejectionReason is { Length: > 0 } motivo)
+            {
+                <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@motivo</MudAlert>
+            }
+            <WeekGrid Week="_detalle" ReadOnly="true" />
+        }
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cerrar"]</MudButton>
+        @if (_puedeAprobar && _detalle is { Status: TimesheetStates.Submitted, TimesheetId: { } id })
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="() => RechazarAsync([id])" Style="min-width:140px">@L["Rechazar"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => AprobarAsync(id)" Style="min-width:140px" data-testid="aprobar-detalle">@L["Aprobar"]</MudButton>
+        }
+    </Acciones>
+</QDrawer>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Horas> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private QTabla<TimesheetSummaryDto>? _tabla;
+    private string? _estado = TimesheetStates.Submitted;
+    private readonly HashSet<Guid> _seleccion = [];
+    private bool _puedeAprobar;
+    private bool _drawer;
+    private WeekGridDto? _detalle;
+
+    private IEnumerable<(string? Estado, string Texto)> Filtros =>
+    [
+        (TimesheetStates.Submitted, L["FiltroPendientes"]),
+        (TimesheetStates.Rejected, L["EstadoRejected"]),
+        (TimesheetStates.Approved, L["EstadoApproved"]),
+        (null, C["Todos"]),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _puedeAprobar = (await AuthTask).User.Tiene(QuorumPermissions.Horas.Aprobar);
+    }
+
+    private Task<PagedResult<TimesheetSummaryDto>> CargarAsync(PageQuery q, CancellationToken ct) =>
+        Api.ListTimesheetsAsync(new TimesheetQuery { Status = _estado }.Con(q), ct);
+
+    private async Task FiltrarAsync(string? estado)
+    {
+        _estado = estado;
+        _seleccion.Clear();
+        await _tabla!.RecargarAsync();
+    }
+
+    private void Seleccionar(TimesheetSummaryDto item, bool value)
+    {
+        if (value)
+            _seleccion.Add(item.Id);
+        else
+            _seleccion.Remove(item.Id);
+    }
+
+    private async Task AbrirAsync(TimesheetSummaryDto item)
+    {
+        _detalle = null;
+        _drawer = true;
+        try
+        {
+            _detalle = await Api.GetTimesheetAsync(item.Id);
+        }
+        catch (Exception ex)
+        {
+            _drawer = false;
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private async Task AprobarAsync(Guid id)
+    {
+        try
+        {
+            await Api.ApproveAsync(id);
+            Snackbar.Add(L["SemanaAprobada"], Severity.Success);
+            await DespuesDeDecidirAsync([id]);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private async Task AprobarSeleccionAsync()
+    {
+        var ids = _seleccion.ToList();
+        if (!await Dialogs.ConfirmarAsync(L["AprobarSeleccionTitulo"], string.Format(CultureInfo.CurrentCulture, L["AprobarSeleccionTextoFmt"].Value, ids.Count), L["Aprobar"]))
+            return;
+        try
+        {
+            Informar(await Api.ApproveBatchAsync(new BatchDecisionRequest { Ids = ids }), L["SemanasAprobadasFmt"]);
+            await DespuesDeDecidirAsync(ids);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private Task RechazarSeleccionAsync() => RechazarAsync(_seleccion.ToList());
+
+    private async Task RechazarAsync(List<Guid> ids)
+    {
+        var parameters = new DialogParameters<ReasonDialog> { { x => x.Titulo, ids.Count == 1 ? L["RechazarSemana"].Value : string.Format(CultureInfo.CurrentCulture, L["RechazarSeleccionFmt"].Value, ids.Count) } };
+        var dialog = await Dialogs.ShowAsync<ReasonDialog>(L["Rechazar"], parameters, DialogosExtensions.Formulario);
+        if (await dialog.Result is not { Canceled: false, Data: string motivo })
+            return;
+        try
+        {
+            if (ids.Count == 1)
+            {
+                await Api.RejectAsync(ids[0], new RejectTimesheetRequest { Reason = motivo });
+                Snackbar.Add(L["SemanaRechazadaOk"], Severity.Success);
+            }
+            else
+            {
+                Informar(await Api.RejectBatchAsync(new BatchDecisionRequest { Ids = ids, Reason = motivo }), L["SemanasRechazadasFmt"]);
+            }
+            await DespuesDeDecidirAsync(ids);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private void Informar(BatchDecisionResult result, LocalizedString formato)
+    {
+        Snackbar.Add(string.Format(CultureInfo.CurrentCulture, formato.Value, result.Processed), Severity.Success);
+        if (result.Errors.Count > 0)
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["LoteConErroresFmt"].Value, result.Errors.Count), Severity.Warning);
+    }
+
+    private async Task DespuesDeDecidirAsync(IEnumerable<Guid> ids)
+    {
+        foreach (var id in ids)
+            _seleccion.Remove(id);
+        _drawer = false;
+        await _tabla!.RecargarAsync();
+    }
 }
