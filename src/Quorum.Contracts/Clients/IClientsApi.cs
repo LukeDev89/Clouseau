@@ -4,7 +4,7 @@ using Refit;
 namespace Quorum.Contracts.Clients;
 
 /// <summary>
-/// API del módulo Clients (rutas bajo /api/clients): clients, contacts, contracts and sale rates.
+/// API of the Clients module (routes under /api/clients): clients, contacts, contracts and sale rates.
 /// </summary>
 [QuorumApi]
 public interface IClientsApi

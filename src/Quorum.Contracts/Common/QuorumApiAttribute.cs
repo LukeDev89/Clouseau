@@ -1,13 +1,13 @@
 namespace Quorum.Contracts.Common;
 
 /// <summary>
-/// Marca una interfaz Refit de Quorum. La web registra por reflexión all las interfaces de this ensamblado que la tengan
-/// (Quorum.Web/Program.cs): un módulo new only agrega su interfaz with el atributo, sin tocar ninguna list central.
+/// Marks a Quorum Refit interface. The web registers by reflection all interfaces of this assembly that have it
+/// (Quorum.Web/Program.cs): a new module only adds its interface with the attribute, without touching any central list.
 /// </summary>
 [AttributeUsage(AttributeTargets.Interface, Inherited = false)]
 public sealed class QuorumApiAttribute : Attribute;
 
-/// <summary>Interfaces Refit de Quorum (las que tienen <see cref="QuorumApiAttribute"/>).</summary>
+/// <summary>Quorum Refit interfaces (those that have <see cref="QuorumApiAttribute"/>).</summary>
 public static class QuorumApis
 {
 	public static IReadOnlyList<Type> All { get; } = typeof(QuorumApis).Assembly.GetTypes()

@@ -6,7 +6,7 @@ using Quorum.Services.Notifications;
 
 namespace Quorum.Api.Controllers.Common;
 
-/// <summary>NotificationBell de avisos del user actual.</summary>
+/// <summary>Notification bell of the current user.</summary>
 [Route("api/notifications")]
 [Authorize]
 public sealed class NotificationsController(INotificationService notifications) : QuorumControllerBase
@@ -34,7 +34,7 @@ public sealed class NotificationsController(INotificationService notifications) 
 	}
 }
 
-/// <summary>Búsquedas de los selectores compartidos de la web (QPersonPicker, QProjectPicker).</summary>
+/// <summary>Searches for the web's shared pickers (QPersonPicker, QProjectPicker).</summary>
 [Route("api/lookups")]
 [Authorize]
 public sealed class LookupsController(ILookupService lookups) : QuorumControllerBase

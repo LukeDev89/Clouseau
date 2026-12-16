@@ -7,7 +7,7 @@ using Quorum.Services.Boards;
 namespace Quorum.Api.Controllers.Boards;
 
 /// <summary>
-/// Configuración &gt; Boards: board connections, test, remote projects, links, sync now and sync history (routes under /api/boards).
+/// Settings &gt; Boards: board connections, test, remote projects, links, sync now and sync history (routes under /api/boards).
 /// Configuring needs Boards.Configure; reading connections, their history and syncing also accept Boards.Sync.
 /// </summary>
 [Route("api/boards")]

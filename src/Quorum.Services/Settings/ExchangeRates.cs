@@ -11,9 +11,9 @@ using Quorum.Services.Security;
 namespace Quorum.Services.Settings;
 
 /// <summary>
-/// Configuración de la actualización automática de exchangeRates (sección <c>ExchangeRate</c>, igual que Tecton): provider compatible with
-/// DolarApi en <c>ProviderUrl</c>, each <c>IntervalHours</c>, currencies en <c>Currencies</c> (por default USD) y type de dólar <c>DollarType</c>
-/// (oficial). <c>Enabled=false</c> la apaga.
+/// Settings of the automatic exchange rate update (section <c>ExchangeRate</c>, same as Tecton): provider compatible with
+/// DolarApi at <c>ProviderUrl</c>, every <c>IntervalHours</c>, currencies in <c>Currencies</c> (USD by default) and dollar type <c>DollarType</c>
+/// (oficial). <c>Enabled=false</c> turns it off.
 /// </summary>
 public sealed record ExchangeRateSettings(bool Enabled, Uri ProviderUrl, TimeSpan Interval, string DollarType, IReadOnlyList<string> Currencies)
 {
@@ -27,7 +27,7 @@ public sealed record ExchangeRateSettings(bool Enabled, Uri ProviderUrl, TimeSpa
 		if (string.IsNullOrWhiteSpace(url))
 			url = DefaultProviderUrl;
 		if (!Uri.TryCreate(url.EndsWith('/') ? url : url + "/", UriKind.Absolute, out var providerUrl) || providerUrl.Scheme is not ("http" or "https"))
-			throw new InvalidOperationException($"ExchangeRate:ProviderUrl no es una URL http(s) válida: '{url}'.");
+			throw new InvalidOperationException($"ExchangeRate:ProviderUrl is not a valid http(s) URL: '{url}'.");
 		var hours = double.TryParse(section?["IntervalHours"], NumberStyles.Float, CultureInfo.InvariantCulture, out var h) && h > 0 ? h : 4;
 		var dollarType = section?["DollarType"];
 		var currencies = section?.GetSection("Currencies").Get<string[]>() is { Length: > 0 } list
@@ -38,15 +38,15 @@ public sealed record ExchangeRateSettings(bool Enabled, Uri ProviderUrl, TimeSpa
 	}
 }
 
-/// <summary>Cotización de una currency extranjera en pesos (CÓDIGO -&gt; ARS). Null si no se pudo get (sin excepción).</summary>
+/// <summary>Rate of a foreign currency in pesos (CODE -&gt; ARS). Null if it could not be fetched (no exception).</summary>
 public interface IExchangeRateProvider
 {
 	Task<decimal?> GetRateToArsAsync(string currencyCode, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
-/// DolarApi.com (la misma fuente que Bassline y Tecton): USD with el type configured (oficial, value de sell); el resto por
-/// <c>v1/exchangeRates/{code}</c>.
+/// DolarApi.com (the same source as Bassline and Tecton): USD with the configured type (oficial, sell value); the rest through
+/// <c>v1/cotizaciones/{code}</c>.
 /// </summary>
 public sealed class DolarApiExchangeRateProvider(HttpClient http, IConfiguration configuration, ILogger<DolarApiExchangeRateProvider> logger) : IExchangeRateProvider
 {
@@ -57,7 +57,7 @@ public sealed class DolarApiExchangeRateProvider(HttpClient http, IConfiguration
 		if (string.IsNullOrWhiteSpace(currencyCode))
 			return null;
 		var code = currencyCode.Trim().ToUpperInvariant();
-		var path = code == "USD" ? $"v1/dolares/{_dollarType}" : $"v1/exchange-rates/{code.ToLowerInvariant()}";
+		var path = code == "USD" ? $"v1/dolares/{_dollarType}" : $"v1/cotizaciones/{code.ToLowerInvariant()}";
 		try
 		{
 			var quote = await http.GetFromJsonAsync<DolarQuote>(path, cancellationToken);
@@ -68,7 +68,7 @@ public sealed class DolarApiExchangeRateProvider(HttpClient http, IConfiguration
 		}
 		catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or NotSupportedException)
 		{
-			logger.LogWarning(ex, "No se pudo obtener la cotización de {Code} desde DolarApi", code);
+			logger.LogWarning(ex, "Could not get the {Code} rate from DolarApi", code);
 			return null;
 		}
 	}
@@ -76,14 +76,14 @@ public sealed class DolarApiExchangeRateProvider(HttpClient http, IConfiguration
 	private sealed record DolarQuote(decimal Buy, decimal Sell);
 }
 
-/// <summary>Configuración &gt; ExchangeRates: query, load manual y actualización from el provider.</summary>
+/// <summary>Configuration &gt; Exchange rates: query, manual entry and update from the provider.</summary>
 public interface ICurrencyRateService
 {
 	Task<PagedResult<CurrencyRateDto>> ListAsync(CurrencyRateQuery query, CancellationToken cancellationToken = default);
 	Task<CurrencyRateDto> SaveManualAsync(SaveCurrencyRateRequest request, CancellationToken cancellationToken = default);
 	Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 
-	/// <summary>Trae del provider la cotización de today de las currencies configuradas. No lanza: devuelve cuántas actualizó y el error si hubo.</summary>
+	/// <summary>Fetches today's rate of the configured currencies from the provider. Does not throw: returns how many it updated and the error, if any.</summary>
 	Task<CurrencyUpdateResult> UpdateFromProviderAsync(CancellationToken cancellationToken = default);
 }
 
@@ -153,7 +153,7 @@ public sealed class CurrencyRateService(
 				continue;
 			}
 			var existing = await db.Set<CurrencyRate>().FirstOrDefaultAsync(r => r.Date == today && r.FromCurrency == code && r.ToCurrency == Currencies.Ars, cancellationToken);
-			// Una load manual del día manda sobre la automática.
+			// A manual entry for the day takes precedence over the automatic one.
 			if (existing is { Source: CurrencyRateSource.Manual })
 				continue;
 			await UpsertAsync(today, code, Currencies.Ars, rate, CurrencyRateSource.DolarApi, cancellationToken);
@@ -161,7 +161,7 @@ public sealed class CurrencyRateService(
 		}
 		await db.SaveChangesAsync(cancellationToken);
 		if (errors.Count > 0)
-			logger.LogWarning("Actualización de cotizaciones con faltantes: {Errors}", string.Join(" ", errors));
+			logger.LogWarning("Exchange rate update with missing rates: {Errors}", string.Join(" ", errors));
 		return new CurrencyUpdateResult(updated, errors.Count == 0 ? null : string.Join(" ", errors));
 	}
 

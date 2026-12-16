@@ -6,12 +6,12 @@ using Quorum.Services.Settings;
 
 namespace Quorum.Services.Notifications;
 
-/// <summary>Aviso a send a uno o más users.</summary>
+/// <summary>Notice to send to one or more users.</summary>
 public sealed record NotificationMessage(string Kind, string Title, string? Body = null, string? Link = null);
 
 /// <summary>
-/// Point único para avisar a users from cualquier módulo: guarda la Notification (notificationBell), respeta NotificationPreference (InApp / Email)
-/// y avisa al channel de time real (<see cref="INotificationRealtime"/>).
+/// Single entry point to notify users from any module: saves the Notification (bell), honors NotificationPreference (InApp / Email)
+/// and signals the real time channel (<see cref="INotificationRealtime"/>).
 /// </summary>
 public interface INotifier
 {
@@ -20,8 +20,8 @@ public interface INotifier
 }
 
 /// <summary>
-/// Gancho de time real (SignalR /hubs/notifications). Por default no hace nada; el módulo de time real registra su implementación
-/// (services.Replace) sin tocar el núcleo.
+/// Real time hook (SignalR /hubs/notifications). Does nothing by default; the real time module registers its implementation
+/// (services.Replace) without touching the core.
 /// </summary>
 public interface INotificationRealtime
 {
@@ -33,7 +33,7 @@ public sealed class NoRealtime : INotificationRealtime
 	public Task PublishAsync(IReadOnlyCollection<(Guid UserId, NotificationDto Notification)> notifications, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }
 
-/// <summary>NotificationBell del user actual.</summary>
+/// <summary>Notification bell of the current user.</summary>
 public interface INotificationService
 {
 	Task<NotificationSummaryDto> SummaryAsync(Guid userId, int take, CancellationToken cancellationToken = default);

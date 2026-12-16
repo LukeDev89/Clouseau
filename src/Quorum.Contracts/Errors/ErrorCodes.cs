@@ -1,9 +1,9 @@
 namespace Quorum.Contracts.Errors;
 
 /// <summary>
-/// Códigos de error estables. La API los devuelve en el field <c>code</c> del ProblemDetails; la web los traduce with
-/// Resources/Errors.resx (key = código with los points reemplazados por guiones bajos, view ApiErrors en Quorum.Web).
-/// Each módulo agrega su class anidada en un file own: ErrorCodes es parcial (Errors/ErrorCodes.&lt;Modulo&gt;.cs).
+/// Stable error codes. The API returns them in the <c>code</c> field of the ProblemDetails; the web translates them with
+/// Resources/Errors.resx (key = code with dots replaced by underscores, see ApiErrors in Quorum.Web).
+/// Each module adds its nested class in its own file: ErrorCodes is partial (Errors/ErrorCodes.&lt;Module&gt;.cs).
 /// </summary>
 public static partial class ErrorCodes
 {
@@ -20,7 +20,7 @@ public static partial class ErrorCodes
 		public const string InvalidCredentials = "auth.invalidCredentials";
 		/// <summary>Args: attempts remaining.</summary>
 		public const string InvalidCredentialsWithAttempts = "auth.invalidCredentialsWithAttempts";
-		/// <summary>Args: minutes de lockout.</summary>
+		/// <summary>Args: lockout minutes.</summary>
 		public const string Locked = "auth.locked";
 		public const string UserInactive = "auth.userInactive";
 		public const string SessionInvalid = "auth.invalidSession";

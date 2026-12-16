@@ -2,14 +2,14 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Security;
 
-/// <summary>Sesión iniciada (refresh token rotativo y revocable). El JWT lleva su Id en el claim sid.</summary>
+/// <summary>Signed-in session (rotating, revocable refresh token). The JWT carries its Id in the sid claim.</summary>
 public class UserSession : AuditableEntity
 {
 	public Guid UserId { get; set; }
 	public User User { get; set; } = null!;
-	/// <summary>SHA-256 del refresh token current (nunca se guarda el token).</summary>
+	/// <summary>SHA-256 of the current refresh token (the token itself is never stored).</summary>
 	public string RefreshTokenHash { get; set; } = string.Empty;
-	/// <summary>Hash del refresh token previous: si alguien lo reusa, la sesión se revoca (robo).</summary>
+	/// <summary>Hash of the previous refresh token: if someone reuses it, the session is revoked (theft).</summary>
 	public string? PreviousRefreshTokenHash { get; set; }
 	public DateTimeOffset ExpiresAt { get; set; }
 	public DateTimeOffset LastUsedAt { get; set; }

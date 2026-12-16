@@ -1,6 +1,6 @@
 namespace Quorum.Model.Settings;
 
-/// <summary>Source de una cotización.</summary>
+/// <summary>Source of an exchange rate.</summary>
 public enum CurrencyRateSource
 {
 	Manual,

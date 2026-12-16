@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>To cuándo leyó un user un channel.</summary>
+/// <summary>Up to when a user has read a channel.</summary>
 public class ChannelReadState : AuditableEntity
 {
 	public Guid ChannelId { get; set; }

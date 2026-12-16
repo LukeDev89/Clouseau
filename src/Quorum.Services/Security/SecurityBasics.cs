@@ -7,32 +7,32 @@ using Quorum.Model.Security;
 
 namespace Quorum.Services.Security;
 
-/// <summary>Opciones de security (sección <c>Security</c> de appsettings).</summary>
+/// <summary>Security options (section <c>Security</c> of appsettings).</summary>
 public sealed class SecurityOptions
 {
 	public const string SectionName = "Security";
 
-	/// <summary>Attempts fallidos consecutive before de lock el user.</summary>
+	/// <summary>Consecutive failed attempts before locking the user.</summary>
 	public int MaxFailedAttempts { get; set; } = 5;
 	public int LockoutMinutes { get; set; } = 15;
 
-	/// <summary>Vida del JWT. Corta: la sesión sigue with el refresh token.</summary>
+	/// <summary>JWT lifetime. Short: the session continues with the refresh token.</summary>
 	public int AccessTokenMinutes { get; set; } = 15;
 
-	/// <summary>Duración de una sesión sin "RememberMe".</summary>
+	/// <summary>Duration of a session without "RememberMe".</summary>
 	public int SessionHours { get; set; } = 12;
 
-	/// <summary>Duración de una sesión with "RememberMe".</summary>
+	/// <summary>Duration of a session with "RememberMe".</summary>
 	public int RememberMeDays { get; set; } = 30;
 
 	public int PasswordResetMinutes { get; set; } = 60;
 	public int PasswordMinLength { get; set; } = 8;
 
-	/// <summary>URL pública de la web (para los enlaces de los correos). Vacía = la del request.</summary>
+	/// <summary>Public URL of the web app (for the links in e-mails). Empty = the one of the request.</summary>
 	public string? PublicBaseUrl { get; set; }
 }
 
-/// <summary>Hash de contraseñas with BCrypt (sal propia por user).</summary>
+/// <summary>Password hashing with BCrypt (own salt per user).</summary>
 public static class PasswordHasher
 {
 	public const int WorkFactor = 11;
@@ -66,7 +66,7 @@ public static class PasswordHasher
 	}
 }
 
-/// <summary>Política de contraseñas: largo mínimo, al less una letra y un número.</summary>
+/// <summary>Password policy: minimum length, at least one letter and one digit.</summary>
 public static class PasswordPolicy
 {
 	public static bool IsValid(string? password, int minLength) =>
@@ -78,7 +78,7 @@ public static class PasswordPolicy
 			throw new ValidationRuleException($"La contraseña debe tener al menos {minLength} caracteres, con letras y números.", ErrorCodes.Auth.WeakPassword, minLength);
 	}
 
-	/// <summary>Contraseña aleatoria que cumple la política (para altas y blanqueos sin contraseña indicada).</summary>
+	/// <summary>Random password that meets the policy (for new users and resets without a given password).</summary>
 	public static string Generate(int length = 14)
 	{
 		const string letters = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -93,7 +93,7 @@ public static class PasswordPolicy
 	}
 }
 
-/// <summary>Tokens opacos (refresh y recuperación): se entregan una sola vez y se guarda su SHA-256.</summary>
+/// <summary>Opaque tokens (refresh and recovery): handed out only once and stored as their SHA-256.</summary>
 public static class OpaqueTokens
 {
 	public static string Create() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
@@ -101,14 +101,14 @@ public static class OpaqueTokens
 	public static string Hash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token ?? string.Empty)));
 }
 
-/// <summary>Arma el JWT de access. Lo implementa la API (firma with la key autogenerada).</summary>
+/// <summary>Builds the access JWT. Implemented by the API (signed with the auto-generated key).</summary>
 public interface IAccessTokenFactory
 {
-	/// <summary>Devuelve el JWT y su vencimiento.</summary>
+	/// <summary>Returns the JWT and its expiration.</summary>
 	(string Token, DateTimeOffset ExpiresAt) Create(User user, Guid sessionId, IReadOnlyCollection<string> roles, IReadOnlyCollection<string> permissions);
 }
 
-/// <summary>Actions auditadas del núcleo. Each módulo define las suyas with su prefijo ("hours.weekApproved").</summary>
+/// <summary>Audited actions of the core. Each module defines its own with its prefix ("hours.weekApproved").</summary>
 public static class AuditActions
 {
 	public const string LoginOk = "auth.login";
@@ -134,13 +134,13 @@ public static class AuditActions
 	public const string ExchangeRateDeleted = "system.exchangeRateDeleted";
 }
 
-/// <summary>Registro de actions sensibles en <see cref="AuditLog"/>.</summary>
+/// <summary>Records sensitive actions in <see cref="AuditLog"/>.</summary>
 public interface IAuditLogger
 {
-	/// <summary>Agrega el registro y guarda (no depende de other SaveChanges).</summary>
+	/// <summary>Adds the record and saves (does not depend on another SaveChanges).</summary>
 	Task LogAsync(string action, string? entityType = null, string? entityId = null, object? data = null, CancellationToken cancellationToken = default);
 
-	/// <summary>Igual, with user explícito (login failed, workers).</summary>
+	/// <summary>Same, with an explicit user (failed login, workers).</summary>
 	Task LogForAsync(Guid? userId, string? userName, string action, string? entityType = null, string? entityId = null, object? data = null, CancellationToken cancellationToken = default);
 }
 

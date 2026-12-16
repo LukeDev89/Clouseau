@@ -11,14 +11,14 @@ using Quorum.Services.Security;
 
 namespace Quorum.Services.Settings;
 
-/// <summary>Queue de correos (MailOutbox). Encolar es barato y no falla por el server de mail: el worker envía y reintenta.</summary>
+/// <summary>Mail queue (MailOutbox). Enqueuing is cheap and does not fail because of the mail server: the worker sends and retries.</summary>
 public interface IMailQueue
 {
 	Task EnqueueAsync(string to, string subject, string htmlBody, string? category = null, IReadOnlyCollection<MailAttachmentData>? attachments = null,
 		CancellationToken cancellationToken = default);
 }
 
-/// <summary>Attachment de un mail encolado.</summary>
+/// <summary>Attachment of a queued mail.</summary>
 public sealed record MailAttachmentData(string Name, string ContentType, byte[] Content);
 
 public sealed class MailQueue(QuorumDbContext db, TimeProvider clock) : IMailQueue
@@ -42,16 +42,16 @@ public sealed class MailQueue(QuorumDbContext db, TimeProvider clock) : IMailQue
 	}
 }
 
-/// <summary>Envío real de un message. La implementación arma un sender de Bassline.Mail with la configuración saved en la base.</summary>
+/// <summary>Actual sending of a message. The implementation builds a Bassline.Mail sender with the settings saved in the database.</summary>
 public interface IQuorumMailTransport
 {
 	Task<BasslineMailResult> SendAsync(BasslineMailMessage message, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
-/// Sender de Bassline.Mail (<see cref="BasslineMailServiceCollectionExtensions.AddBasslineMail"/> + <see cref="IBasslineMailSender"/>) with la
-/// configuración de Configuración &gt; Mail (MailSettings, contraseña cifrada with DataProtection). Si no hay nada saved usa la sección
-/// <c>BasslineMail</c> de appsettings. El sender se arma por envío: un change de configuración vale para el próximo mail.
+/// Bassline.Mail sender (<see cref="BasslineMailServiceCollectionExtensions.AddBasslineMail"/> + <see cref="IBasslineMailSender"/>) with the
+/// settings of Configuration &gt; Mail (MailSettings, password encrypted with DataProtection). If nothing is saved it uses the
+/// <c>BasslineMail</c> section of appsettings. The sender is built per send: a settings change applies to the next mail.
 /// </summary>
 public sealed class BasslineMailTransport(QuorumDbContext db, IMailSecretProtector secrets, IConfiguration configuration, ILoggerFactory loggers) : IQuorumMailTransport
 {
@@ -92,7 +92,7 @@ public sealed class BasslineMailTransport(QuorumDbContext db, IMailSecretProtect
 	}
 }
 
-/// <summary>Cifra secretos de configuración (contraseña SMTP / secret de Microsoft 365) with DataProtection.</summary>
+/// <summary>Encrypts configuration secrets (SMTP password / Microsoft 365 secret) with DataProtection.</summary>
 public interface IMailSecretProtector
 {
 	string? Protect(string? plain);
@@ -115,13 +115,13 @@ public sealed class MailSecretProtector(IDataProtectionProvider provider) : IMai
 		}
 		catch (System.Security.Cryptography.CryptographicException)
 		{
-			// Claves de DataProtection perdidas (other server): hay que back a load la contraseña.
+			// DataProtection keys lost (another server): the password has to be entered again.
 			return null;
 		}
 	}
 }
 
-/// <summary>Procesa la queue: envía los pending y reintenta with espera creciente to <see cref="MaxAttempts"/>.</summary>
+/// <summary>Processes the queue: sends the pending ones and retries with increasing delay up to <see cref="MaxAttempts"/>.</summary>
 public interface IMailOutboxProcessor
 {
 	Task<int> ProcessPendingAsync(int batchSize = 20, CancellationToken cancellationToken = default);
@@ -175,7 +175,7 @@ public sealed class MailOutboxProcessor(QuorumDbContext db, IQuorumMailTransport
 				item.Status = giveUp ? MailStatus.Failed : MailStatus.Pending;
 				// 1, 2, 4, 8, 16 minutes.
 				item.NextAttemptAt = giveUp ? null : clock.GetUtcNow().AddMinutes(Math.Pow(2, item.Attempts - 1));
-				logger.LogWarning("No se pudo enviar el correo {Id} (intento {Attempt}): {Error}", item.Id, item.Attempts, result.Error);
+				logger.LogWarning("Could not send mail {Id} (attempt {Attempt}): {Error}", item.Id, item.Attempts, result.Error);
 			}
 			await db.SaveChangesAsync(cancellationToken);
 		}
@@ -185,7 +185,7 @@ public sealed class MailOutboxProcessor(QuorumDbContext db, IQuorumMailTransport
 	private static string? Truncate(string? value, int max) => value is null || value.Length <= max ? value : value[..max];
 }
 
-/// <summary>Configuración &gt; Mail.</summary>
+/// <summary>Configuration &gt; Mail.</summary>
 public interface IMailSettingsService
 {
 	Task<MailSettingsDto> GetAsync(CancellationToken cancellationToken = default);
@@ -234,7 +234,7 @@ public sealed class MailSettingsService(QuorumDbContext db, IMailSecretProtector
 		s.TenantId = Blank(request.TenantId);
 		s.ClientId = Blank(request.ClientId);
 		await db.SaveChangesAsync(cancellationToken);
-		// Nunca se audita la contraseña: only que cambió.
+		// The password is never audited: only the fact that it changed.
 		await audit.LogAsync(AuditActions.MailUpdated, nameof(MailSettings), s.Id.ToString(),
 			new { s.Provider, s.Host, s.Port, s.User, s.FromAddress, passwordChanged = !string.IsNullOrEmpty(request.Password) }, cancellationToken);
 		return await GetAsync(cancellationToken);
@@ -249,7 +249,7 @@ public sealed class MailSettingsService(QuorumDbContext db, IMailSecretProtector
 			Category = "system.test",
 		};
 		message.To.Add(new MailRecipient(to));
-		// La test se envía en el momento (sin queue) para show el result en screen.
+		// The test is sent right away (without the queue) to show the result on screen.
 		var result = await transport.SendAsync(message, cancellationToken);
 		return new SendTestMailResponse(result.IsSuccess, result.IsSuccess ? null : result.Error);
 	}
@@ -263,12 +263,12 @@ public sealed class MailSettingsService(QuorumDbContext db, IMailSecretProtector
 	private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
 
-/// <summary>Plantillas HTML de los correos with el estilo de la marca (azul #2563eb, Inter).</summary>
+/// <summary>HTML mail templates with the brand style (blue #2563eb, Inter).</summary>
 public static class MailTemplates
 {
 	private static string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
 
-	/// <summary>Estructura común: pageHeader with la marca, content y pie. <paramref name="bodyHtml"/> ya viene codificado.</summary>
+	/// <summary>Common structure: header with the brand, content and footer. <paramref name="bodyHtml"/> comes already encoded.</summary>
 	public static string Layout(string title, string bodyHtml, string? buttonText = null, string? buttonUrl = null)
 	{
 		var button = string.IsNullOrWhiteSpace(buttonText) || string.IsNullOrWhiteSpace(buttonUrl)
@@ -301,7 +301,7 @@ public static class MailTemplates
 			$"<p>Hola {E(name)},</p><p>Tu usuario es <b>{E(userName)}</b> y tu contraseña inicial es <b>{E(password)}</b>.</p><p>Al ingresar te vamos a pedir que la cambies.</p>",
 			string.IsNullOrWhiteSpace(baseUrl) ? null : "Ingresar a Quorum", baseUrl);
 
-	/// <summary>Aviso genérico (lo usan las notifications por mail de los módulos).</summary>
+	/// <summary>Generic notice (used by the modules' mail notifications).</summary>
 	public static string Notification(string title, string? body, string? link) =>
 		Layout(title, $"<p>{E(body)}</p>", string.IsNullOrWhiteSpace(link) ? null : "Ver en Quorum", link);
 }

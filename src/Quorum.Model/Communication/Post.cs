@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Publicación del wall.</summary>
+/// <summary>Wall post.</summary>
 public class Post : AuditableEntity
 {
 	public Guid ChannelId { get; set; }
@@ -12,7 +12,7 @@ public class Post : AuditableEntity
 	public User AuthorUser { get; set; } = null!;
 	/// <summary>Optional title (forum style).</summary>
 	public string? Title { get; set; }
-	/// <summary>Markdown sin HTML crudo.</summary>
+	/// <summary>Markdown without raw HTML.</summary>
 	public string Body { get; set; } = string.Empty;
 	public bool IsPinned { get; set; }
 	public bool IsAnnouncement { get; set; }

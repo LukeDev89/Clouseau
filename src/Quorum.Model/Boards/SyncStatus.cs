@@ -1,6 +1,6 @@
 namespace Quorum.Model.Boards;
 
-/// <summary>Status de una sincronización de tablero.</summary>
+/// <summary>Status of a board sync.</summary>
 public enum SyncStatus
 {
 	Running,

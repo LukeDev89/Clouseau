@@ -21,7 +21,7 @@
   <data name="AttachmentHelp" xml:space="preserve"><value>PDF o imagen, hasta 5 MB.</value></data>
   <data name="IncompleteAdjustment" xml:space="preserve"><value>Indicá la persona, los días (distintos de cero) y una nota.</value></data>
   <data name="ManualAdjustment" xml:space="preserve"><value>Ajuste manual</value></data>
-  <data name="Ajustes" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Adjustments" xml:space="preserve"><value>Ajustes</value></data>
   <data name="Scope" xml:space="preserve"><value>Alcance</value></data>
   <data name="ScopeHelp" xml:space="preserve"><value>Vacío = feriado nacional.</value></data>
   <data name="Year" xml:space="preserve"><value>Año</value></data>
@@ -66,7 +66,7 @@
   <data name="WorkingDays" xml:space="preserve"><value>Días hábiles</value></data>
   <data name="DaysPerYear" xml:space="preserve"><value>Días por año</value></data>
   <data name="DaysPerYearHelp" xml:space="preserve"><value>Saldo anual; vacío = sin saldo.</value></data>
-  <data name="Disponibles" xml:space="preserve"><value>Disponibles</value></data>
+  <data name="AvailableDays" xml:space="preserve"><value>Disponibles</value></data>
   <data name="EditHoliday" xml:space="preserve"><value>Editar feriado</value></data>
   <data name="EditType" xml:space="preserve"><value>Editar tipo</value></data>
   <data name="ChooseType" xml:space="preserve"><value>Elegí un tipo de ausencia</value></data>
@@ -83,7 +83,7 @@
   <data name="Holiday" xml:space="preserve"><value>Feriado</value></data>
   <data name="History" xml:space="preserve"><value>Historial de ajustes</value></data>
   <data name="Today" xml:space="preserve"><value>Hoy</value></data>
-  <data name="ImportadosFmt" xml:space="preserve"><value>Se agregaron {0} feriados ({1} ya estaban).</value></data>
+  <data name="ImportedItemsFmt" xml:space="preserve"><value>Se agregaron {0} feriados ({1} ya estaban).</value></data>
   <data name="ImportFmt" xml:space="preserve"><value>Importar feriados de Argentina {0}</value></data>
   <data name="PeriodStart" xml:space="preserve"><value>Inicio del período</value></data>
   <data name="PeriodStartHelp" xml:space="preserve"><value>Por ejemplo, vacaciones desde mayo. Vacío = enero.</value></data>
@@ -127,7 +127,7 @@
   <data name="CurrentBalanceFmt" xml:space="preserve"><value>Disponible: {0} días de {1} {2}.</value></data>
   <data name="BalanceDetailFmt" xml:space="preserve"><value>{0} asignados · {1} tomados · {2} pendientes</value></data>
   <data name="DefaultBalance" xml:space="preserve"><value>Sin carga: usa los días del tipo</value></data>
-  <data name="SeleccionadasFmt" xml:space="preserve"><value>{0} seleccionadas</value></data>
+  <data name="SelectedFmt" xml:space="preserve"><value>{0} seleccionadas</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Seleccionar todas</value></data>
   <data name="NoHolidays" xml:space="preserve"><value>No hay feriados cargados</value></data>
   <data name="NoHolidaysImport" xml:space="preserve"><value>Importá la lista de feriados nacionales incluida o cargalos a mano.</value></data>
@@ -139,10 +139,10 @@
   <data name="NoRequestsText" xml:space="preserve"><value>Usá Nueva solicitud para pedir vacaciones, licencias o días de estudio.</value></data>
   <data name="NoTypes" xml:space="preserve"><value>No hay tipos de ausencia</value></data>
   <data name="Overwrite" xml:space="preserve"><value>Sobrescribir los saldos ya cargados</value></data>
-  <data name="SolapamientoFmt" xml:space="preserve"><value>{0} compañero(s) ausente(s) esos días</value></data>
+  <data name="OverlapFmt" xml:space="preserve"><value>{0} compañero(s) ausente(s) esos días</value></data>
   <data name="RequestCancelled" xml:space="preserve"><value>Solicitud cancelada.</value></data>
   <data name="RequestSent" xml:space="preserve"><value>Solicitud enviada. Te avisamos cuando la decidan.</value></data>
   <data name="Type" xml:space="preserve"><value>Tipo</value></data>
   <data name="AllTeams" xml:space="preserve"><value>Todos los equipos</value></data>
-  <data name="Tomados" xml:space="preserve"><value>Tomados</value></data>
+  <data name="TakenDays" xml:space="preserve"><value>Tomados</value></data>
 </root>

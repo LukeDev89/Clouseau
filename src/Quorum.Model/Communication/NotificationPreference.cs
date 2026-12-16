@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Preferencia de un user para un type de aviso.</summary>
+/// <summary>A user's preference for a notification type.</summary>
 public class NotificationPreference : AuditableEntity
 {
 	public Guid UserId { get; set; }

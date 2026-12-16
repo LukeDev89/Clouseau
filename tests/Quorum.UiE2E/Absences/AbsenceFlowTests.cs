@@ -54,9 +54,9 @@ public class AbsenceFlowTests(UiFixture fixture)
 		await page.Locator(".mud-popover-open .mud-list-item").Filter(new() { HasText = typeName }).ClickAsync();
 		await Expect(page.GetByTestId("absence-help")).ToContainTextAsync("Avisale a tu equipo.");
 
-		await TypeDateAsync(page, "#ausencia-desde", "06/03/2028");
+		await TypeDateAsync(page, "#absence-from", "06/03/2028");
 		await Expect(page.GetByTestId("absence-days")).ToHaveTextAsync("1");
-		await TypeDateAsync(page, "#ausencia-hasta", "08/03/2028");
+		await TypeDateAsync(page, "#absence-to", "08/03/2028");
 		await Expect(page.GetByTestId("absence-days")).ToHaveTextAsync("3");
 
 		await page.GetByTestId("absence-send").ClickAsync();

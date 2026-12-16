@@ -4,8 +4,8 @@ using Refit;
 namespace Quorum.Contracts.TimeTracking;
 
 /// <summary>
-/// API del módulo TimeTracking (rutas bajo /api/hours). La web ya la registra (por reflexión de [QuorumApi]): el módulo only agrega
-/// méall acá y sus DTOs en isOn carpeta.
+/// API of the TimeTracking module (routes under /api/hours). The web already registers it (by reflection of [QuorumApi]): the module
+/// only adds methods here and its DTOs in this folder.
 /// </summary>
 [QuorumApi]
 public interface IHoursApi

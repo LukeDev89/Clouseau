@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Persistence.Context;
 
-// Atajos de Security. Each módulo can add su own file parcial (QuorumDbContext.<Modulo>.cs) o use Set<T>().
+// Security shortcuts. Each module can add its own partial file (QuorumDbContext.<Module>.cs) or use Set<T>().
 public partial class QuorumDbContext
 {
 	public DbSet<User> Users => Set<User>();

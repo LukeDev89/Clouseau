@@ -1,27 +1,27 @@
 namespace Quorum.Services.Common;
 
 /// <summary>
-/// Envía al tablero externo (Azure DevOps / Jira) las hours cargadas sobre un work item sincronizado.
-/// Lo implementa el módulo Boards (can haber cero o más implementaciones registradas); el módulo TimeTracking
-/// lo invoca resolviendo <c>IEnumerable&lt;IExternalHoursPublisher&gt;</c>, así ninguno depende del other.
+/// Sends to the external board (Azure DevOps / Jira) the hours logged on a synced work item.
+/// Implemented by the Boards module (there can be zero or more registered implementations); the TimeTracking module
+/// calls it by resolving <c>IEnumerable&lt;IExternalHoursPublisher&gt;</c>, so neither depends on the other.
 /// </summary>
 public interface IExternalHoursPublisher
 {
-	/// <summary>Publica (o updates) en el tablero las hours de la imputación. No must lanzar por errors del provider: los registra.</summary>
+	/// <summary>Publishes (or updates) the hours of the time entry on the board. Must not throw on provider errors: it logs them.</summary>
 	Task PublishAsync(Guid timeEntryId, CancellationToken cancellationToken = default);
 
-	/// <summary>Quita del tablero lo published para una imputación borrada, si el provider lo allows.</summary>
+	/// <summary>Removes from the board what was published for a deleted time entry, if the provider allows it.</summary>
 	Task WithdrawAsync(Guid timeEntryId, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Publicación en el wall hecha por other módulo (por ejemplo, Reports al publish un RAG).</summary>
-/// <param name="Kind">Type de channel: General, Announcements, Team o Project.</param>
-/// <param name="TeamId">Team, si el channel es de team.</param>
-/// <param name="ProjectId">Project, si el channel es de project.</param>
-/// <param name="AuthorUserId">User autor.</param>
-/// <param name="Body">Text en markdown (sin HTML crudo).</param>
-/// <param name="RelatedType">Entidad relacionada (por ejemplo "RagReport").</param>
-/// <param name="RelatedId">Id de la entidad relacionada.</param>
+/// <summary>Wall post made by another module (for example, Reports when publishing a RAG).</summary>
+/// <param name="Kind">Channel kind: General, Announcements, Team or Project.</param>
+/// <param name="TeamId">Team, if it is a team channel.</param>
+/// <param name="ProjectId">Project, if it is a project channel.</param>
+/// <param name="AuthorUserId">Author user.</param>
+/// <param name="Body">Markdown text (no raw HTML).</param>
+/// <param name="RelatedType">Related entity (for example "RagReport").</param>
+/// <param name="RelatedId">Id of the related entity.</param>
 public sealed record SystemPost(
 	string Kind,
 	Guid? TeamId,
@@ -32,11 +32,11 @@ public sealed record SystemPost(
 	Guid? RelatedId = null);
 
 /// <summary>
-/// Publica en el wall from other módulo. Lo implementa Comunicación (crea el channel del team o project si no existe).
-/// Siempre está registrado (Comunicación); las pruebas pueden reemplazarlo.
+/// Posts on the wall from another module. Implemented by Communication (creates the team or project channel if missing).
+/// Always registered (Communication); tests can replace it.
 /// </summary>
 public interface IWallPublisher
 {
-	/// <summary>Crea el post y devuelve su Id.</summary>
+	/// <summary>Creates the post and returns its Id.</summary>
 	Task<Guid> PublishAsync(SystemPost post, CancellationToken cancellationToken = default);
 }

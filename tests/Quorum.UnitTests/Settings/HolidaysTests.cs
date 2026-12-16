@@ -26,7 +26,7 @@ public class HolidaysTests
 	[Fact]
 	public void Movable_holidays_fall_on_monday()
 	{
-		// Güemes y San Martín se trasladan al monday (Ley 27.399).
+		// Güemes and San Martín are moved to Monday (Law 27.399).
 		Assert.Equal(DayOfWeek.Monday, new DateOnly(2026, 6, 15).DayOfWeek);
 		Assert.Contains(DatabaseInitializer.ArgentinaHolidays, h => h.Date == new DateOnly(2026, 6, 15));
 		Assert.Contains(DatabaseInitializer.ArgentinaHolidays, h => h.Date == new DateOnly(2027, 8, 16));

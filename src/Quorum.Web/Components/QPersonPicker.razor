@@ -1,6 +1,6 @@
 @inject ILookupsApi Lookups
 
-@* Selector de person with búsqueda (api/lookups/people, respeta la visibility). @bind-Value with LookupItem (Id, Text). *@
+@* Person picker with search (api/lookups/people, respects visibility). @bind-Value with LookupItem (Id, Text). *@
 <MudAutocomplete T="LookupItem" Value="Value" ValueChanged="ValueChanged" SearchFunc="SearchAsync" ToStringFunc="@(p => p?.Text ?? string.Empty)"
                  Label="@(Label ?? C["Person"])" Variant="Variant.Outlined" Clearable="true" ResetValueOnEmptyText="true" DebounceInterval="300"
                  Required="Required" Disabled="Disabled" Dense="Dense" ShowProgressIndicator="true" AdornmentIcon="@Icons.Material.Outlined.Person">

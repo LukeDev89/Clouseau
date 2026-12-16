@@ -2,7 +2,7 @@ using Quorum.Services.Settings;
 
 namespace Quorum.Api.Workers;
 
-/// <summary>Envía la queue de mail (MailOutbox) each <c>Mail:IntervalSeconds</c> segundos. <c>Mail:WorkerEnabled=false</c> lo apaga (pruebas).</summary>
+/// <summary>Sends the mail queue (MailOutbox) every <c>Mail:IntervalSeconds</c> seconds. <c>Mail:WorkerEnabled=false</c> turns it off (tests).</summary>
 public sealed class MailOutboxWorker(IServiceScopeFactory scopes, IConfiguration configuration, ILogger<MailOutboxWorker> logger) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -18,11 +18,11 @@ public sealed class MailOutboxWorker(IServiceScopeFactory scopes, IConfiguration
 				await using var scope = scopes.CreateAsyncScope();
 				var processed = await scope.ServiceProvider.GetRequiredService<IMailOutboxProcessor>().ProcessPendingAsync(20, stoppingToken);
 				if (processed > 0)
-					logger.LogInformation("Cola de correo: {Count} mensajes procesados", processed);
+					logger.LogInformation("Mail queue: {Count} messages processed", processed);
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
-				logger.LogWarning(ex, "Falló una pasada de la cola de correo");
+				logger.LogWarning(ex, "A mail queue pass failed");
 			}
 		}
 		while (await timer.WaitForNextTickAsync(stoppingToken));
@@ -30,8 +30,8 @@ public sealed class MailOutboxWorker(IServiceScopeFactory scopes, IConfiguration
 }
 
 /// <summary>
-/// Updates las exchangeRates from DolarApi (oficial, sell) al arrancar y each <c>ExchangeRate:IntervalHours</c> hours, igual que el
-/// CurrencyRateUpdaterService de Tecton. La load manual del día has prioridad. <c>ExchangeRate:Enabled=false</c> lo apaga.
+/// Updates the exchange rates from DolarApi (official, sell) at startup and every <c>ExchangeRate:IntervalHours</c> hours, same as
+/// Tecton's CurrencyRateUpdaterService. The day's manual entry takes priority. <c>ExchangeRate:Enabled=false</c> turns it off.
 /// </summary>
 public sealed class CurrencyRateUpdaterService(IServiceScopeFactory scopes, IConfiguration configuration, ILogger<CurrencyRateUpdaterService> logger) : BackgroundService
 {
@@ -40,7 +40,7 @@ public sealed class CurrencyRateUpdaterService(IServiceScopeFactory scopes, ICon
 		var settings = ExchangeRateSettings.From(configuration);
 		if (!settings.Enabled)
 		{
-			logger.LogInformation("Actualización automática de cotizaciones apagada (ExchangeRate:Enabled=false)");
+			logger.LogInformation("Automatic exchange rate update turned off (ExchangeRate:Enabled=false)");
 			return;
 		}
 		using var timer = new PeriodicTimer(settings.Interval);
@@ -50,11 +50,11 @@ public sealed class CurrencyRateUpdaterService(IServiceScopeFactory scopes, ICon
 			{
 				await using var scope = scopes.CreateAsyncScope();
 				var result = await scope.ServiceProvider.GetRequiredService<ICurrencyRateService>().UpdateFromProviderAsync(stoppingToken);
-				logger.LogInformation("Cotizaciones actualizadas: {Result}", result);
+				logger.LogInformation("Exchange rates updated: {Result}", result);
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
-				logger.LogWarning(ex, "No se pudieron actualizar las cotizaciones; se reintenta en {Interval}", settings.Interval);
+				logger.LogWarning(ex, "Could not update the exchange rates; retrying in {Interval}", settings.Interval);
 			}
 		}
 		while (await timer.WaitForNextTickAsync(stoppingToken));

@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Quorum.Persistence.Context;
 
 /// <summary>
-/// Contexto de Quorum sobre PostgreSQL. No declara DbSet obligatorios: se usa <c>Set&lt;T&gt;()</c> o un file parcial por módulo
-/// (QuorumDbContext.&lt;Modulo&gt;.cs) para no pisarse. Las configuraciones (una por entidad) se toman del ensamblado.
-/// Convenciones: decimales (18,2) salvo que la configuración diga otra cosa, enums como text, instantes siempre en UTC.
+/// Quorum context on PostgreSQL. It declares no mandatory DbSets: use <c>Set&lt;T&gt;()</c> or a partial file per module
+/// (QuorumDbContext.&lt;Module&gt;.cs) to avoid conflicts. The configurations (one per entity) are taken from the assembly.
+/// Conventions: decimals (18,2) unless the configuration says otherwise, enums as text, instants always in UTC.
 /// </summary>
 public partial class QuorumDbContext(DbContextOptions<QuorumDbContext> options) : DbContext(options)
 {
@@ -15,8 +15,8 @@ public partial class QuorumDbContext(DbContextOptions<QuorumDbContext> options) 
 		base.OnModelCreating(modelBuilder);
 		modelBuilder.ApplyConfigurationsFromAssembly(typeof(QuorumDbContext).Assembly);
 
-		// Los Id (Guid v7) los asigna la entidad al construirse. Sin esto EF toma como existente (Modified) a una entidad new with Id ya
-		// assigned que aparece por una navegación (user.UserRoles.Add(...)) y el UPDATE falla with DbUpdateConcurrencyException.
+		// Ids (Guid v7) are assigned by the entity when constructed. Without this, EF treats a new entity with an already assigned Id
+		// that shows up through a navigation (user.UserRoles.Add(...)) as existing (Modified) and the UPDATE fails with DbUpdateConcurrencyException.
 		foreach (var entityType in modelBuilder.Model.GetEntityTypes())
 		{
 			if (entityType.FindPrimaryKey() is { Properties: [{ Name: nameof(Quorum.Model.Common.Entity.Id), ClrType: var type } key] } && type == typeof(Guid))
@@ -33,5 +33,5 @@ public partial class QuorumDbContext(DbContextOptions<QuorumDbContext> options) 
 	}
 }
 
-/// <summary>PostgreSQL (timestamptz) only acepta instantes with offset 0: se normaliza a UTC al save.</summary>
+/// <summary>PostgreSQL (timestamptz) only accepts instants with offset 0: normalized to UTC on save.</summary>
 public sealed class UtcDateTimeOffsetConverter() : ValueConverter<DateTimeOffset, DateTimeOffset>(v => v.ToUniversalTime(), v => v.ToUniversalTime());

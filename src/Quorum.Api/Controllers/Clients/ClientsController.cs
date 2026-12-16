@@ -7,7 +7,7 @@ using Quorum.Services.Common;
 namespace Quorum.Api.Controllers.Clients;
 
 /// <summary>
-/// Módulo Clients (rutas bajo /api/clients): read with Clients.View, clients and contacts with Clients.Edit, contracts and sale rates with
+/// Clients module (routes under /api/clients): read with Clients.View, clients and contacts with Clients.Edit, contracts and sale rates with
 /// Contracts.Edit. The lookups also serve whoever edits projects (Projects.Edit).
 /// </summary>
 [Route("api/clients")]

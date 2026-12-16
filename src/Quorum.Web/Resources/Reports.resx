@@ -132,7 +132,7 @@
   <data name="NonWorkingDays" xml:space="preserve"><value>En días no hábiles</value></data>
   <data name="Total" xml:space="preserve"><value>Total</value></data>
   <data name="Expected" xml:space="preserve"><value>Esperadas</value></data>
-  <data name="Cargadas" xml:space="preserve"><value>Cargadas</value></data>
+  <data name="LoggedDays" xml:space="preserve"><value>Cargadas</value></data>
   <data name="Day_Working" xml:space="preserve"><value>Hábil</value></data>
   <data name="Day_HalfDay" xml:space="preserve"><value>Medio día</value></data>
   <data name="Day_NonWorking" xml:space="preserve"><value>No laborable</value></data>
@@ -145,8 +145,8 @@
   <data name="Contract" xml:space="preserve"><value>Contrato</value></data>
   <data name="Contracted" xml:space="preserve"><value>Horas contratadas</value></data>
   <data name="Consumed" xml:space="preserve"><value>Consumido</value></data>
-  <data name="Desvio" xml:space="preserve"><value>Desvío</value></data>
-  <data name="Acumuladas" xml:space="preserve"><value>Acumuladas</value></data>
+  <data name="Deviation" xml:space="preserve"><value>Desvío</value></data>
+  <data name="AccumulatedDays" xml:space="preserve"><value>Acumuladas</value></data>
   <data name="ElapsedMonth" xml:space="preserve"><value>Mes transcurrido</value></data>
   <data name="Mode_TimeAndMaterials" xml:space="preserve"><value>Por horas</value></data>
   <data name="Mode_FixedPrice" xml:space="preserve"><value>Precio cerrado</value></data>
@@ -191,9 +191,9 @@
   <data name="Logged" xml:space="preserve"><value>Horas imputadas</value></data>
   <data name="Remaining" xml:space="preserve"><value>Horas restantes</value></data>
   <data name="Projection" xml:space="preserve"><value>Proyección del mes</value></data>
-  <data name="AvanceSemanal" xml:space="preserve"><value>Avance semanal</value></data>
+  <data name="WeeklyProgress" xml:space="preserve"><value>Avance semanal</value></data>
   <data name="Week" xml:space="preserve"><value>Semana</value></data>
-  <data name="Acumulado" xml:space="preserve"><value>Acumulado</value></data>
+  <data name="AccumulatedAmount" xml:space="preserve"><value>Acumulado</value></data>
   <data name="ExpectedPace" xml:space="preserve"><value>Ritmo esperado</value></data>
   <data name="AgainstContract" xml:space="preserve"><value>Contra contrato</value></data>
   <data name="HoursPerRole" xml:space="preserve"><value>Horas por rol</value></data>

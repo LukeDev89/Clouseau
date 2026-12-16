@@ -1,13 +1,13 @@
 @typeparam TItem
 @inject ISnackbar Snackbar
 
-@* Table de server with el estilo de InfinityWizard: header uppercase, order por column (MudTableSortLabel with SortLabel = field de la API),
-   búsqueda with debounce de 300 ms, paginación "1-10 de 1.234 · Página X de Y" y status vacío. Use:
+@* Server-side table with the InfinityWizard style: uppercase header, sorting by column (MudTableSortLabel with SortLabel = API field),
+   search with a 300 ms debounce, "1-10 de 1.234 · Página X de Y" pagination and empty state. Usage:
    <QTable TItem="UserListItemDto" Load="LoadAsync" Searchable="true">
        <Columns><MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="UserName">User</MudTableSortLabel></MudTh></Columns>
        <Row><MudTd>@context.UserName</MudTd></Row>
    </QTable>
-   Load recibe PageQuery (Page, PageSize, Search, Sort, Desc); para queries with filters: new UserQuery { Active = ... }.With(q). *@
+   Load receives PageQuery (Page, PageSize, Search, Sort, Desc); for queries with filters: new UserQuery { Active = ... }.With(q). *@
 <div class="q-table-paper">
     @if (Searchable || Tools is not null)
     {
@@ -54,7 +54,7 @@
                             <MudSelectItem Value="size">@size</MudSelectItem>
                         }
                     </MudSelect>
-                    <span data-testid="qtable-pagination">@string.Format(CultureInfo.CurrentCulture, C["PaginacionFmt"].Value, First, Last, _total.ToString("N0", CultureInfo.CurrentCulture), _page + 1, TotalPages)</span>
+                    <span data-testid="qtable-pagination">@string.Format(CultureInfo.CurrentCulture, C["PaginationFmt"].Value, First, Last, _total.ToString("N0", CultureInfo.CurrentCulture), _page + 1, TotalPages)</span>
                     <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" Disabled="@(_page == 0)" OnClick="() => IrAAsync(_page - 1)" aria-label="@C["Previous"]" />
                     <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Disabled="@(_page + 1 >= TotalPages)" OnClick="() => IrAAsync(_page + 1)" aria-label="@C["Next"]" />
                 </div>
@@ -67,7 +67,7 @@
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
     [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
 
-    /// <summary>Load una página from la API.</summary>
+    /// <summary>Loads a page from the API.</summary>
     [Parameter, EditorRequired] public Func<PageQuery, CancellationToken, Task<PagedResult<TItem>>> Load { get; set; } = default!;
     [Parameter] public RenderFragment? Columns { get; set; }
     [Parameter, EditorRequired] public RenderFragment<TItem> Row { get; set; } = default!;
@@ -91,7 +91,7 @@
 
     protected override void OnInitialized() => _pageSize = PageSize;
 
-    /// <summary>Vuelve a load la página actual (después de create, edit o borrar).</summary>
+    /// <summary>Reloads the current page (after creating, editing or deleting).</summary>
     public Task ReloadAsync() => _table?.ReloadServerData() ?? Task.CompletedTask;
 
     private async Task<TableData<TItem>> LoadDataAsync(TableState state, CancellationToken cancellationToken)

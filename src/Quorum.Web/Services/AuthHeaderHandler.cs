@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 
 namespace Quorum.Web.Services;
 
-/// <summary>Agrega el JWT (renovándolo si hace falta) y avisa si la API rechaza la sesión.</summary>
+/// <summary>Adds the JWT (renewing it if needed) and reports if the API rejects the session.</summary>
 public sealed class AuthHeaderHandler(AuthSession session, SessionExpired sessionExpired) : DelegatingHandler
 {
 	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -27,7 +27,7 @@ public sealed class AuthHeaderHandler(AuthSession session, SessionExpired sessio
 	}
 }
 
-/// <summary>Aviso de sesión rejected por la API (revoked, user desactivado): el layout vuelve al login.</summary>
+/// <summary>Notice of a session rejected by the API (revoked, user deactivated): the layout goes back to the login.</summary>
 public sealed class SessionExpired
 {
 	public event Action? Expired;

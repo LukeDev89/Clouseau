@@ -14,7 +14,7 @@ public sealed record CsvLine(int Line, IReadOnlyList<string> Fields);
 
 /// <summary>
 /// CSV reader for the hours import: separator ';' or ',' (taken from the first line), double quotes with "" as escape, header optional
-/// (a first line starting with "Date" or "Date" is skipped), empty lines ignored.
+/// (a first line starting with "Fecha" or "Date" is skipped), empty lines ignored.
 /// </summary>
 public static class HoursCsvParser
 {
@@ -95,7 +95,7 @@ public static class HoursCsvParser
 		DateOnly.TryParseExact(text?.Trim(), DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
 }
 
-/// <summary>CSV import of hours (TimeTracking.Import) with preview: Date;Person(email);Project(código);Task;Activity;TimeTracking;Comment.</summary>
+/// <summary>CSV import of hours (TimeTracking.Import) with preview: Date;Person(email);Project(code);Task;Activity;Hours;Comment.</summary>
 public interface IHoursImportService
 {
 	/// <summary>Validates every row (format and the same rules as the grid) without saving.</summary>

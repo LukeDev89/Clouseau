@@ -1,6 +1,6 @@
 namespace Quorum.Model.Boards;
 
-/// <summary>Categoría normalizada del status de una task.</summary>
+/// <summary>Normalized category of a task's status.</summary>
 public enum StateCategory
 {
 	ToDo,

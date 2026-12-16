@@ -4,45 +4,45 @@ Quorum reemplaza a Clouseau. Producto Bassline ENLATADO por empresa (como Tecton
 
 Qué hace: carga de horas cómoda sobre tareas traídas de Azure DevOps / Jira (tokens de acceso) o internas; aprobación y cierre de horas; ausencias; muro tipo foro (general, por equipo, por proyecto, anuncios) con comentarios, menciones, reacciones y notificaciones; RAG semanal por proyecto; costos operativos, rentabilidad, ocupación; planilla de servicio para el cliente; feedback de desempeño, incidencias a RRHH e inventario.
 
-Reglas de la casa: todo en español (UI, mensajes, nombres de tests); nunca usar el guion largo (U+2014) en UI, código, commits ni documentación. .NET 11 (net11.0), paquetes Microsoft 11.0.1, Central Package Management. Bassline.* 1.22.0 desde el feed local ../Bassline/ops/nuget (NuGet.config igual al de E:\Desarrollo\Github\Tecton\NuGet.config).
+Reglas de la casa: UI en español por recursos (es-AR por defecto, en-US en inglés); código, rutas, permisos, códigos de error, comentarios y nombres de tests en inglés; nunca usar el guion largo (U+2014) en UI, código, commits ni documentación. .NET 11 (net11.0), paquetes Microsoft 11.0.1, Central Package Management. Bassline.* 1.24.1 desde el feed local ../Bassline/ops/nuget (NuGet.config igual al de E:\Desarrollo\Github\Tecton\NuGet.config).
 
 ## Solución (E:\Desarrollo\Github\Clouseau, archivo Quorum.slnx)
 - src/Quorum.Model: entidades, enums, value objects. Sin dependencias de EF.
 - src/Quorum.Persistence: QuorumDbContext (Npgsql), configuraciones IEntityTypeConfiguration (una por entidad, en carpetas por módulo), migraciones, DesignTimeDbContextFactory. ApplyConfigurationsFromAssembly. Sin propiedades DbSet obligatorias: usar Set<T>() o DbSet en partial classes por módulo para evitar conflictos.
-- src/Quorum.Services: lógica de negocio por módulo (carpetas Personas, Clientes, Proyectos, Tableros, Horas, Ausencias, Comunicacion, Reportes, Feedback, Incidencias, Inventario, Sistema, Seguridad). Cada módulo expone `IServiceCollection AddQuorum<Modulo>(this IServiceCollection)` en su carpeta.
+- src/Quorum.Services: lógica de negocio por módulo (carpetas People, Clients, Projects, Boards, TimeTracking, Absences, Communication, Reports, Feedback, Incidents, Inventory, Settings, Security). Cada módulo expone `IServiceCollection AddQuorum<Modulo>(this IServiceCollection)` en su carpeta.
 - src/Quorum.Contracts: DTOs/requests/responses + interfaces Refit (I<Modulo>Api) + QuorumPermissions + códigos de error. Compartido por Api y Web.
-- src/Quorum.Api: controllers por módulo (Controllers/<Modulo>/), Program.cs, licencia de servidor, auth, hosting de la WASM, SignalR hub de notificaciones (/hubs/notificaciones), workers (sync de tableros, recordatorios, cotizaciones).
+- src/Quorum.Api: controllers por módulo (Controllers/<Modulo>/), Program.cs, licencia de servidor, auth, hosting de la WASM, SignalR hub de notificaciones (/hubs/notifications), workers (sync de tableros, recordatorios, cotizaciones).
 - src/Quorum.Web: Blazor WebAssembly + MudBlazor con el sistema visual de docs/DISENO-UI.md. Páginas en Pages/<Modulo>/. Recursos resx por módulo (es neutro + en).
-- tests/Quorum.Testing (QuorumApiFactory, Postgres con Testcontainers, FakeBassline, TestClock), tests/Quorum.UnitTests, tests/Quorum.IntegrationTests, tests/Quorum.UiE2E (Playwright). xUnit. Nombres de test en español con guiones bajos (Una_semana_enviada_no_se_puede_editar).
+- tests/Quorum.Testing (QuorumApiFactory, Postgres con Testcontainers, FakeBassline, TestClock), tests/Quorum.UnitTests, tests/Quorum.IntegrationTests, tests/Quorum.UiE2E (Playwright). xUnit. Nombres de test en inglés con guiones bajos (A_submitted_week_cannot_be_edited).
 
 Arquitectura backend: Controllers -> Services -> QuorumDbContext (sin repositorio genérico obligatorio; EF directo en services está bien). FluentValidation para requests. Respuestas: DTOs directos + ProblemDetails con `code` estable para errores (códigos en Quorum.Contracts/Errors). Paginación: PagedResult<T>(Items, Total, Page, PageSize). Auditoría con interceptor (CreatedAt/By, UpdatedAt/By) + AuditLog de acciones sensibles. Tiempo vía TimeProvider (inyectable en tests). Fechas: DateOnly para días, DateTimeOffset UTC para instantes. Dinero: decimal(18,2) + Currency (string ISO "ARS"/"USD").
 
-Licencia y seguridad (copiar el patrón de Tecton: Tecton.Api/Program.cs, Licensing/*, Controllers/LicenseController.cs, AuthController.cs, Infrastructure/PermissionAuthorization.cs, Services/Security/DatabaseInitializerService.cs):
-- AppId "Quorum-v1.0", ProductName "Quorum", StorageKey "Quorum". AddBasslineServerLicense (servidor), UseBasslineServerLicense antes de UseAuthentication, MapBasslineLicenseStatusEndpoints. JWT propio con clave autogenerada (EnsureJwtSecret como Tecton). Login propio contra tabla Users (hash con el helper de Bassline.Security o PBKDF2/BCrypt como Tecton). Permisos `Modulo.Accion` como claims; [HasPermission]. Roles de fábrica sincronizados al arrancar.
-- Web: AddBasslineBlazorWasm con auth.Topology = LicenseTopology.DelegatedClient y DelegatedApiBaseUrl = origen propio (la API sirve la web). Un puesto = un navegador vinculado. (El soporte del SDK para DelegatedClient en navegador lo está agregando otro agente en Bassline; usar la API pública documentada en Bassline.AuthSDK.)
-- Correo: Bassline.Mail (AddBasslineMail + IBasslineMailSender) con el SMTP/Microsoft 365 del cliente, configurable desde Sistema > Correo. Cola en base (MailOutbox) + worker con reintentos. NO usar el relay de tenant.
+Licencia y seguridad (todo con el SDK de Bassline, sin código de licencia propio):
+- AppId "Quorum-v1.0", ProductName "Quorum". AddBasslineServerLicense (servidor delegado), UseBasslineServerLicense después de la autenticación, MapBasslineDelegatedLicenseEndpoints; el login y el refresco toman el asiento con [BasslineSeat]. En Debug + Development, `BasslineServerLicense:AllowDevelopmentBypass` evita la licencia. JWT propio con clave autogenerada (EnsureJwtSecret como Tecton). Login propio contra tabla Users (hash con el helper de Bassline.Security o PBKDF2/BCrypt como Tecton). Permisos `Modulo.Accion` como claims; [HasPermission]. Roles de fábrica sincronizados al arrancar.
+- Web: AddBasslineBlazorWasm con auth.Topology = LicenseTopology.DelegatedClient (la API sirve la web) y AddBasslineDeviceSigning() en los HttpClient de la API (firma de dispositivo y detección de pérdida de licencia). Un puesto = un navegador vinculado.
+- Correo: Bassline.Mail (AddBasslineMail + IBasslineMailSender) con el SMTP/Microsoft 365 del cliente, configurable desde Configuración > Correo (/settings/mail). Cola en base (MailOutbox) + worker con reintentos. NO usar el relay de tenant.
 
 Puerto por defecto de la API: http://0.0.0.0:46020 (instalador), dev https://localhost:47020.
 
 ## Roles de fábrica
-Administrador (todo), Gestor de proyectos (proyectos que gestiona y su gente), RRHH (personas, ausencias, feedback, incidencias), Finanzas (costos, tarifas, reportes de rentabilidad), Colaborador (lo propio + muro).
+Clave en inglés, nombre visible en español por recursos: Administrator / Administrador (todo), ProjectManager / Gestor de proyectos (proyectos que gestiona y su gente), HumanResources / RRHH (personas, ausencias, feedback, incidencias), Finance / Finanzas (costos, tarifas, reportes de rentabilidad), Collaborator / Colaborador (lo propio + muro).
 
-Permisos (QuorumPermissions, `Modulo.Accion`):
-Personas.Ver, Personas.Editar, Personas.VerCostos, Personas.EditarCostos;
-Clientes.Ver, Clientes.Editar, Contratos.Editar;
-Proyectos.Ver, Proyectos.Editar, Proyectos.Asignar;
-Tableros.Configurar, Tableros.Sincronizar;
-Horas.Cargar, Horas.VerEquipo, Horas.Aprobar, Horas.CerrarPeriodo, Horas.Importar;
-Ausencias.Solicitar, Ausencias.Aprobar, Ausencias.Configurar;
-Muro.Publicar, Muro.Anunciar, Muro.Moderar;
-Rag.Ver, Rag.Editar, Rag.Configurar;
-Reportes.Horas, Reportes.Costos, Reportes.Rentabilidad;
-Feedback.Propio, Feedback.Evaluar, Feedback.Configurar;
-Incidencias.Reportar, Incidencias.Gestionar;
-Inventario.Ver, Inventario.Editar;
-Sistema.Usuarios, Sistema.Roles, Sistema.Configuracion, Sistema.Auditoria.
+Permisos (QuorumPermissions, `Module.Action`):
+People.View, People.Edit, People.ViewCosts, People.EditCosts;
+Clients.View, Clients.Edit, Contracts.Edit;
+Projects.View, Projects.Edit, Projects.Assign, Projects.ViewAll;
+Boards.Configure, Boards.Sync;
+TimeTracking.Log, TimeTracking.ViewTeam, TimeTracking.Approve, TimeTracking.ClosePeriod, TimeTracking.Import;
+Absences.Request, Absences.Approve, Absences.Configure;
+Wall.Post, Wall.Announce, Wall.Moderate;
+Rag.View, Rag.Edit, Rag.Configure;
+Reports.Hours, Reports.Costs, Reports.Profitability;
+Feedback.Own, Feedback.Evaluate, Feedback.Configure;
+Incidents.Report, Incidents.Manage;
+Inventory.View, Inventory.Edit;
+System.Users, System.Roles, System.Settings, System.Audit.
 
-Visibilidad: el colaborador ve lo propio. Un gestor ve a quienes le reportan (cadena de ManagerId), a los miembros de equipos que lidera y a los asignados a proyectos que gestiona. Con Horas.VerEquipo/Ausencias.Aprobar actúa sobre esa gente. Administrador ve todo. Centralizar esta regla en un servicio IVisibilityService (Services/Seguridad).
+Visibilidad: el colaborador ve lo propio. Un gestor ve a quienes le reportan (cadena de ManagerId), a los miembros de equipos que lidera y a los asignados a proyectos que gestiona. Con TimeTracking.ViewTeam/Absences.Approve actúa sobre esa gente. Administrador ve todo. Centralizar esta regla en un servicio IVisibilityService (Services/Security).
 
 ## Modelo de dominio (todas las entidades con Id Guid salvo indicación; auditables)
 

@@ -53,8 +53,8 @@ else
     <MudText Typo="Typo.h6" Class="mb-3">@L["Queue"]</MudText>
     <QTable @ref="_table" TItem="MailOutboxItemDto" Load="(q, ct) => Api.OutboxAsync(q, ct)" SearchPlaceholder="@L["SearchQueue"]">
         <Columns>
-            <MudTh>@L["Para"]</MudTh>
-            <MudTh>@L["Asunto"]</MudTh>
+            <MudTh>@L["ToLabel"]</MudTh>
+            <MudTh>@L["MailSubject"]</MudTh>
             <MudTh>@C["Status"]</MudTh>
             <MudTh>@L["Attempts"]</MudTh>
             <MudTh>@C["Date"]</MudTh>

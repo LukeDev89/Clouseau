@@ -7,18 +7,18 @@ using Quorum.Contracts.Security;
 namespace Quorum.Web.Services;
 
 /// <summary>
-/// Tokens de la sesión y su renovación (patrón de Empiria). Es singleton: la página, el provider de autenticación y el
-/// <see cref="AuthHeaderHandler"/> (other scope del HttpClientFactory) comparten el candado; dos renovaciones a la vez with el self refresh token
-/// la API las toma como reuso y cierra la sesión.
+/// Session tokens and their renewal (Empiria pattern). It is a singleton: the page, the authentication provider and the
+/// <see cref="AuthHeaderHandler"/> (another HttpClientFactory scope) share the lock; two simultaneous renewals with the same refresh token
+/// are taken by the API as reuse and it closes the session.
 /// <list type="bullet">
-/// <item>El JWT (short) queda en localStorage: una recarga o una pestaña new siguen en la sesión.</item>
-/// <item>With «RememberMe» el refresh token va a localStorage; sin él queda en memoria y la sesión muere al close la pestaña.</item>
-/// <item>La renovación va firmada por el navegador (client <see cref="ApiClient"/>) y lleva el MachineId del puesto.</item>
+/// <item>The JWT (short-lived) stays in localStorage: a reload or a new tab stay in the session.</item>
+/// <item>With "RememberMe" the refresh token goes to localStorage; without it, it stays in memory and the session dies when the tab is closed.</item>
+/// <item>The renewal is signed by the browser (client <see cref="ApiClient"/>) and carries the seat's MachineId.</item>
 /// </list>
 /// </summary>
 public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory httpClients, BasslineAuthConfig authConfig)
 {
-	/// <summary>Client HTTP de la API with la firma de dispositivo del login y del refresco (registrado en Program.cs).</summary>
+	/// <summary>API HTTP client with the device signature of the login and the refresh (registered in Program.cs).</summary>
 	public const string ApiClient = "QuorumApi";
 
 	public const string TokenKey = "quorum_token";
@@ -30,7 +30,7 @@ public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory
 	private readonly SemaphoreSlim _lock = new(1, 1);
 	private string? _memoryRefreshToken;
 
-	/// <summary>Identificador del puesto (navegador) para el login y la renovación.</summary>
+	/// <summary>Seat (browser) identifier for the login and the renewal.</summary>
 	public string? MachineId => authConfig.MachineIdOverride;
 
 	public async Task SaveLoginAsync(LoginResponse login, bool remember, string? userName)
@@ -51,7 +51,7 @@ public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory
 		}
 	}
 
-	/// <summary>Reemplaza el JWT (por ejemplo, después de change la contraseña) sin tocar el refresh token.</summary>
+	/// <summary>Replaces the JWT (for example, after changing the password) without touching the refresh token.</summary>
 	public Task ReplaceAccessTokenAsync(string accessToken) => storage.SetItemAsStringAsync(TokenKey, accessToken).AsTask();
 
 	public async Task ClearAsync()
@@ -67,7 +67,7 @@ public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory
 
 	public async Task<bool> HasSessionAsync() => await ReadAsync(TokenKey) is not null || await GetRefreshTokenAsync() is not null;
 
-	/// <summary>JWT para use now; si venció (o está por vencer) y hay refresh token, lo renueva. Rejection de la API: borra la sesión.</summary>
+	/// <summary>JWT to use now; if it expired (or is about to) and there is a refresh token, it renews it. Rejection by the API: clears the session.</summary>
 	public async Task<string?> GetValidTokenAsync()
 	{
 		var token = await ReadAsync(TokenKey);
@@ -88,7 +88,7 @@ public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory
 		}
 	}
 
-	/// <summary>Fuerza una renovación (por ejemplo, para recibir permissions nuevos). Devuelve el JWT new o null.</summary>
+	/// <summary>Forces a renewal (for example, to receive new permissions). Returns the new JWT or null.</summary>
 	public async Task<string?> ForceRenewAsync()
 	{
 		await _lock.WaitAsync();
@@ -130,11 +130,11 @@ public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory
 		}
 		catch (HttpRequestException)
 		{
-			// Sin conexión: se conserva el refresh token para el próximo intento.
+			// No connection: the refresh token is kept for the next attempt.
 		}
 		catch (TaskCanceledException)
 		{
-			// Time out: igual que sin conexión.
+			// Timeout: same as no connection.
 		}
 		return current is not null && IsExpired(current) ? null : current;
 	}

@@ -5,7 +5,7 @@ using Quorum.Testing;
 
 namespace Quorum.IntegrationTests.Infrastructure;
 
-/// <summary>Una API with su base para toda la colección (las pruebas de la colección corren en serie y usan nombres únicos).</summary>
+/// <summary>One API with its database for the whole collection (the collection's tests run serially and use unique names).</summary>
 public sealed class ApiFixture : IAsyncLifetime
 {
 	public QuorumApiFactory Api { get; private set; } = null!;
@@ -30,7 +30,7 @@ public sealed class ApiCollection : ICollectionFixture<ApiFixture>
 	public const string Name = "api";
 }
 
-/// <summary>Read del ProblemDetails de la API.</summary>
+/// <summary>Reading of the API ProblemDetails.</summary>
 public static class Problems
 {
 	public static async Task<(HttpStatusCode Status, string? Code, JsonElement Body)> ReadAsync(HttpResponseMessage response)
@@ -43,7 +43,7 @@ public static class Problems
 	public static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)
 	{
 		var (s, c, body) = await ReadAsync(response);
-		Assert.True(s == status, $"Se esperaba {(int)status} y llegó {(int)s}: {body}");
+		Assert.True(s == status, $"Expected {(int)status} but got {(int)s}: {body}");
 		Assert.Equal(code, c);
 	}
 }

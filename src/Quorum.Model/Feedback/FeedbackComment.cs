@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Feedback;
 
-/// <summary>Comment en una evaluación.</summary>
+/// <summary>Comment on a review.</summary>
 public class FeedbackComment : AuditableEntity
 {
 	public Guid ReviewId { get; set; }

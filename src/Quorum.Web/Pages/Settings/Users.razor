@@ -86,7 +86,7 @@
     </MudTabPanel>
 </MudTabs>
 
-@* Drawer de user *@
+@* User drawer *@
 <QDrawer @bind-Open="_drawerUser" Title="@(_editId is null ? L["NewUser"] : L["EditUser"])" Icon="@Icons.Material.Outlined.ManageAccounts">
     <ChildContent>
         <MudForm @ref="_formUser">
@@ -133,7 +133,7 @@
     </Actions>
 </QDrawer>
 
-@* Drawer de role *@
+@* Role drawer *@
 <QDrawer @bind-Open="_drawerRole" Title="@(_roleEdited is null ? L["NewRole"] : RoleLabel(_roleEdited.Name))" Icon="@Icons.Material.Outlined.AdminPanelSettings">
     <ChildContent>
         @if (_roleEdited?.IsSystem == true)

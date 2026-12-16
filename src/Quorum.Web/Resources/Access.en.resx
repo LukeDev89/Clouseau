@@ -25,7 +25,7 @@
   <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
   <data name="RepeatPassword" xml:space="preserve"><value>Repeat password</value></data>
   <data name="PasswordPolicy" xml:space="preserve"><value>At least 8 characters, with letters and numbers.</value></data>
-  <data name="NoCoinciden" xml:space="preserve"><value>Passwords do not match.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Passwords do not match.</value></data>
   <data name="Restored" xml:space="preserve"><value>Done: you can now sign in with your new password.</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="ChangeTitle" xml:space="preserve"><value>Change password</value></data>

@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.People;
 
-/// <summary>Account de la person en un provider externo (mapea assigned de los boards).</summary>
+/// <summary>A person's account in an external provider (maps board assignees).</summary>
 public class PersonExternalAccount : AuditableEntity
 {
 	public Guid PersonId { get; set; }

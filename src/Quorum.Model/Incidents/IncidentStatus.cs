@@ -1,6 +1,6 @@
 namespace Quorum.Model.Incidents;
 
-/// <summary>Status de una incidencia de RRHH.</summary>
+/// <summary>Status of an HR incident.</summary>
 public enum IncidentStatus
 {
 	Open,

@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Incidents;
 
-/// <summary>Note de seguimiento de una incidencia.</summary>
+/// <summary>Follow-up note of an incident.</summary>
 public class HrIncidentNote : AuditableEntity
 {
 	public Guid IncidentId { get; set; }

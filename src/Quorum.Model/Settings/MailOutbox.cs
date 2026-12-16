@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Settings;
 
-/// <summary>Queue de correos salientes (la procesa un worker with reintentos).</summary>
+/// <summary>Outgoing mail queue (processed by a worker with retries).</summary>
 public class MailOutbox : AuditableEntity
 {
 	public string To { get; set; } = string.Empty;
@@ -17,7 +17,7 @@ public class MailOutbox : AuditableEntity
 	public List<MailOutboxAttachment> Attachments { get; set; } = [];
 }
 
-/// <summary>Attachment de un mail encolado (se guarda with el mail para poder reintentar el envío).</summary>
+/// <summary>Attachment of a queued mail (stored with the mail so sending can be retried).</summary>
 public class MailOutboxAttachment : AuditableEntity
 {
 	public Guid MailOutboxId { get; set; }

@@ -6,8 +6,8 @@ using Quorum.Services.TimeTracking;
 namespace Quorum.Api.Controllers.TimeTracking;
 
 /// <summary>
-/// Point de entrada del módulo TimeTracking (rutas bajo /api/hours). Se pueden add más controladores en isOn carpeta. Each acción declara su
-/// permission with [HasPermission(QuorumPermissions...)] y applies la visibility with IVisibilityService.
+/// Entry point of the TimeTracking module (routes under /api/hours). More controllers can be added in this folder. Each action declares its
+/// permission with [HasPermission(QuorumPermissions...)] and applies visibility with IVisibilityService.
 /// </summary>
 /// <remarks>"My hours": the weekly grid, rows, month calendar, my tasks, timer and home summaries of the current user.</remarks>
 [Route("api/hours")]

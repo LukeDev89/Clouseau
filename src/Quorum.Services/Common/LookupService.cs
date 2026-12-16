@@ -6,7 +6,7 @@ using Quorum.Services.Security;
 
 namespace Quorum.Services.Common;
 
-/// <summary>Búsquedas de los selectores compartidos (people y projects), with la rule de visibility.</summary>
+/// <summary>Searches of the shared pickers (people and projects), with the visibility rule.</summary>
 public interface ILookupService
 {
 	Task<IReadOnlyList<LookupItem>> PeopleAsync(string? search, bool includeInactive, int take, CancellationToken cancellationToken = default);

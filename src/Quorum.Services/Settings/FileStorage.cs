@@ -4,18 +4,18 @@ using Quorum.Model.Settings;
 namespace Quorum.Services.Settings;
 
 /// <summary>
-/// Archivos guardados (<see cref="StoredFile"/>): avatares, adjuntos del wall y de absences, logo de la company. Computes tamaño y hash,
-/// limpia el name y deja el file en el contexto; quien lo usa guarda junto with su propia entidad (una sola transacción).
+/// Stored files (<see cref="StoredFile"/>): avatars, wall and absence attachments, company logo. Computes size and hash,
+/// cleans the name and adds the file to the context; the caller saves it together with its own entity (a single transaction).
 /// </summary>
 public interface IFileStorage
 {
-	/// <summary>Agrega el file al contexto (sin save). El name se limpia (sin rutas ni caracteres de control, máx. 200).</summary>
+	/// <summary>Adds the file to the context (without saving). The name is cleaned (no paths or control characters, max. 200).</summary>
 	StoredFile Add(string? fileName, string contentType, byte[] content, string defaultName = "archivo");
 
-	/// <summary>Content de un file o null si no existe.</summary>
+	/// <summary>Content of a file, or null if it does not exist.</summary>
 	Task<StoredFile?> GetAsync(Guid id, CancellationToken cancellationToken = default);
 
-	/// <summary>Borra un file (si existe).</summary>
+	/// <summary>Deletes a file (if it exists).</summary>
 	Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
@@ -44,7 +44,7 @@ public sealed class FileStorage(QuorumDbContext db) : IFileStorage
 	public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
 		db.Set<StoredFile>().Where(f => f.Id == id).ExecuteDeleteAsync(cancellationToken);
 
-	/// <summary>Name sin partes de route ni caracteres de control (máx. 200, conservando la extensión).</summary>
+	/// <summary>Name without path parts or control characters (max. 200, keeping the extension).</summary>
 	public static string SafeName(string? fileName, string defaultName = "archivo")
 	{
 		var name = Path.GetFileName((fileName ?? string.Empty).Replace('\\', '/'));

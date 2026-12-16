@@ -11,7 +11,7 @@ using Quorum.Services.Security;
 
 namespace Quorum.Services.Boards;
 
-/// <summary>Configuración &gt; Types de activity.</summary>
+/// <summary>Configuration &gt; Activity types.</summary>
 public interface IActivityTypeService
 {
 	Task<IReadOnlyList<ActivityTypeDto>> ListAsync(bool includeInactive, CancellationToken cancellationToken = default);

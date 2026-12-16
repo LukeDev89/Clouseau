@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Comment de una publicación (can responder a other).</summary>
+/// <summary>Comment on a post (can reply to another one).</summary>
 public class Comment : AuditableEntity
 {
 	public Guid PostId { get; set; }

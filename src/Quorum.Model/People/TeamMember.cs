@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.People;
 
-/// <summary>Pertenencia de una person a un team en un período.</summary>
+/// <summary>Membership of a person in a team over a period.</summary>
 public class TeamMember : AuditableEntity
 {
 	public Guid TeamId { get; set; }

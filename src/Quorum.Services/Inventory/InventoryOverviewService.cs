@@ -6,7 +6,7 @@ using Quorum.Services.Security;
 
 namespace Quorum.Services.Inventory;
 
-/// <summary>Inventory summary (KPIs) and the equipment assigned to a person ("Mis teams").</summary>
+/// <summary>Inventory summary (KPIs) and the equipment assigned to a person ("Mis equipos").</summary>
 public interface IInventoryOverviewService
 {
 	Task<InventorySummaryDto> SummaryAsync(CancellationToken cancellationToken = default);

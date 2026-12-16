@@ -3,7 +3,7 @@ using Quorum.Model.People;
 
 namespace Quorum.Model.Inventory;
 
-/// <summary>Asignación de un team a una person.</summary>
+/// <summary>Assignment of an equipment item to a person.</summary>
 public class AssetAssignment : AuditableEntity
 {
 	public Guid AssetId { get; set; }

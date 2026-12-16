@@ -2,11 +2,11 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Security;
 
-/// <summary>Permission assigned a un role.</summary>
+/// <summary>Permission assigned to a role.</summary>
 public class RolePermission : AuditableEntity
 {
 	public Guid RoleId { get; set; }
 	public Role Role { get; set; } = null!;
-	/// <summary>Código Modulo.Action (QuorumPermissions).</summary>
+	/// <summary>Module.Action code (QuorumPermissions).</summary>
 	public string Permission { get; set; } = string.Empty;
 }

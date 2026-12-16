@@ -21,7 +21,7 @@
   <data name="AttachmentHelp" xml:space="preserve"><value>PDF or image, up to 5 MB.</value></data>
   <data name="IncompleteAdjustment" xml:space="preserve"><value>Enter the person, the days (not zero) and a note.</value></data>
   <data name="ManualAdjustment" xml:space="preserve"><value>Manual adjustment</value></data>
-  <data name="Ajustes" xml:space="preserve"><value>Adjustments</value></data>
+  <data name="Adjustments" xml:space="preserve"><value>Adjustments</value></data>
   <data name="Scope" xml:space="preserve"><value>Scope</value></data>
   <data name="ScopeHelp" xml:space="preserve"><value>Empty = national holiday.</value></data>
   <data name="Year" xml:space="preserve"><value>Year</value></data>
@@ -66,7 +66,7 @@
   <data name="WorkingDays" xml:space="preserve"><value>Working days</value></data>
   <data name="DaysPerYear" xml:space="preserve"><value>Days per year</value></data>
   <data name="DaysPerYearHelp" xml:space="preserve"><value>Yearly allowance; empty = no balance.</value></data>
-  <data name="Disponibles" xml:space="preserve"><value>Available</value></data>
+  <data name="AvailableDays" xml:space="preserve"><value>Available</value></data>
   <data name="EditHoliday" xml:space="preserve"><value>Edit holiday</value></data>
   <data name="EditType" xml:space="preserve"><value>Edit type</value></data>
   <data name="ChooseType" xml:space="preserve"><value>Choose a time off type</value></data>
@@ -83,7 +83,7 @@
   <data name="Holiday" xml:space="preserve"><value>Holiday</value></data>
   <data name="History" xml:space="preserve"><value>Adjustment history</value></data>
   <data name="Today" xml:space="preserve"><value>Today</value></data>
-  <data name="ImportadosFmt" xml:space="preserve"><value>{0} holidays added ({1} already there).</value></data>
+  <data name="ImportedItemsFmt" xml:space="preserve"><value>{0} holidays added ({1} already there).</value></data>
   <data name="ImportFmt" xml:space="preserve"><value>Import Argentine holidays {0}</value></data>
   <data name="PeriodStart" xml:space="preserve"><value>Period starts in</value></data>
   <data name="PeriodStartHelp" xml:space="preserve"><value>For example, vacation from May. Empty = January.</value></data>
@@ -127,7 +127,7 @@
   <data name="CurrentBalanceFmt" xml:space="preserve"><value>Available: {0} days of {1} {2}.</value></data>
   <data name="BalanceDetailFmt" xml:space="preserve"><value>{0} allowed · {1} taken · {2} pending</value></data>
   <data name="DefaultBalance" xml:space="preserve"><value>Not loaded: uses the type's days</value></data>
-  <data name="SeleccionadasFmt" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="SelectedFmt" xml:space="preserve"><value>{0} selected</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
   <data name="NoHolidays" xml:space="preserve"><value>No holidays</value></data>
   <data name="NoHolidaysImport" xml:space="preserve"><value>Import the bundled national holiday list or add them by hand.</value></data>
@@ -139,10 +139,10 @@
   <data name="NoRequestsText" xml:space="preserve"><value>Use New request to ask for vacation, leave or study days.</value></data>
   <data name="NoTypes" xml:space="preserve"><value>No time off types</value></data>
   <data name="Overwrite" xml:space="preserve"><value>Overwrite balances already loaded</value></data>
-  <data name="SolapamientoFmt" xml:space="preserve"><value>{0} teammate(s) away those days</value></data>
+  <data name="OverlapFmt" xml:space="preserve"><value>{0} teammate(s) away those days</value></data>
   <data name="RequestCancelled" xml:space="preserve"><value>Request cancelled.</value></data>
   <data name="RequestSent" xml:space="preserve"><value>Request sent. You will be notified of the decision.</value></data>
   <data name="Type" xml:space="preserve"><value>Type</value></data>
   <data name="AllTeams" xml:space="preserve"><value>All teams</value></data>
-  <data name="Tomados" xml:space="preserve"><value>Taken</value></data>
+  <data name="TakenDays" xml:space="preserve"><value>Taken</value></data>
 </root>

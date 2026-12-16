@@ -6,7 +6,7 @@ using Refit;
 
 namespace Quorum.Web.Services;
 
-/// <summary>Error de la API leído del ProblemDetails (code estable, text, errors por field).</summary>
+/// <summary>API error read from the ProblemDetails (stable code, text, errors per field).</summary>
 public sealed record ApiError(HttpStatusCode? Status, string Code, string Message, IReadOnlyDictionary<string, string[]> Errors)
 {
 	public bool IsForbidden => Status == HttpStatusCode.Forbidden;
@@ -15,14 +15,14 @@ public sealed record ApiError(HttpStatusCode? Status, string Code, string Messag
 
 public static class ApiErrors
 {
-	/// <summary>Traduce cualquier excepción de una llamada a la API. El text: Resources/Errors (por code) o el detail de la API.</summary>
+	/// <summary>Translates any exception from an API call. The text: Resources/Errors (by code) or the API detail.</summary>
 	public static ApiError From(Exception exception, IStringLocalizer? localizer = null)
 	{
 		switch (exception)
 		{
 			case ApiException api:
 				var (code, detail, errors, args) = Parse(api.Content);
-				// Los mensajes por field pueden ser códigos (los validadores devuelven códigos de Resources/Errors): se traducen uno por uno.
+				// Per-field messages can be codes (validators return Resources/Errors codes): they are translated one by one.
 				if (errors.Count > 0)
 					detail = string.Join(" ", errors.Values.SelectMany(v => v).Distinct().Select(m => Localize(m, localizer) ?? m));
 				var text = Localize(code, localizer, args) ?? detail ?? Localize(DefaultCode(api.StatusCode), localizer) ?? api.ReasonPhrase ?? api.Message;
@@ -32,13 +32,13 @@ public static class ApiErrors
 			case TaskCanceledException:
 				return new ApiError(null, "general.timeout", Localize("general.timeout", localizer) ?? "El servidor tardó demasiado en responder.", Empty);
 			default:
-				// Un error del client (no de la API): a la consola del navegador para poder diagnosticarlo.
+				// A client error (not from the API): to the browser console so it can be diagnosed.
 				Console.Error.WriteLine(exception);
 				return new ApiError(null, "general.unexpected", Localize("general.unexpected", localizer) ?? exception.Message, Empty);
 		}
 	}
 
-	/// <summary>Muestra el error como toast.</summary>
+	/// <summary>Shows the error as a toast.</summary>
 	public static ApiError Show(this ISnackbar snackbar, Exception exception, IStringLocalizer? localizer = null)
 	{
 		var error = From(exception, localizer);
@@ -46,7 +46,7 @@ public static class ApiErrors
 		return error;
 	}
 
-	/// <summary>Text de un código de error (Resources/Errors) o null si no hay.</summary>
+	/// <summary>Text of an error code (Resources/Errors) or null if there is none.</summary>
 	public static string? Text(string? code, IStringLocalizer localizer) => Localize(code, localizer);
 
 	private static readonly IReadOnlyDictionary<string, string[]> Empty = new Dictionary<string, string[]>();
@@ -90,7 +90,7 @@ public static class ApiErrors
 			var root = doc.RootElement;
 			if (root.ValueKind != JsonValueKind.Object)
 				return (null, null, Empty, null);
-			// Los rechazos de la licencia (SDK de Bassline) traen "code" del protocolo y "error" ya traducido al language del request.
+			// License rejections (Bassline SDK) carry the protocol "code" and "error" already translated to the request language.
 			var code = Str(root, "code");
 			var detail = Str(root, "detail") ?? Str(root, "title") ?? Str(root, "error");
 			var errors = new Dictionary<string, string[]>();
@@ -104,7 +104,7 @@ public static class ApiErrors
 			string[]? args = root.TryGetProperty("args", out var a) && a.ValueKind == JsonValueKind.Array
 				? a.EnumerateArray().Select(x => x.ToString()).ToArray()
 				: null;
-			// With errors por field se muestran esos textos (los de la validación), no el genérico del code.
+			// With per-field errors, those texts (the validation ones) are shown, not the generic one for the code.
 			return (errors.Count > 0 ? null : code, detail, errors, args);
 		}
 		catch (JsonException)

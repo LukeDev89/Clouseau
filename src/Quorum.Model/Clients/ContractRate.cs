@@ -3,7 +3,7 @@ using Quorum.Model.People;
 
 namespace Quorum.Model.Clients;
 
-/// <summary>Rate de sell por hour (por role y seniority) de un contract.</summary>
+/// <summary>Hourly sell rate (by role and seniority) of a contract.</summary>
 public class ContractRate : AuditableEntity
 {
 	public Guid ContractId { get; set; }

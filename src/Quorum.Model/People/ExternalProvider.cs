@@ -1,6 +1,6 @@
 namespace Quorum.Model.People;
 
-/// <summary>Provider de una account externa de la person (para mapear assigned de los boards).</summary>
+/// <summary>Provider of a person's external account (to map board assignees).</summary>
 public enum ExternalProvider
 {
 	AzureDevOps,

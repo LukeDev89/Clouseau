@@ -2,15 +2,15 @@ using MudBlazor;
 
 namespace Quorum.Web.Components;
 
-/// <summary>Atajos de diálogos de Quorum.</summary>
+/// <summary>Quorum dialog shortcuts.</summary>
 public static class DialogsExtensions
 {
-	/// <summary>Opciones de los formularios en diálogo (título h5 with ícono, X a la derecha).</summary>
+	/// <summary>Options for forms in a dialog (h5 title with icon, X on the right).</summary>
 	public static readonly DialogOptions Form = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true, BackdropClick = false };
 
 	public static readonly DialogOptions FormWidth = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true, BackdropClick = false };
 
-	/// <summary>Requires confirmación. True si el user aceptó.</summary>
+	/// <summary>Asks for confirmation. True if the user accepted.</summary>
 	public static async Task<bool> ConfirmAsync(this IDialogService dialogs, string title, string text, string? acceptText = null, bool danger = false)
 	{
 		var parameters = new DialogParameters<QConfirmDialog>

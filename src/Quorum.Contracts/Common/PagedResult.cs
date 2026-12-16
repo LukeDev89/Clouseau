@@ -1,6 +1,6 @@
 namespace Quorum.Contracts.Common;
 
-/// <summary>Página de results.</summary>
+/// <summary>Page of results.</summary>
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize)
 {
 	public int TotalPages => PageSize <= 0 ? 0 : (int)Math.Ceiling(Total / (double)PageSize);
@@ -9,7 +9,7 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page,
 }
 
 /// <summary>
-/// Parámetros comunes de un listado paginado (van por query string: ?page=1&amp;pageSize=20&amp;search=...&amp;sort=Name&amp;desc=false).
+/// Common parameters of a paged list (sent in the query string: ?page=1&amp;pageSize=20&amp;search=...&amp;sort=Name&amp;desc=false).
 /// </summary>
 public class PageQuery
 {

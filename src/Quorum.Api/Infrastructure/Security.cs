@@ -13,7 +13,7 @@ using Quorum.Services.Security;
 
 namespace Quorum.Api.Infrastructure;
 
-/// <summary>Claims del JWT de Quorum.</summary>
+/// <summary>Claims of the Quorum JWT.</summary>
 public static class QuorumClaims
 {
 	public const string UserId = "sub";
@@ -26,8 +26,8 @@ public static class QuorumClaims
 }
 
 /// <summary>
-/// Exige un permission (claim <c>permission</c> del JWT, view <see cref="QuorumPermissions"/>). Sin el permission la API responde 403 aunque la web
-/// esconda el botón: la rule vive en el server. Se can repeat (all deben cumplirse).
+/// Requires a permission (JWT claim <c>permission</c>, see <see cref="QuorumPermissions"/>). Without the permission the API answers 403 even if the web
+/// hides the button: the rule lives on the server. Can be repeated (all must be met).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public sealed class HasPermissionAttribute(string permission) : AuthorizeAttribute(PolicyPrefix + permission)
@@ -37,7 +37,7 @@ public sealed class HasPermissionAttribute(string permission) : AuthorizeAttribu
 	public string Permission { get; } = permission;
 }
 
-/// <summary>Arma al vuelo la política de each permission (<c>perm:TimeTracking.Approve</c>): user authenticated with ese claim.</summary>
+/// <summary>Builds the policy of each permission on the fly (<c>perm:TimeTracking.Approve</c>): authenticated user with that claim.</summary>
 public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : DefaultAuthorizationPolicyProvider(options)
 {
 	public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
@@ -49,7 +49,7 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
 	}
 }
 
-/// <summary>User del request a partir de los claims del JWT.</summary>
+/// <summary>User of the request, from the JWT claims.</summary>
 public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
 	private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
@@ -67,7 +67,7 @@ public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUse
 	private Guid? GuidClaim(string type) => Guid.TryParse(Principal?.FindFirst(type)?.Value, out var id) ? id : null;
 }
 
-/// <summary>Firma el JWT with la key de Jwt:SecretKey (autogenerada en la primera ejecución, view <see cref="StartupConfiguration"/>).</summary>
+/// <summary>Signs the JWT with the Jwt:SecretKey key (generated automatically on first run, see <see cref="StartupConfiguration"/>).</summary>
 public sealed class JwtAccessTokenFactory(IOptions<BasslineJwtOptions> jwt, IOptions<SecurityOptions> security, TimeProvider clock) : IAccessTokenFactory
 {
 	public (string Token, DateTimeOffset ExpiresAt) Create(User user, Guid sessionId, IReadOnlyCollection<string> roles, IReadOnlyCollection<string> permissions)
@@ -96,7 +96,7 @@ public sealed class JwtAccessTokenFactory(IOptions<BasslineJwtOptions> jwt, IOpt
 	}
 }
 
-/// <summary>Each request authenticated verifica que su sesión (claim sid) siga abierta: close sesión o revocarla corta el JWT al instante.</summary>
+/// <summary>Each authenticated request checks that its session (claim sid) is still open: logging out or revoking it cuts off the JWT instantly.</summary>
 public sealed class QuorumSessionValidator(IAuthService auth) : IPortalSessionValidator
 {
 	public async Task<bool> IsSessionValidAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) =>
@@ -104,7 +104,7 @@ public sealed class QuorumSessionValidator(IAuthService auth) : IPortalSessionVa
 }
 
 /// <summary>
-/// With la contraseña initial (o reset) pending de change, el user only can use api/auth/* to cambiarla (403
+/// While the initial (or reset) password is pending change, the user can only use api/auth/* to change it (403
 /// <see cref="ErrorCodes.Auth.MustChangePassword"/>).
 /// </summary>
 public sealed class MustChangePasswordFilter : IAsyncAuthorizationFilter
@@ -123,7 +123,7 @@ public sealed class MustChangePasswordFilter : IAsyncAuthorizationFilter
 }
 
 /// <summary>
-/// Identificador de puesto que manda la web: el MachineId del navegador es base64 de 32 bytes (with + / =); las pruebas usan text with guiones.
+/// Seat identifier sent by the web: the browser MachineId is base64 of 32 bytes (with + / =); tests use text with hyphens.
 /// </summary>
 public static class DeviceIds
 {

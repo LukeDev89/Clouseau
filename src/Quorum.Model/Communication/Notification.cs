@@ -3,16 +3,16 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Aviso para un user (notificationBell).</summary>
+/// <summary>Notification for a user (notification bell).</summary>
 public class Notification : AuditableEntity
 {
 	public Guid UserId { get; set; }
 	public User User { get; set; } = null!;
-	/// <summary>Código del type de aviso (NotificationKinds); string para que each módulo agregue los suyos.</summary>
+	/// <summary>Notification type code (NotificationKinds); a string so each module can add its own.</summary>
 	public string Kind { get; set; } = string.Empty;
 	public string Title { get; set; } = string.Empty;
 	public string? Body { get; set; }
-	/// <summary>Route relativa de la web a la que lleva el aviso.</summary>
+	/// <summary>Relative web route the notification links to.</summary>
 	public string? Link { get; set; }
 	public bool IsRead { get; set; }
 	public DateTimeOffset? ReadAt { get; set; }

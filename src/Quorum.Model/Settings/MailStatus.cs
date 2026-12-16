@@ -1,6 +1,6 @@
 namespace Quorum.Model.Settings;
 
-/// <summary>Status de un mail en la queue (MailOutbox). Failed = se agotaron los reintentos.</summary>
+/// <summary>Status of a mail in the queue (MailOutbox). Failed = retries exhausted.</summary>
 public enum MailStatus
 {
 	Pending,

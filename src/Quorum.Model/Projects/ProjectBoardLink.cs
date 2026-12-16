@@ -3,7 +3,7 @@ using Quorum.Model.Boards;
 
 namespace Quorum.Model.Projects;
 
-/// <summary>Vínculo de un project with un project externo de un tablero.</summary>
+/// <summary>Link between a project and an external board project.</summary>
 public class ProjectBoardLink : AuditableEntity
 {
 	public Guid ProjectId { get; set; }
@@ -12,7 +12,7 @@ public class ProjectBoardLink : AuditableEntity
 	public BoardConnection BoardConnection { get; set; } = null!;
 	public string ExternalProjectId { get; set; } = string.Empty;
 	public string? ExternalProjectName { get; set; }
-	/// <summary>Área/team en Azure DevOps o JQL extra en Jira.</summary>
+	/// <summary>Area/team in Azure DevOps or extra JQL in Jira.</summary>
 	public string? Filter { get; set; }
 	public int ImportClosedDays { get; set; } = 30;
 }

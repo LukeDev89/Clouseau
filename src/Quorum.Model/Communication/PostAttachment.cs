@@ -3,7 +3,7 @@ using Quorum.Model.Settings;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Attachment de una publicación.</summary>
+/// <summary>Attachment of a post.</summary>
 public class PostAttachment : AuditableEntity
 {
 	public Guid PostId { get; set; }

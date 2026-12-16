@@ -3,7 +3,7 @@ using Quorum.Services.Security;
 
 namespace Quorum.Api.Controllers.Settings;
 
-/// <summary>Configuración > Users.</summary>
+/// <summary>Settings > Users.</summary>
 [Route("api/system/users")]
 [HasPermission(QuorumPermissions.System.Users)]
 public sealed class UsersController(IUserAdminService users) : QuorumControllerBase

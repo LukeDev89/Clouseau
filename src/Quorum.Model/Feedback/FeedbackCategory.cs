@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Feedback;
 
-/// <summary>Categoría de criterios de feedback.</summary>
+/// <summary>Category of feedback criteria.</summary>
 public class FeedbackCategory : AuditableEntity
 {
 	public string Name { get; set; } = string.Empty;

@@ -1,6 +1,6 @@
 namespace Quorum.Model.Communication;
 
-/// <summary>Target de una reacción o mención.</summary>
+/// <summary>Target of a reaction or mention.</summary>
 public enum ContentTargetType
 {
 	Post,

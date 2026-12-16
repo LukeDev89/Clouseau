@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Reports;
 
-/// <summary>Factor del RAG semanal (automático with métrica o manual).</summary>
+/// <summary>Weekly RAG factor (automatic with a metric, or manual).</summary>
 public class RagFactor : AuditableEntity
 {
 	public string Name { get; set; } = string.Empty;

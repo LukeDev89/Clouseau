@@ -5,7 +5,7 @@ using Quorum.Model.Boards;
 
 namespace Quorum.Model.TimeTracking;
 
-/// <summary>Imputación de hours.</summary>
+/// <summary>Time entry.</summary>
 public class TimeEntry : AuditableEntity
 {
 	public Guid TimesheetId { get; set; }

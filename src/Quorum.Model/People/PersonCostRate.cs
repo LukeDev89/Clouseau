@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.People;
 
-/// <summary>Cost monthly de una person current from una date.</summary>
+/// <summary>Monthly cost of a person, effective from a date.</summary>
 public class PersonCostRate : AuditableEntity
 {
 	public Guid PersonId { get; set; }
@@ -10,8 +10,8 @@ public class PersonCostRate : AuditableEntity
 	public DateOnly ValidFrom { get; set; }
 	public decimal MonthlyCost { get; set; }
 	public string Currency { get; set; } = Currencies.Ars;
-	/// <summary>TimeTracking monthly (por default workday * 21 días hábiles average).</summary>
+	/// <summary>Monthly hours (by default workday * 21 average working days).</summary>
 	public decimal MonthlyHours { get; set; }
-	/// <summary>MonthlyCost / MonthlyHours (calculated al save).</summary>
+	/// <summary>MonthlyCost / MonthlyHours (calculated on save).</summary>
 	public decimal HourlyCost { get; set; }
 }

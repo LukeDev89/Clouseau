@@ -6,7 +6,7 @@ using Quorum.Services.People;
 namespace Quorum.Api.Controllers.People;
 
 /// <summary>
-/// Módulo People (rutas bajo /api/people): directory and person card (People.View, visibility in the service), editing (People.Edit),
+/// People module (routes under /api/people): directory and person card (People.View, visibility in the service), editing (People.Edit),
 /// costs (People.ViewCosts / People.EditCosts) and the own profile (any user with a linked person).
 /// </summary>
 [Route("api/people")]

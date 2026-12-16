@@ -1,6 +1,6 @@
 namespace Quorum.Model.Inventory;
 
-/// <summary>Periodicidad del cost de una licencia de software.</summary>
+/// <summary>Billing frequency of a software license cost.</summary>
 public enum BillingPeriod
 {
 	Monthly,

@@ -5,8 +5,8 @@ using Quorum.Contracts.Security;
 namespace Quorum.Web.Services;
 
 /// <summary>
-/// Página que exige al less uno de los permissions: <c>@attribute [RequirePermission(QuorumPermissions.People.View)]</c>. Sin el permission se ve
-/// "sin permissions" (la API igual responde 403).
+/// Page that requires at least one of the permissions: <c>@attribute [RequirePermission(QuorumPermissions.People.View)]</c>. Without the permission
+/// "no permissions" is shown (the API answers 403 anyway).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public sealed class RequirePermissionAttribute(params string[] permissions) : AuthorizeAttribute(PolicyPrefix + string.Join('|', permissions))
@@ -14,7 +14,7 @@ public sealed class RequirePermissionAttribute(params string[] permissions) : Au
 	public const string PolicyPrefix = "perm:";
 }
 
-/// <summary>Arma la política <c>perm:A|B</c>: user authenticated with any de los permissions.</summary>
+/// <summary>Builds the <c>perm:A|B</c> policy: an authenticated user with any of the permissions.</summary>
 public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : DefaultAuthorizationPolicyProvider(options)
 {
 	public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)

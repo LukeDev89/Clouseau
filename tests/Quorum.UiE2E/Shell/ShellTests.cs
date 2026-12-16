@@ -43,36 +43,36 @@ public class ShellTests(UiFixture fixture)
 		var page = await fixture.NewPageAsync();
 		await SignInAsync(page, userName, TestData.DefaultPassword);
 
-		// With contraseña initial el shell lleva al change required.
+		// With the initial password the shell leads to the required change.
 		await Expect(page).ToHaveURLAsync(new Regex("/change-password"));
 		await page.Locator("#actual").FillAsync(TestData.DefaultPassword);
 		await page.Locator("#new").FillAsync("Interfaz2026x");
 		await page.Locator("#repeat").FillAsync("Interfaz2026x");
 		await page.GetByTestId("change-save").ClickAsync();
 
-		// Home with el menú complete del administrator.
+		// Home with the administrator's full menu.
 		await Expect(page).ToHaveURLAsync(new Regex("/$"));
 		var menu = page.Locator("nav.q-nav");
 		await Expect(menu.Locator("a[href='/projects']")).ToBeVisibleAsync();
 		await Expect(menu.Locator("a[href='/hours']")).ToBeVisibleAsync();
 		await Expect(page.GetByTestId("avatar")).ToHaveTextAsync("AI");
 
-		// Un módulo todavía en construcción.
+		// A module still under construction.
 		await menu.Locator("a[href='/projects']").ClickAsync();
 		await Expect(page).ToHaveURLAsync(new Regex("/projects$"));
 		await Expect(page.Locator(".q-topbar-title")).ToContainTextAsync("Proyectos");
 
-		// NotificationBell de notifications.
+		// Notification bell.
 		await page.GetByTestId("notificationBell").ClickAsync();
 		await Expect(page.Locator(".q-notif-popover")).ToBeVisibleAsync();
 		await page.GetByTestId("notificationBell").ClickAsync();
 
-		// Menú del avatar.
+		// Avatar menu.
 		await page.GetByTestId("avatar").ClickAsync();
 		await Expect(page.GetByText("Ana Interfaz")).ToBeVisibleAsync();
 		await page.GetByTestId("avatar").ClickAsync();
 
-		// Configuración > Users (group desplegable del menú).
+		// Settings > Users (collapsible menu group).
 		await menu.GetByRole(AriaRole.Button, new() { Name = "Configuración" }).ClickAsync();
 		await menu.Locator("a[href='/settings/users']").ClickAsync();
 		await Expect(page.Locator(".q-topbar-title")).ToContainTextAsync("Usuarios");
@@ -108,7 +108,7 @@ public class ShellTests(UiFixture fixture)
 		await Expect(page).ToHaveURLAsync(new Regex("/hours$"));
 		await Expect(page.Locator(".q-topbar-title")).ToBeVisibleAsync();
 
-		// F5: la licencia vuelve a validarse (shell de Bassline) y la app aparece en la misma página, with la sesión.
+		// F5: the license is validated again (Bassline shell) and the app appears on the same page, with the session.
 		await page.ReloadAsync();
 		try
 		{
@@ -123,7 +123,7 @@ public class ShellTests(UiFixture fixture)
 			throw;
 		}
 
-		// Recarga en el home.
+		// Reload on the home page.
 		await page.GotoAsync("/");
 		await Expect(page.Locator("nav.q-nav")).ToBeVisibleAsync();
 		await page.ReloadAsync();

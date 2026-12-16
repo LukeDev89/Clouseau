@@ -1,14 +1,14 @@
 namespace Quorum.Model.Common;
 
-/// <summary>Entidad with identificador Guid (versión 7: ordenable por date de creación, buena para los índices de PostgreSQL).</summary>
+/// <summary>Entity with a Guid identifier (version 7: sortable by creation date, good for PostgreSQL indexes).</summary>
 public abstract class Entity
 {
 	public Guid Id { get; set; } = Guid.CreateVersion7();
 }
 
 /// <summary>
-/// Entidad auditable: el interceptor de Quorum.Persistence completa <see cref="CreatedAt"/>/<see cref="CreatedBy"/> al insertar y
-/// <see cref="UpdatedAt"/>/<see cref="UpdatedBy"/> al modificar, with el reloj inyectado (TimeProvider) y el user actual.
+/// Auditable entity: the Quorum.Persistence interceptor fills <see cref="CreatedAt"/>/<see cref="CreatedBy"/> on insert and
+/// <see cref="UpdatedAt"/>/<see cref="UpdatedBy"/> on update, using the injected clock (TimeProvider) and the current user.
 /// </summary>
 public interface IAuditable
 {
@@ -18,7 +18,7 @@ public interface IAuditable
 	Guid? UpdatedBy { get; set; }
 }
 
-/// <summary>Base de casi all las entidades: Id + campos de auditoría.</summary>
+/// <summary>Base of almost all entities: Id + audit fields.</summary>
 public abstract class AuditableEntity : Entity, IAuditable
 {
 	public DateTimeOffset CreatedAt { get; set; }

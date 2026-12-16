@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Reacción a una publicación o comment.</summary>
+/// <summary>Reaction to a post or comment.</summary>
 public class Reaction : AuditableEntity
 {
 	public ContentTargetType TargetType { get; set; }

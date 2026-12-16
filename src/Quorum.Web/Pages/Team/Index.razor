@@ -1,7 +1,7 @@
 @page "/team"
 @attribute [RequirePermission(QuorumPermissions.TimeTracking.ViewTeam, QuorumPermissions.TimeTracking.Approve, QuorumPermissions.Absences.Approve)]
 
-@* Team: approvals de hours (TimeTracking), de absences (Absences) y ocupación (Projects). Each pestaña es un componente del módulo dueño. *@
+@* Team: hour approvals (TimeTracking), absence approvals (Absences) and occupancy (Projects). Each tab is a component of the owning module. *@
 <QPageHeader Title="@L["TeamTitle"]" Subtitle="@L["TeamSubtitle"]" />
 
 <MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" ApplyEffectsToContainer="true">

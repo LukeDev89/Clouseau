@@ -1,6 +1,6 @@
 namespace Quorum.Model.Incidents;
 
-/// <summary>Gravedad de una incidencia de RRHH.</summary>
+/// <summary>Severity of an HR incident.</summary>
 public enum IncidentSeverity
 {
 	Low,

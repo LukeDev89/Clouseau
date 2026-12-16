@@ -46,7 +46,7 @@
         }
         @if (others.Count > 0)
         {
-            <div class="q-tasks-group">@L["OtrasAsignadas"]</div>
+            <div class="q-tasks-group">@L["OtherAssigned"]</div>
             @foreach (var task in others)
             {
                 @TaskItem(task)
@@ -138,7 +138,7 @@
                     }
                     @if (task.RemainingHours is { } rest)
                     {
-                        <span> · @string.Format(CultureInfo.CurrentCulture, L["RestanFmt"].Value, HoursUi.Hours(rest))</span>
+                        <span> · @string.Format(CultureInfo.CurrentCulture, L["RemainingFmt"].Value, HoursUi.Hours(rest))</span>
                     }
                 </span>
             </span>

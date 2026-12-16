@@ -58,7 +58,7 @@ else
                     @Field(L["Manager"], _project.ManagerName)
                     @Field(L["StartDate"], _project.StartDate.ToString("d", CultureInfo.CurrentCulture))
                     @Field(L["EndDate"], _project.EndDate?.ToString("d", CultureInfo.CurrentCulture))
-                    @Field(L["IsBillable"], _project.IsBillable ? C["Si"] : C["No"])
+                    @Field(L["IsBillable"], _project.IsBillable ? C["Yes"] : C["No"])
                 </div>
                 <div class="q-card pa-4">
                     <MudText Typo="Typo.h6" Class="mb-3">@L["Description"]</MudText>

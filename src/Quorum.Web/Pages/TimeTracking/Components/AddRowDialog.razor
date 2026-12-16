@@ -20,7 +20,7 @@
                 <MudSelect T="Guid?" @bind-Value="_project" Label="@C["Project"]" Variant="Variant.Outlined" Required="true" data-testid="row-project">
                     @foreach (var p in _options.Projects)
                     {
-                        <MudSelectItem T="Guid?" Value="p.Id">@p.Code · @p.Name @(p.IsInternal ? "(" + L["Interno"] + ")" : null)</MudSelectItem>
+                        <MudSelectItem T="Guid?" Value="p.Id">@p.Code · @p.Name @(p.IsInternal ? "(" + L["InternalLabel"] + ")" : null)</MudSelectItem>
                     }
                 </MudSelect>
                 <MudSelect T="Guid?" @bind-Value="_activity" Label="@L["Activity"]" Variant="Variant.Outlined" Clearable="true" data-testid="row-activity">

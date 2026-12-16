@@ -4,7 +4,7 @@ using Quorum.Services.Settings;
 
 namespace Quorum.Testing;
 
-/// <summary>Reloj controlado por la test (bloqueos, vencimientos de sessions y tokens).</summary>
+/// <summary>Clock controlled by the test (lockouts, session and token expirations).</summary>
 public sealed class ManualTimeProvider(DateTimeOffset? start = null) : TimeProvider
 {
 	private readonly Lock _lock = new();
@@ -29,12 +29,12 @@ public sealed class ManualTimeProvider(DateTimeOffset? start = null) : TimeProvi
 	}
 }
 
-/// <summary>Transporte de mail falso: guarda los mensajes en memoria (nunca sale a la red).</summary>
+/// <summary>Fake mail transport: keeps the messages in memory (never goes out to the network).</summary>
 public sealed class FakeMailTransport : IQuorumMailTransport
 {
 	public ConcurrentQueue<BasslineMailMessage> Sent { get; } = new();
 
-	/// <summary>Si se fija, el próximo envío falla with this error (transitorio).</summary>
+	/// <summary>If set, the next send fails with this error (transient).</summary>
 	public string? FailNextWith { get; set; }
 
 	public Task<BasslineMailResult> SendAsync(BasslineMailMessage message, CancellationToken cancellationToken = default)
@@ -49,7 +49,7 @@ public sealed class FakeMailTransport : IQuorumMailTransport
 	}
 }
 
-/// <summary>Provider de exchangeRates falso (DolarApi): devuelve <see cref="Rates"/>.</summary>
+/// <summary>Fake exchange rate provider (DolarApi): returns <see cref="Rates"/>.</summary>
 public sealed class FakeExchangeRateProvider : IExchangeRateProvider
 {
 	public ConcurrentDictionary<string, decimal> Rates { get; } = new(StringComparer.OrdinalIgnoreCase) { ["USD"] = 1200m };

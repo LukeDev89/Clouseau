@@ -22,11 +22,11 @@ public class ApiBasicTests(ApiFixture fixture)
 	{
 		var anonymous = _api.Anonymous();
 		Assert.Equal(HttpStatusCode.OK, (await anonymous.GetAsync("/api/bassline/license/status")).StatusCode);
-		// With el salto de desarrollo del SDK el puesto renueva su sesión sin Bassline.
+		// With the SDK development bypass the seat renews its session without Bassline.
 		var session = await anonymous.PostAsJsonAsync("/api/License/device-session", new { machineId = TestSettings.MachineId });
 		Assert.Equal(HttpStatusCode.OK, session.StatusCode);
 		Assert.Contains("\"success\":true", await session.Content.ReadAsStringAsync());
-		// La activación del server es only para su administrator (o from el own team server).
+		// Server activation is only for its administrator (or from the server machine itself).
 		Assert.NotEqual(HttpStatusCode.NotFound, (await anonymous.PostAsJsonAsync("/api/License/server/activate", new { activationKey = "" })).StatusCode);
 	}
 

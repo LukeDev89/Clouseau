@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Inventory;
 
-/// <summary>Team del inventory.</summary>
+/// <summary>Inventory equipment item.</summary>
 public class Asset : AuditableEntity
 {
 	public string Code { get; set; } = string.Empty;

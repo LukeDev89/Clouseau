@@ -5,7 +5,7 @@ namespace Quorum.Web.Services;
 
 public sealed record SupportedCulture(string Code, string DisplayName, string ShortLabel);
 
-/// <summary>Language de la web (es por default, en). Se guarda en localStorage (Quorum_lang) y se changes en caliente (patrón de Empiria).</summary>
+/// <summary>Web language (es by default, en). Stored in localStorage (Quorum_lang) and changed on the fly (Empiria pattern).</summary>
 public sealed class LocalizationState(ILocalStorageService localStorage)
 {
 	private const string StorageKey = "Quorum_lang";
@@ -35,7 +35,7 @@ public sealed class LocalizationState(ILocalStorageService localStorage)
 		}
 		catch (InvalidOperationException)
 		{
-			// Sin localStorage: español.
+			// No localStorage: Spanish.
 		}
 		Apply(Normalize(code), emitEvent: false);
 		_initialized = true;
@@ -50,7 +50,7 @@ public sealed class LocalizationState(ILocalStorageService localStorage)
 		await localStorage.SetItemAsStringAsync(StorageKey, normalized);
 	}
 
-	/// <summary>En WASM el runtime can dejar la cultura del navegador en el hilo: se alinea before de each render.</summary>
+	/// <summary>In WASM the runtime can leave the browser culture on the thread: it is aligned before each render.</summary>
 	public void SyncThreadCulture()
 	{
 		var c = CurrentCulture;
@@ -68,7 +68,7 @@ public sealed class LocalizationState(ILocalStorageService localStorage)
 
 	private void Apply(string code, bool emitEvent)
 	{
-		// Español with format argentino (coma decimal, dd/MM/yyyy); inglés de EE. UU.
+		// Spanish with Argentine format (decimal comma, dd/MM/yyyy); US English.
 		CurrentCulture = new CultureInfo(code == "en" ? "en-US" : "es-AR");
 		SyncThreadCulture();
 		if (emitEvent)

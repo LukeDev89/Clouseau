@@ -7,9 +7,9 @@ using Quorum.Model.Security;
 namespace Quorum.Services.Security;
 
 /// <summary>
-/// People que ve un user. <see cref="All"/>: el Administrator ve a all. Si no, <see cref="Self"/> (su person) más <see cref="Team"/>: quienes
-/// le reportan (toda la chain de ManagerId), los miembros vigentes de los teams que lidera y los assigned vigentes a los projects que
-/// gestiona. <see cref="Team"/> no incluye a la propia person.
+/// People a user sees. <see cref="All"/>: the Administrator sees everyone. Otherwise, <see cref="Self"/> (their person) plus <see cref="Team"/>: those
+/// who report to them (the whole ManagerId chain), the current members of the teams they lead and the current assignees of the projects they
+/// manage. <see cref="Team"/> does not include the person themselves.
 /// </summary>
 public sealed class VisibleScope(bool all, Guid? self, IReadOnlySet<Guid> team)
 {
@@ -20,16 +20,16 @@ public sealed class VisibleScope(bool all, Guid? self, IReadOnlySet<Guid> team)
 	public Guid? Self { get; } = self;
 	public IReadOnlySet<Guid> Team { get; } = team;
 
-	/// <summary>Propia person + su people (vacío si <see cref="All"/>: use <see cref="Includes"/> o <see cref="Filter{T}"/>).</summary>
+	/// <summary>Own person + their people (empty if <see cref="All"/>: use <see cref="Includes"/> or <see cref="Filter{T}"/>).</summary>
 	public IReadOnlySet<Guid> PersonIds => Self is { } s ? Team.Append(s).ToHashSet() : Team;
 
-	/// <summary>Ve a la person (es él, es de su people o es administrator).</summary>
+	/// <summary>Sees the person (it is themselves, one of their people, or they are an administrator).</summary>
 	public bool Includes(Guid personId) => All || personId == Self || Team.Contains(personId);
 
-	/// <summary>Es de su people (sin contarse a sí self).</summary>
+	/// <summary>Is one of their people (not counting themselves).</summary>
 	public bool IncludesInTeam(Guid personId) => All || Team.Contains(personId);
 
-	/// <summary>Filtra una query por la person de each row: <c>scope.Filter(db.Set&lt;TimeEntry&gt;(), e =&gt; e.PersonId)</c>.</summary>
+	/// <summary>Filters a query by the person of each row: <c>scope.Filter(db.Set&lt;TimeEntry&gt;(), e =&gt; e.PersonId)</c>.</summary>
 	public IQueryable<T> Filter<T>(IQueryable<T> source, Expression<Func<T, Guid>> personId)
 	{
 		if (All)
@@ -41,31 +41,31 @@ public sealed class VisibleScope(bool all, Guid? self, IReadOnlySet<Guid> team)
 }
 
 /// <summary>
-/// Rule única de visibility (docs/ESPECIFICACION.md, Visibility). La usan all los módulos: un collaborator ve lo own; un manager ve a su
-/// people y, with TimeTracking.ViewTeam o Absences.Approve, actúa sobre ella; el Administrator ve todo.
+/// Single visibility rule (docs/ESPECIFICACION.md, Visibility). Used by every module: a collaborator sees their own; a manager sees their
+/// people and, with TimeTracking.ViewTeam or Absences.Approve, acts on them; the Administrator sees everything.
 /// </summary>
 public interface IVisibilityService
 {
-	/// <summary>Scope del user actual (se computes una vez por request).</summary>
+	/// <summary>Scope of the current user (computed once per request).</summary>
 	Task<VisibleScope> GetScopeAsync(CancellationToken cancellationToken = default);
 
-	/// <summary>Scope de cualquier user (workers, recordatorios).</summary>
+	/// <summary>Scope of any user (workers, reminders).</summary>
 	Task<VisibleScope> GetScopeForUserAsync(Guid userId, CancellationToken cancellationToken = default);
 
-	/// <summary>El user actual ve a la person.</summary>
+	/// <summary>The current user sees the person.</summary>
 	Task<bool> CanSeeAsync(Guid personId, CancellationToken cancellationToken = default);
 
 	/// <summary>
-	/// El user actual can ejercer <paramref name="permission"/> (por ejemplo TimeTracking.Approve) sobre la person: has el permission y la person es
-	/// de su people (no sobre sí self), o es Administrator.
+	/// The current user can exercise <paramref name="permission"/> (for example TimeTracking.Approve) on the person: has the permission and the person is
+	/// one of their people (not on themselves), or is an Administrator.
 	/// </summary>
 	Task<bool> CanActOnAsync(Guid personId, string permission, CancellationToken cancellationToken = default);
 
-	/// <summary>Como <see cref="CanActOnAsync"/> pero lanza 403 (<see cref="ForbiddenException"/>).</summary>
+	/// <summary>Like <see cref="CanActOnAsync"/> but throws 403 (<see cref="ForbiddenException"/>).</summary>
 	Task EnsureCanActOnAsync(Guid personId, string permission, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Data mínimos para calculate el scope (los arma el servicio with consultas a la base).</summary>
+/// <summary>Minimal data to compute the scope (the service builds it with database queries).</summary>
 public sealed record VisibilityData(
 	IReadOnlyCollection<(Guid PersonId, Guid? ManagerId)> People,
 	IReadOnlyCollection<(Guid TeamId, Guid? LeadPersonId)> Teams,
@@ -73,7 +73,7 @@ public sealed record VisibilityData(
 	IReadOnlyCollection<(Guid ProjectId, Guid? ManagerPersonId)> Projects,
 	IReadOnlyCollection<(Guid ProjectId, Guid PersonId, DateOnly From, DateOnly? To)> Assignments);
 
-/// <summary>Cálculo puro del scope (probado with unitarios).</summary>
+/// <summary>Pure scope calculation (covered by unit tests).</summary>
 public static class VisibilityRules
 {
 	public static VisibleScope Compute(bool isAdministrator, Guid? personId, DateOnly today, VisibilityData data)
@@ -85,7 +85,7 @@ public static class VisibilityRules
 
 		var team = new HashSet<Guid>();
 
-		// Chain de ManagerId (all los niveles), a test de ciclos.
+		// ManagerId chain (every level), cycle-proof.
 		var reports = data.People.Where(p => p.ManagerId is not null).ToLookup(p => p.ManagerId!.Value, p => p.PersonId);
 		var pending = new Queue<Guid>([me]);
 		var visited = new HashSet<Guid> { me };
@@ -98,12 +98,12 @@ public static class VisibilityRules
 			}
 		}
 
-		// Miembros vigentes de los teams que lidera.
+		// Current members of the teams they lead.
 		var ledTeams = data.Teams.Where(t => t.LeadPersonId == me).Select(t => t.TeamId).ToHashSet();
 		foreach (var member in data.TeamMembers.Where(m => ledTeams.Contains(m.TeamId) && IsCurrent(m.From, m.To, today)))
 			team.Add(member.PersonId);
 
-		// Assigned vigentes a los projects que gestiona.
+		// Current assignees of the projects they manage.
 		var managedProjects = data.Projects.Where(p => p.ManagerPersonId == me).Select(p => p.ProjectId).ToHashSet();
 		foreach (var assignment in data.Assignments.Where(a => managedProjects.Contains(a.ProjectId) && IsCurrent(a.From, a.To, today)))
 			team.Add(assignment.PersonId);
@@ -143,7 +143,7 @@ public sealed class VisibilityService(QuorumDbContext db, ICurrentUser currentUs
 			return VisibleScope.Nobody;
 
 		var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-		// Only lo que can afectar a isOn person: toda la table de jerarquía (es chica: una row por person) y los teams/projects que lidera.
+		// Only what can affect this person: the whole hierarchy table (it is small: one row per person) and the teams/projects they lead.
 		var people = (await db.Set<Person>().AsNoTracking().Where(p => p.ManagerId != null).Select(p => new { p.Id, p.ManagerId }).ToListAsync(cancellationToken))
 			.Select(p => (p.Id, p.ManagerId)).ToList();
 		var teams = (await db.Set<Team>().AsNoTracking().Where(t => t.LeadPersonId == me && t.IsActive).Select(t => new { t.Id, t.LeadPersonId }).ToListAsync(cancellationToken))

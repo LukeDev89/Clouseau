@@ -18,8 +18,8 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-// Licencia: client delegado de Quorum.Api (la API que sirve isOn web es el server delegado); each navegador vinculado es un puesto y firma
-// with WebCrypto el login y la renovación de la sesión (AddBasslineDeviceSigning), así que la web se abre with HTTPS o from localhost.
+// License: delegated client of Quorum.Api (the API that serves this web is the delegated server); each linked browser is a seat and signs
+// the login and the session renewal with WebCrypto (AddBasslineDeviceSigning), so the web is opened over HTTPS or from localhost.
 builder.Services.AddBasslineBlazorWasm(builder.Configuration, auth =>
 {
 	auth.AppId = "Quorum-v1.0";
@@ -28,8 +28,8 @@ builder.Services.AddBasslineBlazorWasm(builder.Configuration, auth =>
 }, app =>
 {
 	app.ProductName = "Quorum";
-	// La card de "licencia válida" dice "Redirigiendo al home de sesión" aunque haya sesión: se muestra lo mínimo que allows el SDK
-	// para que una recarga (F5) vuelva enseguida a la página.
+	// The "valid license" card says "Redirigiendo al home de sesión" even when there is a session: it is shown for the minimum the SDK allows
+	// so that a reload (F5) returns to the page right away.
 	app.LicenseSuccessDelayMs = BasslineAppOptions.MinLicenseSuccessDelayMs;
 });
 var apiBase = builder.HostEnvironment.BaseAddress;
@@ -54,8 +54,8 @@ builder.Services.AddAuthorizationCore();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddTransient<AuthHeaderHandler>();
 
-// Clients Refit: all las interfaces de Quorum.Contracts with [QuorumApi] (un módulo new no toca isOn list). Llevan el JWT y la firma
-// de dispositivo del login y del refresco.
+// Refit clients: all the Quorum.Contracts interfaces with [QuorumApi] (a new module does not touch this list). They carry the JWT and the
+// device signature of the login and the refresh.
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 json.Converters.Add(new JsonStringEnumConverter());
 var refitSettings = new RefitSettings { ContentSerializer = new SystemTextJsonContentSerializer(json) };

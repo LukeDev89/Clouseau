@@ -4,7 +4,7 @@ using Refit;
 namespace Quorum.Contracts.People;
 
 /// <summary>
-/// API del módulo People (rutas bajo /api/people): directory, person card, costs, external accounts, org chart, avatar and own profile.
+/// API of the People module (routes under /api/people): directory, person card, costs, external accounts, org chart, avatar and own profile.
 /// </summary>
 [QuorumApi]
 public interface IPeopleApi

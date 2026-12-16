@@ -7,7 +7,7 @@ using Quorum.Services.Common;
 
 namespace Quorum.Api.Infrastructure;
 
-/// <summary>ProblemDetails with <c>code</c> estable (y <c>args</c>, <c>errors</c> si corresponde): el format de error de toda la API.</summary>
+/// <summary>ProblemDetails with a stable <c>code</c> (and <c>args</c>, <c>errors</c> when applicable): the error format of the whole API.</summary>
 public static class ApiProblems
 {
 	public static ProblemDetails Create(int status, string code, string detail, IReadOnlyList<object>? args = null, IDictionary<string, string[]>? errors = null)
@@ -26,7 +26,7 @@ public static class ApiProblems
 		new(Create(status, code, detail, args)) { StatusCode = status, ContentTypes = { "application/problem+json" } };
 }
 
-/// <summary>Excepciones de negocio y de validación a ProblemDetails; lo unexpected, 500 sin detalles internos.</summary>
+/// <summary>Maps business and validation exceptions to ProblemDetails; anything unexpected becomes a 500 without internal details.</summary>
 public sealed class QuorumExceptionHandler(ILogger<QuorumExceptionHandler> logger) : IExceptionHandler
 {
 	public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -46,7 +46,7 @@ public sealed class QuorumExceptionHandler(ILogger<QuorumExceptionHandler> logge
 			case OperationCanceledException when httpContext.RequestAborted.IsCancellationRequested:
 				return true;
 			default:
-				logger.LogError(exception, "Error no controlado en {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+				logger.LogError(exception, "Unhandled error in {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
 				problem = ApiProblems.Create(500, ErrorCodes.Unexpected, "Ocurrió un error inesperado.");
 				break;
 		}
@@ -60,8 +60,8 @@ public sealed class QuorumExceptionHandler(ILogger<QuorumExceptionHandler> logge
 }
 
 /// <summary>
-/// Valid with FluentValidation each argumento de la acción que tenga un IValidator registrado (los de all los módulos se registran solos).
-/// Error: 400 ProblemDetails with code <see cref="ErrorCodes.Validation"/> y los errors por field.
+/// Validates with FluentValidation each action argument that has a registered IValidator (validators of all modules register themselves).
+/// Error: 400 ProblemDetails with code <see cref="ErrorCodes.Validation"/> and the errors per field.
 /// </summary>
 public sealed class ValidationFilter(IServiceProvider services) : IAsyncActionFilter
 {

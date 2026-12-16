@@ -1,6 +1,6 @@
 namespace Quorum.Model.Feedback;
 
-/// <summary>Calificación de un criterio (1 a 4).</summary>
+/// <summary>Rating of a criterion (1 to 4).</summary>
 public enum FeedbackRating
 {
 	Poor = 1,

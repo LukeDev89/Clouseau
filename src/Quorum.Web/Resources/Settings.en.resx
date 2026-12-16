@@ -44,8 +44,8 @@
   <data name="TestFailedFmt" xml:space="preserve"><value>Could not send: {0}</value></data>
   <data name="Queue" xml:space="preserve"><value>Outbox</value></data>
   <data name="SearchQueue" xml:space="preserve"><value>Search by recipient or subject</value></data>
-  <data name="Para" xml:space="preserve"><value>To</value></data>
-  <data name="Asunto" xml:space="preserve"><value>Subject</value></data>
+  <data name="ToLabel" xml:space="preserve"><value>To</value></data>
+  <data name="MailSubject" xml:space="preserve"><value>Subject</value></data>
   <data name="Attempts" xml:space="preserve"><value>Attempts</value></data>
   <data name="ExchangeRatesTitle" xml:space="preserve"><value>Exchange rates</value></data>
   <data name="ExchangeRatesSubtitle" xml:space="preserve"><value>Official dollar (sell) from DolarApi and manual entries</value></data>
@@ -55,14 +55,14 @@
   <data name="ExchangeRate" xml:space="preserve"><value>Rate</value></data>
   <data name="ExchangeRateInArs" xml:space="preserve"><value>Rate in ARS</value></data>
   <data name="Source" xml:space="preserve"><value>Source</value></data>
-  <data name="ActualizadasFmt" xml:space="preserve"><value>Rates updated: {0}.</value></data>
+  <data name="UpdatedFmt" xml:space="preserve"><value>Rates updated: {0}.</value></data>
   <data name="AuditTitle" xml:space="preserve"><value>Audit log</value></data>
   <data name="AuditSubtitle" xml:space="preserve"><value>Who did what and when</value></data>
   <data name="SearchAudit" xml:space="preserve"><value>Search by user, entity or data</value></data>
   <data name="Action" xml:space="preserve"><value>Action</value></data>
   <data name="Period" xml:space="preserve"><value>Period</value></data>
   <data name="User" xml:space="preserve"><value>User</value></data>
-  <data name="Entidad" xml:space="preserve"><value>Entity</value></data>
+  <data name="Entity" xml:space="preserve"><value>Entity</value></data>
   <data name="Ip" xml:space="preserve"><value>IP</value></data>
   <data name="ViewData" xml:space="preserve"><value>View data</value></data>
   <data name="UsersTitle" xml:space="preserve"><value>Users and roles</value></data>

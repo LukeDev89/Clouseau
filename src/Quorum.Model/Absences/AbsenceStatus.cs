@@ -1,6 +1,6 @@
 namespace Quorum.Model.Absences;
 
-/// <summary>Status de una request de absence.</summary>
+/// <summary>Status of an absence request.</summary>
 public enum AbsenceStatus
 {
 	Pending,

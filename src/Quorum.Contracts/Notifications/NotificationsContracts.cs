@@ -8,8 +8,8 @@ public sealed record NotificationDto(Guid Id, string Kind, string Title, string?
 public sealed record NotificationSummaryDto(int Unread, IReadOnlyList<NotificationDto> Latest);
 
 /// <summary>
-/// Types de aviso conocidos (column Notification.Kind). Es text libre: each módulo can use los suyos with el prefijo del módulo
-/// (por ejemplo "hours.weekRejected").
+/// Known notification kinds (column Notification.Kind). It is free text: each module can use its own with the module prefix
+/// (for example "hours.weekRejected").
 /// </summary>
 public static class NotificationKinds
 {
@@ -17,7 +17,7 @@ public static class NotificationKinds
 	public const string Welcome = "system.welcome";
 }
 
-/// <summary>NotificationBell de avisos (api/notifications). El time real (SignalR /hubs/notifications) se suma aparte.</summary>
+/// <summary>Notification bell (api/notifications). Real time (SignalR /hubs/notifications) is added separately.</summary>
 [QuorumApi]
 public interface INotificationsApi
 {

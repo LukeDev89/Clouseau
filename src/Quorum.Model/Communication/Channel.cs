@@ -4,7 +4,7 @@ using Quorum.Model.Projects;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Channel del wall.</summary>
+/// <summary>Wall channel.</summary>
 public class Channel : AuditableEntity
 {
 	public ChannelKind Kind { get; set; }

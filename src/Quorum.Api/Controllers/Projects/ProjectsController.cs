@@ -7,7 +7,7 @@ using Quorum.Services.Projects;
 namespace Quorum.Api.Controllers.Projects;
 
 /// <summary>
-/// Módulo Projects (rutas bajo /api/projects). Reading needs Projects.View, Projects.Edit or Rag.View (same as the menu) and the service
+/// Projects module (routes under /api/projects). Reading needs Projects.View, Projects.Edit or Rag.View (same as the menu) and the service
 /// filters by visibility; editing and assigning are checked per project (manager of the project or Administrator).
 /// </summary>
 [Route("api/projects")]

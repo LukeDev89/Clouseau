@@ -65,7 +65,7 @@ public sealed class BoardProviderResolver(IEnumerable<IBoardProvider> providers,
 	}
 }
 
-/// <summary>Configuración &gt; Boards: connections, test, remote projects and sync history.</summary>
+/// <summary>Configuration &gt; Boards: connections, test, remote projects and sync history.</summary>
 public interface IBoardConnectionService
 {
 	Task<IReadOnlyList<BoardConnectionDto>> ListAsync(CancellationToken cancellationToken = default);

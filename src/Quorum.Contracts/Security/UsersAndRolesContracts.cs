@@ -43,13 +43,13 @@ public sealed class SaveUserRequest
 	public Guid? PersonId { get; set; }
 	public List<Guid> RoleIds { get; set; } = [];
 
-	/// <summary>Only al create: contraseña initial (el user la changes en el first hire). Vacía = se genera y se envía por mail.</summary>
+	/// <summary>Only on create: initial password (the user changes it on first sign-in). Empty = one is generated and sent by mail.</summary>
 	public string? InitialPassword { get; set; }
 }
 
 public sealed class ResetUserPasswordRequest
 {
-	/// <summary>Vacía = se genera una y se envía por mail al user.</summary>
+	/// <summary>Empty = one is generated and sent to the user by mail.</summary>
 	public string? NewPassword { get; set; }
 }
 
@@ -64,10 +64,10 @@ public sealed class SaveRoleRequest
 	public List<string> Permissions { get; set; } = [];
 }
 
-/// <summary>Group de permissions para armar la screen de roles.</summary>
+/// <summary>Permission group used to build the roles screen.</summary>
 public sealed record PermissionGroupDto(string Module, IReadOnlyList<string> Permissions);
 
-/// <summary>Configuración > Users (api/system/users).</summary>
+/// <summary>Settings > Users (api/system/users).</summary>
 [QuorumApi]
 public interface IUsersApi
 {
@@ -96,7 +96,7 @@ public interface IUsersApi
 	Task<IReadOnlyList<LookupItem>> LookupAsync([Query] string? search = null, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Configuración > Roles (api/system/roles).</summary>
+/// <summary>Settings > Roles (api/system/roles).</summary>
 [QuorumApi]
 public interface IRolesApi
 {

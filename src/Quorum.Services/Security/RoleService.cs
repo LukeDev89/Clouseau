@@ -5,7 +5,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Services.Security;
 
-/// <summary>Configuración > Users y roles: roles y sus permissions. Los roles de fábrica no se editan (los sincroniza la seed).</summary>
+/// <summary>Configuration > Users and roles: roles and their permissions. Factory roles are not editable (the seed keeps them in sync).</summary>
 public interface IRoleService
 {
 	Task<IReadOnlyList<RoleDto>> ListAsync(CancellationToken cancellationToken = default);
@@ -33,7 +33,7 @@ public sealed class RoleService(QuorumDbContext db, IAuditLogger audit, TimeProv
 			.OrderByDescending(r => r.IsSystem).ThenBy(r => r.Name)
 			.Select(r => new { r.Id, r.Name, r.Description, r.IsSystem, Users = r.UserRoles.Count(ur => ur.User.IsActive), Permissions = r.Permissions.Select(p => p.Permission).ToList() })
 			.ToListAsync(cancellationToken);
-		// Los de fábrica first, en el order de QuorumPermissions.Roles.Factory.
+		// Factory roles first, in the order of QuorumPermissions.Roles.Factory.
 		var order = QuorumPermissions.Roles.Factory.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i, StringComparer.OrdinalIgnoreCase);
 		return roles
 			.OrderBy(r => order.TryGetValue(r.Name, out var i) ? i : int.MaxValue).ThenBy(r => r.Name)
@@ -74,7 +74,7 @@ public sealed class RoleService(QuorumDbContext db, IAuditLogger audit, TimeProv
 
 		if (changed)
 		{
-			// Los permissions viajan en el JWT: quien tenga el role vuelve a start sesión para tomar los nuevos.
+			// Permissions travel in the JWT: whoever has the role must sign in again to pick up the new ones.
 			var now = clock.GetUtcNow();
 			var sessions = await db.Set<UserSession>()
 				.Where(s => s.RevokedAt == null && s.User.UserRoles.Any(ur => ur.RoleId == id))

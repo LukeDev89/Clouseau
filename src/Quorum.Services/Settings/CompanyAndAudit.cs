@@ -7,13 +7,13 @@ using Quorum.Services.Security;
 
 namespace Quorum.Services.Settings;
 
-/// <summary>Configuración &gt; Company (CompanyProfile, una sola row).</summary>
+/// <summary>Configuration &gt; Company (CompanyProfile, a single row).</summary>
 public interface ICompanyService
 {
 	Task<CompanyProfileDto> GetAsync(CancellationToken cancellationToken = default);
 	Task<CompanyProfileDto> UpdateAsync(CompanyProfileDto request, CancellationToken cancellationToken = default);
 
-	/// <summary>Entidad de la company (only read) para otros services.</summary>
+	/// <summary>Company entity (read only) for other services.</summary>
 	Task<CompanyProfile> GetEntityAsync(CancellationToken cancellationToken = default);
 }
 
@@ -86,7 +86,7 @@ public sealed class CompanyService(QuorumDbContext db, IAuditLogger audit) : ICo
 	};
 }
 
-/// <summary>Configuración &gt; Auditoría (query).</summary>
+/// <summary>Configuration &gt; Audit (query).</summary>
 public interface IAuditQueryService
 {
 	Task<PagedResult<AuditLogDto>> ListAsync(AuditLogQuery query, CancellationToken cancellationToken = default);

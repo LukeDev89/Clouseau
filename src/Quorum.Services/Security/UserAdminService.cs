@@ -9,7 +9,7 @@ using Quorum.Services.Settings;
 
 namespace Quorum.Services.Security;
 
-/// <summary>Configuración > Users y roles: ABM de users.</summary>
+/// <summary>Configuration > Users and roles: user management.</summary>
 public interface IUserAdminService
 {
 	Task<PagedResult<UserListItemDto>> ListAsync(UserQuery query, CancellationToken cancellationToken = default);
@@ -136,7 +136,7 @@ public sealed class UserAdminService(
 		foreach (var role in roles.Where(r => user.UserRoles.All(x => x.RoleId != r.Id)))
 			user.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = role.Id });
 
-		// Sin user active o with otros permissions, las sessions abiertas se cierran: el próximo request vuelve al login.
+		// With the user inactive or with other permissions, open sessions are closed: the next request goes back to the login.
 		if (deactivated || rolesChanged)
 			await RevokeAllAsync(user.Id, deactivated ? "usuario desactivado" : "roles modificados", cancellationToken);
 		await db.SaveChangesAsync(cancellationToken);
@@ -164,7 +164,7 @@ public sealed class UserAdminService(
 			queued = true;
 		}
 		await audit.LogAsync(AuditActions.PasswordReset, nameof(User), user.Id.ToString(), null, cancellationToken);
-		// La contraseña generated se muestra una sola vez al administrator si no se pudo mandar por mail.
+		// The generated password is shown only once to the administrator if it could not be sent by e-mail.
 		return new ResetUserPasswordResponse(generated && !queued ? password : null, queued);
 	}
 

@@ -5,7 +5,7 @@ using Quorum.Services.Settings;
 
 namespace Quorum.Api.Controllers.Settings;
 
-/// <summary>Configuración > Company. Cualquier user la lee (workday, week work, currencies); editarla requires Settings.Settings.</summary>
+/// <summary>Settings > Company. Any user can read it (workday, work week, currencies); editing it requires Settings.Settings.</summary>
 [Route("api/system/company")]
 public sealed class CompanyController(ICompanyService company) : QuorumControllerBase
 {
@@ -19,7 +19,7 @@ public sealed class CompanyController(ICompanyService company) : QuorumControlle
 		Ok(await company.UpdateAsync(request, cancellationToken));
 }
 
-/// <summary>Configuración > Mail.</summary>
+/// <summary>Settings > Mail.</summary>
 [Route("api/system/mail")]
 [HasPermission(QuorumPermissions.System.Settings)]
 public sealed class MailController(IMailSettingsService mail) : QuorumControllerBase
@@ -40,7 +40,7 @@ public sealed class MailController(IMailSettingsService mail) : QuorumController
 		Ok(await mail.OutboxAsync(query, cancellationToken));
 }
 
-/// <summary>Configuración > ExchangeRates. Leerlas: cualquier user (los reports las muestran); cargarlas: Settings.Settings.</summary>
+/// <summary>Settings > Exchange rates. Reading them: any user (reports show them); entering them: Settings.Settings.</summary>
 [Route("api/system/exchange-rates")]
 public sealed class ExchangeRatesController(ICurrencyRateService rates) : QuorumControllerBase
 {
@@ -68,7 +68,7 @@ public sealed class ExchangeRatesController(ICurrencyRateService rates) : Quorum
 		Ok(await rates.UpdateFromProviderAsync(cancellationToken));
 }
 
-/// <summary>Configuración > Auditoría.</summary>
+/// <summary>Settings > Audit.</summary>
 [Route("api/system/audit")]
 [HasPermission(QuorumPermissions.System.Audit)]
 public sealed class AuditController(IAuditQueryService audit) : QuorumControllerBase

@@ -40,7 +40,7 @@
     </div>
     @if (_result.Imported)
     {
-        <MudAlert Severity="Severity.Success" Class="mb-3" data-testid="import-ok">@string.Format(CultureInfo.CurrentCulture, L["ImportadasFmt"].Value, _result.ImportedRows)</MudAlert>
+        <MudAlert Severity="Severity.Success" Class="mb-3" data-testid="import-ok">@string.Format(CultureInfo.CurrentCulture, L["ImportedRowsFmt"].Value, _result.ImportedRows)</MudAlert>
     }
     <div class="q-table-paper">
         <div class="q-table-toolbar">
@@ -57,7 +57,7 @@
         <MudSimpleTable Dense="true" Hover="true" Class="q-table" Elevation="0">
             <thead>
                 <tr>
-                    <th>@L["Linea"]</th><th>@C["Date"]</th><th>@C["Person"]</th><th>@C["Project"]</th><th>@L["Task"]</th>
+                    <th>@L["Line"]</th><th>@C["Date"]</th><th>@C["Person"]</th><th>@C["Project"]</th><th>@L["Task"]</th>
                     <th>@L["Activity"]</th><th style="text-align:right">@L["Hours"]</th><th>@L["Result"]</th>
                 </tr>
             </thead>

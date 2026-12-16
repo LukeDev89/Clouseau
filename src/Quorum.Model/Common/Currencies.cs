@@ -1,6 +1,6 @@
 namespace Quorum.Model.Common;
 
-/// <summary>Códigos ISO de currency que usa Quorum (las columns Currency guardan el código de 3 letras).</summary>
+/// <summary>ISO currency codes used by Quorum (Currency columns store the 3-letter code).</summary>
 public static class Currencies
 {
 	public const string Ars = "ARS";

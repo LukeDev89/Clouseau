@@ -4,7 +4,7 @@ using Quorum.Model.Projects;
 
 namespace Quorum.Model.Boards;
 
-/// <summary>Task (de un tablero externo o interna) sobre la que se cargan hours.</summary>
+/// <summary>Task (from an external board or internal) that hours are logged against.</summary>
 public class WorkItem : AuditableEntity
 {
 	public Guid ProjectId { get; set; }

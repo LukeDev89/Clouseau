@@ -5,7 +5,7 @@
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 
-@* Configuración > Types de activity: catalog used when loading hours (development, meeting, support...). *@
+@* Settings > Activity types: catalog used when loading hours (development, meeting, support...). *@
 <QPageHeader Title="@L["ActivityTypesTitle"]" Subtitle="@L["ActivityTypesSubtitle"]" Back="/settings" />
 
 @if (_types is null)
@@ -43,8 +43,8 @@ else
                         <span class="q-dot" style="background:@(context.Color ?? "#9ca3af")"></span>
                         <span data-testid="activity-name">@context.Name</span>
                     </MudTd>
-                    <MudTd DataLabel="@L["RequiresComment"]">@(context.RequiresComment ? C["Si"] : C["No"])</MudTd>
-                    <MudTd DataLabel="@L["BillableDefault"]">@(context.IsBillableDefault ? C["Si"] : C["No"])</MudTd>
+                    <MudTd DataLabel="@L["RequiresComment"]">@(context.RequiresComment ? C["Yes"] : C["No"])</MudTd>
+                    <MudTd DataLabel="@L["BillableDefault"]">@(context.IsBillableDefault ? C["Yes"] : C["No"])</MudTd>
                     <MudTd DataLabel="@L["EntryCount"]">@context.EntryCount.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
                     <MudTd DataLabel="@C["Status"]">
                         <QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" />

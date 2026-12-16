@@ -26,7 +26,7 @@ builder.Host.AddBasslineSerilog("Quorum.Api");
 
 var dataDirectory = StartupConfiguration.ResolveDataDirectory(builder.Configuration);
 
-// Key de firma de los JWT: la configurada o, en una instalación new, una aleatoria saved protegida en la carpeta de data (como Tecton).
+// JWT signing key: the configured one or, on a new installation, a random one stored protected in the data folder (like Tecton).
 using (var startupLogger = LoggerFactory.Create(l => l.AddConsole()))
 {
 	var jwtSecret = StartupConfiguration.EnsureJwtSecret(builder.Configuration, startupLogger.CreateLogger("Quorum.Api.Startup"));
@@ -36,13 +36,13 @@ using (var startupLogger = LoggerFactory.Create(l => l.AddConsole()))
 	]);
 }
 
-// Persistencia y núcleo.
+// Persistence and core.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddQuorumPersistence(StartupConfiguration.RequireConnectionString(builder.Configuration));
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddQuorumCore(builder.Configuration);
 
-// Módulos: each agente registra lo suyo en Quorum.Services/<Modulo>/<Modulo>ServiceCollectionExtensions.cs.
+// Modules: each agent registers its own in Quorum.Services/<Module>/<Module>ServiceCollectionExtensions.cs.
 builder.Services
 	.AddQuorumPeople()
 	.AddQuorumClients()
@@ -56,29 +56,29 @@ builder.Services
 	.AddQuorumIncidents()
 	.AddQuorumInventory();
 
-// Claves de DataProtection (cifran la contraseña del mail): en la carpeta de data, protegidas with DPAPI de máquina en Windows.
+// DataProtection keys (they encrypt the mail password): in the data folder, protected with machine DPAPI on Windows.
 var dataProtection = builder.Services.AddDataProtection()
 	.SetApplicationName("Quorum")
 	.PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "keys")));
 if (OperatingSystem.IsWindows())
 	ProtectWithDpapi(dataProtection);
 
-// Autenticación y permissions.
+// Authentication and permissions.
 builder.Services.AddBasslineJwtAuthentication(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddScoped<IPortalSessionValidator, QuorumSessionValidator>();
 builder.Services.AddSingleton<IAccessTokenFactory, JwtAccessTokenFactory>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddAuthorization();
 
-// Licencia delegada (Bassline): isOn API es el server delegado de Quorum; each navegador vinculado es un puesto. El SDK trae el cycle with
-// Bassline, el middleware (licencia exigida en /api), los endpoints del DelegatedClient y el salto de desarrollo (Development + Debug).
+// Delegated license (Bassline): this API is the Quorum delegated server; each linked browser is a seat. The SDK provides the cycle with
+// Bassline, the middleware (license required on /api), the DelegatedClient endpoints and the development bypass (Development + Debug).
 builder.Services.AddBasslineServerLicense(builder.Configuration, o =>
 {
 	o.AppId = "Quorum-v1.0";
 	o.ProductName = "Quorum";
-	// Active o reemplaza la licencia del server quien administra la configuración del system.
+	// Whoever manages the system settings activates or replaces the server license.
 	o.IsServerAdministrator = http => Task.FromResult(http.User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.System.Settings));
-	// El link de la sheet de servicio que recibe el client por mail (sin sesión) sigue andando aunque la licencia del server falle.
+	// The service report link the client receives by mail (without a session) keeps working even if the server license fails.
 	o.AdditionalExcludedPaths.Add("/api/reports/service-report/download");
 });
 
@@ -94,7 +94,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddCors(o => o.AddPolicy("dev", p => p
 	.WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
 	.AllowAnyMethod()
-	// Self source en producción; si en desarrollo la web corre aparte, se permiten las cabeceras de la firma de dispositivo.
+	// Same origin in production; if the web runs separately in development, the device signature headers are allowed.
 	.WithHeaders("Authorization", "Content-Type", "Accept-Language", "X-Bassline-Sdk-Version", "X-Bassline-Device-Machine-Id", "X-Bassline-Device-Key",
 		"X-Bassline-Device-Nonce", "X-Bassline-Device-Timestamp", "X-Bassline-Device-Signature")));
 
@@ -119,7 +119,7 @@ if (swaggerEnabled)
 	app.UseSwaggerUI();
 }
 
-// Web Blazor WebAssembly servida por la misma API (self source: sin CORS). Quorum:WebRoot allows servir una publicación (pruebas E2E).
+// Blazor WebAssembly web served by the same API (same origin: no CORS). Quorum:WebRoot allows serving a published build (E2E tests).
 if (app.Configuration["Quorum:WebRoot"] is { Length: > 0 } webRoot)
 {
 	var provider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(webRoot));
@@ -141,7 +141,7 @@ app.MapControllers();
 app.MapBasslineDelegatedLicenseEndpoints();
 app.MapQuorumCommunication();
 app.MapHealthChecks("/health").AllowAnonymous();
-// Lo que no es de la API va a la web (rutas del client); /api unknown: 404 JSON.
+// Anything not belonging to the API goes to the web (client routes); unknown /api: 404 JSON.
 app.Map("/api/{**rest}", (HttpContext context) => Results.Problem(statusCode: 404, title: "Recurso inexistente.", extensions: new Dictionary<string, object?> { ["code"] = "general.notFound" }));
 app.MapFallbackToFile("index.html");
 
@@ -153,7 +153,7 @@ await app.RunAsync();
 [SupportedOSPlatform("windows")]
 static void ProtectWithDpapi(IDataProtectionBuilder builder) => builder.ProtectKeysWithDpapi(protectToLocalMachine: true);
 
-/// <summary>Point de entrada expuesto para las pruebas (WebApplicationFactory).</summary>
+/// <summary>Entry point exposed for tests (WebApplicationFactory).</summary>
 public partial class Program
 {
 	protected Program()

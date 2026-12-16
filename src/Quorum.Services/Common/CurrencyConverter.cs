@@ -3,18 +3,18 @@ using Quorum.Model.Settings;
 namespace Quorum.Services.Common;
 
 /// <summary>
-/// Conversión de currency with <see cref="CurrencyRate"/> del día o, si no hay, la última previous. Misma currency: 1. Si only existe la cotización
-/// inverse se usa 1/rate. Entre dos currencies extranjeras se cruza por ARS (USD-&gt;ARS y EUR-&gt;ARS dan USD-&gt;EUR).
+/// Currency conversion with the <see cref="CurrencyRate"/> of the day or, if there is none, the latest previous one. Same currency: 1. If only
+/// the inverse rate exists, 1/rate is used. Between two foreign currencies it crosses through ARS (USD-&gt;ARS and EUR-&gt;ARS give USD-&gt;EUR).
 /// </summary>
 public interface ICurrencyConverter
 {
-	/// <summary>Null si no hay cotización (ni direct, ni inverse, ni cruzada por ARS) en la date o before.</summary>
+	/// <summary>Null if there is no rate (direct, inverse or crossed through ARS) on or before the date.</summary>
 	Task<decimal?> GetRateAsync(string from, string to, DateOnly date, CancellationToken cancellationToken = default);
 
 	Task<decimal?> ConvertAsync(decimal amount, string from, string to, DateOnly date, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Cálculo puro sobre una list de exchangeRates (para unitarios y para reports que ya las cargaron).</summary>
+/// <summary>Pure calculation over a list of exchange rates (for unit tests and for reports that already loaded them).</summary>
 public static class CurrencyConversion
 {
 	public const string PivotCurrency = Currencies.Ars;
@@ -59,7 +59,7 @@ public sealed class CurrencyConverter(QuorumDbContext db) : ICurrencyConverter
 		if (from == to)
 			return 1m;
 		var currencies = new[] { from, to, CurrencyConversion.PivotCurrency };
-		// Only la última cotización de each par en la date o before: es lo único que usa el cálculo.
+		// Only the latest rate of each pair on or before the date: that is all the calculation uses.
 		var exchangeRates = await db.Set<CurrencyRate>().AsNoTracking()
 			.Where(c => c.Date <= date && currencies.Contains(c.FromCurrency) && currencies.Contains(c.ToCurrency))
 			.GroupBy(c => new { c.FromCurrency, c.ToCurrency })

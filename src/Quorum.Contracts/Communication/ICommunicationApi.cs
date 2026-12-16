@@ -4,8 +4,8 @@ using Refit;
 namespace Quorum.Contracts.Communication;
 
 /// <summary>
-/// API del módulo Communication (rutas bajo /api/communication). La web ya la registra (por reflexión de [QuorumApi]): el módulo only agrega
-/// méall acá y sus DTOs en isOn carpeta.
+/// API of the Communication module (routes under /api/communication). The web already registers it (by reflection of [QuorumApi]): the module
+/// only adds methods here and its DTOs in this folder.
 /// </summary>
 [QuorumApi]
 public interface ICommunicationApi

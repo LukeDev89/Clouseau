@@ -4,12 +4,12 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.TimeTracking;
 
-/// <summary>Week de hours de una person.</summary>
+/// <summary>A person's week of hours.</summary>
 public class Timesheet : AuditableEntity
 {
 	public Guid PersonId { get; set; }
 	public Person Person { get; set; } = null!;
-	/// <summary>Monday de la week.</summary>
+	/// <summary>Monday of the week.</summary>
 	public DateOnly WeekStart { get; set; }
 	public TimesheetStatus Status { get; set; }
 	public DateTimeOffset? SubmittedAt { get; set; }

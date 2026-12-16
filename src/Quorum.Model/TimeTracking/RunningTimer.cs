@@ -5,7 +5,7 @@ using Quorum.Model.Boards;
 
 namespace Quorum.Model.TimeTracking;
 
-/// <summary>Timer en curso (uno por person).</summary>
+/// <summary>Running timer (one per person).</summary>
 public class RunningTimer : AuditableEntity
 {
 	public Guid PersonId { get; set; }

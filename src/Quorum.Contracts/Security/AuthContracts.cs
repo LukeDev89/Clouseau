@@ -9,11 +9,11 @@ public sealed class LoginRequest
 	public string Password { get; set; } = string.Empty;
 	public bool RememberMe { get; set; }
 
-	/// <summary>Identificador del puesto (navegador vinculado, BasslineAuthConfig.MachineIdOverride). El SDK firma el request with la key del navegador.</summary>
+	/// <summary>Seat identifier (linked browser, BasslineAuthConfig.MachineIdOverride). The SDK signs the request with the browser key.</summary>
 	public string? MachineId { get; set; }
 }
 
-/// <summary>User de la sesión (lo que la web necesita para el menú y los permissions).</summary>
+/// <summary>Session user (what the web needs for the menu and the permissions).</summary>
 public sealed record SessionUser(
 	Guid Id,
 	string UserName,
@@ -30,7 +30,7 @@ public sealed class RefreshRequest
 {
 	public string RefreshToken { get; set; } = string.Empty;
 
-	/// <summary>Puesto (navegador) que renueva su asiento; el request va firmado por el SDK (AddBasslineDeviceSigning).</summary>
+	/// <summary>Seat (browser) renewing its seat; the request is signed by the SDK (AddBasslineDeviceSigning).</summary>
 	public string? MachineId { get; set; }
 }
 
@@ -47,7 +47,7 @@ public sealed class ChangePasswordRequest
 
 public sealed class ForgotPasswordRequest
 {
-	/// <summary>User o mail.</summary>
+	/// <summary>User name or e-mail.</summary>
 	public string UserNameOrEmail { get; set; } = string.Empty;
 }
 
@@ -57,10 +57,10 @@ public sealed class ResetPasswordRequest
 	public string NewPassword { get; set; } = string.Empty;
 }
 
-/// <summary>Sesión abierta del user (para "close las otras sessions").</summary>
+/// <summary>Open session of the user (for "close the other sessions").</summary>
 public sealed record SessionDto(Guid Id, DateTimeOffset CreatedAt, DateTimeOffset LastUsedAt, DateTimeOffset ExpiresAt, string? UserAgent, string? IpAddress, bool IsCurrent);
 
-/// <summary>Autenticación propia de Quorum (api/auth).</summary>
+/// <summary>Quorum's own authentication (api/auth).</summary>
 [QuorumApi]
 public interface IAuthApi
 {

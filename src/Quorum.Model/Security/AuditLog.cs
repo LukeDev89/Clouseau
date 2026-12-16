@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Security;
 
-/// <summary>Registro de actions sensibles (only se agrega, nunca se modifica).</summary>
+/// <summary>Log of sensitive actions (append-only, never modified).</summary>
 public class AuditLog : Entity
 {
 	public Guid? UserId { get; set; }
@@ -11,7 +11,7 @@ public class AuditLog : Entity
 	public string Action { get; set; } = string.Empty;
 	public string? EntityType { get; set; }
 	public string? EntityId { get; set; }
-	/// <summary>Detail en JSON (sin secretos).</summary>
+	/// <summary>Detail as JSON (no secrets).</summary>
 	public string? Data { get; set; }
 	public DateTimeOffset At { get; set; }
 	public string? IpAddress { get; set; }

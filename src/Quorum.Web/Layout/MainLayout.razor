@@ -11,14 +11,14 @@
 
 @if (!_authenticated)
 {
-    @* Sin sesión (o mientras se resuelve) no se arma el shell: el content es la redirección al login y nada llama a la API. *@
+    @* Without a session (or while it resolves) the shell is not built: the content is the redirect to the login and nothing calls the API. *@
     @Body
     return;
 }
 
 <div class="q-shell">
     <div class="q-sidebar-backdrop @(_menuOpen ? "open" : null)" @onclick="() => _menuOpen = false"></div>
-    <aside class="q-sidebar @(_menuOpen ? "open" : null)" aria-label="@L["MenuPrincipal"]">
+    <aside class="q-sidebar @(_menuOpen ? "open" : null)" aria-label="@L["MainMenu"]">
         <a href="/"><img class="q-sidebar-logo" src="img/quorum-logo.svg" alt="Quorum" /></a>
         <nav class="q-nav">
             @for (var g = 0; g < Menu.Groups.Count; g++)
@@ -72,7 +72,7 @@
 
     <div class="q-main">
         <header class="q-topbar">
-            <MudIconButton Class="q-menu-mobile" Icon="@Icons.Material.Filled.Menu" OnClick="() => _menuOpen = !_menuOpen" aria-label="@L["MenuPrincipal"]" />
+            <MudIconButton Class="q-menu-mobile" Icon="@Icons.Material.Filled.Menu" OnClick="() => _menuOpen = !_menuOpen" aria-label="@L["MainMenu"]" />
             @if (!string.IsNullOrEmpty(PageHeader.Back))
             {
                 <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="@PageHeader.Back" aria-label="@C["Back"]" />
@@ -136,7 +136,7 @@
         if (AuthTask is not null)
             _user = (await AuthTask).User;
         _authenticated = _user.Identity?.IsAuthenticated == true;
-        // Contraseña initial o reset: to cambiarla only se can use la screen de change (la API devuelve 403 al resto).
+        // Initial or reset password: until it is changed only the change screen can be used (the API returns 403 for the rest).
         if (_user.MustChangePassword() && !Navigation.Uri.Contains("/change-password", StringComparison.OrdinalIgnoreCase))
             Navigation.NavigateTo("/change-password");
     }
@@ -175,7 +175,7 @@
         }
         catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
         {
-            // Sin conexión o sesión ya cerrada: igual se cierra localmente.
+            // No connection or session already closed: it is closed locally anyway.
         }
         await AuthState.LogoutAsync();
         Navigation.NavigateTo("/login");

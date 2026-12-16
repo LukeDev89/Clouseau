@@ -5,8 +5,8 @@ namespace Quorum.Services.Projects;
 public static class ProjectsServiceCollectionExtensions
 {
 	/// <summary>
-	/// Services del módulo Projects. Ya lo invoca Quorum.Api/Program.cs: el módulo registra acá sus services (y workers en la API) sin tocar
-	/// archivos compartidos. Los validadores de FluentValidation se registran solos (AddQuorumCore).
+	/// Services of the Projects module. Already called by Quorum.Api/Program.cs: the module registers its services here (and workers in the API)
+	/// without touching shared files. FluentValidation validators register themselves (AddQuorumCore).
 	/// </summary>
 	public static IServiceCollection AddQuorumProjects(this IServiceCollection services)
 	{

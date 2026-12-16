@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Security;
 
-/// <summary>Token de recuperación de contraseña sent por mail (se guarda su hash).</summary>
+/// <summary>Password recovery token sent by e-mail (only its hash is stored).</summary>
 public class PasswordResetToken : AuditableEntity
 {
 	public Guid UserId { get; set; }

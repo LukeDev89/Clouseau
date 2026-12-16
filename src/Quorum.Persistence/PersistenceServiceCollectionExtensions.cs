@@ -10,7 +10,7 @@ namespace Quorum.Persistence;
 
 public static class PersistenceServiceCollectionExtensions
 {
-	/// <summary>Registra <see cref="QuorumDbContext"/> sobre PostgreSQL with el interceptor de auditoría.</summary>
+	/// <summary>Registers <see cref="QuorumDbContext"/> on PostgreSQL with the audit interceptor.</summary>
 	public static IServiceCollection AddQuorumPersistence(this IServiceCollection services, string connectionString)
 	{
 		services.TryAddSingleton(TimeProvider.System);

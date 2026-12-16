@@ -85,7 +85,7 @@
         {
             var r = await Api.UpdateNowAsync();
             if (r.Error is null)
-                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["ActualizadasFmt"].Value, r.Updated), Severity.Success);
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["UpdatedFmt"].Value, r.Updated), Severity.Success);
             else
                 Snackbar.Add(r.Error, Severity.Warning);
             await _table!.ReloadAsync();

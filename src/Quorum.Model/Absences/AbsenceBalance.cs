@@ -3,7 +3,7 @@ using Quorum.Model.People;
 
 namespace Quorum.Model.Absences;
 
-/// <summary>Balance annual de un type de absence de una person.</summary>
+/// <summary>Annual balance of an absence type for a person.</summary>
 public class AbsenceBalance : AuditableEntity
 {
 	public Guid PersonId { get; set; }

@@ -1,6 +1,6 @@
 namespace Quorum.Model.TimeTracking;
 
-/// <summary>Status de una week de hours.</summary>
+/// <summary>Status of a week of hours.</summary>
 public enum TimesheetStatus
 {
 	Draft,

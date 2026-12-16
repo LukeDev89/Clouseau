@@ -4,7 +4,7 @@ using Refit;
 namespace Quorum.Contracts.Projects;
 
 /// <summary>
-/// API del módulo Projects (rutas bajo /api/projects): projects, assignments, hours summary and team occupancy.
+/// API of the Projects module (routes under /api/projects): projects, assignments, hours summary and team occupancy.
 /// </summary>
 [QuorumApi]
 public interface IProjectsApi

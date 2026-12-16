@@ -5,13 +5,13 @@ using Microsoft.Extensions.Configuration;
 namespace Quorum.Persistence.Context;
 
 /// <summary>
-/// Para <c>dotnet ef</c>. La chain sale, en order, de QUORUM_DESIGN_CONNECTION, de ConnectionStrings__DefaultConnection o de los
-/// user-secrets de Quorum.Api (id <see cref="UserSecretsId"/>, la base de desarrollo). <c>migrations add</c> no se conecta: sin chain usa
-/// una ficticia; <c>database update</c> necesita una real.
+/// For <c>dotnet ef</c>. The connection string comes, in order, from QUORUM_DESIGN_CONNECTION, from ConnectionStrings__DefaultConnection or from the
+/// Quorum.Api user-secrets (id <see cref="UserSecretsId"/>, the development database). <c>migrations add</c> does not connect: without a string it uses
+/// a dummy one; <c>database update</c> needs a real one.
 /// </summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<QuorumDbContext>
 {
-	/// <summary>El self UserSecretsId de Quorum.Api.csproj.</summary>
+	/// <summary>The same UserSecretsId as Quorum.Api.csproj.</summary>
 	public const string UserSecretsId = "quorum-api-dev";
 
 	public QuorumDbContext CreateDbContext(string[] args)

@@ -1,6 +1,6 @@
 namespace Quorum.Model.Reports;
 
-/// <summary>Métrica de un factor RAG automático.</summary>
+/// <summary>Metric of an automatic RAG factor.</summary>
 public enum RagMetric
 {
 	HoursDeviation,

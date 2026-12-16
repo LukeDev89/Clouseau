@@ -11,8 +11,8 @@ namespace Quorum.Services;
 public static class QuorumCoreServiceCollectionExtensions
 {
 	/// <summary>
-	/// Núcleo de Quorum: helpers compartidos (Common), security, system y notifications. Registra además all los validadores de FluentValidation
-	/// del ensamblado (también los de los módulos). Los módulos se registran aparte with AddQuorum&lt;Modulo&gt;().
+	/// Quorum core: shared helpers (Common), security, system and notifications. Also registers every FluentValidation validator
+	/// of the assembly (including those of the modules). Modules register separately with AddQuorum&lt;Module&gt;().
 	/// </summary>
 	public static IServiceCollection AddQuorumCore(this IServiceCollection services, IConfiguration configuration)
 	{

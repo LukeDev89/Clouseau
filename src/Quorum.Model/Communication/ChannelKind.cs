@@ -1,6 +1,6 @@
 namespace Quorum.Model.Communication;
 
-/// <summary>Type de channel del wall.</summary>
+/// <summary>Wall channel type.</summary>
 public enum ChannelKind
 {
 	General,

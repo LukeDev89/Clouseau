@@ -2,7 +2,7 @@ using MudBlazor;
 
 namespace Quorum.Web;
 
-/// <summary>Tema de MudBlazor with los tokens de docs/DISENO-UI.md (los mismos values viven como variables --q-* en wwwroot/css/quorum.css).</summary>
+/// <summary>MudBlazor theme with the tokens from docs/DISENO-UI.md (the same values live as --q-* variables in wwwroot/css/quorum.css).</summary>
 public static class QuorumTheme
 {
 	public static readonly MudTheme Theme = new()

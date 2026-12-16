@@ -1,6 +1,6 @@
 @inject IHoursApi Api
 
-@* Home > Mi week: progress of the current week, missing days and pending sends. *@
+@* Home > My week: progress of the current week, missing days and pending sends. *@
 <MudPaper Class="q-card pa-4" Elevation="0" data-testid="MyWeekHome">
     <div class="d-flex align-center mb-2">
         <MudText Typo="Typo.h6" Class="flex-grow-1">@L["MyWeekHomeTitle"]</MudText>
@@ -42,7 +42,7 @@
         {
             <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">
                 @string.Format(CultureInfo.CurrentCulture, L["PreviousWeekNotSubmittedFmt"].Value, HoursUi.WeekRange(previous, L))
-                <MudLink Href="@($"/hours?week={previous:yyyy-MM-dd}")" Class="ml-1">@L["Revisar"]</MudLink>
+                <MudLink Href="@($"/hours?week={previous:yyyy-MM-dd}")" Class="ml-1">@L["ReviewAction"]</MudLink>
             </MudAlert>
         }
         <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/hours" EndIcon="@Icons.Material.Filled.ArrowForward" Class="px-0">@L["GoToMyHours"]</MudButton>

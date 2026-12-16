@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Feedback;
 
-/// <summary>Calificación de un criterio en una evaluación.</summary>
+/// <summary>Rating of a criterion in a review.</summary>
 public class FeedbackScore : AuditableEntity
 {
 	public Guid ReviewId { get; set; }

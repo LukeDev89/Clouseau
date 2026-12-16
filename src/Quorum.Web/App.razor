@@ -12,8 +12,8 @@
 
 @if (_visible)
 {
-    @* Arranque with el shell de Bassline: validación de la licencia (client delegado de Quorum.Api), screen de la key si this navegador
-       todavía no es un puesto, aviso de actualización. Después, la app. *@
+    @* Startup with the Bassline shell: license validation (delegated client of Quorum.Api), key screen if this browser
+       is not a seat yet, update notice. Then, the app. *@
     <BasslineAppShell>
         <CascadingAuthenticationState>
             <Router AppAssembly="@typeof(App).Assembly" AdditionalAssemblies="new[] { typeof(BasslineLicenseRoute).Assembly }" NotFoundPage="typeof(Pages.NotFoundPage)">
@@ -49,9 +49,9 @@
 
     protected override void OnInitialized()
     {
-        // Tras "licencia válida" el shell navega a la route validada (por default /login): se vuelve a la route with la que se abrió la app (un
-        // link de un mail, una página recargada with la sesión active) para no perder el target. Va relativa a la base (como en Empiria):
-        // la raíz vuelve a "/" (el home decide si hay sesión) y /license sigue yendo al login.
+        // After "valid license" the shell navigates to the validated route (/login by default): we go back to the route the app was opened with (a
+        // link from an email, a page reloaded with an active session) so the target is not lost. It is relative to the base (as in Empiria):
+        // the root goes back to "/" (the home decides whether there is a session) and /license still goes to the login.
         var relative = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
         var initialPath = Menu.CurrentRoute(relative.TrimStart('/'));
         if (!initialPath.StartsWith(BasslineApp.LicenseRoute, StringComparison.OrdinalIgnoreCase))

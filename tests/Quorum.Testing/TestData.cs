@@ -9,8 +9,8 @@ using Quorum.Services.Security;
 namespace Quorum.Testing;
 
 /// <summary>
-/// Data de test direct en la base (sin pasar por la API): people, teams, projects with asignaciones y users with roles. Each
-/// método guarda y devuelve la entidad. Los nombres llevan un sufijo aleatorio para no chocar entre pruebas de la misma base.
+/// Test data written directly to the database (without going through the API): people, teams, projects with assignments and users with roles. Each
+/// method saves and returns the entity. Names carry a random suffix so tests sharing the same database do not collide.
 /// </summary>
 public static class TestData
 {
@@ -72,7 +72,7 @@ public static class TestData
 		return project;
 	}
 
-	/// <summary>User active with los roles indicados (nombres de <see cref="QuorumPermissions.Roles"/>), sin change de contraseña pending.</summary>
+	/// <summary>Active user with the given roles (names from <see cref="QuorumPermissions.Roles"/>), with no pending password change.</summary>
 	public static async Task<User> UserAsync(QuorumDbContext db, string? userName = null, Guid? personId = null, string password = DefaultPassword, params string[] roles)
 	{
 		var name = userName ?? Unique("usuario");
@@ -86,7 +86,7 @@ public static class TestData
 		};
 		var roleIds = await db.Set<Role>().Where(r => roles.Contains(r.Name)).Select(r => r.Id).ToListAsync();
 		if (roleIds.Count != roles.Length)
-			throw new InvalidOperationException("Algún rol no existe: " + string.Join(", ", roles));
+			throw new InvalidOperationException("Some role does not exist: " + string.Join(", ", roles));
 		foreach (var id in roleIds)
 			user.UserRoles.Add(new UserRole { RoleId = id });
 		db.Add(user);
@@ -94,7 +94,7 @@ public static class TestData
 		return user;
 	}
 
-	/// <summary>Person with user (y roles): el caso típico de un collaborator o manager.</summary>
+	/// <summary>Person with a user (and roles): the typical case of a collaborator or manager.</summary>
 	public static async Task<(Person Person, User User)> PersonWithUserAsync(QuorumDbContext db, Guid? managerId = null, params string[] roles)
 	{
 		var person = await PersonAsync(db, managerId: managerId);
@@ -102,7 +102,7 @@ public static class TestData
 		return (person, user);
 	}
 
-	/// <summary>El admin del seed queda with <see cref="TestSettings.AdminPasswordChanged"/> y sin change required (idempotente).</summary>
+	/// <summary>Leaves the seed admin with <see cref="TestSettings.AdminPasswordChanged"/> and no required change (idempotent).</summary>
 	public static Task EnsureAdminPasswordChangedAsync(QuorumApiFactory api) => api.WithDbAsync(async db =>
 	{
 		var admin = await db.Set<User>().FirstAsync(u => u.UserName == TestSettings.AdminUserName);

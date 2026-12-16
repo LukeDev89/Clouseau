@@ -3,7 +3,7 @@ using Quorum.Model.People;
 
 namespace Quorum.Model.Feedback;
 
-/// <summary>Evaluación de una person por un evaluador en un cycle.</summary>
+/// <summary>Review of a person by a reviewer in a cycle.</summary>
 public class FeedbackReview : AuditableEntity
 {
 	public Guid CycleId { get; set; }

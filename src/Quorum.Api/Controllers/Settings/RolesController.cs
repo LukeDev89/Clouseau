@@ -2,11 +2,11 @@ using Quorum.Services.Security;
 
 namespace Quorum.Api.Controllers.Settings;
 
-/// <summary>Configuración > Roles y permissions.</summary>
+/// <summary>Settings > Roles and permissions.</summary>
 [Route("api/system/roles")]
 public sealed class RolesController(IRoleService roles) : QuorumControllerBase
 {
-	/// <summary>Lo leen también quienes administran users (para assign roles).</summary>
+	/// <summary>Also readable by those who manage users (to assign roles).</summary>
 	[HttpGet]
 	[Microsoft.AspNetCore.Authorization.Authorize]
 	public async Task<ActionResult<IReadOnlyList<RoleDto>>> List(CancellationToken cancellationToken)

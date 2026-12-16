@@ -3,7 +3,7 @@ using Quorum.Model.People;
 
 namespace Quorum.Model.Projects;
 
-/// <summary>Asignación de una person a un project.</summary>
+/// <summary>Assignment of a person to a project.</summary>
 public class ProjectAssignment : AuditableEntity
 {
 	public Guid ProjectId { get; set; }

@@ -4,32 +4,32 @@ using Quorum.Model.Settings;
 
 namespace Quorum.Services.Common;
 
-/// <summary>Qué es un día para una person.</summary>
+/// <summary>What a day is for a person.</summary>
 public enum DayType
 {
-	/// <summary>Día hábil complete.</summary>
+	/// <summary>Full working day.</summary>
 	Working,
 
-	/// <summary>Día hábil with media workday de absence approved.</summary>
+	/// <summary>Working day with an approved half-day absence.</summary>
 	HalfDay,
 
-	/// <summary>Outside de la week work (fin de week).</summary>
+	/// <summary>Outside the work week (weekend).</summary>
 	NonWorking,
 
 	Holiday,
 
-	/// <summary>Absence approved de día complete.</summary>
+	/// <summary>Approved full-day absence.</summary>
 	Absence,
 
-	/// <summary>Before del hire o después del exit de la person.</summary>
+	/// <summary>Before the hire date or after the exit date of the person.</summary>
 	OutOfContract,
 }
 
-/// <param name="ExpectedHours">TimeTracking que se espera que cargue (workday, media workday o 0).</param>
-/// <param name="Detail">Name del holiday o del type de absence.</param>
+/// <param name="ExpectedHours">Hours expected to be logged (workday, half workday or 0).</param>
+/// <param name="Detail">Name of the holiday or of the absence type.</param>
 public sealed record CalendarDay(DateOnly Date, DayType Type, decimal ExpectedHours, string? Detail = null)
 {
-	/// <summary>Cuánto account como día hábil (1, 0,5 o 0).</summary>
+	/// <summary>How much it counts as a working day (1, 0.5 or 0).</summary>
 	public decimal WorkingFraction => Type switch
 	{
 		DayType.Working => 1m,
@@ -40,17 +40,17 @@ public sealed record CalendarDay(DateOnly Date, DayType Type, decimal ExpectedHo
 	public bool IsWorking => Type is DayType.Working or DayType.HalfDay;
 }
 
-/// <summary>Calendar work de una person en un range (inclusive).</summary>
+/// <summary>Work calendar of a person in a range (inclusive).</summary>
 public sealed class PersonCalendar(Guid personId, decimal workdayHours, IReadOnlyList<CalendarDay> days)
 {
 	public Guid PersonId { get; } = personId;
 	public decimal WorkdayHours { get; } = workdayHours;
 	public IReadOnlyList<CalendarDay> Days { get; } = days;
 
-	/// <summary>Días hábiles (una absence de half día account 0,5).</summary>
+	/// <summary>Working days (a half-day absence counts 0.5).</summary>
 	public decimal WorkingDays => Days.Sum(d => d.WorkingFraction);
 
-	/// <summary>Capacity en hours: días hábiles por workday.</summary>
+	/// <summary>Capacity in hours: working days times workday.</summary>
 	public decimal ExpectedHours => Days.Sum(d => d.ExpectedHours);
 
 	public CalendarDay? Day(DateOnly date) => Days.FirstOrDefault(d => d.Date == date);
@@ -58,16 +58,16 @@ public sealed class PersonCalendar(Guid personId, decimal workdayHours, IReadOnl
 	public bool IsWorking(DateOnly date) => Day(date)?.IsWorking == true;
 }
 
-/// <summary>Absence approved que afecta el calendar.</summary>
+/// <summary>Approved absence that affects the calendar.</summary>
 public sealed record AbsenceCalendar(DateOnly From, DateOnly To, bool HalfDay, string? Type = null);
 
 /// <summary>Holiday: <paramref name="Province"/> null = national.</summary>
 public sealed record CalendarHoliday(DateOnly Date, string Name, string? Province = null);
 
 /// <summary>
-/// Días hábiles por person: week work de la company (<see cref="CompanyProfile.WorkWeek"/>) less holidays nationalHolidays y de la province de
-/// la person, less absences approved, dentro de su vínculo (hire/exit). Lo usan TimeTracking (días incompletos, hours extra), Absences
-/// (días de una request) y Reports (capacity y ocupación).
+/// Working days per person: the company work week (<see cref="CompanyProfile.WorkWeek"/>) minus national holidays and those of the person's
+/// province, minus approved absences, within their employment period (hire/exit). Used by TimeTracking (incomplete days, overtime), Absences
+/// (days of a request) and Reports (capacity and occupancy).
 /// </summary>
 public interface IWorkCalendar
 {
@@ -75,11 +75,11 @@ public interface IWorkCalendar
 
 	Task<IReadOnlyDictionary<Guid, PersonCalendar>> GetAsync(IReadOnlyCollection<Guid> personIds, DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
 
-	/// <summary>Días hábiles de la company en el range para una province (sin absences ni vínculo): útil para count días de una request.</summary>
+	/// <summary>Company working days in the range for a province (no absences or employment period): useful to count the days of a request.</summary>
 	Task<decimal> CountWorkingDaysAsync(DateOnly from, DateOnly to, string? province = null, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Cálculo puro del calendar (sin base de data): se test with unitarios.</summary>
+/// <summary>Pure calendar calculation (no database): covered by unit tests.</summary>
 public static class WorkCalendarCalculation
 {
 	public static IReadOnlyList<CalendarDay> Calculate(
@@ -133,7 +133,7 @@ public static class WorkCalendarCalculation
 	}
 }
 
-/// <summary>Implementación sobre la base: company, people, holidays y absences approved.</summary>
+/// <summary>Database implementation: company, people, holidays and approved absences.</summary>
 public sealed class WorkCalendar(QuorumDbContext db) : IWorkCalendar
 {
 	public async Task<PersonCalendar> GetAsync(Guid personId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default)

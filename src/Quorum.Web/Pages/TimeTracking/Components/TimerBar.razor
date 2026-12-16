@@ -37,11 +37,11 @@
         <MudSpacer />
         @if (_timer.IsPaused)
         {
-            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="ResumeAsync">@L["Reanudar"]</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="ResumeAsync">@L["Resume"]</MudButton>
         }
         else
         {
-            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Pause" OnClick="PauseAsync" data-testid="timer-pausar">@L["Pausar"]</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Pause" OnClick="PauseAsync" data-testid="timer-pausar">@L["Pause"]</MudButton>
         }
         <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Stop" OnClick="StopAsync"
                    data-testid="timer-stop">@L["StopAndLog"]</MudButton>

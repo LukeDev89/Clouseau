@@ -1,8 +1,8 @@
 namespace Quorum.Web.Services;
 
 /// <summary>
-/// Título y subtítulo de la barra superior. Each página lo fija with el componente <c>&lt;QPageHeader Title="..." Subtitle="..." /&gt;</c>
-/// (optional <c>Back</c> para el botón de back).
+/// Title and subtitle of the top bar. Each page sets it with the component <c>&lt;QPageHeader Title="..." Subtitle="..." /&gt;</c>
+/// (optional <c>Back</c> for the back button).
 /// </summary>
 public sealed class PageHeaderState
 {

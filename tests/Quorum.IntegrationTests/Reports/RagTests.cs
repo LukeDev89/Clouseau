@@ -95,7 +95,7 @@ public class RagTests(ApiFixture fixture)
 
 		var published = (await (await client.PostAsync($"/api/reports/rag/projects/{project.Id}/weeks/{Week}/publish", null)).Content.ReadFromJsonAsync<RagPublishResultDto>())!;
 		Assert.Equal(1, published.NotifiedUsers);
-		Assert.NotNull(published.PostId); // the real wall publisher (Comunicación) creates the post in the project channel
+		Assert.NotNull(published.PostId); // the real wall publisher (Communication) creates the post in the project channel
 		var post = await _api.WithDbAsync(db => db.Set<Post>().Include(p => p.Channel).SingleAsync(p => p.Id == published.PostId));
 		Assert.Equal(ChannelKind.Project, post.Channel.Kind);
 		Assert.Equal(project.Id, post.Channel.ProjectId);
@@ -209,7 +209,7 @@ public class RagTests(ApiFixture fixture)
 			{
 				var (manager, user) = await TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager);
 				var project = await TestData.ProjectAsync(db, manager.Id);
-				// The real publisher (Comunicación) creates the post; the fake returns one that already exists (RagReport.PostId has a FK).
+				// The real publisher (Communication) creates the post; the fake returns one that already exists (RagReport.PostId has a FK).
 				var channel = new Channel { Kind = ChannelKind.Project, Name = project.Name, ProjectId = project.Id };
 				var post = new Post { ChannelId = channel.Id, AuthorUserId = user.Id, Body = "RAG" };
 				db.AddRange(channel, post);

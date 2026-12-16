@@ -1,6 +1,6 @@
 namespace Quorum.Model.Common;
 
-/// <summary>Días de la week laborables (combinables). Se guarda como entero.</summary>
+/// <summary>Working days of the week (combinable flags). Stored as an integer.</summary>
 [Flags]
 public enum WorkDays
 {

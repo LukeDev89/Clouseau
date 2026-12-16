@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Boards;
 
-/// <summary>Ejecución de una sincronización.</summary>
+/// <summary>A sync run.</summary>
 public class SyncRun : AuditableEntity
 {
 	public Guid ConnectionId { get; set; }

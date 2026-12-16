@@ -18,7 +18,7 @@
         <Tools>
             @if (_status == AbsenceStatuses.Pending)
             {
-                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mr-2">@string.Format(CultureInfo.CurrentCulture, L["SeleccionadasFmt"].Value, _selection.Count)</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mr-2">@string.Format(CultureInfo.CurrentCulture, L["SelectedFmt"].Value, _selection.Count)</MudText>
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Close" Disabled="@(_selection.Count == 0)"
                            OnClick="() => OpenDecision(false, _selection.ToList())" data-testid="approvals-reject">@L["Reject"]</MudButton>
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Check" Disabled="@(_selection.Count == 0)"
@@ -58,7 +58,7 @@
                         <ChildContent>
                             <MudText Typo="Typo.caption" Color="Color.Warning" Class="d-flex align-center gap-1" data-testid="approvals-overlap">
                                 <MudIcon Icon="@Icons.Material.Outlined.WarningAmber" Size="Size.Small" />
-                                @string.Format(CultureInfo.CurrentCulture, L["SolapamientoFmt"].Value, context.Overlaps.Select(o => o.PersonId).Distinct().Count())
+                                @string.Format(CultureInfo.CurrentCulture, L["OverlapFmt"].Value, context.Overlaps.Select(o => o.PersonId).Distinct().Count())
                             </MudText>
                         </ChildContent>
                         <TooltipContent>

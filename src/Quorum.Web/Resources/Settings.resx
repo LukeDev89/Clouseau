@@ -44,8 +44,8 @@
   <data name="TestFailedFmt" xml:space="preserve"><value>No se pudo enviar: {0}</value></data>
   <data name="Queue" xml:space="preserve"><value>Cola de envío</value></data>
   <data name="SearchQueue" xml:space="preserve"><value>Buscar por destinatario o asunto</value></data>
-  <data name="Para" xml:space="preserve"><value>Para</value></data>
-  <data name="Asunto" xml:space="preserve"><value>Asunto</value></data>
+  <data name="ToLabel" xml:space="preserve"><value>Para</value></data>
+  <data name="MailSubject" xml:space="preserve"><value>Asunto</value></data>
   <data name="Attempts" xml:space="preserve"><value>Intentos</value></data>
   <data name="ExchangeRatesTitle" xml:space="preserve"><value>Cotizaciones</value></data>
   <data name="ExchangeRatesSubtitle" xml:space="preserve"><value>Dólar oficial (venta) de DolarApi y carga manual</value></data>
@@ -55,14 +55,14 @@
   <data name="ExchangeRate" xml:space="preserve"><value>Cotización</value></data>
   <data name="ExchangeRateInArs" xml:space="preserve"><value>Cotización en ARS</value></data>
   <data name="Source" xml:space="preserve"><value>Origen</value></data>
-  <data name="ActualizadasFmt" xml:space="preserve"><value>Cotizaciones actualizadas: {0}.</value></data>
+  <data name="UpdatedFmt" xml:space="preserve"><value>Cotizaciones actualizadas: {0}.</value></data>
   <data name="AuditTitle" xml:space="preserve"><value>Auditoría</value></data>
   <data name="AuditSubtitle" xml:space="preserve"><value>Quién hizo qué y cuándo</value></data>
   <data name="SearchAudit" xml:space="preserve"><value>Buscar por usuario, entidad o dato</value></data>
   <data name="Action" xml:space="preserve"><value>Acción</value></data>
   <data name="Period" xml:space="preserve"><value>Período</value></data>
   <data name="User" xml:space="preserve"><value>Usuario</value></data>
-  <data name="Entidad" xml:space="preserve"><value>Entidad</value></data>
+  <data name="Entity" xml:space="preserve"><value>Entidad</value></data>
   <data name="Ip" xml:space="preserve"><value>IP</value></data>
   <data name="ViewData" xml:space="preserve"><value>Ver datos</value></data>
   <data name="UsersTitle" xml:space="preserve"><value>Usuarios y roles</value></data>

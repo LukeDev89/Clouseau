@@ -5,8 +5,8 @@ using Quorum.Testing;
 namespace Quorum.UiE2E.Infrastructure;
 
 /// <summary>
-/// Publica la web (una vez por corrida), levanta la API with Kestrel sirviéndola y abre Chromium. Each test usa su own contexto
-/// de navegador (IndexedDB y almacenamiento limpios).
+/// Publishes the web (once per run), starts the API with Kestrel serving it and opens Chromium. Each test uses its own browser
+/// context (clean IndexedDB and storage).
 /// </summary>
 public sealed class UiFixture : IAsyncLifetime
 {
@@ -25,7 +25,7 @@ public sealed class UiFixture : IAsyncLifetime
 		await Api.StartAsync();
 		BaseUrl = Api.ClientOptions.BaseAddress.ToString().TrimEnd('/').Replace("127.0.0.1", "localhost", StringComparison.Ordinal);
 
-		// El arranque de la web incluye el splash y la card de licencia del shell de Bassline (unos segundos each uno).
+		// The web startup includes the splash and the license card of the Bassline shell (a few seconds each).
 		Assertions.SetDefaultExpectTimeout(45_000);
 		_playwright = await Playwright.CreateAsync();
 		Browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = !Debugger.IsAttached });
@@ -33,8 +33,8 @@ public sealed class UiFixture : IAsyncLifetime
 	}
 
 	/// <summary>
-	/// La primera load en frío (compresión de los archivos de la web, JIT de la API) tarda bastante más que las siguientes: se hace una vez acá,
-	/// with espera larga, para que la primera test no dependa de eso.
+	/// The first cold load (compression of the web files, API JIT) takes much longer than the following ones: it is done once here,
+	/// with a long wait, so the first test does not depend on it.
 	/// </summary>
 	private async Task WarmUpAsync()
 	{
@@ -72,7 +72,7 @@ public sealed class UiFixture : IAsyncLifetime
 	private static readonly SemaphoreSlim PublishGate = new(1, 1);
 	private static string? _published;
 
-	/// <summary>dotnet publish de Quorum.Web en Release; devuelve la carpeta wwwroot publicada.</summary>
+	/// <summary>dotnet publish of Quorum.Web in Release; returns the published wwwroot folder.</summary>
 	private static async Task<string> PublishWebAsync()
 	{
 		await PublishGate.WaitAsync();
@@ -81,7 +81,7 @@ public sealed class UiFixture : IAsyncLifetime
 			if (_published is not null)
 				return _published;
 			var repo = FindRepoRoot();
-			// Carpeta propia de this repositorio (hash de la route): dos clones o worktrees corriendo a la vez no se pisan la publicación.
+			// Folder of this repository (hash of the path): two clones or worktrees running at the same time do not overwrite each other's publish output.
 			var output = Path.Combine(Path.GetTempPath(), "quorum-ui-e2e", RepoKey(repo), "web");
 			if (Directory.Exists(output))
 				Directory.Delete(output, recursive: true);
@@ -96,7 +96,7 @@ public sealed class UiFixture : IAsyncLifetime
 			var stderr = process.StandardError.ReadToEndAsync();
 			await process.WaitForExitAsync();
 			if (process.ExitCode != 0)
-				throw new InvalidOperationException($"dotnet publish de Quorum.Web falló:\n{await stdout}\n{await stderr}");
+				throw new InvalidOperationException($"dotnet publish of Quorum.Web failed:\n{await stdout}\n{await stderr}");
 			_published = Path.Combine(output, "wwwroot");
 			return _published;
 		}
@@ -114,7 +114,7 @@ public sealed class UiFixture : IAsyncLifetime
 		var dir = new DirectoryInfo(AppContext.BaseDirectory);
 		while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Quorum.slnx")))
 			dir = dir.Parent;
-		return dir?.FullName ?? throw new InvalidOperationException("No se encontró Quorum.slnx subiendo desde la carpeta de la prueba.");
+		return dir?.FullName ?? throw new InvalidOperationException("Quorum.slnx was not found walking up from the test folder.");
 	}
 }
 

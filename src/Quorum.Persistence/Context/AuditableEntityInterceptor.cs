@@ -4,7 +4,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Persistence.Context;
 
-/// <summary>Completa CreatedAt/By y UpdatedAt/By de las entidades <see cref="IAuditable"/> with el reloj inyectado y el user del request.</summary>
+/// <summary>Fills CreatedAt/By and UpdatedAt/By of <see cref="IAuditable"/> entities with the injected clock and the request user.</summary>
 public sealed class AuditableEntityInterceptor(TimeProvider clock, ICurrentUser currentUser) : SaveChangesInterceptor
 {
 	public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -37,7 +37,7 @@ public sealed class AuditableEntityInterceptor(TimeProvider clock, ICurrentUser 
 				case EntityState.Modified:
 					entry.Entity.UpdatedAt = now;
 					entry.Entity.UpdatedBy = user;
-					// Lo created no se reescribe aunque venga en el objeto updated.
+					// Creation data is not rewritten even if it comes in the updated object.
 					entry.Property(e => e.CreatedAt).IsModified = false;
 					entry.Property(e => e.CreatedBy).IsModified = false;
 					break;

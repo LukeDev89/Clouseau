@@ -11,7 +11,7 @@ using Quorum.Services.Security;
 
 namespace Quorum.Services.Settings;
 
-/// <summary>User administrator initial (sección <c>Seed</c>).</summary>
+/// <summary>Initial administrator user (section <c>Seed</c>).</summary>
 public sealed class SeedOptions
 {
 	public const string SectionName = "Seed";
@@ -20,16 +20,16 @@ public sealed class SeedOptions
 	public string? AdminEmail { get; set; }
 
 	/// <summary>
-	/// Contraseña initial del administrator. Only para desarrollo y pruebas (user-secrets, variable de entorno Seed__AdminPassword). Vacía:
-	/// se genera una aleatoria y se escribe en <see cref="AdminPasswordFile"/> (y se avisa en el log). Siempre se requires cambiarla al login.
+	/// Initial administrator password. Only for development and testing (user-secrets, environment variable Seed__AdminPassword). Empty:
+	/// a random one is generated and written to <see cref="AdminPasswordFile"/> (and logged). It must always be changed at login.
 	/// </summary>
 	public string? AdminPassword { get; set; }
 
-	/// <summary>Dónde se deja la contraseña generated (por default la carpeta de data del server). La completa la API.</summary>
+	/// <summary>Where the generated password is written (by default the server data folder). Filled in by the API.</summary>
 	public string? AdminPasswordFile { get; set; }
 }
 
-/// <summary>Applies las migraciones y siembra lo que necesita una instalación new. Idempotente: se corre en each arranque.</summary>
+/// <summary>Applies the migrations and seeds what a new installation needs. Idempotent: runs on every startup.</summary>
 public interface IDatabaseInitializer
 {
 	Task InitializeAsync(CancellationToken cancellationToken = default);
@@ -61,8 +61,8 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 	}
 
 	/// <summary>
-	/// Los roles de fábrica quedan exactamente with los permissions de <see cref="QuorumPermissions.RoleMatrix"/>: se agregan los que faltan y se
-	/// quitan los que sobran. Los roles creados por el administrator no se tocan.
+	/// Factory roles end up with exactly the permissions of <see cref="QuorumPermissions.RoleMatrix"/>: missing ones are added and
+	/// extra ones are removed. Roles created by the administrator are not touched.
 	/// </summary>
 	internal async Task SyncFactoryRolesAsync(CancellationToken cancellationToken)
 	{
@@ -131,7 +131,7 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 		await db.SaveChangesAsync(cancellationToken);
 	}
 
-	/// <summary>Holidays nationalHolidays de Argentina (los trasladables ya movidos según la Ley 27.399; puentes turísticos de 2026 por decreto).</summary>
+	/// <summary>Argentine national holidays (movable ones already moved according to Law 27.399; 2026 tourist bridge days by decree).</summary>
 	internal static readonly IReadOnlyList<(DateOnly Date, string Name)> ArgentinaHolidays =
 	[
 		(new(2026, 1, 1), "Año Nuevo"),
@@ -174,7 +174,7 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 	private async Task SeedHolidaysAsync(CancellationToken cancellationToken)
 	{
 		var existing = (await db.Set<Holiday>().Where(h => h.Province == null).Select(h => h.Date).ToListAsync(cancellationToken)).ToHashSet();
-		// Por año: si el administrator ya cargó (o borró) holidays de un año, ese año no se vuelve a sembrar.
+		// Per year: if the administrator already loaded (or deleted) holidays of a year, that year is not seeded again.
 		var seededYears = existing.Select(d => d.Year).ToHashSet();
 		var missing = ArgentinaHolidays.Where(h => !seededYears.Contains(h.Date.Year)).ToList();
 		if (missing.Count == 0)
@@ -187,7 +187,7 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 	{
 		if (await db.Set<RagFactor>().AnyAsync(cancellationToken))
 			return;
-		// Thresholds en points porcentuales (salvo OverdueItems, en count de items).
+		// Thresholds in percentage points (except OverdueItems, in item count).
 		db.Set<RagFactor>().AddRange(
 			Auto(1, "Desvío de horas", RagMetric.HoursDeviation, 10, 25, "Horas imputadas sobre presupuestadas a la fecha contra el avance real (items Done por estimación)."),
 			Auto(2, "Consumo del contrato", RagMetric.ContractConsumption, 10, 25, "Horas del mes sobre las horas del contrato contra el porcentaje del mes transcurrido."),
@@ -247,11 +247,11 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 			await File.WriteAllTextAsync(file,
 				$"Usuario: {userName}{Environment.NewLine}Contraseña inicial: {password}{Environment.NewLine}Quorum la pide cambiar en el primer ingreso. Borrá este archivo después de entrar.{Environment.NewLine}",
 				cancellationToken);
-			logger.LogWarning("Se creó el usuario administrador inicial {UserName}; la contraseña inicial está en {File}", userName, file);
+			logger.LogWarning("Created the initial administrator user {UserName}; the initial password is in {File}", userName, file);
 		}
 		else
 		{
-			logger.LogInformation("Se creó el usuario administrador inicial {UserName} con la contraseña de la configuración", userName);
+			logger.LogInformation("Created the initial administrator user {UserName} with the configured password", userName);
 		}
 	}
 }

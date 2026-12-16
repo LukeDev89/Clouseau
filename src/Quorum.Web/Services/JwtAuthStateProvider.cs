@@ -5,7 +5,7 @@ using Quorum.Contracts.Security;
 
 namespace Quorum.Web.Services;
 
-/// <summary>Status de autenticación a partir del JWT (claims: sub, username, name, pid, role, permission, mcp).</summary>
+/// <summary>Authentication state from the JWT (claims: sub, username, name, pid, role, permission, mcp).</summary>
 public sealed class JwtAuthStateProvider(AuthSession session) : AuthenticationStateProvider
 {
 	public const string NameClaim = "name";
@@ -28,7 +28,7 @@ public sealed class JwtAuthStateProvider(AuthSession session) : AuthenticationSt
 		Notify(login.AccessToken);
 	}
 
-	/// <summary>Renueva el JWT (por ejemplo, después de change la contraseña) y avisa a la web.</summary>
+	/// <summary>Renews the JWT (for example, after changing the password) and notifies the web.</summary>
 	public async Task RefreshAsync()
 	{
 		var token = await session.ForceRenewAsync();
@@ -61,7 +61,7 @@ public sealed class JwtAuthStateProvider(AuthSession session) : AuthenticationSt
 	}
 }
 
-/// <summary>Permissions del user en la web (para show u ocultar menús y botones; la API igual los exige).</summary>
+/// <summary>User permissions in the web (to show or hide menus and buttons; the API enforces them anyway).</summary>
 public static class PermissionExtensions
 {
 	public static bool Has(this ClaimsPrincipal? user, string permission) => user?.HasClaim(QuorumPermissions.ClaimType, permission) == true;

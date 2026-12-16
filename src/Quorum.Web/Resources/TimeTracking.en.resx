@@ -89,19 +89,19 @@
   <data name="HoursNotLoggedFmt" xml:space="preserve"><value>You are missing {0} h: {1}.</value></data>
   <data name="Today" xml:space="preserve"><value>Today</value></data>
   <data name="Imported" xml:space="preserve"><value>Imported</value></data>
-  <data name="ImportadasFmt" xml:space="preserve"><value>{0} rows imported.</value></data>
+  <data name="ImportedRowsFmt" xml:space="preserve"><value>{0} rows imported.</value></data>
   <data name="ImportRowsFmt" xml:space="preserve"><value>Import {0} valid rows</value></data>
   <data name="ImportFormat" xml:space="preserve"><value>Separated by semicolon (or comma), header optional. Person by email, project by code and task by external key or name. Hours as 1.5 or 1:30.</value></data>
   <data name="ImportStep1" xml:space="preserve"><value>File</value></data>
   <data name="ImportSubtitle" xml:space="preserve"><value>Load hours from a CSV with preview</value></data>
   <data name="ImportTitle" xml:space="preserve"><value>Import hours</value></data>
   <data name="StartTimer" xml:space="preserve"><value>Start timer</value></data>
-  <data name="Interno" xml:space="preserve"><value>internal</value></data>
+  <data name="InternalLabel" xml:space="preserve"><value>internal</value></data>
   <data name="GoToApprove" xml:space="preserve"><value>Go to approvals</value></data>
   <data name="GoToMyHours" xml:space="preserve"><value>Go to my hours</value></data>
   <data name="LegendComplete" xml:space="preserve"><value>Complete</value></data>
-  <data name="LegendIncompleto" xml:space="preserve"><value>Incomplete</value></data>
-  <data name="Linea" xml:space="preserve"><value>Line</value></data>
+  <data name="LegendIncomplete" xml:space="preserve"><value>Incomplete</value></data>
+  <data name="Line" xml:space="preserve"><value>Line</value></data>
   <data name="BatchWithErrorsFmt" xml:space="preserve"><value>{0} weeks could not be processed (no longer sent or not in your team).</value></data>
   <data name="PreviousMonth" xml:space="preserve"><value>Previous month</value></data>
   <data name="MonthClosed" xml:space="preserve"><value>Closed month</value></data>
@@ -111,8 +111,8 @@
   <data name="MyTasks" xml:space="preserve"><value>My tasks</value></data>
   <data name="RejectionReason" xml:space="preserve"><value>Rejection reason</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Your user has no person to log hours.</value></data>
-  <data name="OtrasAsignadas" xml:space="preserve"><value>Other assigned</value></data>
-  <data name="Pausar" xml:space="preserve"><value>Pause</value></data>
+  <data name="OtherAssigned" xml:space="preserve"><value>Other assigned</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
   <data name="PasteCsv" xml:space="preserve"><value>Or paste the CSV content</value></data>
   <data name="Pending" xml:space="preserve"><value>Pending</value></data>
   <data name="RequiresComment" xml:space="preserve"><value>needs comment</value></data>
@@ -123,14 +123,14 @@
   <data name="Reopen" xml:space="preserve"><value>Reopen</value></data>
   <data name="ReopenMonthTextFmt" xml:space="preserve"><value>{0} accepts hour changes again.</value></data>
   <data name="ReopenMonthTitle" xml:space="preserve"><value>Reopen the month</value></data>
-  <data name="Reanudar" xml:space="preserve"><value>Resume</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume</value></data>
   <data name="Reject" xml:space="preserve"><value>Reject</value></data>
   <data name="RejectSelectionFmt" xml:space="preserve"><value>Reject ({0})</value></data>
   <data name="RejectWeek" xml:space="preserve"><value>Reject the week</value></data>
   <data name="RecentAndPinned" xml:space="preserve"><value>Pinned and recent</value></data>
-  <data name="RestanFmt" xml:space="preserve"><value>{0} h left</value></data>
+  <data name="RemainingFmt" xml:space="preserve"><value>{0} h left</value></data>
   <data name="Result" xml:space="preserve"><value>Result</value></data>
-  <data name="Revisar" xml:space="preserve"><value>Review</value></data>
+  <data name="ReviewAction" xml:space="preserve"><value>Review</value></data>
   <data name="Week" xml:space="preserve"><value>Week</value></data>
   <data name="PreviousWeek" xml:space="preserve"><value>Previous week</value></data>
   <data name="PreviousWeekNotSubmittedFmt" xml:space="preserve"><value>The week of {0} has not been sent.</value></data>

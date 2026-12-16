@@ -14,10 +14,10 @@ using Quorum.Services.Settings;
 namespace Quorum.Testing;
 
 /// <summary>
-/// Quorum.Api real (controladores, JWT, EF, migraciones y seed) sobre una base Postgres propia, sin salir a la red: mail y exchangeRates
-/// with dobles, reloj controlado y licencia with el salto de desarrollo del SDK de Bassline (API en Debug + <c>AllowDevelopmentBypass</c> + entorno
-/// Development, que el SDK lee de <see cref="IHostEnvironment"/>: view <see cref="DevelopmentForBassline"/>). Program.cs lee la configuración al
-/// construir el host, por eso los values van por variables de entorno (<see cref="TestSettings.Apply"/>).
+/// The real Quorum.Api (controllers, JWT, EF, migrations and seed) over its own Postgres database, without going out to the network: mail and
+/// exchange rates with test doubles, a controlled clock and the license with the Bassline SDK development bypass (API in Debug + <c>AllowDevelopmentBypass</c> +
+/// Development environment, which the SDK reads from <see cref="IHostEnvironment"/>: see <see cref="DevelopmentForBassline"/>). Program.cs reads the
+/// configuration when building the host, so the values go through environment variables (<see cref="TestSettings.Apply"/>).
 /// </summary>
 public sealed class QuorumApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
@@ -28,13 +28,13 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 	public FakeMailTransport Mail { get; } = new();
 	public FakeExchangeRateProvider ExchangeRates { get; } = new();
 
-	/// <summary>Services extra de la test (por ejemplo, reemplazar un provider externo de un módulo).</summary>
+	/// <summary>Extra services for the test (for example, replacing an external provider of a module).</summary>
 	public Action<IServiceCollection>? ConfigureServices { get; init; }
 
-	/// <summary>Variables de entorno only para this arranque.</summary>
+	/// <summary>Environment variables only for this startup.</summary>
 	public IReadOnlyDictionary<string, string?>? ExtraEnvironment { get; init; }
 
-	/// <summary>Arranca el host (migraciones y seed incluidos).</summary>
+	/// <summary>Starts the host (migrations and seed included).</summary>
 	public async Task StartAsync()
 	{
 		await StartGate.WaitAsync();
@@ -76,8 +76,8 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 	}
 
 	/// <summary>
-	/// El host corre en el entorno Testing (no lee appsettings.Development.json ni los user-secrets, que apuntan a la base de desarrollo), pero el
-	/// salto de licencia del SDK exige Development: el SDK ve un <see cref="IHostEnvironment"/> de Development; el resto del host sigue en Testing.
+	/// The host runs in the Testing environment (it does not read appsettings.Development.json or the user-secrets, which point to the development
+	/// database), but the SDK license bypass requires Development: the SDK sees a Development <see cref="IHostEnvironment"/>; the rest of the host stays in Testing.
 	/// </summary>
 	private static void DevelopmentForBassline(IServiceCollection services)
 	{
@@ -93,7 +93,7 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 		});
 	}
 
-	/// <summary>Contexto de EF sobre la base de la test (para armar data with <see cref="TestData"/> o verificar).</summary>
+	/// <summary>EF context over the test database (to build data with <see cref="TestData"/> or to verify).</summary>
 	public async Task<T> WithDbAsync<T>(Func<QuorumDbContext, Task<T>> action)
 	{
 		await using var scope = Services.CreateAsyncScope();
@@ -106,10 +106,10 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 		await action(scope.ServiceProvider.GetRequiredService<QuorumDbContext>());
 	}
 
-	/// <summary>Client sin sesión.</summary>
+	/// <summary>Client without a session.</summary>
 	public HttpClient Anonymous() => CreateClient();
 
-	/// <summary>Inicia sesión y devuelve un client with el JWT y la response del login.</summary>
+	/// <summary>Signs in and returns a client with the JWT and the login response.</summary>
 	public async Task<(HttpClient Client, LoginResponse Login)> LoginAsync(string userName, string password, bool rememberMe = false)
 	{
 		var client = CreateClient();
@@ -121,13 +121,13 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 			MachineId = TestSettings.MachineId,
 		});
 		if (!response.IsSuccessStatusCode)
-			throw new InvalidOperationException($"Login de {userName} falló: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
+			throw new InvalidOperationException($"Login of {userName} failed:{(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
 		var login = (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
 		client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
 		return (client, login);
 	}
 
-	/// <summary>Sesión del administrator del seed with la contraseña ya changed (sin la restricción de change required).</summary>
+	/// <summary>Session of the seed administrator with the password already changed (without the required-change restriction).</summary>
 	public async Task<HttpClient> AdminAsync()
 	{
 		await TestData.EnsureAdminPasswordChangedAsync(this);
@@ -135,7 +135,7 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 	}
 }
 
-/// <summary>Configuración del proceso de pruebas para Quorum.Api.</summary>
+/// <summary>Test process configuration for Quorum.Api.</summary>
 public static class TestSettings
 {
 	public const string JwtSecret = "quorum-tests-jwt-secret-0123456789-abcdefghijklmnopqrstuv";
@@ -155,8 +155,8 @@ public static class TestSettings
 		Set("BasslineServerLicense__LicenseFilePath", Path.Combine(AppContext.BaseDirectory, "test-data", "server.lic"));
 		Set("Quorum__DataDirectory", Path.Combine(AppContext.BaseDirectory, "test-data"));
 		Set("Hours__Reminders__Enabled", "false");
-		// El límite de desafíos de dispositivo del SDK (30 por minuto e IP) account with el TimeProvider de la API, que en las pruebas es un
-		// reloj controlado: la ventana de un minuto nunca se cierra y, tras 30 aperturas de la web from 127.0.0.1, todo request daría 429.
+		// The SDK device challenge limit (30 per minute and IP) counts with the API TimeProvider, which in the tests is a
+		// controlled clock: the one-minute window never closes and, after 30 openings of the web from 127.0.0.1, every request would get 429.
 		Set("BasslineDeviceProof__ChallengesPerMinutePerIp", "100000");
 		Set("BasslineServerLicense__BackgroundRefresh", "false");
 		Set("RateLimiting__Enabled", "false");

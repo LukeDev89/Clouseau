@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Settings;
 
-/// <summary>Configuración key/value.</summary>
+/// <summary>Key/value setting.</summary>
 public class SystemSetting : AuditableEntity
 {
 	public string Key { get; set; } = string.Empty;

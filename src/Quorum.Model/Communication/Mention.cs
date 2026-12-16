@@ -3,7 +3,7 @@ using Quorum.Model.Security;
 
 namespace Quorum.Model.Communication;
 
-/// <summary>Mención a un user en una publicación o comment.</summary>
+/// <summary>Mention of a user in a post or comment.</summary>
 public class Mention : AuditableEntity
 {
 	public ContentTargetType TargetType { get; set; }

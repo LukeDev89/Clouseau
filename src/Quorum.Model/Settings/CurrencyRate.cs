@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Settings;
 
-/// <summary>Cotización: 1 FromCurrency = Rate ToCurrency en la date.</summary>
+/// <summary>Exchange rate: 1 FromCurrency = Rate ToCurrency on the date.</summary>
 public class CurrencyRate : AuditableEntity
 {
 	public DateOnly Date { get; set; }

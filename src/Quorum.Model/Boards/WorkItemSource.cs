@@ -1,6 +1,6 @@
 namespace Quorum.Model.Boards;
 
-/// <summary>Source de una task.</summary>
+/// <summary>Source of a task.</summary>
 public enum WorkItemSource
 {
 	Internal,

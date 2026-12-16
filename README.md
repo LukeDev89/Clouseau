@@ -12,7 +12,7 @@ en el código, en `CLAUDE.md`.
 | --- | --- |
 | `src/Quorum.Model` | Entidades por módulo (`<Modulo>/`). Guid v7, `AuditableEntity`, DateOnly para fechas, DateTimeOffset UTC para instantes. |
 | `src/Quorum.Persistence` | `QuorumDbContext` (PostgreSQL), una configuración EF por entidad en `Configurations/<Modulo>/`, migración `InitialCreate`. |
-| `src/Quorum.Services` | Reglas de negocio por módulo. Comun (calendario laboral, costo hora, moneda, paginado), Seguridad, Sistema, Notificaciones. |
+| `src/Quorum.Services` | Reglas de negocio por módulo. Common (calendario laboral, costo hora, moneda, paginado), Security, Settings, Notifications. |
 | `src/Quorum.Contracts` | DTOs, interfaces Refit `I<Modulo>Api`, permisos (`QuorumPermissions`) y códigos de error. |
 | `src/Quorum.Api` | Controladores, JWT, licencia, workers (correo, cotizaciones), hosting de la web. |
 | `src/Quorum.Web` | Shell, componentes `Q*`, páginas por módulo y recursos es/en. |
@@ -64,3 +64,6 @@ dotnet test tests/Quorum.UnitTests
 dotnet test tests/Quorum.IntegrationTests
 dotnet test tests/Quorum.UiE2E            # publica Quorum.Web en Release (QUORUM_E2E_CONFIGURATION=Debug para Debug)
 ```
+
+UiE2E incluye `DevelopmentRunTests`, que corre la API como Visual Studio (`dotnet run` en Debug y Development, salto de licencia
+del SDK, web del build de Debug) contra una base propia de Testcontainers, nunca contra la base de desarrollo.

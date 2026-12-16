@@ -13,7 +13,7 @@ public sealed class CompanyProfileDto
 	public string ReportingCurrency { get; set; } = "ARS";
 	public decimal WorkdayHours { get; set; } = 8;
 
-	/// <summary>Días hábiles (Monday..Sunday).</summary>
+	/// <summary>Working days (Monday..Sunday).</summary>
 	public List<DayOfWeek> WorkWeek { get; set; } = [];
 	public DayOfWeek WeekStartsOn { get; set; } = DayOfWeek.Monday;
 	public string Timezone { get; set; } = "America/Argentina/Buenos_Aires";
@@ -25,16 +25,16 @@ public sealed class CompanyProfileDto
 
 public sealed class MailSettingsDto
 {
-	/// <summary>Smtp o Microsoft365.</summary>
+	/// <summary>Smtp or Microsoft365.</summary>
 	public string Provider { get; set; } = "Smtp";
 	public string? Host { get; set; }
 	public int Port { get; set; } = 587;
 	public string? User { get; set; }
 
-	/// <summary>Al read siempre viene vacía; al save, vacía = se conserva la saved.</summary>
+	/// <summary>Always empty when reading; when saving, empty = the stored one is kept.</summary>
 	public string? Password { get; set; }
 
-	/// <summary>True si hay una contraseña saved (nunca se devuelve).</summary>
+	/// <summary>True if there is a stored password (it is never returned).</summary>
 	public bool HasPassword { get; set; }
 	public string? FromAddress { get; set; }
 	public string? FromName { get; set; }
@@ -82,7 +82,7 @@ public sealed class AuditLogQuery : PageQuery
 	public DateOnly? To { get; set; }
 }
 
-/// <summary>Configuración > Company (api/system/company).</summary>
+/// <summary>Settings > Company (api/system/company).</summary>
 [QuorumApi]
 public interface ICompanyApi
 {
@@ -93,7 +93,7 @@ public interface ICompanyApi
 	Task<CompanyProfileDto> UpdateAsync([Body] CompanyProfileDto request, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Configuración > Mail (api/system/mail).</summary>
+/// <summary>Settings > Mail (api/system/mail).</summary>
 [QuorumApi]
 public interface IMailApi
 {
@@ -110,7 +110,7 @@ public interface IMailApi
 	Task<PagedResult<MailOutboxItemDto>> OutboxAsync([Query] PageQuery query, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Configuración > ExchangeRates (api/system/exchangeRates).</summary>
+/// <summary>Settings > Exchange rates (api/system/exchange-rates).</summary>
 [QuorumApi]
 public interface IExchangeRatesApi
 {
@@ -127,7 +127,7 @@ public interface IExchangeRatesApi
 	Task<CurrencyUpdateResult> UpdateNowAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>Configuración > Auditoría (api/system/audit).</summary>
+/// <summary>Settings > Audit (api/system/audit).</summary>
 [QuorumApi]
 public interface IAuditApi
 {

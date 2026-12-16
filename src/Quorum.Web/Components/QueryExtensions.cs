@@ -4,7 +4,7 @@ namespace Quorum.Web.Components;
 
 public static class QueryExtensions
 {
-	/// <summary>Copies página, tamaño, búsqueda y order de la table a una query with filters propios: <c>new UserQuery { Active = true }.With(q)</c>.</summary>
+	/// <summary>Copies the table's page, size, search and order to a query with its own filters: <c>new UserQuery { Active = true }.With(q)</c>.</summary>
 	public static T With<T>(this T target, PageQuery source) where T : PageQuery
 	{
 		target.Page = source.Page;

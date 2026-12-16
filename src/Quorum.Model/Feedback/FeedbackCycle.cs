@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Feedback;
 
-/// <summary>Cycle de evaluación.</summary>
+/// <summary>Review cycle.</summary>
 public class FeedbackCycle : AuditableEntity
 {
 	public string Name { get; set; } = string.Empty;

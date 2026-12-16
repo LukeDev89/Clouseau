@@ -2,7 +2,7 @@ using Quorum.Model.Common;
 
 namespace Quorum.Model.Boards;
 
-/// <summary>Type de activity (Desarrollo, Reunión, Soporte...).</summary>
+/// <summary>Activity type (Development, Meeting, Support...).</summary>
 public class ActivityType : AuditableEntity
 {
 	public string Name { get; set; } = string.Empty;

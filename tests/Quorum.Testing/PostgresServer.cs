@@ -4,8 +4,8 @@ using Testcontainers.PostgreSql;
 namespace Quorum.Testing;
 
 /// <summary>
-/// Un PostgreSQL por proceso de pruebas (Testcontainers, port dinámico) del que se crean bases aisladas por fixture. With la variable
-/// <c>QUORUM_TEST_POSTGRES</c> (chain de conexión a un server ya levantado) no se usa Docker.
+/// One PostgreSQL per test process (Testcontainers, dynamic port) from which isolated databases are created per fixture. With the
+/// <c>QUORUM_TEST_POSTGRES</c> variable (connection string to a server already running) Docker is not used.
 /// </summary>
 public static class PostgresServer
 {
@@ -15,7 +15,7 @@ public static class PostgresServer
 	private static PostgreSqlContainer? _container;
 	private static string? _adminConnectionString;
 
-	/// <summary>Crea una base new y vacía y devuelve su chain de conexión.</summary>
+	/// <summary>Creates a new empty database and returns its connection string.</summary>
 	public static async Task<string> CreateDatabaseAsync(string prefix)
 	{
 		var admin = await AdminConnectionStringAsync();
@@ -30,7 +30,7 @@ public static class PostgresServer
 		return new NpgsqlConnectionStringBuilder(admin) { Database = name, Pooling = true }.ConnectionString;
 	}
 
-	/// <summary>Borra una base created with <see cref="CreateDatabaseAsync"/>.</summary>
+	/// <summary>Drops a database created with <see cref="CreateDatabaseAsync"/>.</summary>
 	public static async Task DropDatabaseAsync(string connectionString)
 	{
 		var name = new NpgsqlConnectionStringBuilder(connectionString).Database;
@@ -68,7 +68,7 @@ public static class PostgresServer
 				}
 				catch (Exception)
 				{
-					// Ryuk lo elimina igual al cerrarse el proceso.
+					// Ryuk removes it anyway when the process exits.
 				}
 			};
 			_adminConnectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = "postgres" }.ConnectionString;

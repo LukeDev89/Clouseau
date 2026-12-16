@@ -4,15 +4,15 @@ using Quorum.Web.Services;
 
 namespace Quorum.Web.Layout;
 
-/// <summary>Ítem del menú lateral. Se muestra si el user has any de <see cref="Permissions"/> (vacío = cualquier user).</summary>
+/// <summary>Side menu item. Shown if the user has any of <see cref="Permissions"/> (empty = any user).</summary>
 public sealed record ItemMenu(string Key, string Icon, string Route, string[] Permissions, bool Exact = false)
 {
 	public IReadOnlyList<ItemMenu> Children { get; init; } = [];
 }
 
 /// <summary>
-/// Menú complete de Quorum (spec: "Menú"). La key es el text en Resources/Shell.resx. Un módulo que necesite otra entrada agrega acá su
-/// ítem (y su text en Layout.resx); las rutas ya existen como placeholder en Pages/&lt;Modulo&gt;/.
+/// Full Quorum menu (spec: "Menú"). The key is the text in Resources/Shell.resx. A module that needs another entry adds its
+/// item here (and its text in Layout.resx); the routes already exist as placeholders in Pages/&lt;Modulo&gt;/.
 /// </summary>
 public static class Menu
 {
@@ -64,6 +64,6 @@ public static class Menu
 			? item.Children.Any(h => Visible(h, user))
 			: item.Permissions.Length == 0 || user.HasAny(item.Permissions);
 
-	/// <summary>Route actual sin query ni fragmento ("/settings/users").</summary>
+	/// <summary>Current route without query or fragment ("/settings/users").</summary>
 	public static string CurrentRoute(string baseRelativePath) => "/" + baseRelativePath.Split('?', '#')[0].TrimEnd('/');
 }

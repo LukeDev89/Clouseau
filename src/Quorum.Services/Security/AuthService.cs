@@ -7,10 +7,10 @@ using Quorum.Services.Settings;
 
 namespace Quorum.Services.Security;
 
-/// <summary>Data del request que el servicio guarda en la sesión.</summary>
+/// <summary>Request data the service stores in the session.</summary>
 public sealed record ClientInfo(string? IpAddress, string? UserAgent, string? BaseUrl = null);
 
-/// <summary>Login own, sessions with refresh token rotativo y revocable, change y recuperación de contraseña.</summary>
+/// <summary>Built-in login, sessions with a rotating and revocable refresh token, password change and recovery.</summary>
 public interface IAuthService
 {
 	Task<LoginResponse> LoginAsync(LoginRequest request, ClientInfo client, CancellationToken cancellationToken = default);
@@ -23,7 +23,7 @@ public interface IAuthService
 	Task<IReadOnlyList<SessionDto>> GetSessionsAsync(Guid userId, Guid? currentSessionId, CancellationToken cancellationToken = default);
 	Task RevokeSessionAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default);
 
-	/// <summary>La sesión del JWT sigue current (no revoked ni expired) y el user sigue active.</summary>
+	/// <summary>The JWT session is still valid (not revoked or expired) and the user is still active.</summary>
 	Task<bool> IsSessionActiveAsync(Guid sessionId, CancellationToken cancellationToken = default);
 }
 
@@ -65,7 +65,7 @@ public sealed class AuthService(
 				user.FailedLoginAttempts = 0;
 				await db.SaveChangesAsync(cancellationToken);
 				await audit.LogForAsync(user.Id, user.UserName, AuditActions.UserLocked, nameof(User), user.Id.ToString(), new { minutes = _options.LockoutMinutes }, cancellationToken);
-				logger.LogWarning("Usuario {UserName} bloqueado por intentos fallidos", user.UserName);
+				logger.LogWarning("User {UserName} locked out after failed attempts", user.UserName);
 				throw new QuorumException(ErrorCodes.Auth.Locked, $"Usuario bloqueado por intentos fallidos. Probá de nuevo en {_options.LockoutMinutes} minutos.", 401, _options.LockoutMinutes);
 			}
 			await db.SaveChangesAsync(cancellationToken);
@@ -103,7 +103,7 @@ public sealed class AuthService(
 		var session = await db.Set<UserSession>().Include(s => s.User).FirstOrDefaultAsync(s => s.RefreshTokenHash == hash, cancellationToken);
 		if (session is null)
 		{
-			// Un refresh token ya rotado que vuelve a aparecer: alguien lo copió. Se cierra esa sesión.
+			// An already rotated refresh token showing up again: someone copied it. That session is closed.
 			var reused = await db.Set<UserSession>().Include(s => s.User).FirstOrDefaultAsync(s => s.PreviousRefreshTokenHash == hash, cancellationToken);
 			if (reused is not null && reused.RevokedAt is null)
 			{
@@ -175,10 +175,10 @@ public sealed class AuthService(
 		if (key.Length == 0)
 			return;
 		var user = await db.Set<User>().FirstOrDefaultAsync(u => u.IsActive && (u.UserName.ToLower() == key || (u.Email != null && u.Email.ToLower() == key)), cancellationToken);
-		// Siempre la misma response: no se revela si el user existe.
+		// Always the same response: it does not reveal whether the user exists.
 		if (user is null || string.IsNullOrWhiteSpace(user.Email))
 		{
-			logger.LogInformation("Recuperación pedida para un usuario inexistente o sin correo");
+			logger.LogInformation("Recovery requested for a nonexistent user or one without e-mail");
 			return;
 		}
 
@@ -241,7 +241,7 @@ public sealed class AuthService(
 			.AnyAsync(s => s.Id == sessionId && s.RevokedAt == null && s.ExpiresAt > now && s.User.IsActive, cancellationToken);
 	}
 
-	/// <summary>Revoca all las sessions abiertas del user (sin save).</summary>
+	/// <summary>Revokes every open session of the user (without saving).</summary>
 	internal async Task RevokeAllAsync(Guid userId, string reason, Guid? except, CancellationToken cancellationToken)
 	{
 		var now = clock.GetUtcNow();
@@ -266,7 +266,7 @@ public sealed class AuthService(
 		var permissions = await db.Set<RolePermission>().AsNoTracking()
 			.Where(rp => rp.Role.UserRoles.Any(ur => ur.UserId == userId))
 			.Select(rp => rp.Permission).Distinct().ToListAsync(cancellationToken);
-		// Only permissions que existen (un permission viejo en la base no viaja).
+		// Only permissions that exist (an old permission in the database is not included).
 		return (roles, permissions.Where(QuorumPermissions.Exists).OrderBy(p => p, StringComparer.Ordinal).ToList());
 	}
 

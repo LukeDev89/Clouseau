@@ -5,7 +5,7 @@ namespace Quorum.UnitTests.Common;
 
 public class WorkCalendarTests
 {
-	// Week del monday 13 al sunday 19 de julio de 2026.
+	// Week from Monday 13 to Sunday 19 July 2026.
 	private static readonly DateOnly Monday = new(2026, 7, 13);
 	private static readonly DateOnly Sunday = new(2026, 7, 19);
 

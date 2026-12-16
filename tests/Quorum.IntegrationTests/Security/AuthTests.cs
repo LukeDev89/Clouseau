@@ -61,10 +61,10 @@ public partial class AuthTests(ApiFixture fixture)
 			await client.PostAsJsonAsync("/api/auth/login", Login(user.UserName, "mala12345"));
 		await Problems.AssertProblemAsync(await client.PostAsJsonAsync("/api/auth/login", Login(user.UserName, "mala12345")), HttpStatusCode.Unauthorized, "auth.locked");
 
-		// Locked: ni with la contraseña correcta.
+		// Locked: not even with the correct password.
 		await Problems.AssertProblemAsync(await client.PostAsJsonAsync("/api/auth/login", Login(user.UserName, TestData.DefaultPassword)), HttpStatusCode.Unauthorized, "auth.locked");
 
-		// El JWT lo valid el reloj real: el reloj de la test vuelve atrás para no afectar a las demás.
+		// The JWT is validated by the real clock: the test clock goes back so the other tests are not affected.
 		_api.Clock.Advance(TimeSpan.FromMinutes(16));
 		try
 		{
@@ -89,13 +89,13 @@ public partial class AuthTests(ApiFixture fixture)
 		var second = (await refreshed.Content.ReadFromJsonAsync<LoginResponse>())!;
 		Assert.NotEqual(login.RefreshToken, second.RefreshToken);
 
-		// El token viejo vuelve a aparecer: se revoca la sesión entera.
+		// The old token shows up again: the whole session is revoked.
 		var reuse = await client.PostAsJsonAsync("/api/auth/refresh", new RefreshRequest { RefreshToken = login.RefreshToken, MachineId = TestSettings.MachineId });
 		Assert.Equal(HttpStatusCode.Unauthorized, reuse.StatusCode);
 		var afterReuse = await client.PostAsJsonAsync("/api/auth/refresh", new RefreshRequest { RefreshToken = second.RefreshToken, MachineId = TestSettings.MachineId });
 		Assert.Equal(HttpStatusCode.Unauthorized, afterReuse.StatusCode);
 
-		// Y el JWT de esa sesión deja de valer.
+		// And that session's JWT stops being valid.
 		var withJwt = _api.Anonymous();
 		withJwt.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", second.AccessToken);
 		Assert.Equal(HttpStatusCode.Unauthorized, (await withJwt.GetAsync("/api/auth/me")).StatusCode);
@@ -125,7 +125,7 @@ public partial class AuthTests(ApiFixture fixture)
 		Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/system/users")).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/system/audit")).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/system/company", new { name = "X" })).StatusCode);
-		// Lo que cualquier user can read.
+		// What any user can read.
 		Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/system/company")).StatusCode);
 		Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/notifications/summary")).StatusCode);
 	}
@@ -147,7 +147,7 @@ public partial class AuthTests(ApiFixture fixture)
 		var change = await client.PostAsJsonAsync("/api/auth/change-password", new ChangePasswordRequest { CurrentPassword = TestData.DefaultPassword, NewPassword = "Nueva2026clave" });
 		Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
 
-		// El refresh entrega un JWT sin la marca y la API ya responde.
+		// The refresh returns a JWT without the flag and the API now responds.
 		var refreshed = await _api.Anonymous().PostAsJsonAsync("/api/auth/refresh", new RefreshRequest { RefreshToken = login.RefreshToken, MachineId = TestSettings.MachineId });
 		var renewed = (await refreshed.Content.ReadFromJsonAsync<LoginResponse>())!;
 		Assert.False(renewed.User.MustChangePassword);
@@ -171,7 +171,7 @@ public partial class AuthTests(ApiFixture fixture)
 		var forgot = await _api.Anonymous().PostAsJsonAsync("/api/auth/forgot-password", new ForgotPasswordRequest { UserNameOrEmail = user.Email! });
 		Assert.Equal(HttpStatusCode.NoContent, forgot.StatusCode);
 
-		// Un user unknown responde igual.
+		// An unknown user gets the same response.
 		Assert.Equal(HttpStatusCode.NoContent, (await _api.Anonymous().PostAsJsonAsync("/api/auth/forgot-password", new ForgotPasswordRequest { UserNameOrEmail = "nadie@x.test" })).StatusCode);
 
 		await using (var scope = _api.Services.CreateAsyncScope())
@@ -185,7 +185,7 @@ public partial class AuthTests(ApiFixture fixture)
 		var (_, login) = await _api.LoginAsync(user.UserName, "Restablecida2026");
 		Assert.Equal(user.Id, login.User.Id);
 
-		// El enlace sirve una sola vez.
+		// The link works only once.
 		var again = await _api.Anonymous().PostAsJsonAsync("/api/auth/reset-password", new ResetPasswordRequest { Token = WebUtility.UrlDecode(token), NewPassword = "OtraVez2026x" });
 		await Problems.AssertProblemAsync(again, HttpStatusCode.BadRequest, "auth.invalidRecoveryToken");
 	}

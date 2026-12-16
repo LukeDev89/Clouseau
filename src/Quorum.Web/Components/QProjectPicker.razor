@@ -1,6 +1,6 @@
 @inject ILookupsApi Lookups
 
-@* Selector de project with búsqueda (api/lookups/projects: los que el user can view). @bind-Value with LookupItem (Id, Text). *@
+@* Project picker with search (api/lookups/projects: the ones the user can view). @bind-Value with LookupItem (Id, Text). *@
 <MudAutocomplete T="LookupItem" Value="Value" ValueChanged="ValueChanged" SearchFunc="SearchAsync" ToStringFunc="@(p => p?.Text ?? string.Empty)"
                  Label="@(Label ?? C["Project"])" Variant="Variant.Outlined" Clearable="true" ResetValueOnEmptyText="true" DebounceInterval="300"
                  Required="Required" Disabled="Disabled" Dense="Dense" ShowProgressIndicator="true" AdornmentIcon="@Icons.Material.Outlined.FolderOpen">

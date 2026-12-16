@@ -1,6 +1,6 @@
 namespace Quorum.Model.Settings;
 
-/// <summary>Provider de mail del client: SMTP own o Microsoft 365 (Graph, client credentials).</summary>
+/// <summary>Client's mail provider: own SMTP or Microsoft 365 (Graph, client credentials).</summary>
 public enum MailProvider
 {
 	Smtp,
