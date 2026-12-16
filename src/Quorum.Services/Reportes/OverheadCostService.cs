@@ -26,7 +26,7 @@ public sealed class SaveOverheadCostRequestValidator : AbstractValidator<SaveOve
 		RuleFor(x => x.Category).NotEmpty().WithMessage("Indicá la categoría.").MaximumLength(100).WithMessage("La categoría admite hasta 100 caracteres.");
 		RuleFor(x => x.Description).MaximumLength(500).WithMessage("La descripción admite hasta 500 caracteres.");
 		RuleFor(x => x.Amount).GreaterThan(0).WithMessage("El importe tiene que ser mayor que cero.");
-		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithMessage("La moneda tiene que ser un código ISO de 3 letras.");
+		RuleFor(x => x.Currency).Must(c => Currencies.IsValid(c?.Trim().ToUpperInvariant())).WithMessage("La moneda tiene que ser un código ISO de 3 letras.");
 	}
 }
 
