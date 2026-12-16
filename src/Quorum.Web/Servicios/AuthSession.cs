@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using Bassline.AuthSDK.Models;
 using Blazored.LocalStorage;
 using Quorum.Contracts.Seguridad;
-using Quorum.Web.Licencia;
 
 namespace Quorum.Web.Servicios;
 
@@ -14,11 +13,14 @@ namespace Quorum.Web.Servicios;
 /// <list type="bullet">
 /// <item>El JWT (corto) queda en localStorage: una recarga o una pestaña nueva siguen en la sesión.</item>
 /// <item>Con «Recordarme» el refresh token va a localStorage; sin él queda en memoria y la sesión muere al cerrar la pestaña.</item>
-/// <item>La renovación va firmada por el navegador (cliente <see cref="RegistroDeLicencia.ApiClient"/>) y lleva el MachineId del puesto.</item>
+/// <item>La renovación va firmada por el navegador (cliente <see cref="ApiClient"/>) y lleva el MachineId del puesto.</item>
 /// </list>
 /// </summary>
 public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory httpClients, BasslineAuthConfig authConfig)
 {
+	/// <summary>Cliente HTTP de la API con la firma de dispositivo del login y del refresco (registrado en Program.cs).</summary>
+	public const string ApiClient = "QuorumApi";
+
 	public const string TokenKey = "quorum_token";
 	public const string RefreshTokenKey = "quorum_refresh";
 	public const string RememberedLoginKey = "quorum_login";
@@ -109,7 +111,7 @@ public sealed class AuthSession(ILocalStorageService storage, IHttpClientFactory
 
 		try
 		{
-			using var http = httpClients.CreateClient(RegistroDeLicencia.ApiClient);
+			using var http = httpClients.CreateClient(ApiClient);
 			using var response = await http.PostAsJsonAsync("api/auth/refresh", new RefreshRequest { RefreshToken = refreshToken, MachineId = MachineId });
 			if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<LoginResponse>() is { } renewed)
 			{

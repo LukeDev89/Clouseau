@@ -56,7 +56,7 @@ public static class ApiErrors
 		HttpStatusCode.Forbidden => "general.sinPermiso",
 		HttpStatusCode.NotFound => "general.noEncontrado",
 		HttpStatusCode.Unauthorized => "auth.sesionVencida",
-		HttpStatusCode.ServiceUnavailable => "license.serverInvalid",
+		HttpStatusCode.ServiceUnavailable => "general.unavailable",
 		HttpStatusCode.TooManyRequests => "general.demasiadosPedidos",
 		_ => "general.inesperado",
 	};
@@ -90,7 +90,8 @@ public static class ApiErrors
 			var root = doc.RootElement;
 			if (root.ValueKind != JsonValueKind.Object)
 				return (null, null, Empty, null);
-			var code = Str(root, "licenseCode") ?? Str(root, "code");
+			// Los rechazos de la licencia (SDK de Bassline) traen "code" del protocolo y "error" ya traducido al idioma del pedido.
+			var code = Str(root, "code");
 			var detail = Str(root, "detail") ?? Str(root, "title") ?? Str(root, "error");
 			var errors = new Dictionary<string, string[]>();
 			if (root.TryGetProperty("errors", out var e) && e.ValueKind == JsonValueKind.Object)

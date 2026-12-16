@@ -3,7 +3,6 @@ using Bassline.AspNetCore.Licensing;
 using Bassline.Security.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
-using Quorum.Api.Licensing;
 using Quorum.Api.Workers;
 using Quorum.Persistence;
 using Quorum.Services;
@@ -25,7 +24,7 @@ using Quorum.Services.Tableros;
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.AddBasslineSerilog("Quorum.Api");
 
-var dataDirectory = QuorumLicenseOptions.ResolveDataDirectory(builder.Configuration["QuorumLicense:DataDirectory"]);
+var dataDirectory = StartupConfiguration.ResolveDataDirectory(builder.Configuration);
 
 // Clave de firma de los JWT: la configurada o, en una instalación nueva, una aleatoria guardada protegida en la carpeta de datos (como Tecton).
 using (var startupLogger = LoggerFactory.Create(l => l.AddConsole()))
@@ -71,8 +70,17 @@ builder.Services.AddSingleton<IAccessTokenFactory, JwtAccessTokenFactory>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddAuthorization();
 
-// Licencia delegada: esta API es el DelegatedServer de Quorum.
-builder.Services.AddQuorumServerLicense(builder.Configuration);
+// Licencia delegada (Bassline): esta API es el servidor delegado de Quorum; cada navegador vinculado es un puesto. El SDK trae el ciclo con
+// Bassline, el middleware (licencia exigida en /api), los endpoints del DelegatedClient y el salto de desarrollo (Development + Debug).
+builder.Services.AddBasslineServerLicense(builder.Configuration, o =>
+{
+	o.AppId = "Quorum-v1.0";
+	o.ProductName = "Quorum";
+	// Activa o reemplaza la licencia del servidor quien administra la configuración del sistema.
+	o.IsServerAdministrator = http => Task.FromResult(http.User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.Sistema.Configuracion));
+	// El link de la planilla de servicio que recibe el cliente por correo (sin sesión) sigue andando aunque la licencia del servidor falle.
+	o.AdditionalExcludedPaths.Add("/api/reportes/service-report/download");
+});
 
 builder.Services.AddExceptionHandler<QuorumExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -125,15 +133,14 @@ if (app.Configuration.GetSection("Cors:Origins").Get<string[]>() is { Length: > 
 	app.UseCors("dev");
 app.UseRateLimiter();
 
-if (!app.Services.GetRequiredService<QuorumLicenseBypass>().IsActive)
-	app.UseBasslineServerLicense();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseBasslineServerLicense();
 
 app.MapControllers();
+app.MapBasslineDelegatedLicenseEndpoints();
 app.MapQuorumComunicacion();
 app.MapHealthChecks("/health").AllowAnonymous();
-app.MapBasslineLicenseStatusEndpoints(configure: o => o.ProductName = QuorumServerLicensePolicy.ProductName);
 // Lo que no es de la API va a la web (rutas del cliente); /api inexistente: 404 JSON.
 app.Map("/api/{**rest}", (HttpContext context) => Results.Problem(statusCode: 404, title: "Recurso inexistente.", extensions: new Dictionary<string, object?> { ["code"] = "general.noEncontrado" }));
 app.MapFallbackToFile("index.html");

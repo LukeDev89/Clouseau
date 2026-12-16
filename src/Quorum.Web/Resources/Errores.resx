@@ -11,6 +11,7 @@
   <data name="general.noAutenticado" xml:space="preserve"><value>Tenés que iniciar sesión.</value></data>
   <data name="general.inesperado" xml:space="preserve"><value>Ocurrió un error inesperado.</value></data>
   <data name="general.demasiadosPedidos" xml:space="preserve"><value>Demasiados pedidos seguidos. Esperá un momento y probá de nuevo.</value></data>
+  <data name="general.unavailable" xml:space="preserve"><value>El servidor no está disponible en este momento (puede ser la licencia del servidor).</value></data>
   <data name="general.sinConexion" xml:space="preserve"><value>No hay conexión con el servidor.</value></data>
   <data name="general.tiempoAgotado" xml:space="preserve"><value>El servidor tardó demasiado en responder.</value></data>
   <data name="auth.credencialesInvalidas" xml:space="preserve"><value>Usuario o contraseña incorrectos.</value></data>
@@ -35,12 +36,6 @@
   <data name="correo.envioFallido" xml:space="preserve"><value>No se pudo enviar el correo.</value></data>
   <data name="cotizaciones.monedaInvalida" xml:space="preserve"><value>Moneda inválida.</value></data>
   <data name="cotizaciones.sinCotizacion" xml:space="preserve"><value>No hay cotización para esa fecha.</value></data>
-  <data name="license.serverNotActivated" xml:space="preserve"><value>El servidor de Quorum no tiene una licencia activada.</value></data>
-  <data name="license.serverExpired" xml:space="preserve"><value>La licencia del servidor venció.</value></data>
-  <data name="license.serverDisabled" xml:space="preserve"><value>La licencia del servidor está deshabilitada.</value></data>
-  <data name="license.serverInvalid" xml:space="preserve"><value>La licencia del servidor no es válida.</value></data>
-  <data name="license.noSeats" xml:space="preserve"><value>No quedan puestos libres en la licencia.</value></data>
-  <data name="license.deviceNotPaired" xml:space="preserve"><value>Este navegador no está vinculado a la licencia. Ingresá la clave.</value></data>
   <data name="absences.attachmentInvalid" xml:space="preserve"><value>Solo se aceptan PDF o imágenes (PNG, JPG, GIF, WEBP).</value></data>
   <data name="absences.attachmentRequired" xml:space="preserve"><value>Este tipo de ausencia requiere un adjunto.</value></data>
   <data name="absences.attachmentTooLarge" xml:space="preserve"><value>El adjunto supera los 5 MB.</value></data>

@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Quorum.Contracts.Seguridad;
 using Quorum.Persistence.Context;
 using Quorum.Services.Sistema;
@@ -13,8 +15,9 @@ namespace Quorum.Testing;
 
 /// <summary>
 /// Quorum.Api real (controladores, JWT, EF, migraciones y seed) sobre una base Postgres propia, sin salir a la red: correo y cotizaciones
-/// con dobles, reloj controlado y licencia con el salto de pruebas (Debug + entorno Testing + QuorumLicense:DevBypass). Program.cs lee la
-/// configuración al construir el host, por eso los valores van por variables de entorno (<see cref="TestSettings.Apply"/>).
+/// con dobles, reloj controlado y licencia con el salto de desarrollo del SDK de Bassline (API en Debug + <c>AllowDevelopmentBypass</c> + entorno
+/// Development, que el SDK lee de <see cref="IHostEnvironment"/>: ver <see cref="DevelopmentForBassline"/>). Program.cs lee la configuración al
+/// construir el host, por eso los valores van por variables de entorno (<see cref="TestSettings.Apply"/>).
 /// </summary>
 public sealed class QuorumApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
@@ -67,7 +70,26 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 			services.AddSingleton<IQuorumMailTransport>(Mail);
 			services.RemoveAll<IExchangeRateProvider>();
 			services.AddSingleton<IExchangeRateProvider>(ExchangeRates);
+			DevelopmentForBassline(services);
 			ConfigureServices?.Invoke(services);
+		});
+	}
+
+	/// <summary>
+	/// El host corre en el entorno Testing (no lee appsettings.Development.json ni los user-secrets, que apuntan a la base de desarrollo), pero el
+	/// salto de licencia del SDK exige Development: el SDK ve un <see cref="IHostEnvironment"/> de Development; el resto del host sigue en Testing.
+	/// </summary>
+	private static void DevelopmentForBassline(IServiceCollection services)
+	{
+		var descriptor = services.Last(d => d.ServiceType == typeof(IHostEnvironment));
+		var testing = (IHostEnvironment)descriptor.ImplementationInstance!;
+		services.Remove(descriptor);
+		services.AddSingleton<IHostEnvironment>(new HostingEnvironment
+		{
+			EnvironmentName = Environments.Development,
+			ApplicationName = testing.ApplicationName,
+			ContentRootPath = testing.ContentRootPath,
+			ContentRootFileProvider = testing.ContentRootFileProvider,
 		});
 	}
 
@@ -129,8 +151,13 @@ public static class TestSettings
 		Set("Seed__AdminUserName", AdminUserName);
 		Set("Seed__AdminEmail", "admin@quorum.test");
 		Set("Seed__AdminPassword", AdminPassword);
-		Set("QuorumLicense__DevBypass", "true");
-		Set("QuorumLicense__DataDirectory", Path.Combine(AppContext.BaseDirectory, "test-data"));
+		Set("BasslineServerLicense__AllowDevelopmentBypass", "true");
+		Set("BasslineServerLicense__LicenseFilePath", Path.Combine(AppContext.BaseDirectory, "test-data", "server.lic"));
+		Set("Quorum__DataDirectory", Path.Combine(AppContext.BaseDirectory, "test-data"));
+		Set("Hours__Reminders__Enabled", "false");
+		// El límite de desafíos de dispositivo del SDK (30 por minuto e IP) cuenta con el TimeProvider de la API, que en las pruebas es un
+		// reloj controlado: la ventana de un minuto nunca se cierra y, tras 30 aperturas de la web desde 127.0.0.1, todo pedido daría 429.
+		Set("BasslineDeviceProof__ChallengesPerMinutePerIp", "100000");
 		Set("BasslineServerLicense__BackgroundRefresh", "false");
 		Set("RateLimiting__Enabled", "false");
 		Set("Correo__WorkerEnabled", "false");

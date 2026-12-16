@@ -1,5 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Bassline.AuthSDK.Models;
+using Bassline.AuthSDK.Security;
+using Bassline.Components.Extensions;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -7,7 +10,6 @@ using MudBlazor;
 using MudBlazor.Services;
 using Quorum.Contracts.Comun;
 using Quorum.Web;
-using Quorum.Web.Licencia;
 using Quorum.Web.Pages.Comunicacion.Componentes;
 using Quorum.Web.Servicios;
 using Refit;
@@ -16,9 +18,22 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-// Licencia (cliente delegado de Quorum.Api) y cliente HTTP firmado: Licencia/RegistroDeLicencia.cs.
-builder.AddQuorumLicencia();
-var apiBase = RegistroDeLicencia.ApiBase(builder);
+// Licencia: cliente delegado de Quorum.Api (la API que sirve esta web es el servidor delegado); cada navegador vinculado es un puesto y firma
+// con WebCrypto el login y la renovación de la sesión (AddBasslineDeviceSigning), así que la web se abre con HTTPS o desde localhost.
+builder.Services.AddBasslineBlazorWasm(builder.Configuration, auth =>
+{
+	auth.AppId = "Quorum-v1.0";
+	auth.Topology = LicenseTopology.DelegatedClient;
+	auth.AcceptAnnexLicenses = false;
+}, app =>
+{
+	app.ProductName = "Quorum";
+	// La tarjeta de "licencia válida" dice "Redirigiendo al inicio de sesión" aunque haya sesión: se muestra lo mínimo que permite el SDK
+	// para que una recarga (F5) vuelva enseguida a la página.
+	app.LicenseSuccessDelayMs = BasslineAppOptions.MinLicenseSuccessDelayMs;
+});
+var apiBase = builder.HostEnvironment.BaseAddress;
+builder.Services.AddHttpClient(AuthSession.ApiClient, c => c.BaseAddress = new Uri(apiBase)).AddBasslineDeviceSigning();
 
 builder.Services.AddMudServices(o =>
 {
@@ -49,7 +64,7 @@ foreach (var api in QuorumApis.All)
 	builder.Services.AddRefitClient(api, refitSettings)
 		.ConfigureHttpClient(c => c.BaseAddress = new Uri(apiBase))
 		.AddHttpMessageHandler<AuthHeaderHandler>()
-		.AddQuorumDeviceSigning();
+		.AddBasslineDeviceSigning();
 }
 
 var host = builder.Build();

@@ -121,11 +121,11 @@ public sealed class HoursReminderService(QuorumDbContext db, ICalendarioLaboral 
 }
 
 /// <summary>Runs <see cref="IHoursReminderService"/> every <see cref="HoursReminderOptions.IntervalMinutes"/>.</summary>
-public sealed class HoursReminderWorker(IServiceScopeFactory scopes, IOptions<HoursReminderOptions> options, IHostEnvironment environment, TimeProvider clock, ILogger<HoursReminderWorker> logger) : BackgroundService
+public sealed class HoursReminderWorker(IServiceScopeFactory scopes, IOptions<HoursReminderOptions> options, TimeProvider clock, ILogger<HoursReminderWorker> logger) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
-		if (!(options.Value.Enabled ?? !environment.IsEnvironment("Testing")))
+		if (!(options.Value.Enabled ?? true))
 			return;
 		using var timer = new PeriodicTimer(TimeSpan.FromMinutes(Math.Max(1, options.Value.IntervalMinutes)));
 		do

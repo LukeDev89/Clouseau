@@ -18,6 +18,19 @@ public class ApiBasicaTests(ApiFixture fixture)
 	}
 
 	[Fact]
+	public async Task La_licencia_publica_los_endpoints_del_servidor_delegado_del_sdk()
+	{
+		var anonymous = _api.Anonymous();
+		Assert.Equal(HttpStatusCode.OK, (await anonymous.GetAsync("/api/bassline/license/status")).StatusCode);
+		// Con el salto de desarrollo del SDK el puesto renueva su sesión sin Bassline.
+		var session = await anonymous.PostAsJsonAsync("/api/License/device-session", new { machineId = TestSettings.MachineId });
+		Assert.Equal(HttpStatusCode.OK, session.StatusCode);
+		Assert.Contains("\"success\":true", await session.Content.ReadAsStringAsync());
+		// La activación del servidor es solo para su administrador (o desde el propio equipo servidor).
+		Assert.NotEqual(HttpStatusCode.NotFound, (await anonymous.PostAsJsonAsync("/api/License/server/activate", new { activationKey = "" })).StatusCode);
+	}
+
+	[Fact]
 	public async Task Una_ruta_de_api_inexistente_es_404_con_codigo()
 	{
 		var admin = await _api.AdminAsync();

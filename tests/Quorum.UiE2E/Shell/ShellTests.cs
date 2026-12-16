@@ -92,4 +92,42 @@ public class ShellTests(UiFixture fixture)
 		await Expect(menu.GetByText("Configuración")).ToHaveCountAsync(0);
 		await Expect(menu.Locator("a[href='/clientes']")).ToHaveCountAsync(0);
 	}
+
+	[Fact]
+	public async Task Recargar_la_pagina_con_sesion_vuelve_a_la_misma_pantalla()
+	{
+		var user = await fixture.Api.WithDbAsync(db => TestData.UserAsync(db, roles: Quorum.Contracts.Seguridad.QuorumPermissions.Roles.Colaborador));
+		var page = await fixture.NewPageAsync();
+		var console = new List<string>();
+		page.Console += (_, m) => console.Add($"{m.Type}: {m.Text}");
+		await IngresarAsync(page, user.UserName, TestData.DefaultPassword);
+		await Expect(page).ToHaveURLAsync(new Regex("/$"));
+		await Expect(page.Locator("nav.q-nav")).ToBeVisibleAsync();
+
+		await page.Locator("nav.q-nav a[href='/horas']").ClickAsync();
+		await Expect(page).ToHaveURLAsync(new Regex("/horas$"));
+		await Expect(page.Locator(".q-topbar-title")).ToBeVisibleAsync();
+
+		// F5: la licencia vuelve a validarse (shell de Bassline) y la app aparece en la misma página, con la sesión.
+		await page.ReloadAsync();
+		try
+		{
+			await Expect(page).ToHaveURLAsync(new Regex("/horas$"));
+			await Expect(page.Locator("nav.q-nav")).ToBeVisibleAsync();
+			await Expect(page.Locator(".q-topbar-title")).ToBeVisibleAsync();
+		}
+		catch (PlaywrightException)
+		{
+			Console.WriteLine(string.Join(Environment.NewLine, console));
+			Console.WriteLine(await page.ContentAsync());
+			throw;
+		}
+
+		// Recarga en el inicio.
+		await page.GotoAsync("/");
+		await Expect(page.Locator("nav.q-nav")).ToBeVisibleAsync();
+		await page.ReloadAsync();
+		await Expect(page.Locator("nav.q-nav")).ToBeVisibleAsync();
+		await Expect(page).ToHaveURLAsync(new Regex("/$"));
+	}
 }

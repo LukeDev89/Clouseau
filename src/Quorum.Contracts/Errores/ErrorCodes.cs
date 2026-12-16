@@ -57,27 +57,4 @@ public static partial class ErrorCodes
 		public const string MonedaInvalida = "cotizaciones.monedaInvalida";
 		public const string SinCotizacion = "cotizaciones.sinCotizacion";
 	}
-
-	/// <summary>Licencia del servidor (mismos motivos que Tecton; el texto lo pone el SDK en el idioma del pedido).</summary>
-	public static class License
-	{
-		public const string ServerNotActivated = "license.serverNotActivated";
-		public const string ServerExpired = "license.serverExpired";
-		public const string ServerDisabled = "license.serverDisabled";
-		public const string ServerOfflineGraceOver = "license.serverOfflineGraceOver";
-		public const string ServerInvalid = "license.serverInvalid";
-		public const string ServerClock = "license.serverClock";
-		public const string DeviceNotPaired = "license.deviceNotPaired";
-		public const string NoSeats = "license.noSeats";
-		public const string InvalidDevice = "license.invalidDevice";
-		public const string ActivateFromServer = "license.activateFromServer";
-		public const string ServerProvisioned = "license.serverProvisioned";
-		public const string OtherLicense = "license.otherLicense";
-		public const string AnnexNotSupported = "license.annexNotSupported";
-		public const string InvalidKey = "license.invalidKey";
-		public const string BasslineUnreachable = "license.basslineUnreachable";
-		public const string SeatAuthorityUnavailable = "license.seatAuthorityUnavailable";
-		public const string DeviceKeyMismatch = "license.deviceKeyMismatch";
-		public const string DeviceProofRejected = "license.deviceProofRejected";
-	}
 }

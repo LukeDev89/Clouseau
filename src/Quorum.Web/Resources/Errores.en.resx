@@ -11,6 +11,7 @@
   <data name="general.noAutenticado" xml:space="preserve"><value>You need to sign in.</value></data>
   <data name="general.inesperado" xml:space="preserve"><value>An unexpected error occurred.</value></data>
   <data name="general.demasiadosPedidos" xml:space="preserve"><value>Too many requests. Wait a moment and try again.</value></data>
+  <data name="general.unavailable" xml:space="preserve"><value>The server is not available right now (it may be the server license).</value></data>
   <data name="general.sinConexion" xml:space="preserve"><value>Cannot reach the server.</value></data>
   <data name="general.tiempoAgotado" xml:space="preserve"><value>The server took too long to respond.</value></data>
   <data name="auth.credencialesInvalidas" xml:space="preserve"><value>Wrong user name or password.</value></data>
@@ -35,12 +36,6 @@
   <data name="correo.envioFallido" xml:space="preserve"><value>The email could not be sent.</value></data>
   <data name="cotizaciones.monedaInvalida" xml:space="preserve"><value>Invalid currency.</value></data>
   <data name="cotizaciones.sinCotizacion" xml:space="preserve"><value>There is no exchange rate for that date.</value></data>
-  <data name="license.serverNotActivated" xml:space="preserve"><value>The Quorum server has no activated license.</value></data>
-  <data name="license.serverExpired" xml:space="preserve"><value>The server license expired.</value></data>
-  <data name="license.serverDisabled" xml:space="preserve"><value>The server license is disabled.</value></data>
-  <data name="license.serverInvalid" xml:space="preserve"><value>The server license is not valid.</value></data>
-  <data name="license.noSeats" xml:space="preserve"><value>There are no free seats left in the license.</value></data>
-  <data name="license.deviceNotPaired" xml:space="preserve"><value>This browser is not linked to the license. Enter the key.</value></data>
   <data name="absences.attachmentInvalid" xml:space="preserve"><value>Only PDF or images (PNG, JPG, GIF, WEBP) are accepted.</value></data>
   <data name="absences.attachmentRequired" xml:space="preserve"><value>This type requires an attachment.</value></data>
   <data name="absences.attachmentTooLarge" xml:space="preserve"><value>The attachment is larger than 5 MB.</value></data>

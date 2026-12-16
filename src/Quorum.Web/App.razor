@@ -49,14 +49,13 @@
 
     protected override void OnInitialized()
     {
-        // Tras "licencia válida" el shell navega a la ruta validada (por defecto /login): se vuelve a la URL con la que se abrió la app (un
-        // link de un correo, una página con sesión activa) para no perder el destino.
-        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
-        var initialPath = Menu.RutaActual(relative);
-        if (initialPath.Length > 1 && !string.Equals(initialPath, BasslineApp.LicenseRoute, StringComparison.OrdinalIgnoreCase))
-            BasslineApp.AnnexLicenseValidatedRoute = Navigation.Uri;
-        else if (initialPath.Length <= 1)
-            BasslineApp.AnnexLicenseValidatedRoute = Navigation.BaseUri;
+        // Tras "licencia válida" el shell navega a la ruta validada (por defecto /login): se vuelve a la ruta con la que se abrió la app (un
+        // link de un correo, una página recargada con la sesión activa) para no perder el destino. Va relativa a la base (como en Empiria):
+        // la raíz vuelve a "/" (el inicio decide si hay sesión) y /license sigue yendo al login.
+        var relative = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        var initialPath = Menu.RutaActual(relative.TrimStart('/'));
+        if (!initialPath.StartsWith(BasslineApp.LicenseRoute, StringComparison.OrdinalIgnoreCase))
+            BasslineApp.AnnexLicenseValidatedRoute = relative;
 
         LocalizationState.SyncThreadCulture();
         LocalizationState.OnCultureChanged += HandleCultureChanged;

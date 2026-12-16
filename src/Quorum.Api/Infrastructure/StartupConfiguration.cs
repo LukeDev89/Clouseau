@@ -68,17 +68,25 @@ public static class StartupConfiguration
 		}
 	}
 
-	/// <summary><c>Jwt:SecretKeyFile</c> o, por defecto, <c>jwt-secret.key</c> en la carpeta de datos del servidor (la del .lic).</summary>
+	/// <summary>
+	/// Carpeta de datos de Quorum.Api (clave de los JWT, claves de DataProtection, contraseña inicial del admin): <c>Quorum:DataDirectory</c> o,
+	/// por defecto, %ProgramData%\Bassline\Quorum. La licencia del servidor la guarda el SDK de Bassline en su propia carpeta.
+	/// </summary>
+	public static string ResolveDataDirectory(IConfiguration configuration)
+	{
+		var configured = configuration["Quorum:DataDirectory"];
+		return string.IsNullOrWhiteSpace(configured)
+			? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Bassline", "Quorum")
+			: Path.GetFullPath(configured);
+	}
+
+	/// <summary><c>Jwt:SecretKeyFile</c> o, por defecto, <c>jwt-secret.key</c> en la carpeta de datos (<see cref="ResolveDataDirectory"/>).</summary>
 	public static string ResolveSecretFile(IConfiguration configuration)
 	{
 		var file = configuration["Jwt:SecretKeyFile"];
 		if (!string.IsNullOrWhiteSpace(file))
 			return Path.GetFullPath(file);
-		var dataDirectory = configuration["QuorumLicense:DataDirectory"];
-		var directory = string.IsNullOrWhiteSpace(dataDirectory)
-			? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Bassline", "Quorum", "servidor")
-			: Path.GetFullPath(dataDirectory);
-		return Path.Combine(directory, "jwt-secret.key");
+		return Path.Combine(ResolveDataDirectory(configuration), "jwt-secret.key");
 	}
 
 	/// <summary>

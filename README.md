@@ -44,8 +44,9 @@ dotnet run --project src/Quorum.Api          # https://localhost:47020 (API + we
 
 Al arrancar, la API aplica las migraciones y siembra los datos de fábrica (roles, tipos de actividad y de ausencia, feriados, factores RAG,
 canales y el usuario `admin`). Si `Seed:AdminPassword` no está configurada, la contraseña inicial del admin queda en
-`<carpeta de datos>/admin-inicial.txt` y se pide cambiarla en el primer ingreso. En Development la licencia usa el salto de desarrollo
-(`QuorumLicense:DevBypass`, solo en Debug).
+`<carpeta de datos>/admin-inicial.txt` y se pide cambiarla en el primer ingreso. La licencia es la del SDK de Bassline (servidor delegado:
+`AddBasslineServerLicense` + `MapBasslineDelegatedLicenseEndpoints`; la web es cliente delegado). En Development usa el salto de desarrollo
+del SDK (`BasslineServerLicense:AllowDevelopmentBypass`, solo con la API compilada en Debug).
 
 Migraciones (una sola mientras no haya producción; si cambia el modelo se regenera):
 
