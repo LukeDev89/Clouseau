@@ -56,21 +56,21 @@ public class MyHoursUiTests(UiFixture fixture)
 		await page.GetByTestId("my-tasks").GetByText(title).ClickAsync();
 		await Expect(page.GetByTestId("row-hours")).ToHaveCountAsync(1);
 
-		// Keyboard: "1:30" + Tab, "8" + Enter (saved on change).
+		// Keyboard: "1:30" + Tab, "8,5" + Enter (saved on change). Spanish shows and accepts the decimal comma.
 		var monday = page.GetByTestId("cell-0-0");
 		await monday.ClickAsync();
 		await monday.FillAsync("1:30");
 		await monday.PressAsync("Tab");
 		await Expect(page.GetByTestId("cell-0-1")).ToBeFocusedAsync();
-		await page.GetByTestId("cell-0-1").FillAsync("8");
+		await page.GetByTestId("cell-0-1").FillAsync("8,5");
 		await page.GetByTestId("cell-0-1").PressAsync("Enter");
-		await Expect(page.GetByTestId("total-week")).ToContainTextAsync("9.5");
+		await Expect(page.GetByTestId("total-week")).ToContainTextAsync("10");
 		await Expect(page.GetByTestId("status-saved")).ToContainTextAsync("Guardado");
-		await Expect(monday).ToHaveValueAsync("1.5");
+		await Expect(monday).ToHaveValueAsync("1,5");
 
 		// Persisted.
 		await page.ReloadAsync();
-		await Expect(page.GetByTestId("cell-0-1")).ToHaveValueAsync("8");
+		await Expect(page.GetByTestId("cell-0-1")).ToHaveValueAsync("8,5");
 
 		// Send the week.
 		await page.GetByTestId("send-week").ClickAsync();

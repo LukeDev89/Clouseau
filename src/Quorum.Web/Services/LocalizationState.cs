@@ -14,7 +14,7 @@ public sealed class LocalizationState(ILocalStorageService localStorage)
 
 	public event Action? OnCultureChanged;
 
-	public CultureInfo CurrentCulture { get; private set; } = new("es-AR");
+	public CultureInfo CurrentCulture { get; private set; } = Argentina();
 
 	public IReadOnlyList<SupportedCulture> SupportedCultures { get; } =
 	[
@@ -60,6 +60,24 @@ public sealed class LocalizationState(ILocalStorageService localStorage)
 		CultureInfo.CurrentUICulture = c;
 	}
 
+	/// <summary>
+	/// es-AR with the Argentine format. The ICU data of WebAssembly has no es_AR overrides and falls back to es_419: decimal point and
+	/// d/M/yyyy. The separators and the short date are set here so Spanish shows 7,5 and 05/03/2026.
+	/// </summary>
+	internal static CultureInfo Argentina()
+	{
+		var culture = (CultureInfo)new CultureInfo("es-AR").Clone();
+		var numbers = culture.NumberFormat;
+		numbers.NumberDecimalSeparator = ",";
+		numbers.NumberGroupSeparator = ".";
+		numbers.CurrencyDecimalSeparator = ",";
+		numbers.CurrencyGroupSeparator = ".";
+		numbers.PercentDecimalSeparator = ",";
+		numbers.PercentGroupSeparator = ".";
+		culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+		return culture;
+	}
+
 	private static string Normalize(string? code)
 	{
 		var s = (code ?? string.Empty).Trim().Trim('"').ToLowerInvariant();
@@ -69,7 +87,7 @@ public sealed class LocalizationState(ILocalStorageService localStorage)
 	private void Apply(string code, bool emitEvent)
 	{
 		// Spanish with Argentine format (decimal comma, dd/MM/yyyy); US English.
-		CurrentCulture = new CultureInfo(code == "en" ? "en-US" : "es-AR");
+		CurrentCulture = code == "en" ? new CultureInfo("en-US") : Argentina();
 		SyncThreadCulture();
 		if (emitEvent)
 			OnCultureChanged?.Invoke();
