@@ -16,6 +16,26 @@ public sealed record WallUser(HttpClient Client, User User, Person? Person, stri
 /// <summary>Helpers of the wall tests: users with session, channels and posts through the API.</summary>
 public static class WallTestKit
 {
+	/// <summary>
+	/// Removes the team and project channels (and their content) the tests opened: the database is shared by the whole collection and
+	/// other suites (the seed) expect only the two default channels.
+	/// </summary>
+	public static Task RemoveTeamAndProjectChannelsAsync(QuorumApiFactory api) => api.WithDbAsync(async db =>
+	{
+		var channelIds = await db.Set<Channel>().Where(c => c.Kind == ChannelKind.Team || c.Kind == ChannelKind.Project).Select(c => c.Id).ToListAsync();
+		if (channelIds.Count == 0)
+			return;
+		var postIds = await db.Set<Post>().Where(p => channelIds.Contains(p.ChannelId)).Select(p => p.Id).ToListAsync();
+		var commentIds = await db.Set<Comment>().Where(c => postIds.Contains(c.PostId)).Select(c => c.Id).ToListAsync();
+		var targets = postIds.Concat(commentIds).ToList();
+		await db.Set<Reaction>().Where(r => targets.Contains(r.TargetId)).ExecuteDeleteAsync();
+		await db.Set<Mention>().Where(m => targets.Contains(m.TargetId)).ExecuteDeleteAsync();
+		await db.Set<Comment>().Where(c => commentIds.Contains(c.Id) && c.ParentCommentId != null).ExecuteDeleteAsync();
+		await db.Set<Comment>().Where(c => commentIds.Contains(c.Id)).ExecuteDeleteAsync();
+		await db.Set<Post>().Where(p => postIds.Contains(p.Id)).ExecuteDeleteAsync();
+		await db.Set<Channel>().Where(c => channelIds.Contains(c.Id)).ExecuteDeleteAsync();
+	});
+
 	public static async Task<WallUser> UserAsync(QuorumApiFactory api, params string[] roles)
 	{
 		var (person, user) = await api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: roles));

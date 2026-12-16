@@ -50,11 +50,11 @@ public sealed class AttachmentService(QuorumDbContext db, IWallAccess access) : 
 	{
 		await access.CurrentAsync(cancellationToken);
 		if (length > WallLimits.MaxAttachmentBytes)
-			throw new ValidationRuleException("El archivo supera los 10 MB.", ErrorCodes.Wall.AttachmentTooLarge);
+			throw new ValidationRuleException("El archivo supera los 8 MB.", ErrorCodes.Wall.AttachmentTooLarge);
 		using var buffer = new MemoryStream();
 		await content.CopyToAsync(buffer, cancellationToken);
 		if (buffer.Length > WallLimits.MaxAttachmentBytes)
-			throw new ValidationRuleException("El archivo supera los 10 MB.", ErrorCodes.Wall.AttachmentTooLarge);
+			throw new ValidationRuleException("El archivo supera los 8 MB.", ErrorCodes.Wall.AttachmentTooLarge);
 		if (buffer.Length == 0)
 			throw new ValidationRuleException("El archivo está vacío.");
 		var bytes = buffer.ToArray();

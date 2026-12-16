@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -165,7 +164,24 @@ public static partial class SafeMarkdown
 		return $"<a href=\"{Encode(url)}\"{(external ? " target=\"_blank\" rel=\"noopener noreferrer nofollow\"" : string.Empty)}>{encodedText}</a>";
 	}
 
-	private static string Encode(string value) => WebUtility.HtmlEncode(value);
+	/// <summary>Encodes the five characters that matter in HTML text and attributes (accents stay readable).</summary>
+	private static string Encode(string value)
+	{
+		var sb = new StringBuilder(value.Length + 16);
+		foreach (var c in value)
+		{
+			sb.Append(c switch
+			{
+				'&' => "&amp;",
+				'<' => "&lt;",
+				'>' => "&gt;",
+				'"' => "&quot;",
+				'\'' => "&#39;",
+				_ => c.ToString(),
+			});
+		}
+		return sb.ToString();
+	}
 
 	private static string StripControl(string value) =>
 		new(value.Where(c => !char.IsControl(c) || c is '\n' or '\r' or '\t').ToArray());

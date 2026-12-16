@@ -1,0 +1,56 @@
+.q-composer {
+    background: #fff;
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
+    box-shadow: var(--q-shadow-card);
+    padding: 16px;
+}
+
+.q-composer.compact { padding: 12px; box-shadow: none; }
+
+.q-composer-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--q-primary-hover-bg);
+    color: var(--q-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.q-composer-preview {
+    min-height: 84px;
+    border: 1px dashed var(--q-border-input);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.q-composer-files { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+
+.q-composer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.q-composer-attach {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: var(--q-text-2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+}
+
+.q-composer-attach:hover { background: var(--q-primary-hover-bg); color: var(--q-primary); }
+.q-composer-attach ::deep .q-hidden-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.q-composer ::deep .q-composer-channel { max-width: 220px; margin: 0 8px 0 0; }
+.q-composer ::deep .q-composer-title input { font-weight: 600; font-size: 1.05rem; }

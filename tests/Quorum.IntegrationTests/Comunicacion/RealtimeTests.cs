@@ -167,6 +167,7 @@ public class RealtimeTests(ApiFixture fixture, RealtimeFixture realtime) : IClas
 
 	public void Dispose()
 	{
+		WallTestKit.RemoveTeamAndProjectChannelsAsync(_api).GetAwaiter().GetResult();
 		foreach (var connection in _connections)
 			connection.DisposeAsync().AsTask().GetAwaiter().GetResult();
 		GC.SuppressFinalize(this);

@@ -129,7 +129,8 @@ public static class WallLimits
 	public const int BodyMaxLength = 20_000;
 	public const int CommentMaxLength = 5_000;
 	public const int MaxAttachmentsPerPost = 10;
-	public const long MaxAttachmentBytes = 10 * 1024 * 1024;
+	/// <summary>8 MB per file.</summary>
+	public const long MaxAttachmentBytes = 8_000_000;
 
 	/// <summary>Quick reactions offered by the web (any short emoji is accepted).</summary>
 	public static readonly IReadOnlyList<string> QuickEmojis = ["👍", "❤️", "🎉", "😂", "😮", "🙏", "👀", "✅"];

@@ -15,8 +15,12 @@ using Quorum.Testing;
 namespace Quorum.IntegrationTests.Comunicacion;
 
 [Collection(ApiCollection.Name)]
-public class PostTests(ApiFixture fixture)
+public class PostTests(ApiFixture fixture) : IAsyncLifetime
 {
+	public Task InitializeAsync() => Task.CompletedTask;
+
+	public Task DisposeAsync() => WallTestKit.RemoveTeamAndProjectChannelsAsync(fixture.Api);
+
 	private readonly QuorumApiFactory _api = fixture.Api;
 
 	[Fact]
