@@ -70,6 +70,13 @@ public sealed class DevelopmentRunFixture : IAsyncLifetime
 		return await context.NewPageAsync();
 	}
 
+	/// <summary>Every line of the API console so far.</summary>
+	public IReadOnlyList<string> ApiLines()
+	{
+		lock (_output)
+			return [.. _output];
+	}
+
 	/// <summary>The last lines of the API console (for the failure message).</summary>
 	public string ApiOutput()
 	{

@@ -155,9 +155,6 @@ public static class TestSettings
 		Set("BasslineServerLicense__LicenseFilePath", Path.Combine(AppContext.BaseDirectory, "test-data", "server.lic"));
 		Set("Quorum__DataDirectory", Path.Combine(AppContext.BaseDirectory, "test-data"));
 		Set("Hours__Reminders__Enabled", "false");
-		// The SDK device challenge limit (30 per minute and IP) counts with the API TimeProvider, which in the tests is a
-		// controlled clock: the one-minute window never closes and, after 30 openings of the web from 127.0.0.1, every request would get 429.
-		Set("BasslineDeviceProof__ChallengesPerMinutePerIp", "100000");
 		Set("BasslineServerLicense__BackgroundRefresh", "false");
 		Set("RateLimiting__Enabled", "false");
 		Set("Mail__WorkerEnabled", "false");
