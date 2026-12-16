@@ -6,4 +6,69 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="ClientesTitulo" xml:space="preserve"><value>Clientes</value></data>
   <data name="ClientesSubtitulo" xml:space="preserve"><value>Clientes, contactos y contratos</value></data>
+  <data name="Active" xml:space="preserve"><value>Activos</value></data>
+  <data name="ActiveContracts" xml:space="preserve"><value>Contratos activos</value></data>
+  <data name="Amount" xml:space="preserve"><value>Monto</value></data>
+  <data name="AnyRole" xml:space="preserve"><value>Cualquier rol</value></data>
+  <data name="AnySeniority" xml:space="preserve"><value>Cualquier seniority</value></data>
+  <data name="BillingMode" xml:space="preserve"><value>Modalidad</value></data>
+  <data name="BillingModeHelp_FixedPrice" xml:space="preserve"><value>Se factura un monto cerrado por el alcance acordado.</value></data>
+  <data name="BillingModeHelp_Retainer" xml:space="preserve"><value>Se factura un abono mensual por una bolsa de horas.</value></data>
+  <data name="BillingModeHelp_TimeAndMaterials" xml:space="preserve"><value>Se factura cada hora a la tarifa del rol y seniority.</value></data>
+  <data name="BillingMode_FixedPrice" xml:space="preserve"><value>Precio cerrado</value></data>
+  <data name="BillingMode_Retainer" xml:space="preserve"><value>Abono mensual</value></data>
+  <data name="BillingMode_TimeAndMaterials" xml:space="preserve"><value>Tiempo y materiales</value></data>
+  <data name="ByRates" xml:space="preserve"><value>Por tarifas</value></data>
+  <data name="ClientCardSubtitle" xml:space="preserve"><value>Ficha del cliente</value></data>
+  <data name="ClientUnavailable" xml:space="preserve"><value>Cliente no disponible</value></data>
+  <data name="ContactRole" xml:space="preserve"><value>Cargo</value></data>
+  <data name="Contacts" xml:space="preserve"><value>Contactos</value></data>
+  <data name="ContactsTab" xml:space="preserve"><value>Contactos</value></data>
+  <data name="ContractsTab" xml:space="preserve"><value>Contratos</value></data>
+  <data name="DeleteClientText" xml:space="preserve"><value>Se eliminará el cliente. Solo es posible si no tiene contratos ni proyectos.</value></data>
+  <data name="FixedAmount" xml:space="preserve"><value>Monto cerrado</value></data>
+  <data name="HourlyRate" xml:space="preserve"><value>Tarifa hora</value></data>
+  <data name="HourlyRateFmt" xml:space="preserve"><value>Tarifa hora ({0})</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactivos</value></data>
+  <data name="Industry" xml:space="preserve"><value>Industria</value></data>
+  <data name="MonthlyFee" xml:space="preserve"><value>Abono mensual</value></data>
+  <data name="NewClient" xml:space="preserve"><value>Nuevo cliente</value></data>
+  <data name="NewContact" xml:space="preserve"><value>Nuevo contacto</value></data>
+  <data name="NewContract" xml:space="preserve"><value>Nuevo contrato</value></data>
+  <data name="NoClients" xml:space="preserve"><value>No hay clientes</value></data>
+  <data name="NoClientsText" xml:space="preserve"><value>Cargá tu primer cliente para asociarle contratos y proyectos.</value></data>
+  <data name="NoContacts" xml:space="preserve"><value>Sin contactos</value></data>
+  <data name="NoContactsText" xml:space="preserve"><value>Cargá las personas del cliente que reciben reportes.</value></data>
+  <data name="NoContracts" xml:space="preserve"><value>Sin contratos</value></data>
+  <data name="NoContractsText" xml:space="preserve"><value>Cargá un contrato con su modalidad y tarifas.</value></data>
+  <data name="NoRates" xml:space="preserve"><value>Sin tarifas de venta</value></data>
+  <data name="Notes" xml:space="preserve"><value>Notas</value></data>
+  <data name="PerMonthFmt" xml:space="preserve"><value>{0} / mes</value></data>
+  <data name="Projects" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="ProjectsWithContract" xml:space="preserve"><value>con contrato</value></data>
+  <data name="Rates" xml:space="preserve"><value>Tarifas</value></data>
+  <data name="ReceivesServiceReport" xml:space="preserve"><value>Recibe el reporte de servicio</value></data>
+  <data name="ReceivesServiceReportHelp" xml:space="preserve"><value>Se le envía el reporte mensual de servicio por correo.</value></data>
+  <data name="SaleRates" xml:space="preserve"><value>Tarifas de venta</value></data>
+  <data name="SaleRatesHelp" xml:space="preserve"><value>Precio por hora según rol y seniority. La más específica gana.</value></data>
+  <data name="SearchClients" xml:space="preserve"><value>Buscar clientes</value></data>
+  <data name="TaxId" xml:space="preserve"><value>CUIT</value></data>
+  <data name="TotalFmt" xml:space="preserve"><value>{0} totales</value></data>
+  <data name="TotalHours" xml:space="preserve"><value>Horas totales</value></data>
+  <data name="Validity" xml:space="preserve"><value>Vigencia</value></data>
+  <data name="Add" xml:space="preserve"><value>Agregar</value></data>
+  <data name="Code" xml:space="preserve"><value>Código</value></data>
+  <data name="Contract" xml:space="preserve"><value>Contrato</value></data>
+  <data name="Currency" xml:space="preserve"><value>Moneda</value></data>
+  <data name="DataTab" xml:space="preserve"><value>Datos</value></data>
+  <data name="Email" xml:space="preserve"><value>Correo</value></data>
+  <data name="EndDate" xml:space="preserve"><value>Fin</value></data>
+  <data name="Hours" xml:space="preserve"><value>Horas</value></data>
+  <data name="JobRole" xml:space="preserve"><value>Rol</value></data>
+  <data name="MonthlyHours" xml:space="preserve"><value>Horas mensuales</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Open" xml:space="preserve"><value>abierto</value></data>
+  <data name="Phone" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="Seniority" xml:space="preserve"><value>Seniority</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
 </root>

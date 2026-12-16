@@ -20,7 +20,7 @@ public sealed class PersonQuery : PageQuery
 	public Guid? JobRoleId { get; set; }
 
 	/// <summary>null = all, true = active only, false = inactive only.</summary>
-	public bool? Active { get; set; } = true;
+	public bool? Active { get; set; }
 
 	/// <summary>null = all, true = external only, false = employees only.</summary>
 	public bool? External { get; set; }

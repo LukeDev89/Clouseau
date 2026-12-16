@@ -1,10 +1,172 @@
 @page "/personas"
 @attribute [RequierePermiso(QuorumPermissions.Personas.Ver)]
+@using Quorum.Contracts.Personas
+@using Quorum.Web.Pages.Personas.Components
+@inject IPersonasApi Api
+@inject IOrganizationCatalogsApi Catalogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
-@* Módulo Personas: placeholder de la fase 0. Textos en Resources/Personas.resx (+ .en.resx). *@
 <QEncabezado Titulo="@L["PersonasTitulo"]" Subtitulo="@L["PersonasSubtitulo"]" />
-<QEnConstruccion />
+
+<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" KeepPanelsAlive="false">
+    <MudTabPanel Text="@L["DirectoryTab"]" Icon="@Icons.Material.Outlined.ContactPage">
+        <div class="d-flex gap-2 mb-3 flex-wrap align-center">
+            <QPildoraFiltro Texto="@L["Active"]" Activa="_active == true" OnClick="() => SetActiveAsync(true)" />
+            <QPildoraFiltro Texto="@L["Inactive"]" Activa="_active == false" OnClick="() => SetActiveAsync(false)" />
+            <QPildoraFiltro Texto="@C["Todos"]" Activa="_active is null" OnClick="() => SetActiveAsync(null)" />
+            <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
+            <QPildoraFiltro Texto="@L["Employees"]" Activa="_external == false" OnClick="() => SetExternalAsync(false)" />
+            <QPildoraFiltro Texto="@L["Externals"]" Activa="_external == true" OnClick="() => SetExternalAsync(true)" />
+            <QPildoraFiltro Texto="@L["AllPeople"]" Activa="_external is null" OnClick="() => SetExternalAsync(null)" />
+            <MudSpacer />
+            <MudSelect T="Guid?" Value="_teamId" ValueChanged="SetTeamAsync" Label="@L["Team"]" Variant="Variant.Outlined" Dense="true" Clearable="true" Style="min-width:180px"
+                       ToStringFunc="@(id => _teams.FirstOrDefault(t => t.Id == id)?.Name ?? string.Empty)" data-testid="filtro-equipo">
+                @foreach (var team in _teams)
+                {
+                    <MudSelectItem T="Guid?" Value="team.Id">@team.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="Guid?" Value="_roleId" ValueChanged="SetRoleAsync" Label="@L["JobRole"]" Variant="Variant.Outlined" Dense="true" Clearable="true" Style="min-width:180px"
+                       ToStringFunc="@(id => _roles.FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty)">
+                @foreach (var role in _roles)
+                {
+                    <MudSelectItem T="Guid?" Value="role.Id">@role.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <QTabla @ref="_table" TItem="PersonListItemDto" Cargar="LoadAsync" AlHacerClick="OpenPerson" PlaceholderBusqueda="@L["SearchPeople"]">
+            <Herramientas>
+                @if (_canEdit)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _form = true" data-testid="persona-nueva">
+                        @L["NewPerson"]
+                    </MudButton>
+                }
+            </Herramientas>
+            <Columnas>
+                <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="Name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="JobRole">@L["JobRole"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["Teams"]</MudTh>
+                <MudTh>@L["Manager"]</MudTh>
+                <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="Email">@L["Contact"]</MudTableSortLabel></MudTh>
+                <MudTh>@C["Estado"]</MudTh>
+            </Columnas>
+            <Fila>
+                <MudTd DataLabel="@L["Name"]">
+                    <div class="d-flex align-center gap-3">
+                        <PersonAvatar PersonId="context.Id" HasAvatar="context.HasAvatar" Name="@context.FullName" Size="Size.Small" />
+                        <div>
+                            <div style="font-weight:600">@context.FullName</div>
+                            @if (context.IsExternal)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["External"]@(context.ExternalCompany is null ? null : " · " + context.ExternalCompany)</MudText>
+                            }
+                        </div>
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="@L["JobRole"]">
+                    <span class="q-dot" style="background:@(context.JobRoleColor ?? "#9ca3af")"></span> @context.JobRoleName
+                    @if (context.SeniorityName is not null)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@context.SeniorityName</MudText>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["Teams"]">
+                    @foreach (var team in context.Teams)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@team</MudChip>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["Manager"]">@(context.ManagerName ?? "-")</MudTd>
+                <MudTd DataLabel="@L["Contact"]">
+                    <div>@context.Email</div>
+                    @if (context.Phone is not null)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Phone</MudText>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@C["Estado"]"><QChipEstado Texto="@(context.IsActive ? C["Activo"] : C["Inactivo"])" Tono="@(context.IsActive ? "success" : "default")" Punto="true" /></MudTd>
+            </Fila>
+            <EstadoVacio>
+                <QEstadoVacio Icono="@Icons.Material.Outlined.PersonSearch" Titulo="@L["NoPeople"]" Texto="@L["NoPeopleText"]" Compacto="true" />
+            </EstadoVacio>
+        </QTabla>
+    </MudTabPanel>
+    <MudTabPanel Text="@L["OrgChartTab"]" Icon="@Icons.Material.Outlined.AccountTree">
+        <OrgChart />
+    </MudTabPanel>
+    <MudTabPanel Text="@L["TeamsTab"]" Icon="@Icons.Material.Outlined.Groups">
+        <TeamsPanel CanEdit="_canEdit" />
+    </MudTabPanel>
+    <MudTabPanel Text="@L["CatalogsTab"]" Icon="@Icons.Material.Outlined.Category">
+        <CatalogsPanel CanEdit="_canEdit" />
+    </MudTabPanel>
+</MudTabs>
+
+<PersonFormDrawer @bind-Open="_form" Saved="OnSaved" />
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Personas> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private QTabla<PersonListItemDto>? _table;
+    private bool _canEdit;
+    private bool _form;
+    private bool? _active = true;
+    private bool? _external;
+    private Guid? _teamId;
+    private Guid? _roleId;
+    private IReadOnlyList<TeamListItemDto> _teams = [];
+    private IReadOnlyList<JobRoleDto> _roles = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _canEdit = (await AuthTask).User.Tiene(QuorumPermissions.Personas.Editar);
+        try
+        {
+            _teams = await Catalogs.TeamsAsync();
+            _roles = await Catalogs.JobRolesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private Task<PagedResult<PersonListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
+        Api.ListAsync(new PersonQuery { Active = _active, External = _external, TeamId = _teamId, JobRoleId = _roleId }.Con(q), ct);
+
+    private Task ReloadAsync() => _table?.RecargarAsync() ?? Task.CompletedTask;
+
+    private Task SetActiveAsync(bool? value)
+    {
+        _active = value;
+        return ReloadAsync();
+    }
+
+    private Task SetExternalAsync(bool? value)
+    {
+        _external = value;
+        return ReloadAsync();
+    }
+
+    private Task SetTeamAsync(Guid? value)
+    {
+        _teamId = value;
+        return ReloadAsync();
+    }
+
+    private Task SetRoleAsync(Guid? value)
+    {
+        _roleId = value;
+        return ReloadAsync();
+    }
+
+    private void OpenPerson(PersonListItemDto person) => Nav.NavigateTo($"/personas/{person.Id}");
+
+    private void OnSaved(PersonDto person) => Nav.NavigateTo($"/personas/{person.Id}");
 }

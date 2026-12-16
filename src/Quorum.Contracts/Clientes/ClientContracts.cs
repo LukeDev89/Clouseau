@@ -15,7 +15,7 @@ public static class BillingModes
 public sealed class ClientQuery : PageQuery
 {
 	/// <summary>null = all, true = active only, false = inactive only.</summary>
-	public bool? Active { get; set; } = true;
+	public bool? Active { get; set; }
 }
 
 public sealed record ClientListItemDto(Guid Id, string Name, string? TaxId, string? Industry, bool IsActive, int Contacts, int ActiveContracts, int Projects);

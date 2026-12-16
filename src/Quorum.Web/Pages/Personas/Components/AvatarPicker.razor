@@ -1,0 +1,39 @@
+@using Quorum.Contracts.Personas
+@inject ISnackbar Snackbar
+
+@* Button to choose an image (png, jpg, webp or gif up to 1 MB) and a button to remove it. Raises Selected with the base64 payload. *@
+<div class="d-flex gap-2 flex-wrap align-center">
+    <MudFileUpload T="IBrowserFile" Accept=".png,.jpg,.jpeg,.webp,.gif" FilesChanged="OnFileAsync" MaximumFileCount="1">
+        <CustomContent>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.PhotoCamera" OnClick="@context.OpenFilePickerAsync" data-testid="avatar-subir">@L["ChangePhoto"]</MudButton>
+        </CustomContent>
+    </MudFileUpload>
+    @if (CanRemove)
+    {
+        <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Error" OnClick="() => Removed.InvokeAsync()">@L["RemovePhoto"]</MudButton>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Personas> L { get; set; } = default!;
+    [Parameter] public bool CanRemove { get; set; }
+    [Parameter] public EventCallback<AvatarDto> Selected { get; set; }
+    [Parameter] public EventCallback Removed { get; set; }
+
+    private const long MaxBytes = 1024 * 1024;
+
+    private async Task OnFileAsync(IBrowserFile? file)
+    {
+        if (file is null)
+            return;
+        if (file.Size > MaxBytes)
+        {
+            Snackbar.Add(L["PhotoTooLarge"], Severity.Warning);
+            return;
+        }
+        await using var stream = file.OpenReadStream(MaxBytes);
+        using var memory = new MemoryStream();
+        await stream.CopyToAsync(memory);
+        await Selected.InvokeAsync(new AvatarDto { ContentType = file.ContentType, Base64 = Convert.ToBase64String(memory.ToArray()), FileName = file.Name });
+    }
+}
