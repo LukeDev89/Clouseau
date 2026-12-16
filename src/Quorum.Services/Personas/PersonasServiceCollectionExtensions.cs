@@ -10,6 +10,8 @@ public static class PersonasServiceCollectionExtensions
 	/// </summary>
 	public static IServiceCollection AddQuorumPersonas(this IServiceCollection services)
 	{
+		services.AddScoped<IPersonService, PersonService>();
+		services.AddScoped<IOrganizationCatalogService, OrganizationCatalogService>();
 		return services;
 	}
 }

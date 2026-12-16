@@ -10,6 +10,8 @@ public static class ProyectosServiceCollectionExtensions
 	/// </summary>
 	public static IServiceCollection AddQuorumProyectos(this IServiceCollection services)
 	{
+		services.AddScoped<IProjectService, ProjectService>();
+		services.AddScoped<IOccupancyService, OccupancyService>();
 		return services;
 	}
 }
