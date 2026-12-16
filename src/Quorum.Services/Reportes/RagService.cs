@@ -47,7 +47,7 @@ public sealed class RagService(
 	ICurrentUser currentUser,
 	IReportAccessService accessService,
 	IReportDataLoader loader,
-	IEnumerable<IPublicadorEnMuro> wallPublishers,
+	IPublicadorEnMuro wallPublisher,
 	INotifier notifier,
 	IAuditLogger audit,
 	TimeProvider clock) : IRagService
@@ -189,13 +189,11 @@ public sealed class RagService(
 
 		var now = clock.GetUtcNow();
 		var dto = await GetAsync(project.Id, weekStart, cancellationToken);
-		Guid? postId = null;
-		if (wallPublishers.FirstOrDefault() is { } publisher)
-			postId = await publisher.PublicarAsync(new PublicacionDeSistema("Project", null, project.Id, currentUser.UserId!.Value, PostBody(dto), nameof(RagReport), report.Id), cancellationToken);
+		var postId = await wallPublisher.PublicarAsync(new PublicacionDeSistema("Project", null, project.Id, currentUser.UserId!.Value, PostBody(dto), nameof(RagReport), report.Id), cancellationToken);
 
 		var tracked = await db.Set<RagReport>().FirstAsync(r => r.Id == report.Id, cancellationToken);
 		tracked.PublishedAt = now;
-		tracked.PostId = postId ?? tracked.PostId;
+		tracked.PostId = postId;
 		await db.SaveChangesAsync(cancellationToken);
 
 		var people = await db.Set<ProjectAssignment>().AsNoTracking()

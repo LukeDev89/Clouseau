@@ -111,12 +111,12 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 		db.Set<AbsenceType>().AddRange(
 			new AbsenceType
 			{
-				Name = "Vacaciones", IsPaid = true, AnnualAllowanceDays = 14, AllowanceStartsMonth = 1, CountsWorkingDaysOnly = false, Color = "#2563eb",
+				Name = "Vacaciones", IsPaid = true, AnnualAllowanceDays = 14, AllowanceStartsMonth = 5, CountsWorkingDaysOnly = false, Color = "#2563eb",
 				HelperMessage = "14 días corridos por año (más según antigüedad). Pedilas con anticipación.",
 			},
 			new AbsenceType
 			{
-				Name = "Enfermedad", IsPaid = true, RequiresAttachment = true, CountsWorkingDaysOnly = true, Color = "#EF4444",
+				Name = "Enfermedad", IsPaid = true, RequiresAttachment = true, AllowPastDates = true, CountsWorkingDaysOnly = true, Color = "#EF4444",
 				HelperMessage = "Adjuntá el certificado médico.",
 			},
 			new AbsenceType

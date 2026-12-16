@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Quorum.Contracts.Errores;
 using Quorum.Contracts.Reportes;
 using Quorum.Contracts.Seguridad;
@@ -94,7 +95,10 @@ public class RagTests(ApiFixture fixture)
 
 		var published = (await (await client.PostAsync($"/api/reportes/rag/projects/{project.Id}/weeks/{Week}/publish", null)).Content.ReadFromJsonAsync<RagPublishResultDto>())!;
 		Assert.Equal(1, published.NotifiedUsers);
-		Assert.Null(published.PostId); // no wall publisher registered in this host
+		Assert.NotNull(published.PostId); // the real wall publisher (Comunicación) creates the post in the project channel
+		var post = await _api.WithDbAsync(db => db.Set<Post>().Include(p => p.Channel).SingleAsync(p => p.Id == published.PostId));
+		Assert.Equal(ChannelKind.Project, post.Channel.Kind);
+		Assert.Equal(project.Id, post.Channel.ProjectId);
 
 		var notification = await _api.WithDbAsync(db => db.Set<Notification>().SingleAsync(n => n.UserId == memberUserId && n.Kind == "rag.published"));
 		Assert.Contains(project.Code, notification.Title);
@@ -197,7 +201,7 @@ public class RagTests(ApiFixture fixture)
 	{
 		var wall = new FakeWallPublisher();
 		var connection = await PostgresServer.CreateDatabaseAsync("quorum_it_rag");
-		await using var api = new QuorumApiFactory(connection) { ConfigureServices = s => s.AddSingleton<IPublicadorEnMuro>(wall) };
+		await using var api = new QuorumApiFactory(connection) { ConfigureServices = s => { s.RemoveAll<IPublicadorEnMuro>(); s.AddSingleton<IPublicadorEnMuro>(wall); } };
 		try
 		{
 			await api.StartAsync();

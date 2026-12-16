@@ -17,6 +17,10 @@ public class SeedTests(ApiFixture fixture)
 {
 	private readonly Testing.QuorumApiFactory _api = fixture.Api;
 
+	private static readonly string[] SeedActivityTypes = ["Desarrollo", "Reunión", "Soporte", "Capacitación", "Gestión"];
+	private static readonly string[] SeedAbsenceTypes =
+		["Vacaciones", "Enfermedad", "Examen", "Mudanza", "Casamiento", "Día de estudio", "Licencia sin goce"];
+
 	[Fact]
 	public Task La_semilla_crea_los_roles_de_fabrica_con_la_matriz() => _api.WithDbAsync(async db =>
 	{
@@ -38,16 +42,22 @@ public class SeedTests(ApiFixture fixture)
 	public Task La_semilla_crea_los_datos_por_defecto() => _api.WithDbAsync(async db =>
 	{
 		Assert.Equal(1, await db.Set<CompanyProfile>().CountAsync());
-		Assert.Equal(5, await db.Set<ActivityType>().CountAsync());
+		// Other tests share the database and add their own types, holidays and channels: count only what the seed creates.
+		Assert.Equal(SeedActivityTypes.Length, await db.Set<ActivityType>().CountAsync(a => SeedActivityTypes.Contains(a.Name)));
 		Assert.True(await db.Set<ActivityType>().AnyAsync(a => a.Name == "Reunión" && a.RequiresComment));
-		Assert.Equal(7, await db.Set<AbsenceType>().CountAsync());
-		Assert.Equal(14, (await db.Set<AbsenceType>().SingleAsync(a => a.Name == "Vacaciones")).AnnualAllowanceDays);
-		Assert.True((await db.Set<AbsenceType>().SingleAsync(a => a.Name == "Enfermedad")).RequiresAttachment);
-		Assert.Equal(DatabaseInitializer.ArgentinaHolidays.Count, await db.Set<Holiday>().CountAsync(h => h.Province == null));
-		Assert.Equal(5, await db.Set<RagFactor>().CountAsync(f => f.Kind == RagFactorKind.Automatic));
-		Assert.Equal(3, await db.Set<RagFactor>().CountAsync(f => f.Kind == RagFactorKind.Manual));
-		Assert.True(await db.Set<Channel>().AnyAsync(c => c.Kind == ChannelKind.General));
-		Assert.True(await db.Set<Channel>().AnyAsync(c => c.Kind == ChannelKind.Announcements));
+		Assert.Equal(SeedAbsenceTypes.Length, await db.Set<AbsenceType>().CountAsync(a => SeedAbsenceTypes.Contains(a.Name)));
+		var vacation = await db.Set<AbsenceType>().SingleAsync(a => a.Name == "Vacaciones");
+		Assert.Equal(14, vacation.AnnualAllowanceDays);
+		Assert.Equal(5, vacation.AllowanceStartsMonth);
+		var sickness = await db.Set<AbsenceType>().SingleAsync(a => a.Name == "Enfermedad");
+		Assert.True(sickness.RequiresAttachment);
+		Assert.True(sickness.AllowPastDates);
+		var holidayDates = DatabaseInitializer.ArgentinaHolidays.Select(h => h.Date).ToList();
+		Assert.Equal(holidayDates.Count, await db.Set<Holiday>().CountAsync(h => h.Province == null && holidayDates.Contains(h.Date)));
+		Assert.True(await db.Set<RagFactor>().CountAsync(f => f.Kind == RagFactorKind.Automatic) >= 5);
+		Assert.True(await db.Set<RagFactor>().CountAsync(f => f.Kind == RagFactorKind.Manual) >= 3);
+		Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.General));
+		Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.Announcements));
 	});
 
 	[Fact]
@@ -58,9 +68,11 @@ public class SeedTests(ApiFixture fixture)
 		await _api.WithDbAsync(async db =>
 		{
 			Assert.Equal(5, await db.Set<Role>().CountAsync(r => r.IsSystem));
-			Assert.Equal(5, await db.Set<ActivityType>().CountAsync());
+			Assert.Equal(SeedActivityTypes.Length, await db.Set<ActivityType>().CountAsync(a => SeedActivityTypes.Contains(a.Name)));
+			Assert.Equal(SeedAbsenceTypes.Length, await db.Set<AbsenceType>().CountAsync(a => SeedAbsenceTypes.Contains(a.Name)));
 			Assert.Equal(1, await db.Set<User>().CountAsync(u => u.UserName == Testing.TestSettings.AdminUserName));
-			Assert.Equal(2, await db.Set<Channel>().CountAsync());
+			Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.General));
+			Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.Announcements));
 		});
 	}
 }

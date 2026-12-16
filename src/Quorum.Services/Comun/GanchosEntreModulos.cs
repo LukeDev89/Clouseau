@@ -33,7 +33,7 @@ public sealed record PublicacionDeSistema(
 
 /// <summary>
 /// Publica en el muro desde otro módulo. Lo implementa Comunicación (crea el canal del equipo o proyecto si no existe).
-/// Quien lo usa resuelve <c>IEnumerable&lt;IPublicadorEnMuro&gt;</c> y toma el primero si hay; sin implementación no publica.
+/// Siempre está registrado (Comunicación); las pruebas pueden reemplazarlo.
 /// </summary>
 public interface IPublicadorEnMuro
 {
