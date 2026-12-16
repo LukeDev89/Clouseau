@@ -1,0 +1,11 @@
+.project-card {
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.project-card-bar {
+    height: 4px;
+    width: 100%;
+}

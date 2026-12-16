@@ -1,0 +1,146 @@
+@using Quorum.Contracts.Personas
+@inject IPersonasApi Api
+@inject IOrganizationCatalogsApi Catalogs
+@inject ISnackbar Snackbar
+
+@* Create or edit a person (Personas.Editar). Person = null creates a new one. *@
+<QDrawer Abierto="Open" AbiertoChanged="OpenChanged" Titulo="@(Person is null ? L["NewPerson"] : L["EditPerson"])" Icono="@Icons.Material.Outlined.Badge">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.subtitle2">@L["PersonalData"]</MudText>
+                <div class="q-form-grid">
+                    <MudTextField @bind-Value="_model.FirstName" Label="@L["FirstName"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]" MaxLength="100" InputId="persona-nombre" />
+                    <MudTextField @bind-Value="_model.LastName" Label="@L["LastName"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]" MaxLength="100" InputId="persona-apellido" />
+                    <MudTextField @bind-Value="_model.Email" Label="@L["Email"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]" InputType="InputType.Email" MaxLength="200" InputId="persona-correo" />
+                    <MudTextField @bind-Value="_model.Phone" Label="@L["Phone"]" Variant="Variant.Outlined" MaxLength="50" />
+                    <MudTextField @bind-Value="_model.DocumentNumber" Label="@L["DocumentNumber"]" Variant="Variant.Outlined" MaxLength="30" />
+                    <DateField @bind-Value="_model.BirthDate" Label="@L["BirthDate"]" Clearable="true" />
+                    <MudTextField @bind-Value="_model.Province" Label="@L["Province"]" Variant="Variant.Outlined" MaxLength="100" HelperText="@L["ProvinceHelp"]" />
+                    <MudTextField @bind-Value="_model.Location" Label="@L["Location"]" Variant="Variant.Outlined" MaxLength="200" />
+                </div>
+                <MudDivider />
+                <MudText Typo="Typo.subtitle2">@L["WorkData"]</MudText>
+                <div class="q-form-grid">
+                    <MudSelect T="Guid" @bind-Value="_model.JobRoleId" Label="@L["JobRole"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]"
+                               ToStringFunc="@(id => _roles.FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty)" data-testid="persona-rol">
+                        @foreach (var role in _roles)
+                        {
+                            <MudSelectItem Value="role.Id">@role.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="Guid?" @bind-Value="_model.SeniorityId" Label="@L["Seniority"]" Variant="Variant.Outlined" Clearable="true"
+                               ToStringFunc="@(id => _seniorities.FirstOrDefault(s => s.Id == id)?.Name ?? string.Empty)">
+                        @foreach (var seniority in _seniorities)
+                        {
+                            <MudSelectItem T="Guid?" Value="seniority.Id">@seniority.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <DateField @bind-Value="_hireDate" Label="@L["HireDate"]" Required="true" RequiredError="@C["Requerido"]" />
+                    <DateField @bind-Value="_model.TerminationDate" Label="@L["TerminationDate"]" Clearable="true" />
+                    <MudNumericField T="decimal?" @bind-Value="_model.WorkdayHours" Label="@L["WorkdayHours"]" Variant="Variant.Outlined" Min="0.5m" Max="24m" Step="0.5m"
+                                     HelperText="@L["WorkdayHoursHelp"]" Clearable="true" />
+                </div>
+                <QSelectorPersona @bind-Value="_manager" Label="@L["Manager"]" IncluirInactivas="false" />
+                <MudSwitch @bind-Value="_model.IsExternal" Label="@L["IsExternal"]" Color="Color.Primary" />
+                @if (_model.IsExternal)
+                {
+                    <MudTextField @bind-Value="_model.ExternalCompany" Label="@L["ExternalCompany"]" Variant="Variant.Outlined" MaxLength="200" />
+                }
+                <MudSwitch @bind-Value="_model.IsActive" Label="@C["Activo"]" Color="Color.Primary" />
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Outlined" OnClick="() => OpenChanged.InvokeAsync(false)">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="persona-guardar">@C["Guardar"]</MudButton>
+    </Acciones>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Personas> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    /// <summary>Person to edit (null = new).</summary>
+    [Parameter] public PersonDto? Person { get; set; }
+    [Parameter] public EventCallback<PersonDto> Saved { get; set; }
+
+    private MudForm? _form;
+    private SavePersonRequest _model = new();
+    private DateOnly? _hireDate;
+    private LookupItem? _manager;
+    private IReadOnlyList<JobRoleDto> _roles = [];
+    private IReadOnlyList<SeniorityDto> _seniorities = [];
+    private bool _saving;
+    private bool _wasOpen;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Open && !_wasOpen)
+        {
+            // Reset first so what the user types while the catalogs load is not overwritten.
+            Reset();
+            await LoadCatalogsAsync();
+            if (_model.JobRoleId == Guid.Empty && _roles.Count > 0)
+                _model.JobRoleId = _roles[0].Id;
+        }
+        _wasOpen = Open;
+    }
+
+    private async Task LoadCatalogsAsync()
+    {
+        try
+        {
+            _roles = await Catalogs.JobRolesAsync();
+            _seniorities = await Catalogs.SenioritiesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private void Reset()
+    {
+        var p = Person;
+        _model = p is null
+            ? new SavePersonRequest { JobRoleId = _roles.FirstOrDefault()?.Id ?? Guid.Empty }
+            : new SavePersonRequest
+            {
+                FirstName = p.FirstName, LastName = p.LastName, Email = p.Email, Phone = p.Phone, DocumentNumber = p.DocumentNumber, BirthDate = p.BirthDate,
+                HireDate = p.HireDate, TerminationDate = p.TerminationDate, IsExternal = p.IsExternal, ExternalCompany = p.ExternalCompany, Province = p.Province,
+                Location = p.Location, JobRoleId = p.JobRoleId, SeniorityId = p.SeniorityId, ManagerId = p.ManagerId, WorkdayHours = p.WorkdayHours, IsActive = p.IsActive,
+            };
+        _hireDate = p?.HireDate ?? DateOnly.FromDateTime(DateTime.Today);
+        _manager = p?.ManagerId is { } m ? new LookupItem(m, p.ManagerName ?? string.Empty) : null;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid || _hireDate is null)
+            return;
+        _saving = true;
+        try
+        {
+            _model.HireDate = _hireDate.Value;
+            _model.ManagerId = _manager?.Id;
+            var saved = Person is null ? await Api.CreateAsync(_model) : await Api.UpdateAsync(Person.Id, _model);
+            Snackbar.Add(C["Guardado"], Severity.Success);
+            await OpenChanged.InvokeAsync(false);
+            await Saved.InvokeAsync(saved);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

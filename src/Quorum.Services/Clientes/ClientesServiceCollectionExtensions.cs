@@ -10,6 +10,7 @@ public static class ClientesServiceCollectionExtensions
 	/// </summary>
 	public static IServiceCollection AddQuorumClientes(this IServiceCollection services)
 	{
+		services.AddScoped<IClientService, ClientService>();
 		return services;
 	}
 }
