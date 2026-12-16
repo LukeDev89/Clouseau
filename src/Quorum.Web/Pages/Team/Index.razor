@@ -6,7 +6,7 @@
 
 <QPageShell>
     <div class="team-tabs-wrap">
-        <MudTabs Elevation="0" Rounded="false" Class="team-tabs" TabPanelsClass="team-tab-panels" ApplyEffectsToContainer="true">
+        <MudTabs Elevation="0" Rounded="false" ApplyEffectsToContainer="true">
             @if (_user.HasAny(QuorumPermissions.TimeTracking.Approve, QuorumPermissions.TimeTracking.ViewTeam))
             {
                 <MudTabPanel Text="@H["HourApprovalsTitle"]" Icon="@Icons.Material.Outlined.AccessTime" data-testid="tab-hours">

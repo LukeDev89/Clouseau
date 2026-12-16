@@ -13,7 +13,7 @@
             }
         </ChildContent>
         <Actions>
-            <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@L["SearchReviews"]" data-testid="reviews-search" />
+            <QSearch @bind-Value="_search" Placeholder="@L["SearchReviews"]" data-testid="reviews-search" />
             @if (_cycles.Count > 0)
             {
                 <MudSelect T="Guid?" Value="_cycleId" ValueChanged="CycleChangedAsync" Label="@L["Cycle"]" Variant="Variant.Outlined" Margin="Margin.Dense"
@@ -26,7 +26,7 @@
             }
         </Actions>
     </QToolbar>
-<QTable @ref="_table" TItem="FeedbackReviewListItemDto" Load="LoadAsync" OnClick="Open" Searchable="false">
+<QTable @ref="_table" TItem="FeedbackReviewListItemDto" Load="LoadAsync" OnClick="Open" Searchable="false" Search="@_search">
     <Columns>
         @if (ShowPerson)
         {
@@ -106,7 +106,7 @@
         if (_loadedScope != Scope && _table is not null)
         {
             _loadedScope = Scope;
-            await _table.ReloadAsync();
+            await _table.ReloadAsync(firstPage: true);
         }
     }
 
@@ -115,30 +115,17 @@
     {
         _cycleId = cycleId;
         if (_table is not null)
-            await _table.ReloadAsync();
+            await _table.ReloadAsync(firstPage: true);
     }
 
     private Task<PagedResult<FeedbackReviewListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
-        Api.ReviewsAsync(WithSearch(new FeedbackReviewQuery { Scope = Scope, State = _state, CycleId = _cycleId }.With(q)), ct);
-
-    private FeedbackReviewQuery WithSearch(FeedbackReviewQuery query)
-    {
-        query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
-        return query;
-    }
-
-    private async Task SearchAsync(string? text)
-    {
-        _search = text;
-        if (_table is not null)
-            await _table.ReloadAsync();
-    }
+        Api.ReviewsAsync(new FeedbackReviewQuery { Scope = Scope, State = _state, CycleId = _cycleId }.With(q), ct);
 
     private async Task FilterAsync(FeedbackReviewState? state)
     {
         _state = state;
         if (_table is not null)
-            await _table.ReloadAsync();
+            await _table.ReloadAsync(firstPage: true);
     }
 
     private Task CycleChangedAsync(Guid? cycleId) => FilterByCycleAsync(cycleId);

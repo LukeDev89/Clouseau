@@ -1,13 +1,3 @@
-/* Personas: pestañas sin barra blanca, filtros de equipo y rol del mismo ancho y celdas de la tabla con texto secundario. */
-.people-tabs ::deep .mud-tabs-tabbar {
-    background: transparent;
-    border-bottom: 1px solid var(--q-border-header);
-}
-
-.people-tabs ::deep .mud-tabs-panels {
-    padding-top: var(--q-page-gap);
-}
-
 .people-tabs ::deep .people-filter {
     width: 200px;
 }

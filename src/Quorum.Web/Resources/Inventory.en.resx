@@ -19,7 +19,7 @@
   <data name="TabSubscriptions" xml:space="preserve"><value>Subscriptions</value></data>
   <data name="MyEquipment" xml:space="preserve"><value>My equipment</value></data>
   <data name="MyEquipmentSubtitle" xml:space="preserve"><value>What the company assigned to you</value></data>
-  <data name="SearchAssets" xml:space="preserve"><value>Search by code, brand, model, serial or person</value></data>
+  <data name="SearchAssets" xml:space="preserve"><value>Search asset or person</value></data>
   <data name="SearchSubscriptions" xml:space="preserve"><value>Search by name or vendor</value></data>
   <data name="Asset" xml:space="preserve"><value>Asset</value></data>
   <data name="AssetNotFound" xml:space="preserve"><value>Asset not found</value></data>
@@ -65,7 +65,7 @@
   <data name="DeleteAssetConfirm" xml:space="preserve"><value>Only an asset that was never assigned can be deleted; otherwise mark it as Retired.</value></data>
   <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
   <data name="AddNote" xml:space="preserve"><value>Add</value></data>
-  <data name="AddNotePlaceholder" xml:space="preserve"><value>Add a note (service, warranty, accessories...)</value></data>
+  <data name="AddNotePlaceholder" xml:space="preserve"><value>Add a note</value></data>
   <data name="EventCreated" xml:space="preserve"><value>Created</value></data>
   <data name="EventUpdated" xml:space="preserve"><value>Data updated</value></data>
   <data name="EventAssigned" xml:space="preserve"><value>Assigned</value></data>

@@ -1,13 +1,3 @@
-/* Ficha de persona: pestañas sin barra blanca (línea inferior), chips de estado y equipo con su rol de líder. */
-.detail-tabs ::deep .mud-tabs-tabbar {
-    background: transparent;
-    border-bottom: 1px solid var(--q-border-header);
-}
-
-.detail-tabs ::deep .mud-tabs-panels {
-    padding-top: var(--q-page-gap);
-}
-
 .person-chips,
 .person-team {
     display: inline-flex;

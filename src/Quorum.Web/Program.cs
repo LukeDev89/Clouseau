@@ -31,6 +31,11 @@ builder.Services.AddBasslineBlazorWasm(builder.Configuration, auth =>
 	// The "valid license" card says "Redirigiendo al home de sesión" even when there is a session: it is shown for the minimum the SDK allows
 	// so that a reload (F5) returns to the page right away.
 	app.LicenseSuccessDelayMs = BasslineAppOptions.MinLicenseSuccessDelayMs;
+}, update =>
+{
+	// The SDK's update notice compares this version with the product manifest. Without it, it downloads version.json and then
+	// bassline.json from the web root on every page (two 404, Quorum publishes neither).
+	update.LocalVersion = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
 });
 var apiBase = builder.HostEnvironment.BaseAddress;
 builder.Services.AddTransient<AcceptLanguageHandler>();

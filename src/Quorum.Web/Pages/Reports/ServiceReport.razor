@@ -53,7 +53,7 @@
                   Detail="@L["Mode_" + _data.BillingMode]" />
             <QKpi Title="@L["Logged"]" Value="@ReportFormat.Hours(_data.Hours)" Icon="@Icons.Material.Outlined.Schedule"
                   Detail="@($"{L["Consumed"]}: {ReportFormat.Percent(_data.ConsumedPercent)}")" />
-            <QKpi Title="@L["Remaining"]" Value="@(_data.RemainingHours is { } r ? ReportFormat.Hours(r) : "-")" Icon="@Icons.Material.Outlined.HourglassBottom"
+            <QKpi Title="@L["Remaining"]" Value="@(_data.RemainingHours is { } r ? ReportFormat.Hours(r) : "-")" Icon="@Icons.Material.Outlined.HourglassBottom" Negative="@(_data.RemainingHours < 0)"
                   Detail="@($"{L["WorkingDays"]}: {_data.BusinessDaysElapsed.ToString("0.#", CultureInfo.CurrentCulture)} / {_data.BusinessDays.ToString("0.#", CultureInfo.CurrentCulture)}")" />
             <QKpi Title="@L["Projection"]" Value="@ReportFormat.Hours(_data.ProjectedHours)" Icon="@Icons.Material.Outlined.Insights"
                   Detail="@($"{L["OfContracted"]}: {ReportFormat.Percent(_data.ProjectedPercent)}")" />

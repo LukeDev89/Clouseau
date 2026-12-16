@@ -8,7 +8,7 @@
 
 <QPageShell>
     <div class="report-tabs">
-        <MudTabs Elevation="0" ApplyEffectsToContainer="true" KeepPanelsAlive="true" TabPanelsClass="report-tab-panels">
+        <MudTabs Elevation="0" ApplyEffectsToContainer="true" KeepPanelsAlive="true">
             <MudTabPanel Text="@L["TabHourCosts"]">
                 <div class="q-stack">
                     <ReportToolbar>
@@ -20,7 +20,7 @@
                                 <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
                             }
                         </MudSelect>
-                        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
+                        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" Margin="Margin.Dense" /></div>
                     </ReportToolbar>
 
                     @if (_data is null)
@@ -71,12 +71,12 @@
                                         <Row>
                                             @if (context.Row is { } r)
                                             {
-                                                <MudTd DataLabel="@L["Project"]" Class="report-subrow report-subrow-first">@r.ProjectName</MudTd>
-                                                <MudTd Class="report-subrow"></MudTd>
-                                                <MudTd DataLabel="@L["Hours"]" Class="report-subrow q-col-num">@ReportFormat.Hours(r.Hours)</MudTd>
-                                                <MudTd DataLabel="@L["AverageHourlyCost"]" Class="report-subrow q-col-num">@(r.AverageHourCost is { } c ? ReportFormat.Money(c) : "-")</MudTd>
-                                                <MudTd DataLabel="@L["Cost"]" Class="report-subrow q-col-num">@ReportFormat.Money(r.Cost)</MudTd>
-                                                <MudTd Class="report-subrow q-col-actions"></MudTd>
+                                                <MudTd DataLabel="@L["Project"]" Class="q-subrow q-subrow-first">@r.ProjectName</MudTd>
+                                                <MudTd Class="q-subrow"></MudTd>
+                                                <MudTd DataLabel="@L["Hours"]" Class="q-subrow q-col-num">@ReportFormat.Hours(r.Hours)</MudTd>
+                                                <MudTd DataLabel="@L["AverageHourlyCost"]" Class="q-subrow q-col-num">@(r.AverageHourCost is { } c ? ReportFormat.Money(c) : "-")</MudTd>
+                                                <MudTd DataLabel="@L["Cost"]" Class="q-subrow q-col-num">@ReportFormat.Money(r.Cost)</MudTd>
+                                                <MudTd Class="q-subrow q-col-actions"></MudTd>
                                             }
                                             else
                                             {
@@ -92,7 +92,7 @@
                                                         }
                                                     </span>
                                                 </MudTd>
-                                                <MudTd DataLabel="@L["Projects"]">@string.Format(CultureInfo.CurrentCulture, L[g.Rows.Count == 1 ? "ProjectCountOne" : "ProjectCountFmt"].Value, g.Rows.Count)</MudTd>
+                                                <MudTd DataLabel="@L["Projects"]">@L.Plural(g.Rows.Count, "ProjectCountOne", "ProjectCountFmt")</MudTd>
                                                 <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(g.Hours)</MudTd>
                                                 <MudTd DataLabel="@L["AverageHourlyCost"]" Class="q-col-num">@(g.AverageHourCost is { } c ? ReportFormat.Money(c) : "-")</MudTd>
                                                 <MudTd DataLabel="@L["Cost"]" Class="q-col-num"><b>@ReportFormat.Money(g.Cost)</b></MudTd>

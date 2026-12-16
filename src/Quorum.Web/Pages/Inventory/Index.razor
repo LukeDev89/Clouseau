@@ -35,7 +35,7 @@
 
     <MudTabs Elevation="0" Rounded="true" @bind-ActivePanelIndex="_tab">
         <MudTabPanel Text="@L["TabAssets"]" Icon="@Icons.Material.Outlined.Devices">
-            <div class="inventory-tab">
+            <div class="q-tab-panel">
                 <QToolbar>
                     <ChildContent>
                         <QFilterPill Text="@C["All"]" Active="_status is null" OnClick="() => FilterAssetsAsync(() => _status = null)" />
@@ -104,7 +104,7 @@
         </MudTabPanel>
 
         <MudTabPanel Text="@L["TabSubscriptions"]" Icon="@Icons.Material.Outlined.AppRegistration">
-            <div class="inventory-tab">
+            <div class="q-tab-panel">
                 <QToolbar>
                     <ChildContent>
                         <QFilterPill Text="@C["All"]" Active="!_renewalSoon" OnClick="() => FilterSubscriptionsAsync(() => _renewalSoon = false)" />
@@ -260,14 +260,14 @@
     {
         apply();
         if (_assets is not null)
-            await _assets.ReloadAsync();
+            await _assets.ReloadAsync(firstPage: true);
     }
 
     private async Task FilterSubscriptionsAsync(Action apply)
     {
         apply();
         if (_subscriptions is not null)
-            await _subscriptions.ReloadAsync();
+            await _subscriptions.ReloadAsync(firstPage: true);
     }
 
     private void OpenAsset(AssetListItemDto asset) => Navigation.NavigateTo($"/inventory/assets/{asset.Id}");

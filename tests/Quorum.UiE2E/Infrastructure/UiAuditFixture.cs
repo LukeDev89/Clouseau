@@ -48,8 +48,19 @@ public sealed class UiAuditFixture : IAsyncLifetime
 		Browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
 	}
 
+	/// <summary>
+	/// The API clock is manual (frozen at the start) but the browser session expires by the real time: a full run (about an hour) would
+	/// end on the login page. Before each login and each route the clock catches up with the real time.
+	/// </summary>
+	public void SyncClock()
+	{
+		if (Api.Clock.GetUtcNow() < DateTimeOffset.UtcNow)
+			Api.Clock.Set(DateTimeOffset.UtcNow);
+	}
+
 	public async Task<IPage> NewPageAsync(int width, int height)
 	{
+		SyncClock();
 		var context = await Browser.NewContextAsync(new BrowserNewContextOptions
 		{
 			BaseURL = BaseUrl,

@@ -126,6 +126,6 @@
     {
         apply();
         if (_table is not null)
-            await _table.ReloadAsync();
+            await _table.ReloadAsync(firstPage: true);
     }
 }

@@ -6,7 +6,7 @@
 <div class="q-stack overtime-tab">
     <ReportToolbar>
         <PeriodPicker From="_query.From" To="_query.To" Months="false" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
-        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
+        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" Margin="Margin.Dense" /></div>
     </ReportToolbar>
 
     @if (_data is null)
@@ -41,11 +41,11 @@
                     <Row>
                         @if (context.Day is { } d)
                         {
-                            <MudTd DataLabel="@L["Day"]" Class="report-subrow report-subrow-first">@ReportFormat.Date(d.Date) · @L["Day_" + d.DayType]</MudTd>
-                            <MudTd DataLabel="@L["Expected"]" Class="report-subrow q-col-num">@L["Expected"]: @ReportFormat.Hours(d.ExpectedHours)</MudTd>
-                            <MudTd DataLabel="@L["LoggedDays"]" Class="report-subrow q-col-num">@L["LoggedDays"]: @ReportFormat.Hours(d.Hours)</MudTd>
-                            <MudTd DataLabel="@L["Total"]" Class="report-subrow q-col-num">+@ReportFormat.Hours(d.OvertimeHours)</MudTd>
-                            <MudTd Class="report-subrow q-col-actions"></MudTd>
+                            <MudTd DataLabel="@L["Day"]" Class="q-subrow q-subrow-first">@ReportFormat.Date(d.Date) · @L["Day_" + d.DayType]</MudTd>
+                            <MudTd DataLabel="@L["Expected"]" Class="q-subrow q-col-num">@L["Expected"]: @ReportFormat.Hours(d.ExpectedHours)</MudTd>
+                            <MudTd DataLabel="@L["LoggedDays"]" Class="q-subrow q-col-num">@L["LoggedDays"]: @ReportFormat.Hours(d.Hours)</MudTd>
+                            <MudTd DataLabel="@L["Total"]" Class="q-subrow q-col-num">+@ReportFormat.Hours(d.OvertimeHours)</MudTd>
+                            <MudTd Class="q-subrow q-col-actions"></MudTd>
                         }
                         else
                         {

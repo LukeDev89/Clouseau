@@ -40,7 +40,7 @@
         @if (OverCount > 0)
         {
             <MudAlert Severity="Severity.Warning" Dense="true" data-testid="occupancy-alert">
-                @string.Format(CultureInfo.CurrentCulture, L[OverCount == 1 ? "OverallocatedAlertOneFmt" : "OverallocatedAlertFmt"].Value, OverCount)
+                @L.Plural(OverCount, "OverallocatedAlertOneFmt", "OverallocatedAlertFmt")
             </MudAlert>
         }
 

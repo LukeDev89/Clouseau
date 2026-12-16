@@ -55,22 +55,22 @@
                 @if (_own)
                 {
                     <MudTabPanel Text="@L["TabMine"]" Icon="@Icons.Material.Outlined.Person">
-                        <div class="feedback-tab">@MineTab</div>
+                        <div class="q-tab-panel">@MineTab</div>
                     </MudTabPanel>
                 }
                 @if (_reviewer)
                 {
                     <MudTabPanel Text="@L["TabToReview"]" Icon="@Icons.Material.Outlined.EditNote">
-                        <div class="feedback-tab">@ToReviewTab</div>
+                        <div class="q-tab-panel">@ToReviewTab</div>
                     </MudTabPanel>
                 }
                 @if (_configure)
                 {
                     <MudTabPanel Text="@L["TabCycles"]" Icon="@Icons.Material.Outlined.EventRepeat">
-                        <div class="feedback-tab"><CycleAdmin OnShowReviews="ShowCycleReviewsAsync" OnChanged="LoadSummaryAsync" /></div>
+                        <div class="q-tab-panel"><CycleAdmin OnShowReviews="ShowCycleReviewsAsync" OnChanged="LoadSummaryAsync" /></div>
                     </MudTabPanel>
                     <MudTabPanel Text="@L["TabCatalog"]" Icon="@Icons.Material.Outlined.Checklist">
-                        <div class="feedback-tab"><CatalogAdmin /></div>
+                        <div class="q-tab-panel"><CatalogAdmin /></div>
                     </MudTabPanel>
                 }
             </MudTabs>

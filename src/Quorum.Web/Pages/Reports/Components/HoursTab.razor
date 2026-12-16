@@ -34,7 +34,7 @@
                 <MudSelectItem T="Guid?" Value="a.Id">@a.Text</MudSelectItem>
             }
         </MudSelect>
-        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
+        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" Margin="Margin.Dense" /></div>
     </ReportToolbar>
 
     @if (_data is null)

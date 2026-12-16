@@ -1,27 +1,8 @@
-/* Margen en verde o rojo según el signo; detalle por mes debajo de cada fila. */
-.profitability ::deep .mud-table-cell.money-positive {
+/* Margen en verde o rojo según el signo (también en las filas de detalle por mes). */
+.profitability ::deep .mud-table-root .mud-table-cell.money-positive {
     color: var(--q-success);
 }
 
-.profitability ::deep .mud-table-cell.money-negative {
+.profitability ::deep .mud-table-root .mud-table-cell.money-negative {
     color: var(--q-error);
-}
-
-.profitability ::deep .mud-table-cell.report-subrow {
-    background: var(--q-empty);
-    font-size: var(--q-fs-sm);
-}
-
-.profitability ::deep .mud-table-cell.report-subrow:not(.money-positive):not(.money-negative) {
-    color: var(--q-text-2);
-}
-
-.profitability ::deep .mud-table-cell.report-subrow-first {
-    padding-left: var(--q-space-8);
-}
-
-@media (max-width: 600px) {
-    .profitability ::deep .mud-table-cell.report-subrow-first {
-        padding-left: var(--q-space-4);
-    }
 }

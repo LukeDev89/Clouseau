@@ -1,13 +1,3 @@
-/* Ficha de proyecto: pestañas sin barra blanca (línea inferior) y la descripción con saltos de línea. */
-.detail-tabs ::deep .mud-tabs-tabbar {
-    background: transparent;
-    border-bottom: 1px solid var(--q-border-header);
-}
-
-.detail-tabs ::deep .mud-tabs-panels {
-    padding-top: var(--q-page-gap);
-}
-
 .project-description {
     margin: 0;
     font-size: var(--q-fs-base);

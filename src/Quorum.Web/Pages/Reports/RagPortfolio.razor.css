@@ -1,11 +1,4 @@
-/* Indicadores con el color del semáforo y puntos de las últimas semanas. */
-.rag-kpi-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--q-space-2);
-}
-
+/* Puntos de color de las últimas semanas. */
 .rag-kpi-dot {
     display: inline-block;
     flex: none;
@@ -13,11 +6,6 @@
     height: 12px;
     border-radius: 50%;
     background: var(--q-border-header);
-}
-
-.q-kpi .rag-kpi-dot {
-    width: 16px;
-    height: 16px;
 }
 
 .rag-green { background: var(--q-success); }

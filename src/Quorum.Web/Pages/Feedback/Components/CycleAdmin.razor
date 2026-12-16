@@ -6,13 +6,13 @@
 <div class="cycle-admin">
 <QToolbar>
     <ChildContent>
-        <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@L["SearchCycles"]" data-testid="cycles-search" />
+        <QSearch @bind-Value="_search" Placeholder="@L["SearchCycles"]" data-testid="cycles-search" />
     </ChildContent>
     <Actions>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="cycle-new">@L["NewCycle"]</MudButton>
     </Actions>
 </QToolbar>
-<QTable @ref="_table" TItem="FeedbackCycleDto" Load="LoadAsync" OnClick="Edit" Searchable="false">
+<QTable @ref="_table" TItem="FeedbackCycleDto" Load="LoadAsync" OnClick="Edit" Searchable="false" Search="@_search">
     <Columns>
         <MudTh><MudTableSortLabel T="FeedbackCycleDto" SortLabel="name">@L["Name"]</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel T="FeedbackCycleDto" SortLabel="startDate" InitialDirection="SortDirection.Descending">@L["Period"]</MudTableSortLabel></MudTh>
@@ -138,20 +138,9 @@
 
     private bool ReadOnly => _edited?.State == FeedbackCycleState.Closed;
 
-    private Task<PagedResult<FeedbackCycleDto>> LoadAsync(PageQuery q, CancellationToken ct) => Api.CyclesAsync(Searched(new FeedbackCycleQuery().With(q)), ct);
+    private Task<PagedResult<FeedbackCycleDto>> LoadAsync(PageQuery q, CancellationToken ct) => Api.CyclesAsync(new FeedbackCycleQuery().With(q), ct);
 
-    private FeedbackCycleQuery Searched(FeedbackCycleQuery query)
-    {
-        query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
-        return query;
-    }
 
-    private async Task SearchAsync(string? text)
-    {
-        _search = text;
-        if (_table is not null)
-            await _table.ReloadAsync();
-    }
 
     private static string Period(FeedbackCycleDto c) =>
         c.StartDate.ToString("d", CultureInfo.CurrentCulture) + " - " + c.EndDate.ToString("d", CultureInfo.CurrentCulture);

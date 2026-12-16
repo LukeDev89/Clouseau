@@ -75,16 +75,16 @@
             </div>
             @if (context.Notes > 0)
             {
-                <span class="incident-meta">@(context.Notes == 1 ? L["OneNote"] : string.Format(CultureInfo.CurrentCulture, L["NotesFmt"].Value, context.Notes))</span>
+                <span class="incident-meta">@L.Plural(context.Notes, "OneNote", "NotesFmt")</span>
             }
             </div>
         </MudTd>
-        <MudTd DataLabel="@C["Person"]">@context.SubjectName</MudTd>
+        <MudTd DataLabel="@C["Person"]" Class="incident-nowrap">@context.SubjectName</MudTd>
         <MudTd DataLabel="@L["Category"]">@context.Category</MudTd>
         <MudTd DataLabel="@L["Severity"]"><QStatusChip Text="@IncidentTexts.Severity(L, context.Severity)" Tone="@IncidentTexts.SeverityTone(context.Severity)" Point="true" /></MudTd>
         <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@IncidentTexts.State(L, context.State)" Tone="@IncidentTexts.StateTone(context.State)" Point="true" /></MudTd>
         <MudTd DataLabel="@L["OccurredOn"]" Class="incident-nowrap">@context.OccurredOn.ToString("d", CultureInfo.CurrentCulture)</MudTd>
-        <MudTd DataLabel="@L["Reporter"]">@context.ReporterName</MudTd>
+        <MudTd DataLabel="@L["Reporter"]" Class="incident-nowrap">@context.ReporterName</MudTd>
     </Row>
     <EmptyState>
         <QEmptyState Icon="@Icons.Material.Outlined.VerifiedUser" Title="@L["Empty"]" Text="@L["EmptyText"]" Compact="true" />
@@ -282,7 +282,7 @@
     {
         apply();
         if (_table is not null)
-            await _table.ReloadAsync();
+            await _table.ReloadAsync(firstPage: true);
     }
 
     private Task<IEnumerable<string>> SearchCategoriesAsync(string? text, CancellationToken _) =>

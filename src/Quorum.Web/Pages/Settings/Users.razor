@@ -25,7 +25,7 @@
         @if (_canUsers)
         {
             <MudTabPanel Text="@L["TabUsers"]" Icon="@Icons.Material.Outlined.Person">
-                <div class="users-tab">
+                <div class="q-tab-panel">
                     <QToolbar>
                         <ChildContent>
                             <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => FilterAsync(null)" />
@@ -33,10 +33,10 @@
                             <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => FilterAsync(false)" />
                         </ChildContent>
                         <Actions>
-                            <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@L["SearchUsers"]" data-testid="users-search" />
+                            <QSearch @bind-Value="_search" Placeholder="@L["SearchUsers"]" data-testid="users-search" />
                         </Actions>
                     </QToolbar>
-                    <QTable @ref="_table" TItem="UserListItemDto" Load="LoadAsync" OnClick="EditAsync" Searchable="false">
+                    <QTable @ref="_table" TItem="UserListItemDto" Load="LoadAsync" OnClick="EditAsync" Searchable="false" Search="@_search">
                         <Columns>
                             <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="UserName" InitialDirection="SortDirection.Ascending">@L["User"]</MudTableSortLabel></MudTh>
                             <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="DisplayName">@L["Name"]</MudTableSortLabel></MudTh>
@@ -82,7 +82,7 @@
             </MudTabPanel>
         }
         <MudTabPanel Text="@L["TabRoles"]" Icon="@Icons.Material.Outlined.AdminPanelSettings">
-            <div class="users-tab">
+            <div class="q-tab-panel">
                 @if (_roles is null)
                 {
                     <QLoading Compact="true" />
@@ -258,20 +258,9 @@
     }
 
     private Task<PagedResult<UserListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
-        UsersApi.ListAsync(WithSearch(new UserQuery { Active = _active }.With(q)), ct);
+        UsersApi.ListAsync(new UserQuery { Active = _active }.With(q), ct);
 
-    private UserQuery WithSearch(UserQuery query)
-    {
-        query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
-        return query;
-    }
 
-    private async Task SearchAsync(string? text)
-    {
-        _search = text;
-        if (_table is not null)
-            await _table.ReloadAsync();
-    }
 
     private string RoleSummary(RoleDto role) => string.Format(CultureInfo.CurrentCulture,
         L[role.UserCount == 1 ? "RoleSummaryOneUserFmt" : "RoleSummaryFmt"].Value, role.Permissions.Count, role.UserCount);
@@ -280,7 +269,7 @@
     {
         _active = active;
         if (_table is not null)
-            await _table.ReloadAsync();
+            await _table.ReloadAsync(firstPage: true);
     }
 
     private string RoleName(Guid id) => _roles?.FirstOrDefault(r => r.Id == id) is { } role ? RoleLabel(role.Name) : string.Empty;

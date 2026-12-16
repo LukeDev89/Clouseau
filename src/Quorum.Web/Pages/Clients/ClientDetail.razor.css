@@ -1,13 +1,3 @@
-/* Ficha de cliente: pestañas sin barra blanca (línea inferior), notas con saltos de línea y contactos con avatar. */
-.detail-tabs ::deep .mud-tabs-tabbar {
-    background: transparent;
-    border-bottom: 1px solid var(--q-border-header);
-}
-
-.detail-tabs ::deep .mud-tabs-panels {
-    padding-top: var(--q-page-gap);
-}
-
 .client-notes {
     margin: 0;
     font-size: var(--q-fs-base);

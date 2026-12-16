@@ -90,14 +90,14 @@
                         <Row>
                             @if (context.Month is { } m)
                             {
-                                <MudTd DataLabel="@L["Month"]" Class="report-subrow report-subrow-first">@ReportFormat.Month(m.Month)</MudTd>
-                                <MudTd DataLabel="@L["Hours"]" Class="report-subrow q-col-num">@ReportFormat.Hours(m.Hours)</MudTd>
-                                <MudTd DataLabel="@L["Sell"]" Class="report-subrow q-col-num">@ReportFormat.Money(m.Revenue)</MudTd>
-                                <MudTd DataLabel="@L["HourCosts"]" Class="report-subrow q-col-num">@ReportFormat.Money(m.HourCost)</MudTd>
-                                <MudTd DataLabel="@L["Overhead"]" Class="report-subrow q-col-num">@ReportFormat.Money(m.DirectOverhead + m.GeneralOverhead)</MudTd>
-                                <MudTd DataLabel="@L["Margin"]" Class="@("report-subrow q-col-num " + MarginClass(m.Margin))">@ReportFormat.Money(m.Margin)</MudTd>
-                                <MudTd DataLabel="@L["MarginPercent"]" Class="report-subrow q-col-num">@ReportFormat.Percent(m.MarginPercent)</MudTd>
-                                <MudTd Class="report-subrow q-col-actions"></MudTd>
+                                <MudTd DataLabel="@L["Month"]" Class="q-subrow q-subrow-first">@ReportFormat.Month(m.Month)</MudTd>
+                                <MudTd DataLabel="@L["Hours"]" Class="q-subrow q-col-num">@ReportFormat.Hours(m.Hours)</MudTd>
+                                <MudTd DataLabel="@L["Sell"]" Class="q-subrow q-col-num">@ReportFormat.Money(m.Revenue)</MudTd>
+                                <MudTd DataLabel="@L["HourCosts"]" Class="q-subrow q-col-num">@ReportFormat.Money(m.HourCost)</MudTd>
+                                <MudTd DataLabel="@L["Overhead"]" Class="q-subrow q-col-num">@ReportFormat.Money(m.DirectOverhead + m.GeneralOverhead)</MudTd>
+                                <MudTd DataLabel="@L["Margin"]" Class="@("q-subrow q-col-num " + MarginClass(m.Margin))">@ReportFormat.Money(m.Margin)</MudTd>
+                                <MudTd DataLabel="@L["MarginPercent"]" Class="q-subrow q-col-num">@ReportFormat.Percent(m.MarginPercent)</MudTd>
+                                <MudTd Class="q-subrow q-col-actions"></MudTd>
                             }
                             else
                             {

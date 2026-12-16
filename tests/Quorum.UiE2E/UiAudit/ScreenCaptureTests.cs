@@ -76,8 +76,9 @@ public class ScreenCaptureTests(UiAuditFixture fixture)
 		}
 	}
 
-	private static async Task CaptureAsync(IPage page, string route, string file, bool shell)
+	private async Task CaptureAsync(IPage page, string route, string file, bool shell)
 	{
+		fixture.SyncClock();
 		await page.GotoAsync(route);
 		try
 		{
@@ -107,6 +108,8 @@ public class ScreenCaptureTests(UiAuditFixture fixture)
 		{
 			// Something keeps spinning: that is a finding too.
 		}
+		// The fonts (Inter) are part of what is reviewed: never a screenshot with the fallback font.
+		await page.EvaluateAsync("() => document.fonts.ready");
 		await page.WaitForTimeoutAsync(400);
 		await page.ScreenshotAsync(new() { Path = file, FullPage = true, Type = ScreenshotType.Jpeg, Quality = 70 });
 	}

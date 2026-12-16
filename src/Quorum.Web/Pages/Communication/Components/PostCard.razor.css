@@ -14,11 +14,11 @@
 .q-post-head { display: flex; align-items: center; gap: 12px; }
 .q-post-meta { flex: 1; min-width: 0; }
 .q-post-meta .line1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
-.q-post-meta .author { font-weight: 600; color: var(--q-text); }
+.q-post-meta .author { font-weight: 600; color: var(--q-text); white-space: nowrap; }
 .q-post-meta .sep { color: var(--q-text-3); }
 .q-post-meta .channel { color: var(--q-primary); font-weight: 500; font-size: 14px; text-decoration: none; }
 .q-post-meta .channel:hover { text-decoration: underline; }
-.q-post-meta .line2 { color: var(--q-text-3); font-size: 12px; display: flex; gap: 4px; }
+.q-post-meta .line2 { color: var(--q-text-3); font-size: 12px; display: flex; gap: 4px; white-space: nowrap; }
 
 .q-post-badges { display: flex; align-items: center; gap: 6px; }
 .q-post-menu-space { width: 30px; flex: none; }

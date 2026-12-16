@@ -19,7 +19,7 @@
   <data name="TabSubscriptions" xml:space="preserve"><value>Suscripciones</value></data>
   <data name="MyEquipment" xml:space="preserve"><value>Mis equipos</value></data>
   <data name="MyEquipmentSubtitle" xml:space="preserve"><value>Lo que la empresa te asignó</value></data>
-  <data name="SearchAssets" xml:space="preserve"><value>Buscar por código, marca, modelo, serie o persona</value></data>
+  <data name="SearchAssets" xml:space="preserve"><value>Buscar activo o persona</value></data>
   <data name="SearchSubscriptions" xml:space="preserve"><value>Buscar por nombre o proveedor</value></data>
   <data name="Asset" xml:space="preserve"><value>Activo</value></data>
   <data name="AssetNotFound" xml:space="preserve"><value>No se encontró el activo</value></data>
@@ -65,7 +65,7 @@
   <data name="DeleteAssetConfirm" xml:space="preserve"><value>Solo se puede eliminar un activo que nunca se asignó; si no, dalo de baja como Retirado.</value></data>
   <data name="Timeline" xml:space="preserve"><value>Línea de tiempo</value></data>
   <data name="AddNote" xml:space="preserve"><value>Agregar</value></data>
-  <data name="AddNotePlaceholder" xml:space="preserve"><value>Agregar una nota (service, garantía, accesorios...)</value></data>
+  <data name="AddNotePlaceholder" xml:space="preserve"><value>Agregar una nota</value></data>
   <data name="EventCreated" xml:space="preserve"><value>Alta</value></data>
   <data name="EventUpdated" xml:space="preserve"><value>Datos modificados</value></data>
   <data name="EventAssigned" xml:space="preserve"><value>Asignado</value></data>

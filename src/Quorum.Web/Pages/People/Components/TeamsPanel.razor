@@ -45,7 +45,7 @@
                         <div class="team-card-text">@team.Description</div>
                     }
                     <div class="team-card-meta">
-                        @L["Lead"]: @(team.LeadName ?? "-") · @string.Format(CultureInfo.CurrentCulture, L[team.CurrentMembers == 1 ? "MembersOneFmt" : "MembersFmt"].Value, team.CurrentMembers)
+                        @L["Lead"]: @(team.LeadName ?? "-") · @L.Plural(team.CurrentMembers, "MembersOneFmt", "MembersFmt")
                     </div>
                 </div>
             }

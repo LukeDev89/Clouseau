@@ -20,7 +20,7 @@
 }
 
 .report-toolbar ::deep .report-filter--wide {
-    width: 340px;
+    width: 480px;
 }
 
 .report-toolbar ::deep .report-filter .mud-input-control,
@@ -57,14 +57,4 @@
     .report-toolbar ::deep .q-toolbar-actions {
         justify-content: flex-end;
     }
-}
-
-/* QPersonPicker no recibe Margin.Dense: se lleva a los 40px del resto de los filtros (pedido a la base). */
-.report-toolbar ::deep div.report-filter .mud-input > input.mud-input-root-outlined {
-    padding-top: 10.5px;
-    padding-bottom: 10.5px;
-}
-
-.report-toolbar ::deep div.report-filter .mud-input:not(.mud-shrink):not(:focus-within) ~ label.mud-input-label-outlined {
-    transform: translate(14px, 12px) scale(1);
 }

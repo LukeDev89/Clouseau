@@ -7,7 +7,9 @@
        <Columns><MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="UserName">User</MudTableSortLabel></MudTh></Columns>
        <Row><MudTd>@context.UserName</MudTd></Row>
    </QTable>
-   Load receives PageQuery (Page, PageSize, Search, Sort, Desc); for queries with filters: new UserQuery { Active = ... }.With(q). *@
+   Load receives PageQuery (Page, PageSize, Search, Sort, Desc); for queries with filters: new UserQuery { Active = ... }.With(q).
+   External search (a QSearch in the page's QToolbar): Searchable="false" and Search="@_search"; when it changes the table goes back
+   to the first page and reloads. After changing other filters: ReloadAsync(firstPage: true). *@
 <div class="q-table-paper @(Bare ? "q-table-paper--bare" : null)">
     @if (Searchable || Tools is not null)
     {
@@ -20,7 +22,7 @@
             @Tools
         </div>
     }
-    <MudTable @ref="_table" T="TItem" ServerData="LoadDataAsync" Hover="true" Elevation="0" Class="q-table" RowsPerPage="@PageSize"
+    <MudTable @ref="_table" T="TItem" ServerData="LoadDataAsync" Hover="true" Elevation="0" Class="@(_loaded && _total == 0 ? "q-table q-table--empty" : "q-table")" RowsPerPage="@PageSize"
               Breakpoint="Breakpoint.Sm" OnRowClick="OnRowClickAsync" RowClass="@(OnClick.HasDelegate ? "cursor-pointer" : null)"
               LoadingProgressColor="Color.Primary">
         <HeaderContent>@Columns</HeaderContent>
@@ -45,7 +47,7 @@
             @if (_total > 0)
             {
                 <div class="q-table-pager">
-                    <span>@C["RowsPerPage"]</span>
+                    <span class="q-table-pager-label">@C["RowsPerPage"]</span>
                     <MudSelect T="int" Value="_pageSize" ValueChanged="ChangeSizeAsync" Dense="true" Underline="false" Class="q-table-pager-size">
                         @foreach (var size in PageSizes)
                         {
@@ -72,6 +74,9 @@
     [Parameter] public RenderFragment? Tools { get; set; }
     [Parameter] public RenderFragment? EmptyState { get; set; }
     [Parameter] public bool Searchable { get; set; } = true;
+
+    /// <summary>Search text from outside the table (with Searchable="false"); a change reloads from the first page.</summary>
+    [Parameter] public string? Search { get; set; }
     [Parameter] public string? SearchPlaceholder { get; set; }
     [Parameter] public int PageSize { get; set; } = 20;
     [Parameter] public int[] PageSizes { get; set; } = [10, 20, 50, 100];
@@ -82,7 +87,10 @@
 
     private MudTable<TItem>? _table;
     private string? _search;
+    private string? _externalSearch;
+    private bool _externalSearchSet;
     private int _total;
+    private bool _loaded;
     private int _page;
     private int _pageSize;
 
@@ -92,8 +100,33 @@
 
     protected override void OnInitialized() => _pageSize = PageSize;
 
-    /// <summary>Reloads the current page (after creating, editing or deleting).</summary>
-    public Task ReloadAsync() => _table?.ReloadServerData() ?? Task.CompletedTask;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Searchable)
+            return;
+        var search = string.IsNullOrWhiteSpace(Search) ? null : Search.Trim();
+        if (!_externalSearchSet)
+        {
+            _externalSearchSet = true;
+            _externalSearch = search;
+            _search = search;
+            return;
+        }
+        if (string.Equals(search, _externalSearch, StringComparison.Ordinal))
+            return;
+        _externalSearch = search;
+        await SearchAsync(search);
+    }
+
+    /// <summary>Reloads the current page (after creating, editing or deleting) or, with firstPage, from the first page (after changing a filter).</summary>
+    public Task ReloadAsync(bool firstPage = false)
+    {
+        if (_table is null)
+            return Task.CompletedTask;
+        if (firstPage)
+            _table.NavigateTo(0);
+        return _table.ReloadServerData();
+    }
 
     private async Task<TableData<TItem>> LoadDataAsync(TableState state, CancellationToken cancellationToken)
     {
@@ -111,6 +144,7 @@
         {
             var result = await Load(query, cancellationToken);
             _total = result.Total;
+            _loaded = true;
             return new TableData<TItem> { Items = result.Items, TotalItems = result.Total };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

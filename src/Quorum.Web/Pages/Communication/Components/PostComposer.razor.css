@@ -69,7 +69,9 @@
 
 @media (max-width: 600px) {
     .q-composer-row .q-composer-avatar { display: none; }
-    .q-composer-send { width: 100%; flex-wrap: nowrap; }
+    /* El interruptor de anuncio en su propio renglón; canal y Publicar juntos debajo, sin salirse de la tarjeta. */
+    .q-composer-send { width: 100%; flex-wrap: wrap; }
+    .q-composer-send ::deep .mud-input-control-boolean-input { flex: 1 1 100%; }
     .q-composer ::deep .q-composer-channel { flex: 1 1 auto; width: auto; }
 }
 .q-composer ::deep .q-composer-title input { font-weight: 600; font-size: 1.05rem; }

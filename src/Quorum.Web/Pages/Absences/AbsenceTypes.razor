@@ -19,7 +19,7 @@
 
 <QPageShell>
     <div class="at-tabs-wrap">
-        <MudTabs Elevation="0" Rounded="false" Class="at-tabs" TabPanelsClass="at-tab-panels" @bind-ActivePanelIndex="_tab">
+        <MudTabs Elevation="0" Rounded="false" @bind-ActivePanelIndex="_tab">
             <MudTabPanel Text="@L["TabTypes"]" Icon="@Icons.Material.Outlined.EventNote">
                 <QSection Title="@L["TabTypes"]" Icon="@Icons.Material.Outlined.EventNote" Flush="true">
                     <QDataTable TItem="AbsenceTypeDto" Items="_types" OnClick="Open" Bare="true" EmptyTitle="@L["NoTypes"]">

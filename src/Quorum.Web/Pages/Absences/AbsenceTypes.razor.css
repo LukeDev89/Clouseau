@@ -1,18 +1,3 @@
-/* Tipos de ausencia: pestañas sobre el fondo de la página, nombre con su color y reglas como chips.
-   Pedido a la base: una clase común para MudTabs (se repite en Equipo y Ausencias). */
-.at-tabs-wrap ::deep .mud-tabs-tabbar {
-    background: transparent;
-    border-bottom: 1px solid var(--q-border-header);
-}
-
-.at-tabs-wrap ::deep .mud-tabs-tabbar-inner {
-    background: transparent;
-}
-
-.at-tabs-wrap ::deep .at-tab-panels {
-    padding-top: var(--q-page-gap);
-}
-
 .at-name {
     display: inline-flex;
     align-items: center;
@@ -33,29 +18,5 @@
 @media (max-width: 600px) {
     .at-rules {
         justify-content: flex-end;
-    }
-}
-
-/* Celular: cada fila es una tarjeta apilada; sin líneas entre sus campos y con una línea entre filas para que se distingan.
-   Pedido a la base: este estilo de tabla apilada para todas las tablas. */
-@media (max-width: 959.98px) {
-    .at-tabs-wrap ::deep .mud-table-body .mud-table-cell {
-        border-bottom: 0;
-        padding-top: var(--q-space-1);
-        padding-bottom: var(--q-space-1);
-    }
-
-    .at-tabs-wrap ::deep .mud-table-body .mud-table-cell:first-child {
-        padding-top: var(--q-space-3);
-    }
-
-    .at-tabs-wrap ::deep .mud-table-body .mud-table-cell:last-child {
-        padding-bottom: var(--q-space-3);
-        border-bottom: 1px solid var(--q-border-table);
-    }
-
-    .at-tabs-wrap ::deep .mud-table-body .mud-table-cell.q-col-actions {
-        width: auto;
-        justify-content: space-between;
     }
 }

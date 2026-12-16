@@ -1,7 +1,7 @@
 /* Accesos a los reportes: tarjetas del mismo alto, ícono arriba y el texto con todo el ancho de la tarjeta. */
 .report-links {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: var(--q-space-4);
 }
 

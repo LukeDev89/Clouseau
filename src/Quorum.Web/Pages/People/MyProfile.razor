@@ -70,7 +70,7 @@
                         <div class="q-list-row">
                             <div class="q-list-row-main">
                                 <div class="q-list-row-title">@a.ProjectCode · @a.ProjectName</div>
-                                <div class="q-list-row-meta">@(a.ClientName ?? L["Internal"]) · @a.JobRoleName</div>
+                                <div class="q-list-row-meta">@(a.ClientName ?? L["Internal"])@(string.IsNullOrEmpty(a.JobRoleName) ? null : " · " + a.JobRoleName)</div>
                             </div>
                             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@a.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</MudChip>
                         </div>

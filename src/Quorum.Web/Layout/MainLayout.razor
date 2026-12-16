@@ -39,7 +39,8 @@
                     if (item.Children.Count > 0)
                     {
                         var open = _groupsOpen.Contains(item.Key) || IsActive(item);
-                        <button type="button" class="q-nav-item" @onclick="() => Toggle(item.Key)" aria-expanded="@open">
+                        @* The group's own page (/settings, the index of its children) marks the group as the active item. *@
+                        <button type="button" class="q-nav-item @(IsGroupPage(item) ? "active" : null)" @onclick="() => Toggle(item.Key)" aria-expanded="@open">
                             <MudIcon Icon="@item.Icon" />
                             <span>@L[item.Key]</span>
                             <MudIcon Icon="@Icons.Material.Filled.ExpandMore" Size="Size.Small" Class="@($"q-nav-chevron {(open ? "open" : null)}")" />
@@ -151,8 +152,11 @@
     private bool IsActive(ItemMenu item)
     {
         var path = Menu.CurrentRoute(Navigation.ToBaseRelativePath(Navigation.Uri));
-        return item.Children.Any(h => path.StartsWith(h.Route, StringComparison.OrdinalIgnoreCase));
+        return IsGroupPage(item) || item.Children.Any(h => path.StartsWith(h.Route, StringComparison.OrdinalIgnoreCase));
     }
+
+    private bool IsGroupPage(ItemMenu item) =>
+        string.Equals(Menu.CurrentRoute(Navigation.ToBaseRelativePath(Navigation.Uri)), item.Route, StringComparison.OrdinalIgnoreCase);
 
     private void Toggle(string key)
     {

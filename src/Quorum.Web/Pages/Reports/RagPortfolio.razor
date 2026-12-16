@@ -25,13 +25,7 @@
                 ("green", "Rag_Green", _data.Green), ("amber", "Rag_Amber", _data.Amber), ("red", "Rag_Red", _data.Red), ("none", "NoReport", _data.WithoutReport),
             })
             {
-                <div class="q-kpi" data-testid="kpi">
-                    <div class="rag-kpi-head">
-                        <span class="q-kpi-title">@L[key]</span>
-                        <span class="rag-kpi-dot rag-@status"></span>
-                    </div>
-                    <div class="q-kpi-value">@ReportFormat.Count(count)</div>
-                </div>
+                <QKpi Title="@L[key]" Value="@ReportFormat.Count(count)" Icon="@Icons.Material.Filled.Circle" IconColor="@RagColor(status)" />
             }
         </ReportKpis>
 
@@ -127,6 +121,14 @@
 </QPageShell>
 
 @code {
+    private static Color RagColor(string status) => status switch
+    {
+        "green" => Color.Success,
+        "amber" => Color.Warning,
+        "red" => Color.Error,
+        _ => Color.Default,
+    };
+
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
     [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 

@@ -37,35 +37,3 @@
     font-weight: var(--q-fw-bold);
     font-variant-numeric: tabular-nums;
 }
-
-/* Celular: KPI de a dos, registros de la tabla separados como tarjetas, sin el selector de orden vacío ni el separador suelto de la barra.
-   Pedido a la base: llevar estas reglas a quorum.css (QStatGrid, QTable/QDataTable y QToolbar). */
-@media (max-width: 959.98px) {
-    .history ::deep .mud-sm-table .mud-table-row .mud-table-cell:last-child {
-        border-bottom: var(--q-space-2) solid var(--q-bg);
-    }
-
-    .history ::deep .mud-table-smalldevices-sortselect {
-        display: none;
-    }
-}
-
-@media (max-width: 600px) {
-    .history ::deep .q-stat-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .history ::deep .q-kpi {
-        padding: var(--q-space-4);
-        min-height: 0;
-    }
-
-    .history ::deep .q-toolbar-divider {
-        display: none;
-    }
-
-    .history ::deep .q-toolbar-actions .mud-input-control:not(.q-search) {
-        flex: 1 1 140px;
-        max-width: none;
-    }
-}

@@ -76,7 +76,7 @@
 
             @if (_members is not null && _selected is not null)
             {
-                <QSection Title="@L["Members"]" Subtitle="@string.Format(CultureInfo.CurrentCulture, L[_members.Total == 1 ? "MembersOneFmt" : "MembersCountFmt"].Value, _members.Total)" Icon="@Icons.Material.Outlined.People">
+                <QSection Title="@L["Members"]" Subtitle="@L.Plural(_members.Total, "MembersOneFmt", "MembersCountFmt")" Icon="@Icons.Material.Outlined.People">
                     <div class="q-members">
                         @foreach (var m in _members.Members)
                         {

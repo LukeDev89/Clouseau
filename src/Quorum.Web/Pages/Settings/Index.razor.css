@@ -1,7 +1,7 @@
 /* Configuración: tarjetas de acceso con ícono, título y descripción, del mismo alto en cada fila. */
 .settings-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: var(--q-space-4);
 }
 

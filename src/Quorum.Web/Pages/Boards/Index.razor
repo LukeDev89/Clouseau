@@ -190,28 +190,28 @@
                 <Columns>
                     <MudTh>@L["Started"]</MudTh>
                     <MudTh>@C["Status"]</MudTh>
-                    <MudTh>@L["Upserted"]</MudTh>
-                    <MudTh>@L["Deactivated"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Upserted"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Deactivated"]</MudTh>
                     <MudTh>@L["Trigger"]</MudTh>
                 </Columns>
                 <Row>
-                    <MudTd>
+                    <MudTd DataLabel="@L["Started"]">
                         <div>@context.StartedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</div>
                         @if (context.FinishedAt is { } finished)
                         {
                             <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["DurationFmt"].Value, (finished - context.StartedAt).TotalSeconds)</MudText>
                         }
                     </MudTd>
-                    <MudTd>
+                    <MudTd DataLabel="@C["Status"]">
                         <QStatusChip Text="@SyncText(context.Status)" Tone="@SyncTone(context.Status)" Point="true" />
                         @if (context.Status == SyncStates.Failed)
                         {
                             <div class="board-run-error">@ErrorText(context.ErrorCode, context.Error)</div>
                         }
                     </MudTd>
-                    <MudTd>@context.ItemsUpserted</MudTd>
-                    <MudTd>@context.ItemsDeactivated</MudTd>
-                    <MudTd>@(context.Trigger == "Worker" ? L["Automatic"] : context.Trigger)</MudTd>
+                    <MudTd DataLabel="@L["Upserted"]" Class="q-col-num">@context.ItemsUpserted.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@L["Deactivated"]" Class="q-col-num">@context.ItemsDeactivated.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@L["Trigger"]">@(context.Trigger == "Worker" ? L["Automatic"] : context.Trigger)</MudTd>
                 </Row>
             </QTable>
         }
@@ -243,7 +243,7 @@
 
     private bool IsJira => _model.Provider == BoardProviders.Jira;
 
-    private string Count(int n, string one, string many) => string.Format(CultureInfo.CurrentCulture, L[n == 1 ? one : many].Value, n);
+    private string Count(int n, string one, string many) => L.Plural(n, one, many);
 
     private string TokenHelp
     {

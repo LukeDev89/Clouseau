@@ -48,8 +48,8 @@
                 </QFormLayout>
             </QSection>
             <QSection Title="@L["Workday"]" Icon="@Icons.Material.Outlined.Schedule">
-                <QFormLayout Columns="3">
-                    <MudNumericField @bind-Value="_model.WorkdayHours" Label="@L["HoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" />
+                <QFormLayout Columns="2">
+                    <MudNumericField @bind-Value="_model.WorkdayHours" Label="@L["HoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" Format="0.##" Culture="CultureInfo.CurrentCulture" HideSpinButtons="true" />
                     <MudSelect T="DayOfWeek" @bind-Value="_model.WeekStartsOn" Label="@L["WeekStarts"]" Variant="Variant.Outlined">
                         <MudSelectItem Value="DayOfWeek.Monday">@Day(DayOfWeek.Monday)</MudSelectItem>
                         <MudSelectItem Value="DayOfWeek.Sunday">@Day(DayOfWeek.Sunday)</MudSelectItem>
@@ -68,7 +68,7 @@
             </QSection>
             <QSection Title="@L["RulesHours"]" Icon="@Icons.Material.Outlined.Rule">
                 <QFormLayout Columns="2">
-                    <MudNumericField @bind-Value="_model.MaxHoursPerDay" Label="@L["MaxHoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" />
+                    <MudNumericField @bind-Value="_model.MaxHoursPerDay" Label="@L["MaxHoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" Format="0.##" Culture="CultureInfo.CurrentCulture" HideSpinButtons="true" />
                     <div class="q-form-full q-switch-list">
                         <MudSwitch @bind-Value="_model.AllowFutureDays" Label="@L["AllowFuture"]" Color="Color.Primary" />
                         <MudSwitch @bind-Value="_model.RequireCommentOnOvertime" Label="@L["OvertimeComment"]" Color="Color.Primary" />

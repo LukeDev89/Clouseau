@@ -26,7 +26,7 @@
     }
     else
     {
-        <QSection Title="@string.Format(CultureInfo.CurrentCulture, L[_links.Count == 1 ? "LinksCountOneFmt" : "LinksCountFmt"].Value, _links.Count)"
+        <QSection Title="@L.Plural(_links.Count, "LinksCountOneFmt", "LinksCountFmt")"
                   Subtitle="@(IsJira ? L["LinksHelpJira"] : L["LinksHelpAzure"])" Icon="@Icons.Material.Outlined.Link" Flush="true">
             <QDataTable TItem="ProjectBoardLinkDto" Items="_links" Bare="true" OnClick="Edit">
                 <Columns>

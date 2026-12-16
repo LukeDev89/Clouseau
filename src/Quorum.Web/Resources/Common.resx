@@ -44,5 +44,6 @@
   <data name="NoPermissionText" xml:space="preserve"><value>Si lo necesitás, pedile a un administrador que te asigne el rol correspondiente.</value></data>
   <data name="GoHome" xml:space="preserve"><value>Ir al inicio</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Página no encontrada</value></data>
+  <data name="PageNotFoundTitle" xml:space="preserve"><value>No encontramos esta página</value></data>
   <data name="PageNotFoundText" xml:space="preserve"><value>La dirección no existe o se movió.</value></data>
 </root>
