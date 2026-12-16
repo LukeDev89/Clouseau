@@ -1,0 +1,192 @@
+{
+  "appId": "Quorum-v1.0",
+  "productName": "Quorum",
+  "productSubtitle": "Horas, proyectos y equipo",
+  "feedbackProductId": 0,
+  "topology": "DelegatedClient",
+  "apiBaseUrl": "",
+  "delegatedApiBaseUrl": "",
+  "manifestUrl": null,
+  "storageKey": "Quorum",
+  "loginRoute": "/login",
+  "licenseRoute": "/license",
+  "appSignatureKey": "",
+  "appVersion": "1.0.0",
+  "catalog": {
+    "slug": "quorum",
+    "legacyProductType": 0,
+    "licenseMode": 0,
+    "frontendDelivery": 2,
+    "backendDelivery": 2,
+    "platforms": 1,
+    "imageUrl": "/images/quorum.svg",
+    "gallery": [],
+    "localizedContent": {
+      "es": {
+        "description": "Quorum es el sistema de gestión de horas, proyectos y equipo para empresas de servicios. Cargá horas cómodamente sobre las tareas de Azure DevOps o Jira, aprobá y cerrá períodos, gestioná ausencias, publicá el estado RAG semanal de cada proyecto y conocé costos, rentabilidad y ocupación. Incluye un muro tipo foro con anuncios, comentarios y menciones, feedback de desempeño, incidencias de RRHH e inventario.",
+        "shortDescription": "Horas sobre tareas de Azure DevOps y Jira, ausencias, RAG semanal, costos y rentabilidad de cada proyecto.",
+        "features": "[\"Carga de horas semanal\", \"Azure DevOps y Jira\", \"Ausencias y feriados\", \"RAG semanal por proyecto\", \"Costos y rentabilidad\", \"Muro y notificaciones\"]",
+        "deliveryPayload": "{\"url\": \"https://releases.bassline.ar/quorum/latest\", \"instructions\": \"Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a http://SERVIDOR:46020 (reemplazá SERVIDOR por el nombre o la IP del equipo). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.\"}"
+      },
+      "en": {
+        "description": "Quorum is the time, project and team management system for service companies. Log hours easily on Azure DevOps or Jira tasks, approve and close periods, manage absences, publish each project weekly RAG status and see costs, profitability and utilization. It includes a forum-like wall with announcements, comments and mentions, performance feedback, HR incidents and inventory.",
+        "shortDescription": "Hours on Azure DevOps and Jira tasks, absences, weekly RAG, costs and profitability of every project.",
+        "features": "[\"Weekly timesheet\", \"Azure DevOps and Jira\", \"Absences and holidays\", \"Weekly project RAG\", \"Costs and profitability\", \"Wall and notifications\"]",
+        "deliveryPayload": "{\"url\": \"https://releases.bassline.ar/quorum/latest\", \"instructions\": \"Quorum is installed once, on your company server: install Quorum.Api on the PC or server that will hold the data (it also installs PostgreSQL) and enter the license key in its installer; the API activates itself with it. There is no desktop client: everyone opens a browser at http://SERVER:46020 (replace SERVER with the computer name or IP). Each linked browser takes one seat of the plan; the server validates the license with Bassline and keeps working for up to 5 days without internet.\"}"
+      }
+    },
+    "licenseTiers": [
+      {
+        "id": "trial",
+        "names": {
+          "es": "Prueba 30 días",
+          "en": "30-day trial"
+        },
+        "seats": 2,
+        "extraSeatPrice": 0,
+        "maxExtraSeats": 0,
+        "price": 0,
+        "currency": "USD",
+        "paymentRequired": false,
+        "topology": "delegatedServer",
+        "durationMonths": 1,
+        "hasDiscount": false,
+        "discountPercent": 0
+      },
+      {
+        "id": "monthly",
+        "names": {
+          "es": "Mensual",
+          "en": "Monthly"
+        },
+        "seats": 5,
+        "extraSeatPrice": 148.23,
+        "maxExtraSeats": 50,
+        "price": 211.75,
+        "currency": "USD",
+        "paymentRequired": true,
+        "topology": "delegatedServer",
+        "durationMonths": 1,
+        "hasDiscount": false,
+        "discountPercent": 0
+      },
+      {
+        "id": "annual",
+        "names": {
+          "es": "Anual",
+          "en": "Annual"
+        },
+        "seats": 5,
+        "extraSeatPrice": 1482.25,
+        "maxExtraSeats": 50,
+        "price": 2117.5,
+        "currency": "USD",
+        "paymentRequired": true,
+        "topology": "delegatedServer",
+        "durationMonths": 12,
+        "hasDiscount": true,
+        "discountPercent": 16
+      },
+      {
+        "id": "lifetime",
+        "names": {
+          "es": "Vitalicia",
+          "en": "Lifetime"
+        },
+        "seats": 5,
+        "extraSeatPrice": 7411.25,
+        "maxExtraSeats": 50,
+        "price": 10587.5,
+        "currency": "USD",
+        "paymentRequired": true,
+        "topology": "delegatedServer",
+        "durationMonths": 0,
+        "hasDiscount": false,
+        "discountPercent": 0
+      }
+    ],
+    "serviceCatalog": {
+      "maintenance": {
+        "names": {
+          "es": "Mantenimiento",
+          "en": "Maintenance"
+        },
+        "currency": "USD",
+        "extraHourPrice": 35,
+        "packages": [
+          {
+            "id": "maint-3h",
+            "hours": 3,
+            "monthlyPrice": 105,
+            "names": {
+              "es": "3 horas / mes",
+              "en": "3 hours / month"
+            }
+          },
+          {
+            "id": "maint-5h",
+            "hours": 5,
+            "monthlyPrice": 175,
+            "names": {
+              "es": "5 horas / mes",
+              "en": "5 hours / month"
+            }
+          },
+          {
+            "id": "maint-10h",
+            "hours": 10,
+            "monthlyPrice": 350,
+            "names": {
+              "es": "10 horas / mes",
+              "en": "10 hours / month"
+            }
+          }
+        ]
+      },
+      "customDevelopment": {
+        "names": {
+          "es": "Desarrollo a medida",
+          "en": "Custom development"
+        },
+        "contactEmail": "sales@bassline.ar",
+        "descriptions": {
+          "es": "Contactanos por email o teléfono para cotizar mejoras personalizadas. La cotización se carga en tu licencia como suscripción de servicio.",
+          "en": "Contact us by email or phone to quote custom improvements. The quote is attached to your license as a service subscription."
+        }
+      }
+    },
+    "installerProfile": {
+      "serverExecutable": "Quorum.Api.exe",
+      "topology": "DelegatedClient",
+      "productSubtitle": "",
+      "loginRoute": "/login",
+      "licenseRoute": "/license",
+      "storageKey": "",
+      "delegatedApiBaseUrl": "",
+      "appSubfolder": "app",
+      "maxOfflineDays": 5,
+      "instructions": "Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a http://SERVIDOR:46020 (reemplazá SERVIDOR por el nombre o la IP del equipo). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.",
+      "instructionsByLocale": {
+        "es": "Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a http://SERVIDOR:46020 (reemplazá SERVIDOR por el nombre o la IP del equipo). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.",
+        "en": "Quorum is installed once, on your company server: install Quorum.Api on the PC or server that will hold the data (it also installs PostgreSQL) and enter the license key in its installer; the API activates itself with it. There is no desktop client: everyone opens a browser at http://SERVER:46020 (replace SERVER with the computer name or IP). Each linked browser takes one seat of the plan; the server validates the license with Bassline and keeps working for up to 5 days without internet."
+      },
+      "settings": [
+        {
+          "key": "urls",
+          "label": "Dirección en la que escucha el servidor (la web se abre en el navegador en http://SERVIDOR:46020)",
+          "configFile": "appsettings.json",
+          "jsonPath": "Urls",
+          "value": "http://0.0.0.0:46020",
+          "locked": false,
+          "package": "server"
+        }
+      ],
+      "database": {
+        "engine": "postgres",
+        "autoMigrate": true,
+        "connectionStringKey": "ConnectionStrings:DefaultConnection"
+      },
+      "needsExecutable": true
+    }
+  }
+}

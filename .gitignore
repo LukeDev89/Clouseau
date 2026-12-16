@@ -1,0 +1,25 @@
+## Build
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.nupkg
+*.log
+
+## Pruebas (resultados, trazas y capturas de Playwright, logs de la API de prueba)
+artifacts/
+TestResults/
+*.trx
+test-logs/
+coverage*.xml
+
+## Secretos locales
+appsettings.*.local.json
+*.pfx
