@@ -1,10 +1,271 @@
 @page "/inventario"
 @attribute [RequierePermiso(QuorumPermissions.Inventario.Ver)]
+@inject IInventarioApi Api
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
-@* Módulo Inventario: placeholder de la fase 0. Textos en Resources/Inventario.resx (+ .en.resx). *@
 <QEncabezado Titulo="@L["InventarioTitulo"]" Subtitulo="@L["InventarioSubtitulo"]" />
-<QEnConstruccion />
+
+@if (_summary is { } s)
+{
+    <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">
+        <QKpi Titulo="@L["KpiAssets"]" Valor="@s.Assets.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.Devices"
+              Detalle="@string.Format(CultureInfo.CurrentCulture, L["KpiAssetsFmt"].Value, s.Assigned, s.Available)" />
+        <QKpi Titulo="@L["KpiRepair"]" Valor="@s.InRepair.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.Build" />
+        <QKpi Titulo="@L["KpiSeats"]" Valor="@($"{s.SeatsUsed}/{s.SeatsTotal}")" Icono="@Icons.Material.Outlined.AppRegistration"
+              Detalle="@string.Format(CultureInfo.CurrentCulture, L["KpiSubscriptionsFmt"].Value, s.ActiveSubscriptions)" />
+        <QKpi Titulo="@L["KpiRenewals"]" Valor="@s.RenewalsSoon.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.EventNote" Detalle="@L["KpiRenewalsDetail"]" />
+        <QKpi Titulo="@L["KpiMonthlyCost"]" Valor="@MonthlyCost(s)" Icono="@Icons.Material.Outlined.Payments" Detalle="@L["KpiMonthlyCostDetail"]" />
+    </div>
+}
+
+<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" @bind-ActivePanelIndex="_tab">
+    <MudTabPanel Text="@L["TabAssets"]" Icon="@Icons.Material.Outlined.Devices">
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+            <QPildoraFiltro Texto="@C["Todos"]" Activa="_status is null" OnClick="() => FilterAssetsAsync(() => _status = null)" />
+            @foreach (var state in Enum.GetValues<AssetState>())
+            {
+                <QPildoraFiltro Texto="@InventoryTexts.State(L, state)" Activa="_status == state" OnClick="() => FilterAssetsAsync(() => _status = state)" />
+            }
+        </div>
+        <QTabla @ref="_assets" TItem="AssetListItemDto" Cargar="LoadAssetsAsync" AlHacerClick="OpenAsset" PlaceholderBusqueda="@L["SearchAssets"]">
+            <Herramientas>
+                <MudSelect T="AssetKind?" Value="_kind" ValueChanged="v => FilterAssetsAsync(() => _kind = v)" Label="@L["Type"]" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Clearable="true" Style="min-width:160px">
+                    @foreach (var kind in Enum.GetValues<AssetKind>())
+                    {
+                        <MudSelectItem T="AssetKind?" Value="kind">@InventoryTexts.Kind(L, kind)</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (_canEdit)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="NewAsset" data-testid="asset-new">@L["NewAsset"]</MudButton>
+                }
+            </Herramientas>
+            <Columnas>
+                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="code" InitialDirection="SortDirection.Ascending">@L["Code"]</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="type">@L["Type"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["BrandModel"]</MudTh>
+                <MudTh>@L["Serial"]</MudTh>
+                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="status">@C["Estado"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["AssignedTo"]</MudTh>
+                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="purchaseDate">@L["Purchase"]</MudTableSortLabel></MudTh>
+            </Columnas>
+            <Fila>
+                <MudTd DataLabel="@L["Code"]"><b>@context.Code</b></MudTd>
+                <MudTd DataLabel="@L["Type"]">
+                    <div class="d-flex align-center gap-2"><MudIcon Icon="@InventoryTexts.Icon(context.Type)" Size="Size.Small" Color="Color.Secondary" />@InventoryTexts.Kind(L, context.Type)</div>
+                </MudTd>
+                <MudTd DataLabel="@L["BrandModel"]">@InventoryTexts.Model(context.Brand, context.Model)</MudTd>
+                <MudTd DataLabel="@L["Serial"]">@(context.SerialNumber ?? "-")</MudTd>
+                <MudTd DataLabel="@C["Estado"]"><QChipEstado Texto="@InventoryTexts.State(L, context.Status)" Tono="@InventoryTexts.Tone(context.Status)" Punto="true" /></MudTd>
+                <MudTd DataLabel="@L["AssignedTo"]">
+                    @if (context.AssignedPersonName is { } person)
+                    {
+                        <div>@person</div>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(context.AssignedFrom))</MudText>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["Purchase"]">
+                    <div>@InventoryTexts.Date(context.PurchaseDate)</div>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@InventoryTexts.Money(context.PurchaseCost, context.Currency)</MudText>
+                </MudTd>
+            </Fila>
+            <EstadoVacio>
+                <QEstadoVacio Icono="@Icons.Material.Outlined.Devices" Titulo="@L["NoAssets"]" Texto="@L["NoAssetsText"]" Compacto="true" />
+            </EstadoVacio>
+        </QTabla>
+    </MudTabPanel>
+
+    <MudTabPanel Text="@L["TabSubscriptions"]" Icon="@Icons.Material.Outlined.AppRegistration">
+        <div class="d-flex gap-2 mb-3 flex-wrap align-center">
+            <QPildoraFiltro Texto="@C["Todos"]" Activa="!_renewalSoon" OnClick="() => FilterSubscriptionsAsync(() => _renewalSoon = false)" />
+            <QPildoraFiltro Texto="@L["RenewalSoon"]" Icono="@Icons.Material.Outlined.EventNote" Activa="_renewalSoon" Cantidad="_summary?.RenewalsSoon"
+                            OnClick="() => FilterSubscriptionsAsync(() => _renewalSoon = true)" />
+            <MudSpacer />
+            <MudSwitch T="bool" Value="_includeEnded" ValueChanged="v => FilterSubscriptionsAsync(() => _includeEnded = v)" Label="@L["IncludeEnded"]" Color="Color.Primary" />
+        </div>
+        <QTabla @ref="_subscriptions" TItem="SubscriptionListItemDto" Cargar="LoadSubscriptionsAsync" AlHacerClick="s => OpenSubscription(s.Id)" PlaceholderBusqueda="@L["SearchSubscriptions"]">
+            <Herramientas>
+                @if (_canEdit)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenSubscription(null)" data-testid="subscription-new">@L["NewSubscription"]</MudButton>
+                }
+            </Herramientas>
+            <Columnas>
+                <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["Seats"]</MudTh>
+                <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="cost">@L["Cost"]</MudTableSortLabel></MudTh>
+                <MudTh Style="text-align:right">@L["MonthlyCost"]</MudTh>
+                <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="renewalDate">@L["RenewalDate"]</MudTableSortLabel></MudTh>
+            </Columnas>
+            <Fila>
+                <MudTd DataLabel="@L["Name"]">
+                    <div><b>@context.Name</b></div>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Vendor</MudText>
+                </MudTd>
+                <MudTd DataLabel="@L["Seats"]" Style="min-width:120px">
+                    <MudProgressLinear Value="@(context.Seats == 0 ? 0 : context.UsedSeats * 100.0 / context.Seats)" Color="@(context.UsedSeats >= context.Seats ? Color.Warning : Color.Primary)" Rounded="true" Size="Size.Small" />
+                    <MudText Typo="Typo.caption">@string.Format(CultureInfo.CurrentCulture, L["SeatsFmt"].Value, context.UsedSeats, context.Seats)</MudText>
+                </MudTd>
+                <MudTd DataLabel="@L["Cost"]">
+                    <div>@InventoryTexts.Money(context.Cost, context.Currency)</div>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@InventoryTexts.Period(L, context.BillingPeriod)</MudText>
+                </MudTd>
+                <MudTd DataLabel="@L["MonthlyCost"]" Style="text-align:right">@InventoryTexts.Money(context.MonthlyCost, context.Currency)</MudTd>
+                <MudTd DataLabel="@L["RenewalDate"]">
+                    @if (!context.IsActive)
+                    {
+                        <QChipEstado Texto="@L["Ended"]" />
+                    }
+                    else if (context.RenewalSoon)
+                    {
+                        <QChipEstado Texto="@InventoryTexts.Date(context.RenewalDate)" Tono="warning" Punto="true" />
+                    }
+                    else
+                    {
+                        @InventoryTexts.Date(context.RenewalDate)
+                    }
+                </MudTd>
+            </Fila>
+            <EstadoVacio>
+                <QEstadoVacio Icono="@Icons.Material.Outlined.AppRegistration" Titulo="@L["NoSubscriptions"]" Texto="@L["NoSubscriptionsText"]" Compacto="true" />
+            </EstadoVacio>
+        </QTabla>
+    </MudTabPanel>
+
+    <MudTabPanel Text="@L["MyEquipment"]" Icon="@Icons.Material.Outlined.Laptop">
+        <MyEquipment />
+    </MudTabPanel>
+</MudTabs>
+
+<QDrawer @bind-Abierto="_assetOpen" Titulo="@L["NewAsset"]" Icono="@Icons.Material.Outlined.Devices">
+    <ChildContent>
+        <AssetForm @ref="_assetForm" Model="_asset" />
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _assetOpen = false">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAssetAsync" Disabled="_busy" Style="min-width:140px" data-testid="asset-save">@C["Guardar"]</MudButton>
+    </Acciones>
+</QDrawer>
+
+<SubscriptionDrawer @bind-Open="_subscriptionOpen" SubscriptionId="_subscriptionId" CanEdit="_canEdit" OnChanged="RefreshSubscriptionsAsync" />
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventario> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    private ChainedLocalizer Errs => new(L, E);
+    private InventorySummaryDto? _summary;
+    private bool _canEdit;
+    private int _tab;
+    private bool _busy;
+
+    private QTabla<AssetListItemDto>? _assets;
+    private AssetState? _status;
+    private AssetKind? _kind;
+    private bool _assetOpen;
+    private AssetForm? _assetForm;
+    private SaveAssetRequest _asset = new();
+
+    private QTabla<SubscriptionListItemDto>? _subscriptions;
+    private bool _renewalSoon;
+    private bool _includeEnded;
+    private bool _subscriptionOpen;
+    private Guid? _subscriptionId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _canEdit = (await AuthTask).User.Tiene(QuorumPermissions.Inventario.Editar);
+        _tab = Tab switch { "subscriptions" => 1, "mine" => 2, _ => 0 };
+        _renewalSoon = Tab == "subscriptions";
+        await LoadSummaryAsync();
+    }
+
+    private async Task LoadSummaryAsync()
+    {
+        try
+        {
+            _summary = await Api.SummaryAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+    }
+
+    private static string MonthlyCost(InventorySummaryDto s) => s.CurrentMonthCost.Count == 0
+        ? "-"
+        : string.Join(" + ", s.CurrentMonthCost.Select(c => InventoryTexts.Money(c.Total, c.Currency)));
+
+    private Task<PagedResult<AssetListItemDto>> LoadAssetsAsync(PageQuery q, CancellationToken ct) =>
+        Api.AssetsAsync(new AssetQuery { Status = _status, Type = _kind }.Con(q), ct);
+
+    private Task<PagedResult<SubscriptionListItemDto>> LoadSubscriptionsAsync(PageQuery q, CancellationToken ct) =>
+        Api.SubscriptionsAsync(new SubscriptionQuery { RenewalSoon = _renewalSoon ? true : null, IncludeEnded = _includeEnded }.Con(q), ct);
+
+    private async Task FilterAssetsAsync(Action apply)
+    {
+        apply();
+        if (_assets is not null)
+            await _assets.RecargarAsync();
+    }
+
+    private async Task FilterSubscriptionsAsync(Action apply)
+    {
+        apply();
+        if (_subscriptions is not null)
+            await _subscriptions.RecargarAsync();
+    }
+
+    private void OpenAsset(AssetListItemDto asset) => Navigation.NavigateTo($"/inventario/assets/{asset.Id}");
+
+    private void NewAsset()
+    {
+        _asset = new SaveAssetRequest();
+        _assetOpen = true;
+    }
+
+    private async Task CreateAssetAsync()
+    {
+        if (_assetForm is null || !await _assetForm.ValidateAsync())
+            return;
+        _busy = true;
+        try
+        {
+            var created = await Api.CreateAssetAsync(_asset);
+            Snackbar.Add(C["Guardado"], Severity.Success);
+            _assetOpen = false;
+            Navigation.NavigateTo($"/inventario/assets/{created.Id}");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void OpenSubscription(Guid? id)
+    {
+        _subscriptionId = id;
+        _subscriptionOpen = true;
+    }
+
+    private async Task RefreshSubscriptionsAsync()
+    {
+        if (_subscriptions is not null)
+            await _subscriptions.RecargarAsync();
+        await LoadSummaryAsync();
+    }
 }
