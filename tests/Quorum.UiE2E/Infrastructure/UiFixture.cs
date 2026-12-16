@@ -109,7 +109,7 @@ public sealed class UiFixture : IAsyncLifetime
 	private static string RepoKey(string repo) =>
 		Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(repo).ToLowerInvariant())))[..12];
 
-	private static string FindRepoRoot()
+	internal static string FindRepoRoot()
 	{
 		var dir = new DirectoryInfo(AppContext.BaseDirectory);
 		while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Quorum.slnx")))

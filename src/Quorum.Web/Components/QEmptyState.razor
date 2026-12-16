@@ -1,12 +1,16 @@
-@* Empty state: grey 80px icon, 18px 600 title, secondary 14px text (max. 400px). ChildContent: actions (for example "New"). *@
-<div class="q-empty" style="@(Compact ? "padding:40px 24px;background:transparent" : null)" data-testid="status-empty">
+@* Empty state: grey icon, 18px 600 title, secondary 14px text (max. 400px), centered in both axes. ChildContent: actions (for example "New").
+   Compact: inside a table or a card (less padding, no background). Fill: alone in the page (takes the visible height and centers there). *@
+<div class="q-empty @(Compact ? "q-empty--compact" : null) @(Fill ? "q-empty--fill" : null)" data-testid="status-empty">
     <MudIcon Icon="@Icon" />
     <div class="q-empty-title">@Title</div>
     @if (!string.IsNullOrEmpty(Text))
     {
         <div class="q-empty-text">@Text</div>
     }
-    @ChildContent
+    @if (ChildContent is not null)
+    {
+        <div class="q-empty-actions">@ChildContent</div>
+    }
 </div>
 
 @code {
@@ -14,5 +18,6 @@
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Text { get; set; }
     [Parameter] public bool Compact { get; set; }
+    [Parameter] public bool Fill { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

@@ -7,73 +7,79 @@
 @* Own profile: contact data, photo, teams and current projects. *@
 <QPageHeader Title="@L["MyProfileTitle"]" Subtitle="@L["MyProfileSubtitle"]" />
 
-@if (_noPerson)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.NoAccounts" Title="@L["NoProfile"]" Text="@L["NoProfileText"]" />
-}
-else if (_profile is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
-        <div class="q-card pa-4">
-            <div class="d-flex align-center gap-4 mb-4">
-                <PersonAvatar Own="true" HasAvatar="_profile.HasAvatar" Name="@_profile.FullName" Version="_avatarVersion" Size="Size.Large" Style="width:80px;height:80px;font-size:1.6rem" />
-                <div>
-                    <MudText Typo="Typo.h5" Style="font-weight:700" data-testid="profile-name">@_profile.FullName</MudText>
-                    <MudText Typo="Typo.body2" Color="Color.Secondary">@_profile.JobRoleName@(_profile.SeniorityName is null ? null : " · " + _profile.SeniorityName)</MudText>
-                    <div class="mt-2"><AvatarPicker CanRemove="_profile.HasAvatar" Selected="SetAvatarAsync" Removed="RemoveAvatarAsync" /></div>
-                </div>
-            </div>
-            <MudText Typo="Typo.h6" Class="mb-2">@L["ContactData"]</MudText>
-            <MudStack Spacing="3">
-                <MudTextField Value="_profile.Email" Label="@L["Email"]" Variant="Variant.Outlined" ReadOnly="true" HelperText="@L["EmailReadOnlyHelp"]" />
-                <MudTextField @bind-Value="_model.Phone" Label="@L["Phone"]" Variant="Variant.Outlined" MaxLength="50" InputId="profile-phone" />
-                <MudTextField @bind-Value="_model.Location" Label="@L["Location"]" Variant="Variant.Outlined" MaxLength="200" InputId="profile-location" />
-                <div class="d-flex justify-end">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="profile-save">@C["Save"]</MudButton>
-                </div>
-            </MudStack>
-        </div>
-        <div class="d-flex flex-column gap-4">
-            <div class="q-card pa-4">
-                <MudText Typo="Typo.h6" Class="mb-2">@L["WorkData"]</MudText>
-                <div class="d-flex py-1"><MudText Typo="Typo.body2" Color="Color.Secondary" Style="width:45%">@L["Manager"]</MudText><MudText Typo="Typo.body2">@(_profile.ManagerName ?? "-")</MudText></div>
-                <div class="d-flex py-1"><MudText Typo="Typo.body2" Color="Color.Secondary" Style="width:45%">@L["HireDate"]</MudText><MudText Typo="Typo.body2">@_profile.HireDate.ToString("d", CultureInfo.CurrentCulture)</MudText></div>
-                <div class="d-flex py-1 flex-wrap gap-1 align-center">
-                    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="width:45%">@L["Teams"]</MudText>
-                    @if (_profile.Teams.Count == 0)
-                    {
-                        <MudText Typo="Typo.body2">-</MudText>
-                    }
-                    @foreach (var team in _profile.Teams)
-                    {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@team.TeamName</MudChip>
-                    }
-                </div>
-            </div>
-            <div class="q-card pa-4">
-                <MudText Typo="Typo.h6" Class="mb-2">@L["MyProjects"]</MudText>
-                @if (_profile.Assignments.Count == 0)
-                {
-                    <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoAssignments"]" Compact="true" />
-                }
-                @foreach (var a in _profile.Assignments)
-                {
-                    <div class="d-flex align-center py-2" style="border-bottom:1px solid #f1f3f7">
-                        <div class="flex-grow-1">
-                            <div style="font-weight:600">@a.ProjectCode · @a.ProjectName</div>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@(a.ClientName ?? L["Internal"]) · @a.JobRoleName</MudText>
-                        </div>
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@a.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</MudChip>
+<QPageShell>
+    @if (_noPerson)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.NoAccounts" Title="@L["NoProfile"]" Text="@L["NoProfileText"]" Fill="true" />
+    }
+    else if (_profile is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="q-columns">
+            <QSection>
+                <div class="q-profile-identity">
+                    <PersonAvatar Own="true" HasAvatar="_profile.HasAvatar" Name="@_profile.FullName" Version="_avatarVersion" Size="Size.Large" Class="q-profile-avatar" />
+                    <div class="q-profile-identity-text">
+                        <h2 class="q-profile-name" data-testid="profile-name">@_profile.FullName</h2>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@_profile.JobRoleName@(_profile.SeniorityName is null ? null : " · " + _profile.SeniorityName)</MudText>
+                        <AvatarPicker CanRemove="_profile.HasAvatar" Selected="SetAvatarAsync" Removed="RemoveAvatarAsync" />
                     </div>
-                }
+                </div>
+                <MudDivider Class="my-6" />
+                <h3 class="q-subheading">@L["ContactData"]</h3>
+                <QFormLayout Columns="2">
+                    <ChildContent>
+                        <div class="q-form-full">
+                            <MudTextField Value="_profile.Email" Label="@L["Email"]" Variant="Variant.Outlined" ReadOnly="true" HelperText="@L["EmailReadOnlyHelp"]" />
+                        </div>
+                        <MudTextField @bind-Value="_model.Phone" Label="@L["Phone"]" Variant="Variant.Outlined" MaxLength="50" InputId="profile-phone" />
+                        <MudTextField @bind-Value="_model.Location" Label="@L["Location"]" Variant="Variant.Outlined" MaxLength="200" InputId="profile-location" />
+                    </ChildContent>
+                    <Actions>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" data-testid="profile-save">@C["Save"]</MudButton>
+                    </Actions>
+                </QFormLayout>
+            </QSection>
+            <div class="q-stack">
+                <QSection Title="@L["WorkData"]" Icon="@Icons.Material.Outlined.Work">
+                    <QInfoList>
+                        <QInfoItem Label="@L["Manager"]">@(_profile.ManagerName ?? "-")</QInfoItem>
+                        <QInfoItem Label="@L["HireDate"]">@_profile.HireDate.ToString("d", CultureInfo.CurrentCulture)</QInfoItem>
+                        <QInfoItem Label="@L["Teams"]">
+                            @if (_profile.Teams.Count == 0)
+                            {
+                                <span>-</span>
+                            }
+                            @foreach (var team in _profile.Teams)
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@team.TeamName</MudChip>
+                            }
+                        </QInfoItem>
+                    </QInfoList>
+                </QSection>
+                <QSection Title="@L["MyProjects"]" Icon="@Icons.Material.Outlined.FolderOpen">
+                    @if (_profile.Assignments.Count == 0)
+                    {
+                        <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoAssignments"]" Compact="true" />
+                    }
+                    @foreach (var a in _profile.Assignments)
+                    {
+                        <div class="q-list-row">
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@a.ProjectCode · @a.ProjectName</div>
+                                <div class="q-list-row-meta">@(a.ClientName ?? L["Internal"]) · @a.JobRoleName</div>
+                            </div>
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@a.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</MudChip>
+                        </div>
+                    }
+                </QSection>
             </div>
         </div>
-    </div>
-}
+    }
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.People> L { get; set; } = default!;

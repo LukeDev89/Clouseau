@@ -4,14 +4,11 @@
 @inject JwtAuthStateProvider AuthState
 @inject NavigationManager Navigation
 
-<PageTitle>@L["Title"] · Quorum</PageTitle>
-
-<h1 class="q-login-title">@L["Title"]</h1>
-<p class="q-login-subtitle">@L["Subtitle"]</p>
+<QAuthHeader Title="@L["Title"]" Subtitle="@L["Subtitle"]" />
 
 @if (_error is not null)
 {
-    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4" data-testid="login-error">@_error</MudAlert>
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="q-login-alert" data-testid="login-error">@_error</MudAlert>
 }
 
 <EditForm Model="_model" OnValidSubmit="SignInAsync">
@@ -22,7 +19,7 @@
                       InputType="@(_view ? InputType.Text : InputType.Password)" autocomplete="current-password" InputId="password" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@(_view ? Icons.Material.Outlined.VisibilityOff : Icons.Material.Outlined.Visibility)"
                       OnAdornmentClick="() => _view = !_view" AdornmentAriaLabel="@L["ShowPassword"]" />
-        <div class="d-flex align-center justify-space-between">
+        <div class="q-login-row">
             <MudCheckBox @bind-Value="_model.RememberMe" Label="@L["RememberMe"]" Color="Color.Primary" Dense="true" />
             <MudLink Href="/forgot-password" Typo="Typo.body2">@L["ForgotPassword"]</MudLink>
         </div>

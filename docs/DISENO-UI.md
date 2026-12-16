@@ -13,13 +13,14 @@ En Quorum se implementa con MudBlazor (también Material): MudTheme con estos to
 - estados: success #10B981, warning #F59E0B, error #EF4444, info #0288d1. RAG: verde #10B981, ámbar #F59E0B, rojo #EF4444.
 - pills de filtro: fondo #293829, hover #233023, texto blanco, radio 20, 13px peso 600.
 - radios: base 8, card 12. Sombras: card 0 4px 6px rgba(0,0,0,.1); hover botón 0 4px 12px rgba(37,99,235,.3).
-- tipografía: h4 600 1.5rem (títulos de página peso 700), h5 600 1.25rem, h6 600 1rem, body1 1rem, body2 .875rem.
+- tipografía: Inter en TODAS las variantes de MudBlazor (QuorumTheme las fija una por una; si no, MudBlazor usa Roboto). Escala: 12 / 13 / 14 / 16 / 18 / 20 / 24px (`--q-fs-xs` a `--q-fs-2xl`); h4 700 1.5rem (título de página), h5 600 1.25rem, h6 600 1rem, subtitle1 600 1rem, subtitle2 600 .875rem, body1 1rem, body2 .875rem, caption .75rem.
+- espaciado: múltiplos de 4 (`--q-space-1` 4px a `--q-space-12` 48px); entre bloques de una página 24px (`--q-page-gap`, 16px en el celular).
 - Tema oscuro definido (opcional): fondo #0f1419, paper #1a1f2e, primary #60a5fa, texto #f7fafc/#cbd5e0.
 
 ## Shell
 - Sidebar fijo 230px, fondo #F8F9FA, no colapsable en desktop (drawer en mobile). Logo arriba (180px). Ítems: padding 8px 12px, gap 12, radio 8, ícono 24px, texto 14px peso 500 #0D141C. Activo = fondo #FFFFFF (sin borde). Hover no activo rgba(255,255,255,.5). Separadores entre grupos. "Cerrar sesión" abajo con translateX(8px) en hover.
 - Topbar fijo de 85px, fondo blanco, borde inferior 1px #e5e8f0, padding 16px 24px. Izquierda: botón volver (si aplica) + título (h4 700) + subtítulo (body2 secundario). En Inicio: "Hola, {nombre} 👋". Derecha: campana con badge (warning) que abre popover de notificaciones, avatar 40px con menú (Mi perfil, Cambiar contraseña, Cerrar sesión). Sin breadcrumbs.
-- Contenido: max-width 1200px, padding 24px 24px 48px.
+- Contenido: ancho completo del área (sin columna centrada), padding 24px 32px 48px (16px en el celular). La barra superior lleva además las acciones de la página (QPageHeader Actions) a la derecha del título; en el celular bajan a una segunda fila.
 
 ## Login
 Pantalla partida: izquierda fondo #F8F9FA con formulario maxWidth 550 ("Comenzar ahora" 3.5rem 700 letter-spacing -0.02em; subtítulo 1.25rem #6B7280); derecha panel ilustrado (gradiente azul con ruido y viñeta, logo Quorum), oculto < 768px. Inputs alto 56, radio 8. Botón #3B82F6 hover #2563EB alto 56 peso 600.
@@ -36,3 +37,39 @@ Pantalla partida: izquierda fondo #F8F9FA con formulario maxWidth 550 ("Comenzar
 - Estado vacío: ícono 80px gris, título 18px 600, texto 14px secundario max 400px, padding 80px 24px.
 - Carga: spinner 56px centrado; skeletons en tablas.
 - Animaciones: fadeIn (translateY 20px, .6s) al entrar páginas, slideIn .3s, transiciones .2s; respetar prefers-reduced-motion.
+
+## Componentes de layout
+
+Toda pantalla se arma con estos componentes (`src/Quorum.Web/Components`) y los tokens de `wwwroot/css/quorum.css` (única hoja con
+tokens; el `MudTheme` de `QuorumTheme.cs` repite los colores y la tipografía). Nada de `style=` con márgenes, rellenos, fuentes o anchos
+máximos: si falta algo, se agrega una clase a la base, no a la página.
+
+| Componente | Cuándo |
+| --- | --- |
+| `QPageShell` | Raíz de toda página de `Pages/`. Ancho completo con el padding de la página y 24px entre bloques (no usar `mb-*` entre secciones). `Width="PageWidth.Narrow"` (720px centrado) solo para formularios simples (cambiar contraseña); `Medium` (1080px) para un detalle de una sola columna. |
+| `QPageHeader` | Título, subtítulo y volver (en la barra superior) y `Actions` de la página (Nuevo, Exportar, Guardar) a la derecha, centradas verticalmente. El botón primario va último. |
+| `QSection` | Tarjeta con encabezado opcional (ícono, `Title`, `Subtitle`, `Actions`). `Flush` cuando adentro va una tabla que llega a los bordes; `Plain` sin tarjeta. Agrupa siempre los bloques de un detalle o de un formulario largo. |
+| `QToolbar` | Fila de filtros arriba de una lista: pills, `QSearch`, selects a la izquierda; acciones de la lista (vista grilla/lista, exportar) a la derecha. Se envuelve sola en el celular. |
+| `QSearch` | Buscador del diseño (fondo gris, radio 14, lupa, 300 ms). |
+| `QTable` | Tabla con paginado del servidor (`Load`), búsqueda y orden. Cabecera 12px 600 #4F7396 sobre #F8F9FA, líneas #D0DBE7, skeletons al cargar, estado vacío. |
+| `QDataTable` | La misma tabla para datos ya cargados (`Items`, null = cargando), paginado opcional en el cliente. Dentro de una `QSection Flush` usar `Bare`. Columnas: `q-col-actions` (acciones por fila, a la derecha), `q-col-num` (números alineados). |
+| `QFormLayout` | Grilla de campos (`Columns` 1 a 3, una columna en el celular) con los botones abajo a la derecha (`Actions`, mínimo 140px). Un campo de fila completa: `<div class="q-form-full">`. |
+| `QInfoList` / `QInfoItem` | Datos de solo lectura como filas etiqueta / valor. |
+| `QStatGrid` + `QKpi` | Fila de indicadores del mismo alto. |
+| `QEmptyState` | Sin datos. `Compact` dentro de una tabla o tarjeta; `Fill` sola en la página (centrada en el alto visible). Acciones como contenido. |
+| `QLoading` | Cargando. `Fill` sola en la página; `Compact` dentro de una tarjeta. |
+| `QAuthHeader` | Título y subtítulo de las pantallas de acceso (`LoginLayout`); `Secondary` para recuperar y restablecer la contraseña. |
+
+Clases de apoyo: `q-columns` (principal + lateral 2:1, una columna debajo de 1100px), `q-columns q-columns--even` (dos iguales),
+`q-stack` (columna con el espaciado de la página), `q-list-row` (filas de una lista dentro de una sección), `q-subheading`
+(subtítulo dentro de una sección), `q-toolbar-divider`. El CSS propio de una pantalla (`.razor.css`) queda para lo que es solo suyo
+(grilla de tarjetas, calendario, gráfico) y usa los tokens `var(--q-...)`; nunca define `font-family`.
+
+Regla de test: `tests/Quorum.UnitTests/Web/LayoutRulesTests.cs` falla si una página no usa `QPageShell` y `QPageHeader` (las de acceso,
+`QAuthHeader`), si un `.razor` tiene `style=` con margin, padding, gap, font, line-height, letter-spacing o max-width, o si un CSS que no
+es `quorum.css` define la fuente. Los archivos que faltan migrar están en `PendingMigration`; al migrar uno se lo saca de la lista (el test
+también falla si un archivo de la lista ya cumple).
+
+Capturas: `$env:QUORUM_UI_CAPTURE="docs/ui-audit/despues"; dotnet test tests/Quorum.UiE2E --filter FullyQualifiedName~UiAudit`
+(opcional `$env:QUORUM_UI_CAPTURE_ROUTES="/projects,/clients"`) levanta la API con una empresa de ejemplo (`DemoData`) y guarda cada ruta
+como administrador y como colaborador en 1920x1080, 1366x768 y 390x844. La auditoría inicial está en `docs/ui-audit/HALLAZGOS.md`.

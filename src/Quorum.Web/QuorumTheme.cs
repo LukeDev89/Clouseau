@@ -5,6 +5,8 @@ namespace Quorum.Web;
 /// <summary>MudBlazor theme with the tokens from docs/DISENO-UI.md (the same values live as --q-* variables in wwwroot/css/quorum.css).</summary>
 public static class QuorumTheme
 {
+	private static readonly string[] Font = ["Inter", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"];
+
 	public static readonly MudTheme Theme = new()
 	{
 		PaletteLight = new PaletteLight
@@ -53,20 +55,21 @@ public static class QuorumTheme
 		},
 		Typography = new Typography
 		{
-			Default = new DefaultTypography
-			{
-				FontFamily = ["Inter", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"],
-				FontSize = "1rem",
-				LineHeight = "1.5",
-				LetterSpacing = "0",
-			},
-			H4 = new H4Typography { FontSize = "1.5rem", FontWeight = "600", LineHeight = "1.3", LetterSpacing = "0" },
-			H5 = new H5Typography { FontSize = "1.25rem", FontWeight = "600", LineHeight = "1.35", LetterSpacing = "0" },
-			H6 = new H6Typography { FontSize = "1rem", FontWeight = "600", LineHeight = "1.4", LetterSpacing = "0" },
-			Body1 = new Body1Typography { FontSize = "1rem", LineHeight = "1.5", LetterSpacing = "0" },
-			Body2 = new Body2Typography { FontSize = ".875rem", LineHeight = "1.5", LetterSpacing = "0" },
-			Button = new ButtonTypography { FontSize = ".875rem", FontWeight = "500", LetterSpacing = "0", TextTransform = "none" },
-			Caption = new CaptionTypography { FontSize = ".75rem", LineHeight = "1.4", LetterSpacing = "0" },
+			// One family for every variant: MudBlazor gives each variant its own family (Roboto) unless it is set here.
+			Default = new DefaultTypography { FontFamily = Font, FontSize = "1rem", LineHeight = "1.5", LetterSpacing = "0" },
+			H1 = new H1Typography { FontFamily = Font, FontSize = "2.5rem", FontWeight = "700", LineHeight = "1.2", LetterSpacing = "-0.02em" },
+			H2 = new H2Typography { FontFamily = Font, FontSize = "2rem", FontWeight = "700", LineHeight = "1.25", LetterSpacing = "-0.01em" },
+			H3 = new H3Typography { FontFamily = Font, FontSize = "1.75rem", FontWeight = "700", LineHeight = "1.25", LetterSpacing = "0" },
+			H4 = new H4Typography { FontFamily = Font, FontSize = "1.5rem", FontWeight = "700", LineHeight = "1.3", LetterSpacing = "0" },
+			H5 = new H5Typography { FontFamily = Font, FontSize = "1.25rem", FontWeight = "600", LineHeight = "1.35", LetterSpacing = "0" },
+			H6 = new H6Typography { FontFamily = Font, FontSize = "1rem", FontWeight = "600", LineHeight = "1.4", LetterSpacing = "0" },
+			Subtitle1 = new Subtitle1Typography { FontFamily = Font, FontSize = "1rem", FontWeight = "600", LineHeight = "1.4", LetterSpacing = "0" },
+			Subtitle2 = new Subtitle2Typography { FontFamily = Font, FontSize = ".875rem", FontWeight = "600", LineHeight = "1.4", LetterSpacing = "0" },
+			Body1 = new Body1Typography { FontFamily = Font, FontSize = "1rem", FontWeight = "400", LineHeight = "1.5", LetterSpacing = "0" },
+			Body2 = new Body2Typography { FontFamily = Font, FontSize = ".875rem", FontWeight = "400", LineHeight = "1.5", LetterSpacing = "0" },
+			Button = new ButtonTypography { FontFamily = Font, FontSize = ".875rem", FontWeight = "500", LineHeight = "1.75", LetterSpacing = "0", TextTransform = "none" },
+			Caption = new CaptionTypography { FontFamily = Font, FontSize = ".75rem", FontWeight = "400", LineHeight = "1.4", LetterSpacing = "0" },
+			Overline = new OverlineTypography { FontFamily = Font, FontSize = ".75rem", FontWeight = "600", LineHeight = "1.4", LetterSpacing = ".5px", TextTransform = "uppercase" },
 		},
 	};
 }

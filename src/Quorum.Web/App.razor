@@ -20,7 +20,7 @@
                 <Found Context="routeData">
                     <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
                         <Authorizing>
-                            <QLoading />
+                            <QLoading Fill="true" />
                         </Authorizing>
                         <NotAuthorized>
                             @if (context.User.Identity?.IsAuthenticated != true)
@@ -29,9 +29,12 @@
                             }
                             else
                             {
-                                <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@L["NoPermissionTitle"]" Text="@L["NoPermissionText"]">
-                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" Class="mt-4">@L["GoHome"]</MudButton>
-                                </QEmptyState>
+                                <QPageHeader Title="@L["NoPermissionTitle"]" />
+                                <QPageShell>
+                                    <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@L["NoPermissionTitle"]" Text="@L["NoPermissionText"]" Fill="true">
+                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">@L["GoHome"]</MudButton>
+                                    </QEmptyState>
+                                </QPageShell>
                             }
                         </NotAuthorized>
                     </AuthorizeRouteView>

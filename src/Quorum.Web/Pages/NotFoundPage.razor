@@ -2,9 +2,11 @@
 @attribute [AllowAnonymous]
 
 <QPageHeader Title="@C["PageNotFound"]" />
-<QEmptyState Icon="@Icons.Material.Outlined.TravelExplore" Title="@C["PageNotFound"]" Text="@C["PageNotFoundText"]">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" Class="mt-4">@C["GoHome"]</MudButton>
-</QEmptyState>
+<QPageShell>
+    <QEmptyState Icon="@Icons.Material.Outlined.TravelExplore" Title="@C["PageNotFound"]" Text="@C["PageNotFoundText"]" Fill="true">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">@C["GoHome"]</MudButton>
+    </QEmptyState>
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;

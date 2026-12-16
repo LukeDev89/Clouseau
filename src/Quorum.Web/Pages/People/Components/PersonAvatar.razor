@@ -4,11 +4,11 @@
 @* Avatar of a person: the uploaded image (loaded from the API and cached) or the initials. Own = the current user's profile. *@
 @if (_src is not null)
 {
-    <MudAvatar Size="Size" Style="@Style"><MudImage Src="@_src" Alt="@Name" /></MudAvatar>
+    <MudAvatar Size="Size" Style="@Style" Class="@Class"><MudImage Src="@_src" Alt="@Name" /></MudAvatar>
 }
 else
 {
-    <MudAvatar Size="Size" Color="Color.Primary" Style="@Style">@Initials</MudAvatar>
+    <MudAvatar Size="Size" Color="Color.Primary" Style="@Style" Class="@Class">@Initials</MudAvatar>
 }
 
 @code {
@@ -20,6 +20,7 @@ else
     [Parameter] public string? Name { get; set; }
     [Parameter] public Size Size { get; set; } = Size.Medium;
     [Parameter] public string? Style { get; set; }
+    [Parameter] public string? Class { get; set; }
 
     /// <summary>Changes after an upload so the image is reloaded.</summary>
     [Parameter] public int Version { get; set; }

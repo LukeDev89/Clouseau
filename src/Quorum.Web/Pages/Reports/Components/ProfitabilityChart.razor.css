@@ -6,7 +6,7 @@
 
 .profit-chart .grid { stroke: #e5e8f0; stroke-width: 1; }
 .profit-chart .zero { stroke: #9ca3af; stroke-width: 1; }
-.profit-chart .axis { fill: #6b7280; font-size: 11px; font-family: Inter, sans-serif; }
+.profit-chart .axis { fill: #6b7280; font-size: 11px; font-family: var(--q-font); }
 .profit-chart rect.revenue { fill: #2563eb; }
 .profit-chart rect.cost { fill: #9ca3af; }
 .profit-chart .margin { fill: none; stroke: #10B981; stroke-width: 2.5; }

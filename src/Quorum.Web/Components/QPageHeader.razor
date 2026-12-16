@@ -1,12 +1,26 @@
+@using Microsoft.AspNetCore.Components.Sections
 @inject PageHeaderState PageHeader
 
-@* Sets the title and subtitle of the top bar (and the tab title). Back: route of the back button (optional). *@
+@* Header of the page, painted in the top bar: title (h4 700), subtitle and the page actions on the right, all vertically centered.
+   Also sets the tab title. Back: route of the back button (optional). On mobile the actions go under the title. *@
 <PageTitle>@(Title is null ? "Quorum" : Title + " · Quorum")</PageTitle>
+@if (Actions is not null)
+{
+    <SectionContent SectionName="@ActionsSection">
+        <div class="q-page-actions" data-testid="page-actions">@Actions</div>
+    </SectionContent>
+}
 
 @code {
+    /// <summary>Name of the outlet of the top bar (MainLayout) where the actions are rendered.</summary>
+    public const string ActionsSection = "q-page-actions";
+
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Subtitle { get; set; }
     [Parameter] public string? Back { get; set; }
+
+    /// <summary>Main actions of the page (New, Export...). Primary button last.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
 
     protected override void OnParametersSet() => PageHeader.Pin(Title, Subtitle, Back);
 }

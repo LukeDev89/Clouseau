@@ -8,15 +8,13 @@
        <Row><MudTd>@context.UserName</MudTd></Row>
    </QTable>
    Load receives PageQuery (Page, PageSize, Search, Sort, Desc); for queries with filters: new UserQuery { Active = ... }.With(q). *@
-<div class="q-table-paper">
+<div class="q-table-paper @(Bare ? "q-table-paper--bare" : null)">
     @if (Searchable || Tools is not null)
     {
         <div class="q-table-toolbar">
             @if (Searchable)
             {
-                <MudTextField T="string" Value="_search" ValueChanged="SearchAsync" DebounceInterval="300" Immediate="false" Clearable="true"
-                              Placeholder="@(SearchPlaceholder ?? C["Search"])" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                              Class="q-search" Underline="false" data-testid="qtable-search" />
+                <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@SearchPlaceholder" data-testid="qtable-search" />
             }
             <MudSpacer />
             @Tools
@@ -40,7 +38,7 @@
         <LoadingContent>
             @for (var i = 0; i < 3; i++)
             {
-                <MudSkeleton Class="mx-4 my-2" Height="28px" />
+                <MudSkeleton Class="q-table-skeleton" Height="28px" />
             }
         </LoadingContent>
         <PagerContent>
@@ -48,7 +46,7 @@
             {
                 <div class="q-table-pager">
                     <span>@C["RowsPerPage"]</span>
-                    <MudSelect T="int" Value="_pageSize" ValueChanged="ChangeSizeAsync" Dense="true" Underline="false" Style="max-width:70px">
+                    <MudSelect T="int" Value="_pageSize" ValueChanged="ChangeSizeAsync" Dense="true" Underline="false" Class="q-table-pager-size">
                         @foreach (var size in PageSizes)
                         {
                             <MudSelectItem Value="size">@size</MudSelectItem>
@@ -78,6 +76,9 @@
     [Parameter] public int PageSize { get; set; } = 20;
     [Parameter] public int[] PageSizes { get; set; } = [10, 20, 50, 100];
     [Parameter] public EventCallback<TItem> OnClick { get; set; }
+
+    /// <summary>Without its own border and radius (inside a QSection with Flush).</summary>
+    [Parameter] public bool Bare { get; set; }
 
     private MudTable<TItem>? _table;
     private string? _search;

@@ -123,7 +123,7 @@ else
         </div>
         @if (Editable)
         {
-            <div class="q-section mt-4">
+            <div class="mt-4 mb-6">
                 <MudSwitch T="bool" Value="_adjust" ValueChanged="v => _adjust = v" Label="@L["AdjustStatus"]" Color="Color.Primary" data-testid="rag-adjust" />
                 @if (_adjust)
                 {

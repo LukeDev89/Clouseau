@@ -1,0 +1,72 @@
+@typeparam TItem
+
+@* Table of items already in memory, with the same look as QTable (uppercase #4F7396 header on #F8F9FA, #D0DBE7 lines, 14px 500 cells,
+   skeletons while Items is null, empty state, optional client paging). For server paging use QTable. Usage:
+   <QDataTable TItem="HolidayDto" Items="_holidays">
+       <Columns><MudTh>Date</MudTh><MudTh Class="q-col-actions" /></Columns>
+       <Row><MudTd DataLabel="Date">@context.Date</MudTd><MudTd Class="q-col-actions">...</MudTd></Row>
+   </QDataTable>
+   Inside a QSection use Flush="true" on the section and Bare="true" here (no own border). *@
+<div class="q-table-paper @(Bare ? "q-table-paper--bare" : null) @Class" @attributes="Attributes">
+    @if (Tools is not null)
+    {
+        <div class="q-table-toolbar">@Tools</div>
+    }
+    <MudTable T="TItem" Items="@(Items ?? [])" Hover="true" Elevation="0" Class="q-table" Dense="Dense" Breakpoint="Breakpoint.Sm" Loading="@(Items is null)"
+              RowsPerPage="@(PageSize > 0 ? PageSize : int.MaxValue)" OnRowClick="OnRowClickAsync" RowClass="@(OnClick.HasDelegate ? "cursor-pointer" : null)"
+              LoadingProgressColor="Color.Primary" Filter="Filter">
+        <HeaderContent>@Columns</HeaderContent>
+        <RowTemplate>@Row(context)</RowTemplate>
+        <FooterContent>@Footer</FooterContent>
+        <NoRecordsContent>
+            @if (EmptyState is not null)
+            {
+                @EmptyState
+            }
+            else
+            {
+                <QEmptyState Icon="@Icons.Material.Outlined.Inbox" Title="@(EmptyTitle ?? C["NoResults"])" Text="@EmptyText" Compact="true" />
+            }
+        </NoRecordsContent>
+        <LoadingContent>
+            @for (var i = 0; i < 3; i++)
+            {
+                <MudSkeleton Class="q-table-skeleton" Height="28px" />
+            }
+        </LoadingContent>
+        <PagerContent>
+            @if (PageSize > 0 && Items is { } items && items.Count() > PageSize)
+            {
+                <MudTablePager Class="q-table-pager" HideRowsPerPage="true" />
+            }
+        </PagerContent>
+    </MudTable>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    /// <summary>Rows; null while loading (shows skeletons).</summary>
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public RenderFragment? Columns { get; set; }
+    [Parameter, EditorRequired] public RenderFragment<TItem> Row { get; set; } = default!;
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public RenderFragment? Tools { get; set; }
+    [Parameter] public RenderFragment? EmptyState { get; set; }
+    [Parameter] public string? EmptyTitle { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
+    [Parameter] public Func<TItem, bool>? Filter { get; set; }
+    [Parameter] public bool Dense { get; set; }
+
+    /// <summary>Rows per page; 0 = no paging.</summary>
+    [Parameter] public int PageSize { get; set; }
+
+    /// <summary>Without its own border and radius (inside a QSection with Flush).</summary>
+    [Parameter] public bool Bare { get; set; }
+    [Parameter] public EventCallback<TItem> OnClick { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private Task OnRowClickAsync(TableRowClickEventArgs<TItem> args) =>
+        OnClick.HasDelegate && args.Item is not null ? OnClick.InvokeAsync(args.Item) : Task.CompletedTask;
+}

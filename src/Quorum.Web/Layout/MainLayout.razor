@@ -8,6 +8,7 @@
 @inject AuthSession Session
 @inject ISnackbar Snackbar
 @inject LocalizationState Localization
+@using Microsoft.AspNetCore.Components.Sections
 
 @if (!_authenticated)
 {
@@ -21,6 +22,9 @@
     <aside class="q-sidebar @(_menuOpen ? "open" : null)" aria-label="@L["MainMenu"]">
         <a href="/"><img class="q-sidebar-logo" src="img/quorum-logo.svg" alt="Quorum" /></a>
         <nav class="q-nav">
+            @{
+                var active = Menu.ActiveRoute(Navigation.ToBaseRelativePath(Navigation.Uri));
+            }
             @for (var g = 0; g < Menu.Groups.Count; g++)
             {
                 var visible = Menu.Groups[g].Where(i => Menu.Visible(i, _user)).ToList();
@@ -45,20 +49,20 @@
                             <div class="q-nav-sub">
                                 @foreach (var child in item.Children.Where(h => Menu.Visible(h, _user)))
                                 {
-                                    <NavLink class="q-nav-item" href="@child.Route" Match="NavLinkMatch.Prefix" @onclick="() => _menuOpen = false">
+                                    <a class="q-nav-item @(active == child.Route ? "active" : null)" href="@child.Route" aria-current="@(active == child.Route ? "page" : null)" @onclick="() => _menuOpen = false">
                                         <MudIcon Icon="@child.Icon" Size="Size.Small" />
                                         <span>@L[child.Key]</span>
-                                    </NavLink>
+                                    </a>
                                 }
                             </div>
                         }
                     }
                     else
                     {
-                        <NavLink class="q-nav-item" href="@item.Route" Match="@(item.Exact ? NavLinkMatch.All : NavLinkMatch.Prefix)" @onclick="() => _menuOpen = false">
+                        <a class="q-nav-item @(active == item.Route ? "active" : null)" href="@item.Route" aria-current="@(active == item.Route ? "page" : null)" @onclick="() => _menuOpen = false">
                             <MudIcon Icon="@item.Icon" />
                             <span>@L[item.Key]</span>
-                        </NavLink>
+                        </a>
                     }
                 }
             }
@@ -84,6 +88,9 @@
                     <p>@PageHeader.Subtitle</p>
                 }
             </div>
+            <div class="q-topbar-page">
+                <SectionOutlet SectionName="@QPageHeader.ActionsSection" />
+            </div>
             <div class="q-topbar-actions">
                 <NotificationBell />
                 <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" LockScroll="true" aria-label="@L["UserMenu"]">
@@ -93,7 +100,7 @@
                         </button>
                     </ActivatorContent>
                     <ChildContent>
-                        <div class="px-4 py-2">
+                        <div class="q-user-menu-header">
                             <MudText Typo="Typo.subtitle2">@_user.Name()</MudText>
                             <MudText Typo="Typo.caption" Color="Color.Secondary">@_user.FindFirst("username")?.Value</MudText>
                         </div>

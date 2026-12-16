@@ -64,6 +64,22 @@ public static class Menu
 			? item.Children.Any(h => Visible(h, user))
 			: item.Permissions.Length == 0 || user.HasAny(item.Permissions);
 
+	/// <summary>
+	/// Route of the single menu item to highlight: the longest route that is the current one or a prefix of it ("/hours/closing" marks
+	/// "Cierre de horas" and not also "Mis horas"; "/inventory/assets/x" marks "Inventario"). Exact items ("/") only match themselves.
+	/// </summary>
+	public static string? ActiveRoute(string baseRelativePath)
+	{
+		var path = CurrentRoute(baseRelativePath);
+		return Groups.SelectMany(g => g).SelectMany(i => i.Children.Count > 0 ? i.Children : [i])
+			.Where(i => i.Exact
+				? string.Equals(path, i.Route, StringComparison.OrdinalIgnoreCase)
+				: string.Equals(path, i.Route, StringComparison.OrdinalIgnoreCase) || path.StartsWith(i.Route.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase))
+			.OrderByDescending(i => i.Route.Length)
+			.Select(i => i.Route)
+			.FirstOrDefault();
+	}
+
 	/// <summary>Current route without query or fragment ("/settings/users").</summary>
 	public static string CurrentRoute(string baseRelativePath) => "/" + baseRelativePath.Split('?', '#')[0].TrimEnd('/');
 }

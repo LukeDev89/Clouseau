@@ -1,13 +1,13 @@
 @* 750px right side drawer for detail or editing. <QDrawer @bind-Open="_open" Title="..." Icon="..."> body <Actions>...</Actions></QDrawer> *@
 <MudDrawer Open="Open" OpenChanged="OpenChanged" Anchor="Anchor.End" Variant="DrawerVariant.Temporary" Elevation="2" Class="q-drawer"
            Overlay="true" OverlayAutoClose="CloseOnClickOutside">
-    <div class="d-flex flex-column" style="height:100%">
+    <div class="q-drawer-frame">
         <div class="q-drawer-header">
             @if (Icon is not null)
             {
                 <MudIcon Icon="@Icon" Color="Color.Primary" />
             }
-            <MudText Typo="Typo.h5" Style="font-weight:700" Class="flex-grow-1">@Title</MudText>
+            <h2 class="q-drawer-title">@Title</h2>
             <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="CloseAsync" aria-label="@C["Close"]" />
         </div>
         <div class="q-drawer-body q-slide-in">

@@ -58,7 +58,9 @@ Componentes que otros ya usan (mantener nombre y ruta): Inicio usa `TimeTracking
 
 - Las clases de recursos están en `Quorum.Web.Resources` y chocan con los namespaces de las carpetas de páginas: referenciarlas calificadas,
   `IStringLocalizer<Quorum.Web.Resources.TimeTracking>`. Comunes: `Common`, `Shell` y `ErrorMessages` (de `Quorum.Contracts.Resources`).
-- Componentes: `QTable<TItem>` (paginado del servidor, búsqueda, `ReloadAsync`), `QPageHeader`, `QEmptyState`, `QLoading`, `QKpi`,
+- Layout: toda página es `<QPageHeader ...>` + `<QPageShell>` con `QSection`, `QToolbar`, `QFormLayout`, `QDataTable`, `QStatGrid`
+  (guía en docs/DISENO-UI.md, "Componentes de layout"; sin `style=` de márgenes ni fuentes, lo controla `Web/LayoutRulesTests`).
+- Componentes: `QTable<TItem>` (paginado del servidor, búsqueda, `ReloadAsync`), `QDataTable<TItem>` (datos en memoria), `QPageHeader`, `QEmptyState`, `QLoading`, `QKpi`,
   `QStatusChip`, `QFilterPill`, `QDrawer`, `QPersonPicker`, `QProjectPicker`, `QUnderConstruction`; diálogos con
   `DialogService.ConfirmAsync(...)` (`QConfirmDialog`). Errores de la API: `Snackbar.Show(ex, E)` o `ApiErrors.From(ex, E)`.
 - MudMenu con `ActivatorContent`: abrir con el `MenuContext` (`Context="menu"` y `menu.ToggleAsync(e)`).
