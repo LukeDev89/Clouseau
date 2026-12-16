@@ -5,11 +5,18 @@ namespace Quorum.Services.Reportes;
 public static class ReportesServiceCollectionExtensions
 {
 	/// <summary>
-	/// Servicios del módulo Reportes. Ya lo invoca Quorum.Api/Program.cs: el módulo registra acá sus servicios (y workers en la API) sin tocar
-	/// archivos compartidos. Los validadores de FluentValidation se registran solos (AddQuorumCore).
+	/// Reports module services (RAG, operating costs, profitability, hours and the client service report). Already invoked from
+	/// Quorum.Api/Program.cs. FluentValidation validators register themselves (AddQuorumCore).
 	/// </summary>
 	public static IServiceCollection AddQuorumReportes(this IServiceCollection services)
 	{
+		services.AddScoped<IReportAccessService, ReportAccessService>();
+		services.AddScoped<IReportDataLoader, ReportDataLoader>();
+		services.AddScoped<IReportsService, ReportsService>();
+		services.AddScoped<IReportExportService, ReportExportService>();
+		services.AddScoped<IOverheadCostService, OverheadCostService>();
+		services.AddScoped<IRagService, RagService>();
+		services.AddScoped<IServiceReportService, ServiceReportService>();
 		return services;
 	}
 }
