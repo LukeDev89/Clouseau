@@ -16,7 +16,7 @@ public interface ITimerService
 
 public sealed class TimerService(QuorumDbContext db, ICurrentUser currentUser, TimeEntryEngine engine, TimeProvider clock) : ITimerService
 {
-	private Guid Me => currentUser.PersonId ?? throw new QuorumException(ErrorCodes.Timesheets.NoPerson, "The user has no person.", 409);
+	private Guid Me => currentUser.PersonId ?? throw new QuorumException(ErrorCodes.Timesheets.NoPerson, 409);
 
 	public async Task<TimerStateDto> GetAsync(CancellationToken cancellationToken = default)
 	{
@@ -28,7 +28,7 @@ public sealed class TimerService(QuorumDbContext db, ICurrentUser currentUser, T
 	{
 		var me = Me;
 		if (await db.Set<RunningTimer>().AnyAsync(t => t.PersonId == me, cancellationToken))
-			throw new QuorumException(ErrorCodes.Timesheets.TimerRunning, "There is already a timer.", 409);
+			throw new QuorumException(ErrorCodes.Timesheets.TimerRunning, 409);
 		await engine.EnsureRowUsableAsync(me, request, await engine.TodayAsync(cancellationToken), cancellationToken);
 		db.Set<RunningTimer>().Add(new RunningTimer
 		{
@@ -81,7 +81,7 @@ public sealed class TimerService(QuorumDbContext db, ICurrentUser currentUser, T
 		}
 		var hours = HoursRules.RoundTimer(HoursRules.Elapsed(timer, clock.GetUtcNow()));
 		if (hours == 0)
-			throw new QuorumException(ErrorCodes.Timesheets.TimerTooShort, "Less than a minute.", 400);
+			throw new QuorumException(ErrorCodes.Timesheets.TimerTooShort, 400);
 		var key = new TimeRowKey { ProjectId = timer.ProjectId, WorkItemId = timer.WorkItemId, ActivityTypeId = timer.ActivityTypeId };
 		var comment = string.IsNullOrWhiteSpace(request.Comment) ? timer.Comment : request.Comment.Trim();
 		await engine.WriteCellAsync(me, key, today, hours, comment, add: true, cancellationToken: cancellationToken);
@@ -90,7 +90,7 @@ public sealed class TimerService(QuorumDbContext db, ICurrentUser currentUser, T
 		return new StopTimerResponse(hours, today);
 	}
 
-	private static QuorumException NotRunning() => new(ErrorCodes.Timesheets.TimerNotRunning, "There is no timer.", 409);
+	private static QuorumException NotRunning() => new(ErrorCodes.Timesheets.TimerNotRunning, 409);
 
 	private Task<RunningTimer?> LoadAsync(Guid personId, CancellationToken cancellationToken) =>
 		db.Set<RunningTimer>().Include(t => t.Project).Include(t => t.WorkItem).Include(t => t.ActivityType)

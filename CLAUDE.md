@@ -9,11 +9,13 @@ Leer antes `docs/ESPECIFICACION.md` (qué hace cada módulo) y `docs/DISENO-UI.m
 - UI en español por recursos: los textos viven en `Resources/<Modulo>.resx` (español, es-AR) y `.en.resx` (inglés). Los datos semilla
   visibles y los textos que ve el usuario (correos, avisos, PDF, Excel) quedan en español. Commits en español.
 - Nunca usar el guion largo (U+2014) en UI, código, comentarios, docs ni commits.
-- .NET 11, paquetes con versión solo en `Directory.Packages.props` (Central Package Management). Bassline.* 1.24.1.
+- .NET 11, paquetes con versión solo en `Directory.Packages.props` (Central Package Management). Bassline.* 1.24.2.
 - Fechas `DateOnly`; instantes `DateTimeOffset` en UTC; dinero `decimal(18,2)` (la convención ya está en el DbContext).
-- Errores: `QuorumException(code, mensaje, status)`, `NotFoundException`, `ValidationRuleException`; la API los devuelve como
-  ProblemDetails con `code` (y `args`). Los códigos viven en `Quorum.Contracts/Errors/ErrorCodes.<Modulo>.cs` (parcial por módulo) y su texto en
-  `Quorum.Web/Resources/Errors.resx` (+ `.en.resx`).
+- Errores: `QuorumException(code, status, args)`, `NotFoundException(code)`, `ValidationRuleException(code, args)`, sin texto libre; la API
+  los devuelve como ProblemDetails con `code`, `args` y `detail` en el idioma del pedido (Accept-Language; la web lo manda con el idioma elegido).
+  Los códigos viven en `Quorum.Contracts/Errors/ErrorCodes.<Modulo>.cs` (parcial por módulo) y su texto en
+  `Quorum.Contracts/Resources/ErrorMessages.resx` (+ `.en.resx`), compartido por la API (`ErrorTexts.Format`) y la web (`IStringLocalizer<ErrorMessages>`).
+  Validadores: `.WithError(ErrorCodes.Input.X, args)` (nunca `WithMessage` con texto). Ningún texto visible de error en C#: todo por resx.
 - Listados: `PageQuery` / `PagedResult<T>` y `query.ToPagedResultAsync(...)` (`Quorum.Services.Common.PagingExtensions`).
 - Una sola migración `InitialCreate` mientras no haya producción: si cambia el modelo se borran los tres archivos de
   `src/Quorum.Persistence/Migrations` y se regenera (comando en el README). Los Guid de las entidades los asigna el código (nunca la base).
@@ -55,7 +57,7 @@ Componentes que otros ya usan (mantener nombre y ruta): Inicio usa `TimeTracking
 ## Web
 
 - Las clases de recursos están en `Quorum.Web.Resources` y chocan con los namespaces de las carpetas de páginas: referenciarlas calificadas,
-  `IStringLocalizer<Quorum.Web.Resources.TimeTracking>`. Comunes: `Common`, `Shell`, `Errors`.
+  `IStringLocalizer<Quorum.Web.Resources.TimeTracking>`. Comunes: `Common`, `Shell` y `ErrorMessages` (de `Quorum.Contracts.Resources`).
 - Componentes: `QTable<TItem>` (paginado del servidor, búsqueda, `ReloadAsync`), `QPageHeader`, `QEmptyState`, `QLoading`, `QKpi`,
   `QStatusChip`, `QFilterPill`, `QDrawer`, `QPersonPicker`, `QProjectPicker`, `QUnderConstruction`; diálogos con
   `DialogService.ConfirmAsync(...)` (`QConfirmDialog`). Errores de la API: `Snackbar.Show(ex, E)` o `ApiErrors.From(ex, E)`.

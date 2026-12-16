@@ -6,6 +6,7 @@ using Quorum.Contracts.Security;
 using Quorum.Model.People;
 using Quorum.Model.Security;
 using Quorum.Services.Settings;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Security;
 
@@ -27,7 +28,7 @@ public sealed class SaveUserRequestValidator : AbstractValidator<SaveUserRequest
 	public SaveUserRequestValidator()
 	{
 		RuleFor(x => x.UserName).NotEmpty().MaximumLength(100).Matches("^[A-Za-z0-9._@-]+$")
-			.WithMessage("El usuario solo puede tener letras, números, punto, guion, guion bajo y arroba.");
+			.WithError(ErrorCodes.Input.InvalidUserName);
 		RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(200);
 		RuleFor(x => x.Email).EmailAddress().MaximumLength(200).When(x => !string.IsNullOrWhiteSpace(x.Email));
 	}
@@ -78,7 +79,7 @@ public sealed class UserAdminService(
 			.Select(u => new UserDto(u.Id, u.UserName, u.DisplayName, u.Email, u.IsActive, u.MustChangePassword, u.LastLoginAt, u.LockoutEnd,
 				u.PersonId, u.Person != null ? u.Person.FirstName + " " + u.Person.LastName : null, u.UserRoles.Select(r => r.RoleId).ToList()))
 			.FirstOrDefaultAsync(cancellationToken);
-		return user ?? throw new NotFoundException("No se encontró el usuario.");
+		return user ?? throw new NotFoundException();
 	}
 
 	public async Task<UserDto> CreateAsync(SaveUserRequest request, CancellationToken cancellationToken = default)
@@ -113,16 +114,16 @@ public sealed class UserAdminService(
 	public async Task<UserDto> UpdateAsync(Guid id, SaveUserRequest request, CancellationToken cancellationToken = default)
 	{
 		var user = await db.Set<User>().Include(u => u.UserRoles).ThenInclude(r => r.Role).FirstOrDefaultAsync(u => u.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el usuario.");
+			?? throw new NotFoundException();
 		await EnsureUniqueAsync(id, request, cancellationToken);
 		var roles = await ValidRolesAsync(request.RoleIds, cancellationToken);
 
 		if (id == currentUser.UserId && !request.IsActive)
-			throw new QuorumException(ErrorCodes.Users.CannotDeactivateSelf, "No podés desactivar tu propio usuario.");
+			throw new QuorumException(ErrorCodes.Users.CannotDeactivateSelf);
 		var wasAdmin = user.UserRoles.Any(r => r.Role.Name == QuorumPermissions.Roles.Administrator) && user.IsActive;
 		var willBeAdmin = roles.Any(r => r.Name == QuorumPermissions.Roles.Administrator) && request.IsActive;
 		if (wasAdmin && !willBeAdmin && !await OtherActiveAdministratorExistsAsync(id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Users.LastAdministrator, "Tiene que quedar al menos un administrador activo.");
+			throw new QuorumException(ErrorCodes.Users.LastAdministrator);
 
 		var rolesChanged = !user.UserRoles.Select(r => r.RoleId).ToHashSet().SetEquals(roles.Select(r => r.Id));
 		user.UserName = request.UserName.Trim();
@@ -146,7 +147,7 @@ public sealed class UserAdminService(
 
 	public async Task<ResetUserPasswordResponse> ResetPasswordAsync(Guid id, ResetUserPasswordRequest request, CancellationToken cancellationToken = default)
 	{
-		var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el usuario.");
+		var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == id, cancellationToken) ?? throw new NotFoundException();
 		var generated = string.IsNullOrWhiteSpace(request.NewPassword);
 		var password = generated ? PasswordPolicy.Generate() : request.NewPassword!;
 		PasswordPolicy.Ensure(password, _options.PasswordMinLength);
@@ -170,7 +171,7 @@ public sealed class UserAdminService(
 
 	public async Task UnlockAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el usuario.");
+		var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == id, cancellationToken) ?? throw new NotFoundException();
 		user.LockoutEnd = null;
 		user.FailedLoginAttempts = 0;
 		await db.SaveChangesAsync(cancellationToken);
@@ -180,7 +181,7 @@ public sealed class UserAdminService(
 	public async Task RevokeSessionsAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		if (!await db.Set<User>().AnyAsync(u => u.Id == id, cancellationToken))
-			throw new NotFoundException("No se encontró el usuario.");
+			throw new NotFoundException();
 		await RevokeAllAsync(id, "cerradas por un administrador", cancellationToken);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(AuditActions.SessionsRevoked, nameof(User), id.ToString(), null, cancellationToken);
@@ -198,13 +199,13 @@ public sealed class UserAdminService(
 	{
 		var name = request.UserName.Trim().ToLower();
 		if (await db.Set<User>().AnyAsync(u => u.Id != id && u.UserName.ToLower() == name, cancellationToken))
-			throw new QuorumException(ErrorCodes.Users.DuplicateName, "Ya existe un usuario con ese nombre.");
+			throw new QuorumException(ErrorCodes.Users.DuplicateName);
 		if (request.PersonId is { } personId)
 		{
 			if (!await db.Set<Person>().AnyAsync(p => p.Id == personId, cancellationToken))
-				throw new ValidationRuleException("La persona indicada no existe.");
+				throw new ValidationRuleException();
 			if (await db.Set<User>().AnyAsync(u => u.Id != id && u.PersonId == personId, cancellationToken))
-				throw new QuorumException(ErrorCodes.Users.PersonAlreadyLinked, "La persona ya tiene otro usuario.");
+				throw new QuorumException(ErrorCodes.Users.PersonAlreadyLinked);
 		}
 	}
 
@@ -213,7 +214,7 @@ public sealed class UserAdminService(
 		var ids = roleIds.Distinct().ToList();
 		var roles = await db.Set<Role>().Where(r => ids.Contains(r.Id)).ToListAsync(cancellationToken);
 		if (roles.Count != ids.Count)
-			throw new ValidationRuleException("Alguno de los roles no existe.");
+			throw new ValidationRuleException();
 		return roles;
 	}
 

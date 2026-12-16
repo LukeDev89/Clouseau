@@ -148,9 +148,9 @@ public sealed class HoursImportService(QuorumDbContext db, IVisibilityService vi
 	{
 		var lines = HoursCsvParser.Parse(content);
 		if (lines.Count == 0)
-			throw new ValidationRuleException("Empty file.", ErrorCodes.Timesheets.ImportEmpty);
+			throw new ValidationRuleException(ErrorCodes.Timesheets.ImportEmpty);
 		if (lines.Count > 5000)
-			throw new ValidationRuleException("Too many rows.", ErrorCodes.Validation);
+			throw new ValidationRuleException(ErrorCodes.Validation);
 
 		var scope = await visibility.GetScopeAsync(cancellationToken);
 		var emails = lines.Select(l => Field(l, 1).ToLowerInvariant()).Where(e => e.Length > 0).Distinct().ToList();

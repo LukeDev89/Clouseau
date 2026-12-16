@@ -103,7 +103,7 @@ public sealed class WallService(
 		var channel = await access.VisibleChannelAsync(viewer, request.ChannelId, cancellationToken);
 		EnsureOpen(channel);
 		if (channel.Kind == ChannelKind.Announcements && !viewer.CanAnnounce || request.IsAnnouncement && !viewer.CanAnnounce)
-			throw new ForbiddenException("Para publicar anuncios necesitás el permiso Muro.Anunciar.", ErrorCodes.Wall.AnnouncementNotAllowed);
+			throw new ForbiddenException(ErrorCodes.Wall.AnnouncementNotAllowed);
 		if (!ChannelRules.CanPost(viewer, channel.Kind, channel.IsArchived))
 			throw new ForbiddenException();
 
@@ -113,7 +113,7 @@ public sealed class WallService(
 			var usable = await db.Set<StoredFile>().Where(f => fileIds.Contains(f.Id) && f.CreatedBy == viewer.UserId)
 				.Where(f => !db.Set<PostAttachment>().Any(a => a.FileId == f.Id)).CountAsync(cancellationToken);
 			if (usable != fileIds.Count)
-				throw new ValidationRuleException("Algún adjunto no existe o ya se usó.", ErrorCodes.Wall.AttachmentNotFound);
+				throw new ValidationRuleException(ErrorCodes.Wall.AttachmentNotFound);
 		}
 
 		var post = new Post
@@ -156,7 +156,7 @@ public sealed class WallService(
 		var post = await VisiblePostAsync(viewer, postId, cancellationToken, tracking: true);
 		EnsureOpen(post.Channel);
 		if (post.AuthorUserId != viewer.UserId)
-			throw new ForbiddenException("Solo el autor puede editar la publicación.", ErrorCodes.Wall.NotAuthor);
+			throw new ForbiddenException(ErrorCodes.Wall.NotAuthor);
 		post.Title = Clean(request.Title);
 		post.Body = request.Body.Trim();
 		post.EditedAt = clock.GetUtcNow();
@@ -173,7 +173,7 @@ public sealed class WallService(
 		var post = await VisiblePostAsync(viewer, postId, cancellationToken, tracking: true);
 		var own = post.AuthorUserId == viewer.UserId;
 		if (!own && !viewer.CanModerate)
-			throw new ForbiddenException("Solo el autor o un moderador pueden borrar la publicación.", ErrorCodes.Wall.NotAuthor);
+			throw new ForbiddenException(ErrorCodes.Wall.NotAuthor);
 		post.DeletedAt = clock.GetUtcNow();
 		post.IsPinned = false;
 		await db.SaveChangesAsync(cancellationToken);
@@ -202,7 +202,7 @@ public sealed class WallService(
 		var viewer = await access.CurrentAsync(cancellationToken);
 		emoji = emoji.Trim();
 		if (!ReactionRules.IsValidEmoji(emoji))
-			throw new ValidationRuleException("La reacción tiene que ser un emoji.", ErrorCodes.Wall.InvalidEmoji);
+			throw new ValidationRuleException(ErrorCodes.Wall.InvalidEmoji);
 		Guid channelId;
 		Guid postId;
 		if (targetType == ContentTargetType.Post)
@@ -258,7 +258,7 @@ public sealed class WallService(
 		if (request.ParentCommentId is { } parentId)
 		{
 			parent = await db.Set<Comment>().AsNoTracking().FirstOrDefaultAsync(c => c.Id == parentId && c.PostId == post.Id && c.DeletedAt == null, cancellationToken)
-				?? throw new ValidationRuleException("El comentario al que respondés no existe.", ErrorCodes.Wall.InvalidParentComment);
+				?? throw new ValidationRuleException(ErrorCodes.Wall.InvalidParentComment);
 			// Replies have a single level: answering a reply answers its thread.
 			if (parent.ParentCommentId is { } rootId)
 				parent = await db.Set<Comment>().AsNoTracking().FirstAsync(c => c.Id == rootId, cancellationToken);
@@ -288,7 +288,7 @@ public sealed class WallService(
 		var comment = await VisibleCommentAsync(viewer, commentId, cancellationToken, tracking: true);
 		EnsureOpen(comment.Post.Channel);
 		if (comment.AuthorUserId != viewer.UserId)
-			throw new ForbiddenException("Solo el autor puede editar el comentario.", ErrorCodes.Wall.NotAuthor);
+			throw new ForbiddenException(ErrorCodes.Wall.NotAuthor);
 		comment.Body = request.Body.Trim();
 		comment.EditedAt = clock.GetUtcNow();
 		await db.SaveChangesAsync(cancellationToken);
@@ -304,7 +304,7 @@ public sealed class WallService(
 		var comment = await VisibleCommentAsync(viewer, commentId, cancellationToken, tracking: true);
 		var own = comment.AuthorUserId == viewer.UserId;
 		if (!own && !viewer.CanModerate)
-			throw new ForbiddenException("Solo el autor o un moderador pueden borrar el comentario.", ErrorCodes.Wall.NotAuthor);
+			throw new ForbiddenException(ErrorCodes.Wall.NotAuthor);
 		comment.DeletedAt = clock.GetUtcNow();
 		await db.SaveChangesAsync(cancellationToken);
 		if (!own)
@@ -320,7 +320,7 @@ public sealed class WallService(
 	private static void EnsureOpen(Channel channel)
 	{
 		if (channel.IsArchived)
-			throw new QuorumException(ErrorCodes.Wall.ChannelArchived, "El canal está archivado: no admite publicaciones nuevas.");
+			throw new QuorumException(ErrorCodes.Wall.ChannelArchived);
 	}
 
 	private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -331,9 +331,9 @@ public sealed class WallService(
 		if (!tracking)
 			query = query.AsNoTracking();
 		var post = await query.FirstOrDefaultAsync(p => p.Id == postId && p.DeletedAt == null, cancellationToken)
-			?? throw new NotFoundException("La publicación no existe o fue borrada.");
+			?? throw new NotFoundException();
 		if (!ChannelRules.CanSee(viewer, post.Channel.Kind, post.Channel.TeamId, post.Channel.ProjectId))
-			throw new ForbiddenException("No participás de este canal.", ErrorCodes.Wall.ChannelNotVisible);
+			throw new ForbiddenException(ErrorCodes.Wall.ChannelNotVisible);
 		return post;
 	}
 
@@ -343,10 +343,10 @@ public sealed class WallService(
 		if (!tracking)
 			query = query.AsNoTracking();
 		var comment = await query.FirstOrDefaultAsync(c => c.Id == commentId && c.DeletedAt == null && c.Post.DeletedAt == null, cancellationToken)
-			?? throw new NotFoundException("El comentario no existe o fue borrado.");
+			?? throw new NotFoundException();
 		var channel = comment.Post.Channel;
 		if (!ChannelRules.CanSee(viewer, channel.Kind, channel.TeamId, channel.ProjectId))
-			throw new ForbiddenException("No participás de este canal.", ErrorCodes.Wall.ChannelNotVisible);
+			throw new ForbiddenException(ErrorCodes.Wall.ChannelNotVisible);
 		return comment;
 	}
 

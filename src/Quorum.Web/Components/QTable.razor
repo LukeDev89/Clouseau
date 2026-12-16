@@ -65,7 +65,7 @@
 
 @code {
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     /// <summary>Loads a page from the API.</summary>
     [Parameter, EditorRequired] public Func<PageQuery, CancellationToken, Task<PagedResult<TItem>>> Load { get; set; } = default!;

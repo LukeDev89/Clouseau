@@ -73,9 +73,9 @@ public sealed class ChannelService(QuorumDbContext db, IWallAccess access, IAudi
 	{
 		var viewer = await access.CurrentAsync(cancellationToken);
 		if (!await db.Set<Team>().AnyAsync(t => t.Id == teamId, cancellationToken))
-			throw new NotFoundException("El equipo no existe.", ErrorCodes.Wall.TeamOrProjectNotFound);
+			throw new NotFoundException(ErrorCodes.Wall.TeamOrProjectNotFound);
 		if (!ChannelRules.CanSee(viewer, ChannelKind.Team, teamId, null))
-			throw new ForbiddenException("No sos parte de este equipo.", ErrorCodes.Wall.ChannelNotVisible);
+			throw new ForbiddenException(ErrorCodes.Wall.ChannelNotVisible);
 		var channel = await ResolveForSystemAsync(ChannelKind.Team, teamId, null, cancellationToken);
 		return await ToDtoAsync(viewer, channel, cancellationToken);
 	}
@@ -84,9 +84,9 @@ public sealed class ChannelService(QuorumDbContext db, IWallAccess access, IAudi
 	{
 		var viewer = await access.CurrentAsync(cancellationToken);
 		if (!await db.Set<Project>().AnyAsync(p => p.Id == projectId, cancellationToken))
-			throw new NotFoundException("El proyecto no existe.", ErrorCodes.Wall.TeamOrProjectNotFound);
+			throw new NotFoundException(ErrorCodes.Wall.TeamOrProjectNotFound);
 		if (!ChannelRules.CanSee(viewer, ChannelKind.Project, null, projectId))
-			throw new ForbiddenException("No participás de este proyecto.", ErrorCodes.Wall.ChannelNotVisible);
+			throw new ForbiddenException(ErrorCodes.Wall.ChannelNotVisible);
 		var channel = await ResolveForSystemAsync(ChannelKind.Project, null, projectId, cancellationToken);
 		return await ToDtoAsync(viewer, channel, cancellationToken);
 	}
@@ -105,23 +105,23 @@ public sealed class ChannelService(QuorumDbContext db, IWallAccess access, IAudi
 				await db.SaveChangesAsync(cancellationToken);
 				return seeded;
 			case ChannelKind.Team:
-				var teamKey = teamId ?? throw new ValidationRuleException("Falta el equipo del canal.", ErrorCodes.Wall.TeamOrProjectNotFound);
+				var teamKey = teamId ?? throw new ValidationRuleException(ErrorCodes.Wall.TeamOrProjectNotFound);
 				return await GetOrCreateAsync(c => c.TeamId == teamKey, async () =>
 				{
 					var team = await db.Set<Team>().AsNoTracking().FirstOrDefaultAsync(t => t.Id == teamKey, cancellationToken)
-						?? throw new NotFoundException("El equipo no existe.", ErrorCodes.Wall.TeamOrProjectNotFound);
+						?? throw new NotFoundException(ErrorCodes.Wall.TeamOrProjectNotFound);
 					return new Channel { Kind = ChannelKind.Team, Name = Truncate(team.Name), TeamId = teamKey };
 				}, cancellationToken);
 			case ChannelKind.Project:
-				var projectKey = projectId ?? throw new ValidationRuleException("Falta el proyecto del canal.", ErrorCodes.Wall.TeamOrProjectNotFound);
+				var projectKey = projectId ?? throw new ValidationRuleException(ErrorCodes.Wall.TeamOrProjectNotFound);
 				return await GetOrCreateAsync(c => c.ProjectId == projectKey, async () =>
 				{
 					var project = await db.Set<Project>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectKey, cancellationToken)
-						?? throw new NotFoundException("El proyecto no existe.", ErrorCodes.Wall.TeamOrProjectNotFound);
+						?? throw new NotFoundException(ErrorCodes.Wall.TeamOrProjectNotFound);
 					return new Channel { Kind = ChannelKind.Project, Name = Truncate(project.Name), ProjectId = projectKey };
 				}, cancellationToken);
 			default:
-				throw new ValidationRuleException("Tipo de canal desconocido.");
+				throw new ValidationRuleException();
 		}
 	}
 
@@ -151,7 +151,7 @@ public sealed class ChannelService(QuorumDbContext db, IWallAccess access, IAudi
 		var viewer = await access.CurrentAsync(cancellationToken);
 		var channel = await access.VisibleChannelAsync(viewer, channelId, cancellationToken);
 		if (channel.Kind is ChannelKind.General or ChannelKind.Announcements)
-			throw new QuorumException(ErrorCodes.Wall.CannotArchiveDefaultChannel, "General y Anuncios no se pueden archivar.");
+			throw new QuorumException(ErrorCodes.Wall.CannotArchiveDefaultChannel);
 		if (!ChannelRules.CanArchive(viewer, channel.Kind))
 			throw new ForbiddenException();
 		if (channel.IsArchived != archived)

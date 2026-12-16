@@ -99,7 +99,7 @@
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     [SupplyParameterFromQuery(Name = "channel")] public Guid? Channel { get; set; }
     [SupplyParameterFromQuery(Name = "post")] public Guid? PostId { get; set; }

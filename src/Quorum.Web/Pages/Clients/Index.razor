@@ -69,7 +69,7 @@
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Clients> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     private QTable<ClientListItemDto>? _table;

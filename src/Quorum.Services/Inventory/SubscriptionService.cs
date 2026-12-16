@@ -5,6 +5,7 @@ using Quorum.Contracts.Inventory;
 using Quorum.Model.Inventory;
 using Quorum.Model.People;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Inventory;
 
@@ -29,11 +30,11 @@ public sealed class SaveSubscriptionRequestValidator : AbstractValidator<SaveSub
 		RuleFor(x => x.Vendor).MaximumLength(200);
 		RuleFor(x => x.Seats).InclusiveBetween(1, 100_000);
 		RuleFor(x => x.Cost).GreaterThanOrEqualTo(0);
-		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
+		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
 		RuleFor(x => x.BillingPeriod).IsInEnum();
 		RuleFor(x => x.StartDate).NotEmpty();
 		RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate).When(x => x.EndDate is not null)
-			.WithMessage("La baja no puede ser anterior al inicio.");
+			.WithError(ErrorCodes.Input.CancellationBeforeStart);
 		RuleFor(x => x.Notes).MaximumLength(2000);
 	}
 }
@@ -77,7 +78,7 @@ public sealed class SubscriptionService(QuorumDbContext db, IAuditLogger audit, 
 	public async Task<SubscriptionDto> GetAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var s = await db.Set<SoftwareSubscription>().AsNoTracking().Include(x => x.Assignments).ThenInclude(a => a.Person)
-			.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró la suscripción.");
+			.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException();
 		var item = ToListItem(new Row(s.Id, s.Name, s.Vendor, s.Seats, s.Assignments.Count(a => a.To == null), s.Cost, s.Currency, s.BillingPeriod,
 			s.StartDate, s.EndDate, s.RenewalDate), Today);
 		var seats = s.Assignments.OrderBy(a => a.To != null).ThenBy(a => a.Person.LastName).ThenByDescending(a => a.From)
@@ -98,10 +99,10 @@ public sealed class SubscriptionService(QuorumDbContext db, IAuditLogger audit, 
 	public async Task<SubscriptionDto> UpdateAsync(Guid id, SaveSubscriptionRequest request, CancellationToken cancellationToken = default)
 	{
 		var subscription = await db.Set<SoftwareSubscription>().Include(s => s.Assignments).FirstOrDefaultAsync(s => s.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró la suscripción.");
+			?? throw new NotFoundException();
 		var used = subscription.Assignments.Count(a => a.To == null);
 		if (request.Seats < used)
-			throw new QuorumException(ErrorCodes.Inventory.SeatsBelowUsage, $"Hay {used} puestos asignados: liberá puestos antes de reducir la cantidad.", 409, used);
+			throw new QuorumException(ErrorCodes.Inventory.SeatsBelowUsage, 409, used);
 		if (request.RenewalDate != subscription.RenewalDate)
 			subscription.RenewalNotifiedFor = null;
 		Apply(subscription, request);
@@ -112,9 +113,9 @@ public sealed class SubscriptionService(QuorumDbContext db, IAuditLogger audit, 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var subscription = await db.Set<SoftwareSubscription>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró la suscripción.");
+			?? throw new NotFoundException();
 		if (await db.Set<SoftwareSubscriptionAssignment>().AnyAsync(a => a.SubscriptionId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Inventory.SubscriptionHasHistory, "La suscripción tuvo puestos asignados: cargá la fecha de baja en lugar de eliminarla.");
+			throw new QuorumException(ErrorCodes.Inventory.SubscriptionHasHistory);
 		db.Remove(subscription);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(InventoryAuditActions.SubscriptionDeleted, nameof(SoftwareSubscription), id.ToString(), new { subscription.Name }, cancellationToken);
@@ -123,11 +124,11 @@ public sealed class SubscriptionService(QuorumDbContext db, IAuditLogger audit, 
 	public async Task<SubscriptionDto> RenewAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var subscription = await db.Set<SoftwareSubscription>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró la suscripción.");
+			?? throw new NotFoundException();
 		if (subscription.RenewalDate is not { } renewal)
-			throw new QuorumException(ErrorCodes.Inventory.NoRenewalDate, "La suscripción no tiene fecha de renovación.");
+			throw new QuorumException(ErrorCodes.Inventory.NoRenewalDate);
 		if (!SubscriptionRenewalRules.IsActive(subscription.EndDate, Today))
-			throw new QuorumException(ErrorCodes.Inventory.SubscriptionEnded, "La suscripción está dada de baja.");
+			throw new QuorumException(ErrorCodes.Inventory.SubscriptionEnded);
 		subscription.RenewalDate = SubscriptionRenewalRules.Next(renewal, subscription.BillingPeriod);
 		subscription.RenewalNotifiedFor = null;
 		await db.SaveChangesAsync(cancellationToken);
@@ -137,18 +138,18 @@ public sealed class SubscriptionService(QuorumDbContext db, IAuditLogger audit, 
 	public async Task<SubscriptionDto> AssignSeatAsync(Guid id, AssignSeatRequest request, CancellationToken cancellationToken = default)
 	{
 		var subscription = await db.Set<SoftwareSubscription>().Include(s => s.Assignments).FirstOrDefaultAsync(s => s.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró la suscripción.");
+			?? throw new NotFoundException();
 		if (!SubscriptionRenewalRules.IsActive(subscription.EndDate, Today))
-			throw new QuorumException(ErrorCodes.Inventory.SubscriptionEnded, "La suscripción está dada de baja.");
+			throw new QuorumException(ErrorCodes.Inventory.SubscriptionEnded);
 		var person = await db.Set<Person>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken)
-			?? throw new NotFoundException("No se encontró la persona.");
+			?? throw new NotFoundException();
 		if (!person.IsActive)
-			throw new QuorumException(ErrorCodes.Inventory.PersonInactive, "La persona está inactiva.", 400);
+			throw new QuorumException(ErrorCodes.Inventory.PersonInactive, 400);
 		var open = subscription.Assignments.Where(a => a.To == null).ToList();
 		if (open.Any(a => a.PersonId == person.Id))
-			throw new QuorumException(ErrorCodes.Inventory.SeatAlreadyAssigned, "La persona ya tiene un puesto de esta suscripción.");
+			throw new QuorumException(ErrorCodes.Inventory.SeatAlreadyAssigned);
 		if (open.Count >= subscription.Seats)
-			throw new QuorumException(ErrorCodes.Inventory.NoSeatsAvailable, "No quedan puestos libres en la suscripción.");
+			throw new QuorumException(ErrorCodes.Inventory.NoSeatsAvailable);
 		db.Add(new SoftwareSubscriptionAssignment { SubscriptionId = id, PersonId = person.Id, From = request.From == default ? Today : request.From });
 		await db.SaveChangesAsync(cancellationToken);
 		return await GetAsync(id, cancellationToken);
@@ -157,12 +158,12 @@ public sealed class SubscriptionService(QuorumDbContext db, IAuditLogger audit, 
 	public async Task<SubscriptionDto> ReleaseSeatAsync(Guid id, Guid seatId, ReleaseSeatRequest request, CancellationToken cancellationToken = default)
 	{
 		var seat = await db.Set<SoftwareSubscriptionAssignment>().FirstOrDefaultAsync(a => a.Id == seatId && a.SubscriptionId == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el puesto.");
+			?? throw new NotFoundException();
 		if (seat.To is not null)
 			return await GetAsync(id, cancellationToken);
 		var to = request.To == default ? Today : request.To;
 		if (to < seat.From)
-			throw new ValidationRuleException("La liberación no puede ser anterior a la asignación.", ErrorCodes.Inventory.InvalidDate);
+			throw new ValidationRuleException(ErrorCodes.Inventory.InvalidDate);
 		seat.To = to;
 		await db.SaveChangesAsync(cancellationToken);
 		return await GetAsync(id, cancellationToken);

@@ -1,8 +1,9 @@
 namespace Quorum.Contracts.Errors;
 
 /// <summary>
-/// Stable error codes. The API returns them in the <c>code</c> field of the ProblemDetails; the web translates them with
-/// Resources/Errors.resx (key = code with dots replaced by underscores, see ApiErrors in Quorum.Web).
+/// Stable error codes. The API returns them in the <c>code</c> field of the ProblemDetails with the <c>detail</c> in the language of the
+/// request; the text of each code lives in Quorum.Contracts/Resources/ErrorMessages.resx (+ .en.resx, key = code), shared by the API
+/// (<see cref="ErrorTexts"/>) and the web (ApiErrors). A code without text fails the ErrorCatalogTests.
 /// Each module adds its nested class in its own file: ErrorCodes is partial (Errors/ErrorCodes.&lt;Module&gt;.cs).
 /// </summary>
 public static partial class ErrorCodes
@@ -56,5 +57,7 @@ public static partial class ErrorCodes
 	{
 		public const string CurrencyInvalid = "exchangeRates.invalidCurrency";
 		public const string NoExchangeRate = "exchangeRates.missingRate";
+		/// <summary>Args: currency code.</summary>
+		public const string ProviderRateMissing = "exchangeRates.providerRateMissing";
 	}
 }

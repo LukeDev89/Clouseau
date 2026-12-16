@@ -1,4 +1,5 @@
 using Quorum.Model.Boards;
+using Quorum.Contracts.Errors;
 
 namespace Quorum.Services.Boards.Providers;
 
@@ -99,18 +100,27 @@ public enum BoardErrorKind
 	Remote,
 }
 
-/// <summary>Failure talking to a board. The message never carries credentials.</summary>
-public sealed class BoardProviderException(BoardErrorKind kind, string message, int? statusCode = null, Exception? inner = null) : Exception(message, inner)
+/// <summary>
+/// Failure talking to a board. <see cref="Message"/> is the text of <see cref="Code"/> in the current culture plus the technical detail of
+/// the board (host, HTTP status, remote message); it never carries credentials.
+/// </summary>
+public sealed class BoardProviderException(BoardErrorKind kind, int? statusCode = null, string? remoteDetail = null, Exception? inner = null)
+	: Exception(kind.ToString(), inner)
 {
 	public BoardErrorKind Kind { get; } = kind;
 	public int? StatusCode { get; } = statusCode;
 
+	/// <summary>What the board answered (or the host that did not answer), as is.</summary>
+	public string? RemoteDetail { get; } = remoteDetail;
+
+	public override string Message => string.IsNullOrWhiteSpace(RemoteDetail) ? ErrorTexts.Format(Code) : $"{ErrorTexts.Format(Code)} ({RemoteDetail})";
+
 	/// <summary>Stable code (ErrorCodes.Boards) of the failure.</summary>
 	public string Code => Kind switch
 	{
-		BoardErrorKind.Authentication => Quorum.Contracts.Errors.ErrorCodes.Boards.AuthenticationFailed,
-		BoardErrorKind.NotFound => Quorum.Contracts.Errors.ErrorCodes.Boards.RemoteNotFound,
-		BoardErrorKind.Unreachable => Quorum.Contracts.Errors.ErrorCodes.Boards.Unreachable,
-		_ => Quorum.Contracts.Errors.ErrorCodes.Boards.RemoteError,
+		BoardErrorKind.Authentication => ErrorCodes.Boards.AuthenticationFailed,
+		BoardErrorKind.NotFound => ErrorCodes.Boards.RemoteNotFound,
+		BoardErrorKind.Unreachable => ErrorCodes.Boards.Unreachable,
+		_ => ErrorCodes.Boards.RemoteError,
 	};
 }

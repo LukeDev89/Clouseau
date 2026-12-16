@@ -70,7 +70,7 @@ public sealed class FeedbackCatalogService(QuorumDbContext db) : IFeedbackCatalo
 	public async Task<FeedbackCategoryDto> UpdateCategoryAsync(Guid id, SaveFeedbackCategoryRequest request, CancellationToken cancellationToken = default)
 	{
 		var category = await db.Set<FeedbackCategory>().Include(c => c.Criteria).FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró la categoría.");
+			?? throw new NotFoundException();
 		var name = request.Name.Trim();
 		await EnsureUniqueCategoryAsync(id, name, cancellationToken);
 		category.Name = name;
@@ -82,9 +82,9 @@ public sealed class FeedbackCatalogService(QuorumDbContext db) : IFeedbackCatalo
 	public async Task DeleteCategoryAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var category = await db.Set<FeedbackCategory>().FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró la categoría.");
+			?? throw new NotFoundException();
 		if (await db.Set<FeedbackScore>().AnyAsync(s => s.Criterion.CategoryId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Feedback.CategoryInUse, "La categoría tiene criterios ya calificados: desactivá sus criterios en lugar de eliminarla.");
+			throw new QuorumException(ErrorCodes.Feedback.CategoryInUse);
 		db.Remove(category);
 		await db.SaveChangesAsync(cancellationToken);
 	}
@@ -92,7 +92,7 @@ public sealed class FeedbackCatalogService(QuorumDbContext db) : IFeedbackCatalo
 	public async Task<FeedbackCriterionDto> CreateCriterionAsync(Guid categoryId, SaveFeedbackCriterionRequest request, CancellationToken cancellationToken = default)
 	{
 		if (!await db.Set<FeedbackCategory>().AnyAsync(c => c.Id == categoryId, cancellationToken))
-			throw new NotFoundException("No se encontró la categoría.");
+			throw new NotFoundException();
 		var criterion = new FeedbackCriterion
 		{
 			CategoryId = categoryId,
@@ -109,7 +109,7 @@ public sealed class FeedbackCatalogService(QuorumDbContext db) : IFeedbackCatalo
 	public async Task<FeedbackCriterionDto> UpdateCriterionAsync(Guid id, SaveFeedbackCriterionRequest request, CancellationToken cancellationToken = default)
 	{
 		var criterion = await db.Set<FeedbackCriterion>().FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el criterio.");
+			?? throw new NotFoundException();
 		criterion.Name = request.Name.Trim();
 		criterion.Description = Clean(request.Description);
 		criterion.Order = request.Order;
@@ -121,9 +121,9 @@ public sealed class FeedbackCatalogService(QuorumDbContext db) : IFeedbackCatalo
 	public async Task DeleteCriterionAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var criterion = await db.Set<FeedbackCriterion>().FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el criterio.");
+			?? throw new NotFoundException();
 		if (await db.Set<FeedbackScore>().AnyAsync(s => s.CriterionId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Feedback.CriterionInUse, "El criterio ya tiene calificaciones: desactivalo en lugar de eliminarlo.");
+			throw new QuorumException(ErrorCodes.Feedback.CriterionInUse);
 		db.Remove(criterion);
 		await db.SaveChangesAsync(cancellationToken);
 	}
@@ -149,7 +149,7 @@ public sealed class FeedbackCatalogService(QuorumDbContext db) : IFeedbackCatalo
 	{
 		var upper = name.ToUpperInvariant();
 		if (await db.Set<FeedbackCategory>().AnyAsync(c => c.Id != id && c.Name.ToUpper() == upper, cancellationToken))
-			throw new QuorumException(ErrorCodes.Feedback.DuplicateName, "Ya existe una categoría con ese nombre.");
+			throw new QuorumException(ErrorCodes.Feedback.DuplicateName);
 	}
 
 	private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

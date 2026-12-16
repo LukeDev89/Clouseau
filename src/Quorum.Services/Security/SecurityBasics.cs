@@ -75,7 +75,7 @@ public static class PasswordPolicy
 	public static void Ensure(string? password, int minLength)
 	{
 		if (!IsValid(password, minLength))
-			throw new ValidationRuleException($"La contraseña debe tener al menos {minLength} caracteres, con letras y números.", ErrorCodes.Auth.WeakPassword, minLength);
+			throw new ValidationRuleException(ErrorCodes.Auth.WeakPassword, minLength);
 	}
 
 	/// <summary>Random password that meets the policy (for new users and resets without a given password).</summary>

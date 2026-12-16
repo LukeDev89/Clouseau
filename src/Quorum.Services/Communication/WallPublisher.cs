@@ -12,7 +12,7 @@ public sealed class WallPublisher(IWallService wall) : IWallPublisher
 	{
 		ArgumentNullException.ThrowIfNull(post);
 		if (!Enum.TryParse<ChannelKind>(post.Kind, ignoreCase: true, out var kind) || !Enum.IsDefined(kind))
-			throw new ValidationRuleException($"Tipo de canal desconocido: {post.Kind}.");
+			throw new ValidationRuleException();
 		return wall.CreateSystemPostAsync(kind, post.TeamId, post.ProjectId, post.AuthorUserId, post.Body,
 			post.RelatedType, post.RelatedId, cancellationToken);
 	}

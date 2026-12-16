@@ -5,6 +5,8 @@ using Quorum.Model.Projects;
 using Quorum.Model.Reports;
 using Quorum.Services.Reports.Calculation;
 using Quorum.Services.Security;
+using Quorum.Contracts.Errors;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Reports;
 
@@ -22,11 +24,11 @@ public sealed class SaveOverheadCostRequestValidator : AbstractValidator<SaveOve
 {
 	public SaveOverheadCostRequestValidator()
 	{
-		RuleFor(x => x.Month).NotEmpty().WithMessage("Indicá el mes.");
-		RuleFor(x => x.Category).NotEmpty().WithMessage("Indicá la categoría.").MaximumLength(100).WithMessage("La categoría admite hasta 100 caracteres.");
-		RuleFor(x => x.Description).MaximumLength(500).WithMessage("La descripción admite hasta 500 caracteres.");
-		RuleFor(x => x.Amount).GreaterThan(0).WithMessage("El importe tiene que ser mayor que cero.");
-		RuleFor(x => x.Currency).Must(c => Currencies.IsValid(c?.Trim().ToUpperInvariant())).WithMessage("La moneda tiene que ser un código ISO de 3 letras.");
+		RuleFor(x => x.Month).NotEmpty().WithError(ErrorCodes.Input.MonthRequired);
+		RuleFor(x => x.Category).NotEmpty().WithError(ErrorCodes.Input.CategoryRequired).MaximumLength(100).WithError(ErrorCodes.Input.CategoryTooLong, 100);
+		RuleFor(x => x.Description).MaximumLength(500).WithError(ErrorCodes.Input.DescriptionTooLong, 500);
+		RuleFor(x => x.Amount).GreaterThan(0).WithError(ErrorCodes.Input.AmountMustBePositive);
+		RuleFor(x => x.Currency).Must(c => Currencies.IsValid(c?.Trim().ToUpperInvariant())).WithError(ErrorCodes.Input.InvalidCurrency);
 	}
 }
 
@@ -68,7 +70,7 @@ public sealed class OverheadCostService(QuorumDbContext db, IAuditLogger audit) 
 	private async Task ApplyAsync(OverheadCost cost, SaveOverheadCostRequest request, CancellationToken cancellationToken)
 	{
 		if (request.ProjectId is { } projectId && !await db.Set<Project>().AnyAsync(p => p.Id == projectId, cancellationToken))
-			throw new NotFoundException("Project not found.");
+			throw new NotFoundException();
 		cost.Month = ProfitabilityCalculator.MonthStart(request.Month);
 		cost.Category = request.Category.Trim();
 		cost.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();

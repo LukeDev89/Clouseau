@@ -141,7 +141,7 @@ public sealed class AbsenceRequestService(
 			file = await db.Set<StoredFile>().FirstOrDefaultAsync(f => f.Id == fileId, cancellationToken);
 			var alreadyLinked = await db.Set<AbsenceRequest>().AnyAsync(r => r.AttachmentFileId == fileId, cancellationToken);
 			if (file is null || file.CreatedBy != currentUser.UserId || alreadyLinked)
-				throw new ValidationRuleException("El adjunto no es válido.", ErrorCodes.Absences.AttachmentInvalid);
+				throw new ValidationRuleException(ErrorCodes.Absences.AttachmentInvalid);
 		}
 
 		var (facts, violation) = await EvaluateAsync(personId, type, request.StartDate, request.EndDate, request.HalfDay, file is not null, cancellationToken);
@@ -178,10 +178,10 @@ public sealed class AbsenceRequestService(
 		var personId = access.RequirePersonId();
 		var entity = await db.Set<AbsenceRequest>().Include(r => r.AbsenceType).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 		if (entity is null || entity.PersonId != personId)
-			throw new NotFoundException("No se encontró la solicitud.");
+			throw new NotFoundException();
 		var today = await access.TodayAsync(cancellationToken);
 		if (!AbsenceRules.CanCancel(entity.Status, entity.StartDate, today))
-			throw new QuorumException(ErrorCodes.Absences.CannotCancel, "Solo se pueden cancelar solicitudes pendientes o aprobadas que todavía no empezaron.");
+			throw new QuorumException(ErrorCodes.Absences.CannotCancel);
 
 		// Decision: an approved absence that has not started is cancelled right away (no second approval). The days go back to the balance
 		// and the approvers are notified so they can plan.
@@ -220,7 +220,7 @@ public sealed class AbsenceRequestService(
 	{
 		var comment = string.IsNullOrWhiteSpace(request.Comment) ? null : request.Comment.Trim();
 		if (!request.Approve && comment is null)
-			throw new ValidationRuleException("Indicá el motivo del rechazo.", ErrorCodes.Absences.RejectionCommentRequired);
+			throw new ValidationRuleException(ErrorCodes.Absences.RejectionCommentRequired);
 
 		var ids = request.Ids.Distinct().ToList();
 		var entities = await db.Set<AbsenceRequest>().Include(r => r.AbsenceType).Where(r => ids.Contains(r.Id)).ToListAsync(cancellationToken);
@@ -232,13 +232,13 @@ public sealed class AbsenceRequestService(
 			var entity = entities.FirstOrDefault(e => e.Id == id);
 			if (entity is null || !await access.CanApproveAsync(entity.PersonId, cancellationToken))
 			{
-				failures.Add(new(id, entity is null ? ErrorCodes.NotFound : ErrorCodes.NoPermission,
-					entity is null ? "No se encontró la solicitud." : "La persona no es de tu equipo o no tenés el permiso necesario."));
+				var code = entity is null ? ErrorCodes.NotFound : ErrorCodes.NoPermission;
+				failures.Add(new(id, code, ErrorTexts.Format(code)));
 				continue;
 			}
 			if (entity.Status != AbsenceStatus.Pending)
 			{
-				failures.Add(new(id, ErrorCodes.Absences.NotPending, "La solicitud ya no está pendiente."));
+				failures.Add(new(id, ErrorCodes.Absences.NotPending, ErrorTexts.Format(ErrorCodes.Absences.NotPending)));
 				continue;
 			}
 			entity.Status = request.Approve ? AbsenceStatus.Approved : AbsenceStatus.Rejected;
@@ -267,15 +267,15 @@ public sealed class AbsenceRequestService(
 	{
 		access.RequirePersonId();
 		if (length > MaxAttachmentBytes)
-			throw new ValidationRuleException("El adjunto supera los 5 MB.", ErrorCodes.Absences.AttachmentTooLarge);
+			throw new ValidationRuleException(ErrorCodes.Absences.AttachmentTooLarge);
 		using var buffer = new MemoryStream();
 		await content.CopyToAsync(buffer, cancellationToken);
 		if (buffer.Length > MaxAttachmentBytes)
-			throw new ValidationRuleException("El adjunto supera los 5 MB.", ErrorCodes.Absences.AttachmentTooLarge);
+			throw new ValidationRuleException(ErrorCodes.Absences.AttachmentTooLarge);
 		var bytes = buffer.ToArray();
 		var detected = AttachmentFormats.Detect(bytes);
 		if (bytes.Length == 0 || detected is null)
-			throw new ValidationRuleException("Solo se aceptan PDF o imágenes (PNG, JPG, GIF, WEBP).", ErrorCodes.Absences.AttachmentInvalid);
+			throw new ValidationRuleException(ErrorCodes.Absences.AttachmentInvalid);
 
 		var file = files.Add(fileName, detected, bytes, "adjunto");
 		await db.SaveChangesAsync(cancellationToken);
@@ -286,12 +286,12 @@ public sealed class AbsenceRequestService(
 	{
 		var request = await db.Set<AbsenceRequest>().AsNoTracking().Where(r => r.Id == requestId)
 			.Select(r => new { r.PersonId, r.AttachmentFileId }).FirstOrDefaultAsync(cancellationToken)
-			?? throw new NotFoundException("No se encontró la solicitud.");
+			?? throw new NotFoundException();
 		if (!await access.CanSeeAttachmentAsync(request.PersonId, cancellationToken))
 			throw new ForbiddenException();
 		if (request.AttachmentFileId is not { } fileId)
-			throw new NotFoundException("La solicitud no tiene adjunto.");
-		return await files.GetAsync(fileId, cancellationToken) ?? throw new NotFoundException("No se encontró el adjunto.");
+			throw new NotFoundException();
+		return await files.GetAsync(fileId, cancellationToken) ?? throw new NotFoundException();
 	}
 
 	/// <summary>Counts the days and checks every rule (see <see cref="AbsenceRules.Validate"/>).</summary>
@@ -360,7 +360,7 @@ public sealed class AbsenceRequestService(
 
 	private async Task<AbsenceType> FindTypeAsync(Guid id, CancellationToken cancellationToken) =>
 		await db.Set<AbsenceType>().AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
-		?? throw new NotFoundException("No se encontró el tipo de ausencia.");
+		?? throw new NotFoundException();
 
 	private async Task<string> PersonNameAsync(Guid personId, CancellationToken cancellationToken) =>
 		await db.Set<Person>().AsNoTracking().Where(p => p.Id == personId).Select(p => p.FirstName + " " + p.LastName).FirstOrDefaultAsync(cancellationToken) ?? string.Empty;

@@ -5,6 +5,7 @@ using Quorum.Model.Clients;
 using Quorum.Model.People;
 using Quorum.Model.Projects;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.People;
 
@@ -32,7 +33,7 @@ public sealed class SaveJobRoleRequestValidator : AbstractValidator<SaveJobRoleR
 		RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
 		RuleFor(x => x.Hierarchy).InclusiveBetween(0, 1000);
 		RuleFor(x => x.Color).MaximumLength(20).Matches("^#[0-9a-fA-F]{6}$").When(x => !string.IsNullOrWhiteSpace(x.Color))
-			.WithMessage("Color inválido (#RRGGBB).");
+			.WithError(ErrorCodes.Input.InvalidColor);
 	}
 }
 
@@ -60,7 +61,7 @@ public sealed class SaveTeamMemberRequestValidator : AbstractValidator<SaveTeamM
 	{
 		RuleFor(x => x.PersonId).NotEmpty();
 		RuleFor(x => x.From).NotEqual(default(DateOnly));
-		RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.To is not null).WithMessage("El hasta no puede ser anterior al desde.");
+		RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.To is not null).WithError(ErrorCodes.Input.ToBeforeFrom);
 	}
 }
 
@@ -79,7 +80,7 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 		if (await db.Set<JobRole>().AnyAsync(r => r.Id != id && r.Name.ToLower() == name.ToLower(), cancellationToken))
 			throw DuplicateName();
 		var role = id is { } existing
-			? await db.Set<JobRole>().FirstOrDefaultAsync(r => r.Id == existing, cancellationToken) ?? throw new NotFoundException("No se encontró el rol.")
+			? await db.Set<JobRole>().FirstOrDefaultAsync(r => r.Id == existing, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new JobRole()).Entity;
 		role.Name = name;
 		role.Hierarchy = request.Hierarchy;
@@ -91,11 +92,11 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 
 	public async Task DeleteJobRoleAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var role = await db.Set<JobRole>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el rol.");
+		var role = await db.Set<JobRole>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException();
 		if (await db.Set<Person>().AnyAsync(p => p.JobRoleId == id, cancellationToken)
 			|| await db.Set<ProjectAssignment>().AnyAsync(a => a.JobRoleId == id, cancellationToken)
 			|| await db.Set<ContractRate>().AnyAsync(r => r.JobRoleId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.People.JobRoleInUse, "El rol está en uso (personas, asignaciones o tarifas).");
+			throw new QuorumException(ErrorCodes.People.JobRoleInUse);
 		db.Remove(role);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.CatalogDeleted, nameof(JobRole), id.ToString(), new { role.Name }, cancellationToken);
@@ -112,7 +113,7 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 		if (await db.Set<Seniority>().AnyAsync(s => s.Id != id && s.Name.ToLower() == name.ToLower(), cancellationToken))
 			throw DuplicateName();
 		var seniority = id is { } existing
-			? await db.Set<Seniority>().FirstOrDefaultAsync(s => s.Id == existing, cancellationToken) ?? throw new NotFoundException("No se encontró la seniority.")
+			? await db.Set<Seniority>().FirstOrDefaultAsync(s => s.Id == existing, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new Seniority()).Entity;
 		seniority.Name = name;
 		seniority.Order = request.Order;
@@ -123,9 +124,9 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 
 	public async Task DeleteSeniorityAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var seniority = await db.Set<Seniority>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró la seniority.");
+		var seniority = await db.Set<Seniority>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken) ?? throw new NotFoundException();
 		if (await db.Set<Person>().AnyAsync(p => p.SeniorityId == id, cancellationToken) || await db.Set<ContractRate>().AnyAsync(r => r.SeniorityId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.People.SeniorityInUse, "La seniority está en uso (personas o tarifas).");
+			throw new QuorumException(ErrorCodes.People.SeniorityInUse);
 		db.Remove(seniority);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.CatalogDeleted, nameof(Seniority), id.ToString(), new { seniority.Name }, cancellationToken);
@@ -148,7 +149,7 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 	{
 		var today = Today;
 		var team = await db.Set<Team>().AsNoTracking().Include(t => t.LeadPerson).FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el equipo.");
+			?? throw new NotFoundException();
 		var members = await db.Set<TeamMember>().AsNoTracking().Where(m => m.TeamId == id)
 			.OrderBy(m => m.Person.LastName).ThenBy(m => m.Person.FirstName).ThenByDescending(m => m.From)
 			.Select(m => new { m.Id, m.PersonId, Name = m.Person.FirstName + " " + m.Person.LastName, Role = m.Person.JobRole.Name, m.From, m.To })
@@ -171,9 +172,9 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 		if (await db.Set<Team>().AnyAsync(t => t.Id != id && t.Name.ToLower() == name.ToLower(), cancellationToken))
 			throw DuplicateName();
 		if (request.LeadPersonId is { } lead && !await db.Set<Person>().AnyAsync(p => p.Id == lead, cancellationToken))
-			throw new ValidationRuleException("El líder no existe.");
+			throw new ValidationRuleException();
 		var team = id is { } existing
-			? await db.Set<Team>().FirstOrDefaultAsync(t => t.Id == existing, cancellationToken) ?? throw new NotFoundException("No se encontró el equipo.")
+			? await db.Set<Team>().FirstOrDefaultAsync(t => t.Id == existing, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new Team()).Entity;
 		team.Name = name;
 		team.Description = PersonService.Clean(request.Description);
@@ -186,7 +187,7 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 
 	public async Task DeleteTeamAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var team = await db.Set<Team>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el equipo.");
+		var team = await db.Set<Team>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException();
 		db.Remove(team);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.TeamDeleted, nameof(Team), id.ToString(), new { team.Name }, cancellationToken);
@@ -195,17 +196,17 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 	public async Task<TeamMemberDto> SaveMemberAsync(Guid teamId, Guid? memberId, SaveTeamMemberRequest request, CancellationToken cancellationToken = default)
 	{
 		if (!await db.Set<Team>().AnyAsync(t => t.Id == teamId, cancellationToken))
-			throw new NotFoundException("No se encontró el equipo.");
+			throw new NotFoundException();
 		if (!await db.Set<Person>().AnyAsync(p => p.Id == request.PersonId, cancellationToken))
-			throw new ValidationRuleException("La persona no existe.");
+			throw new ValidationRuleException();
 		var others = await db.Set<TeamMember>().AsNoTracking()
 			.Where(m => m.TeamId == teamId && m.PersonId == request.PersonId && m.Id != memberId)
 			.Select(m => new { m.From, m.To }).ToListAsync(cancellationToken);
 		if (others.Any(o => Periods.Overlap(o.From, o.To, request.From, request.To)))
-			throw new QuorumException(ErrorCodes.People.OverlappingMembership, "La persona ya es miembro del equipo en ese período.");
+			throw new QuorumException(ErrorCodes.People.OverlappingMembership);
 
 		var member = memberId is { } existing
-			? await db.Set<TeamMember>().FirstOrDefaultAsync(m => m.Id == existing && m.TeamId == teamId, cancellationToken) ?? throw new NotFoundException("No se encontró el miembro.")
+			? await db.Set<TeamMember>().FirstOrDefaultAsync(m => m.Id == existing && m.TeamId == teamId, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new TeamMember { TeamId = teamId }).Entity;
 		member.PersonId = request.PersonId;
 		member.From = request.From;
@@ -218,11 +219,11 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 	public async Task DeleteMemberAsync(Guid teamId, Guid memberId, CancellationToken cancellationToken = default)
 	{
 		var member = await db.Set<TeamMember>().FirstOrDefaultAsync(m => m.Id == memberId && m.TeamId == teamId, cancellationToken)
-			?? throw new NotFoundException("No se encontró el miembro.");
+			?? throw new NotFoundException();
 		db.Remove(member);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.TeamMemberDeleted, nameof(TeamMember), memberId.ToString(), new { teamId, member.PersonId }, cancellationToken);
 	}
 
-	private static QuorumException DuplicateName() => new(ErrorCodes.People.DuplicateName, "Ya existe uno con ese nombre.");
+	private static QuorumException DuplicateName() => new(ErrorCodes.People.DuplicateName);
 }

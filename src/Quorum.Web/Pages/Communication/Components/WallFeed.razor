@@ -67,7 +67,7 @@
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     /// <summary>Channel to show; null: everything the user can see.</summary>
     [Parameter] public Guid? ChannelId { get; set; }

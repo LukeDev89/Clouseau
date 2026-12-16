@@ -2,6 +2,7 @@ using FluentValidation;
 using Quorum.Contracts.Errors;
 using Quorum.Contracts.Security;
 using Quorum.Model.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Security;
 
@@ -21,7 +22,7 @@ public sealed class SaveRoleRequestValidator : AbstractValidator<SaveRoleRequest
 	{
 		RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
 		RuleFor(x => x.Description).MaximumLength(500);
-		RuleForEach(x => x.Permissions).Must(QuorumPermissions.Exists).WithMessage("El permiso {PropertyValue} no existe.");
+		RuleForEach(x => x.Permissions).Must(QuorumPermissions.Exists).WithError(ErrorCodes.Input.UnknownPermission);
 	}
 }
 
@@ -59,9 +60,9 @@ public sealed class RoleService(QuorumDbContext db, IAuditLogger audit, TimeProv
 	public async Task<RoleDto> UpdateAsync(Guid id, SaveRoleRequest request, CancellationToken cancellationToken = default)
 	{
 		var role = await db.Set<Role>().Include(r => r.Permissions).FirstOrDefaultAsync(r => r.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el rol.");
+			?? throw new NotFoundException();
 		if (role.IsSystem)
-			throw new QuorumException(ErrorCodes.Roles.FactoryRole, "Los roles de fábrica no se modifican: creá un rol nuevo con los permisos que necesites.");
+			throw new QuorumException(ErrorCodes.Roles.FactoryRole);
 		await EnsureUniqueAsync(id, request.Name, cancellationToken);
 
 		var desired = request.Permissions.ToHashSet(StringComparer.Ordinal);
@@ -92,11 +93,11 @@ public sealed class RoleService(QuorumDbContext db, IAuditLogger audit, TimeProv
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var role = await db.Set<Role>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el rol.");
+		var role = await db.Set<Role>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException();
 		if (role.IsSystem)
-			throw new QuorumException(ErrorCodes.Roles.FactoryRole, "Los roles de fábrica no se eliminan.");
+			throw new QuorumException(ErrorCodes.Roles.FactoryRole);
 		if (await db.Set<UserRole>().AnyAsync(ur => ur.RoleId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Roles.InUse, "El rol tiene usuarios asignados: quitáselo antes de eliminarlo.");
+			throw new QuorumException(ErrorCodes.Roles.InUse);
 		db.Set<Role>().Remove(role);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(AuditActions.RoleDeleted, nameof(Role), id.ToString(), new { role.Name }, cancellationToken);
@@ -106,7 +107,7 @@ public sealed class RoleService(QuorumDbContext db, IAuditLogger audit, TimeProv
 	{
 		var lower = name.Trim().ToLower();
 		if (await db.Set<Role>().AnyAsync(r => r.Id != id && r.Name.ToLower() == lower, cancellationToken))
-			throw new QuorumException(ErrorCodes.Roles.DuplicateName, "Ya existe un rol con ese nombre.");
+			throw new QuorumException(ErrorCodes.Roles.DuplicateName);
 	}
 
 	private static List<string> Sorted(IEnumerable<string> permissions) =>

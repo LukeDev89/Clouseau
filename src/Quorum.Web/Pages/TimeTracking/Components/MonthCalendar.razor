@@ -72,7 +72,7 @@
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     [Parameter] public DateOnly Initial { get; set; }
     [Parameter] public EventCallback<DateOnly> OnDayClick { get; set; }

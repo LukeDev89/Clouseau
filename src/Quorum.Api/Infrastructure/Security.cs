@@ -116,7 +116,7 @@ public sealed class MustChangePasswordFilter : IAsyncAuthorizationFilter
 			&& !context.HttpContext.Request.Path.StartsWithSegments("/api/auth", StringComparison.OrdinalIgnoreCase)
 			&& !context.ActionDescriptor.EndpointMetadata.OfType<IAllowAnonymous>().Any())
 		{
-			context.Result = ApiProblems.Result(StatusCodes.Status403Forbidden, ErrorCodes.Auth.MustChangePassword, "Tenés que cambiar tu contraseña antes de seguir.");
+			context.Result = ApiProblems.Result(StatusCodes.Status403Forbidden, ErrorCodes.Auth.MustChangePassword);
 		}
 		return Task.CompletedTask;
 	}

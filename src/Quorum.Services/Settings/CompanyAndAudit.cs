@@ -4,6 +4,8 @@ using Quorum.Contracts.Settings;
 using Quorum.Model.Security;
 using Quorum.Model.Settings;
 using Quorum.Services.Security;
+using Quorum.Contracts.Errors;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Settings;
 
@@ -24,11 +26,11 @@ public sealed class CompanyProfileDtoValidator : AbstractValidator<CompanyProfil
 		RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
 		RuleFor(x => x.LegalName).MaximumLength(200);
 		RuleFor(x => x.TaxId).MaximumLength(20);
-		RuleFor(x => x.DefaultCurrency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
-		RuleFor(x => x.ReportingCurrency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
+		RuleFor(x => x.DefaultCurrency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
+		RuleFor(x => x.ReportingCurrency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
 		RuleFor(x => x.WorkdayHours).InclusiveBetween(1, 24);
 		RuleFor(x => x.MaxHoursPerDay).InclusiveBetween(1, 24);
-		RuleFor(x => x.WorkWeek).NotEmpty().WithMessage("Elegí al menos un día hábil.");
+		RuleFor(x => x.WorkWeek).NotEmpty().WithError(ErrorCodes.Input.WorkingDayRequired);
 		RuleFor(x => x.Timezone).NotEmpty().MaximumLength(64);
 	}
 }

@@ -8,6 +8,7 @@ using Quorum.Model.Security;
 using Quorum.Model.Settings;
 using Quorum.Services.Security;
 using Quorum.Services.Settings;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.People;
 
@@ -68,10 +69,10 @@ public sealed class SavePersonRequestValidator : AbstractValidator<SavePersonReq
 		RuleFor(x => x.JobRoleId).NotEmpty();
 		RuleFor(x => x.HireDate).NotEqual(default(DateOnly));
 		RuleFor(x => x.TerminationDate).GreaterThanOrEqualTo(x => x.HireDate).When(x => x.TerminationDate is not null)
-			.WithMessage("El egreso no puede ser anterior al ingreso.");
+			.WithError(ErrorCodes.Input.ExitBeforeHire);
 		RuleFor(x => x.WorkdayHours).InclusiveBetween(0.5m, 24m).When(x => x.WorkdayHours is not null);
 		RuleFor(x => x.BirthDate).LessThan(x => x.HireDate).When(x => x.BirthDate is not null)
-			.WithMessage("La fecha de nacimiento tiene que ser anterior al ingreso.");
+			.WithError(ErrorCodes.Input.BirthAfterHire);
 	}
 }
 
@@ -81,7 +82,7 @@ public sealed class SaveCostRateRequestValidator : AbstractValidator<SaveCostRat
 	{
 		RuleFor(x => x.ValidFrom).NotEqual(default(DateOnly));
 		RuleFor(x => x.MonthlyCost).GreaterThanOrEqualTo(0);
-		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
+		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
 		RuleFor(x => x.MonthlyHours).InclusiveBetween(0m, 744m).When(x => x.MonthlyHours is not null);
 	}
 }
@@ -90,7 +91,7 @@ public sealed class SaveExternalAccountRequestValidator : AbstractValidator<Save
 {
 	public SaveExternalAccountRequestValidator()
 	{
-		RuleFor(x => x.Provider).Must(p => ExternalProviders.All.Contains(p)).WithMessage("Proveedor inválido.");
+		RuleFor(x => x.Provider).Must(p => ExternalProviders.All.Contains(p)).WithError(ErrorCodes.Input.InvalidProvider);
 		RuleFor(x => x.ExternalId).NotEmpty().MaximumLength(200);
 		RuleFor(x => x.DisplayName).MaximumLength(200);
 		RuleFor(x => x.Email).EmailAddress().MaximumLength(200).When(x => !string.IsNullOrWhiteSpace(x.Email));
@@ -237,21 +238,21 @@ public sealed class PersonService(
 	{
 		var email = request.Email.Trim();
 		if (await db.Set<Person>().AnyAsync(p => p.Id != person.Id && p.IsActive && p.Email.ToLower() == email.ToLower(), cancellationToken))
-			throw new QuorumException(ErrorCodes.People.DuplicateEmail, "Ya hay otra persona activa con ese correo.");
+			throw new QuorumException(ErrorCodes.People.DuplicateEmail);
 		if (!await db.Set<JobRole>().AnyAsync(r => r.Id == request.JobRoleId, cancellationToken))
-			throw new ValidationRuleException("El rol no existe.");
+			throw new ValidationRuleException();
 		if (request.SeniorityId is { } seniorityId && !await db.Set<Seniority>().AnyAsync(s => s.Id == seniorityId, cancellationToken))
-			throw new ValidationRuleException("La seniority no existe.");
+			throw new ValidationRuleException();
 		if (request.ManagerId is { } managerId)
 		{
 			if (managerId == person.Id)
-				throw new QuorumException(ErrorCodes.People.SelfManager, "Una persona no puede reportarse a sí misma.", 400);
+				throw new QuorumException(ErrorCodes.People.SelfManager, 400);
 			if (!await db.Set<Person>().AnyAsync(p => p.Id == managerId, cancellationToken))
-				throw new ValidationRuleException("El responsable no existe.");
+				throw new ValidationRuleException();
 			var managers = await db.Set<Person>().AsNoTracking().Where(p => p.ManagerId != null)
 				.Select(p => new { p.Id, p.ManagerId }).ToDictionaryAsync(p => p.Id, p => p.ManagerId, cancellationToken);
 			if (ManagerHierarchy.CreatesCycle(person.Id, managerId, managers))
-				throw new QuorumException(ErrorCodes.People.ManagerCycle, "El responsable elegido reporta (directa o indirectamente) a esta persona: se formaría un ciclo.", 400);
+				throw new QuorumException(ErrorCodes.People.ManagerCycle, 400);
 		}
 
 		person.FirstName = request.FirstName.Trim();
@@ -319,11 +320,11 @@ public sealed class PersonService(
 		await EnsureVisibleAsync(id, cancellationToken);
 		var person = await db.Set<Person>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
 		if (await db.Set<PersonCostRate>().AnyAsync(r => r.PersonId == id && r.ValidFrom == request.ValidFrom && r.Id != rateId, cancellationToken))
-			throw new QuorumException(ErrorCodes.People.DuplicateCostRate, "Ya hay un costo vigente desde esa fecha.");
+			throw new QuorumException(ErrorCodes.People.DuplicateCostRate);
 
 		PersonCostRate rate;
 		if (rateId is { } existing)
-			rate = await db.Set<PersonCostRate>().FirstOrDefaultAsync(r => r.Id == existing && r.PersonId == id, cancellationToken) ?? throw NotFound("No se encontró el costo.");
+			rate = await db.Set<PersonCostRate>().FirstOrDefaultAsync(r => r.Id == existing && r.PersonId == id, cancellationToken) ?? throw NotFound();
 		else
 		{
 			rate = new PersonCostRate { PersonId = id };
@@ -345,7 +346,7 @@ public sealed class PersonService(
 	{
 		EnsureCosts(edit: true);
 		await EnsureVisibleAsync(id, cancellationToken);
-		var rate = await db.Set<PersonCostRate>().FirstOrDefaultAsync(r => r.Id == rateId && r.PersonId == id, cancellationToken) ?? throw NotFound("No se encontró el costo.");
+		var rate = await db.Set<PersonCostRate>().FirstOrDefaultAsync(r => r.Id == rateId && r.PersonId == id, cancellationToken) ?? throw NotFound();
 		db.Remove(rate);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.CostRateDeleted, nameof(PersonCostRate), rateId.ToString(), new { PersonId = id, rate.ValidFrom, rate.MonthlyCost }, cancellationToken);
@@ -358,11 +359,11 @@ public sealed class PersonService(
 		var provider = Enum.Parse<ExternalProvider>(request.Provider);
 		var externalId = request.ExternalId.Trim();
 		if (await db.Set<PersonExternalAccount>().AnyAsync(a => a.Provider == provider && a.ExternalId == externalId && a.Id != accountId, cancellationToken))
-			throw new QuorumException(ErrorCodes.People.DuplicateExternalAccount, "Esa cuenta externa ya está vinculada a una persona.");
+			throw new QuorumException(ErrorCodes.People.DuplicateExternalAccount);
 
 		PersonExternalAccount account;
 		if (accountId is { } existing)
-			account = await db.Set<PersonExternalAccount>().FirstOrDefaultAsync(a => a.Id == existing && a.PersonId == id, cancellationToken) ?? throw NotFound("No se encontró la cuenta.");
+			account = await db.Set<PersonExternalAccount>().FirstOrDefaultAsync(a => a.Id == existing && a.PersonId == id, cancellationToken) ?? throw NotFound();
 		else
 		{
 			account = new PersonExternalAccount { PersonId = id };
@@ -379,7 +380,7 @@ public sealed class PersonService(
 
 	public async Task DeleteExternalAccountAsync(Guid id, Guid accountId, CancellationToken cancellationToken = default)
 	{
-		var account = await db.Set<PersonExternalAccount>().FirstOrDefaultAsync(a => a.Id == accountId && a.PersonId == id, cancellationToken) ?? throw NotFound("No se encontró la cuenta.");
+		var account = await db.Set<PersonExternalAccount>().FirstOrDefaultAsync(a => a.Id == accountId && a.PersonId == id, cancellationToken) ?? throw NotFound();
 		db.Remove(account);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.ExternalAccountDeleted, nameof(PersonExternalAccount), accountId.ToString(), new { PersonId = id, account.Provider, account.ExternalId }, cancellationToken);
@@ -472,7 +473,7 @@ public sealed class PersonService(
 		if (request is not null)
 		{
 			var bytes = AvatarRules.Decode(request.ContentType, request.Base64)
-				?? throw new ValidationRuleException("La imagen tiene que ser PNG, JPG, WEBP o GIF de hasta 1 MB.", ErrorCodes.People.InvalidAvatar);
+				?? throw new ValidationRuleException(ErrorCodes.People.InvalidAvatar);
 			file = files.Add(request.FileName, request.ContentType.ToLowerInvariant(), bytes, "avatar");
 		}
 		var previous = person.AvatarFileId;
@@ -484,7 +485,7 @@ public sealed class PersonService(
 	}
 
 	private Guid OwnPersonId() =>
-		currentUser.PersonId ?? throw new NotFoundException("Tu usuario no tiene una persona vinculada.", ErrorCodes.People.NoLinkedPerson);
+		currentUser.PersonId ?? throw new NotFoundException(ErrorCodes.People.NoLinkedPerson);
 
 	/// <summary>People the current user may see in the directory.</summary>
 	private async Task<IQueryable<Person>> VisiblePeopleAsync(CancellationToken cancellationToken)
@@ -500,16 +501,16 @@ public sealed class PersonService(
 		if (PeopleAccess.SeesEveryone(currentUser))
 			return;
 		if (!await visibility.CanSeeAsync(personId, cancellationToken))
-			throw new ForbiddenException("La persona no es de tu equipo.");
+			throw new ForbiddenException();
 	}
 
 	private void EnsureCosts(bool edit)
 	{
 		if (!(edit ? PeopleAccess.CanEditCosts(currentUser) : PeopleAccess.CanSeeCosts(currentUser)))
-			throw new ForbiddenException("No tenés permiso para ver o editar costos.");
+			throw new ForbiddenException();
 	}
 
-	private static NotFoundException NotFound(string message = "No se encontró la persona.") => new(message);
+	private static NotFoundException NotFound() => new();
 
 	internal static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

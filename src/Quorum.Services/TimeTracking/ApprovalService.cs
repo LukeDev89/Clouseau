@@ -100,7 +100,7 @@ public sealed class ApprovalService(
 	public async Task RejectAsync(Guid id, string reason, CancellationToken cancellationToken = default)
 	{
 		if (string.IsNullOrWhiteSpace(reason))
-			throw new ValidationRuleException("Reason required.", ErrorCodes.Timesheets.ReasonRequired);
+			throw new ValidationRuleException(ErrorCodes.Timesheets.ReasonRequired);
 		await DecideAsync(id, approve: false, reason.Trim(), cancellationToken);
 	}
 
@@ -110,7 +110,7 @@ public sealed class ApprovalService(
 	public Task<BatchDecisionResult> RejectBatchAsync(IReadOnlyCollection<Guid> ids, string reason, CancellationToken cancellationToken = default)
 	{
 		if (string.IsNullOrWhiteSpace(reason))
-			throw new ValidationRuleException("Reason required.", ErrorCodes.Timesheets.ReasonRequired);
+			throw new ValidationRuleException(ErrorCodes.Timesheets.ReasonRequired);
 		return BatchAsync(ids, id => RejectAsync(id, reason, cancellationToken));
 	}
 
@@ -140,7 +140,7 @@ public sealed class ApprovalService(
 		if (timesheet.PersonId == currentUser.PersonId && !currentUser.IsAdministrator)
 			throw new ForbiddenException();
 		if (timesheet.Status != TimesheetStatus.Submitted)
-			throw new QuorumException(ErrorCodes.Timesheets.InvalidStatus, "Only submitted weeks can be decided.", 409);
+			throw new QuorumException(ErrorCodes.Timesheets.InvalidStatus, 409);
 		timesheet.Status = approve ? TimesheetStatus.Approved : TimesheetStatus.Rejected;
 		timesheet.DecidedAt = clock.GetUtcNow();
 		timesheet.DecidedById = currentUser.UserId;

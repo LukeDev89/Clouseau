@@ -209,7 +209,7 @@ public sealed class JiraBoardProvider(IHttpClientFactory httpClients, ILogger<Ji
 		}
 		using var created = await SendAsync(credentials, HttpMethod.Post, $"{baseUrl}/rest/api/3/issue/{issue}/worklog?adjustEstimate=auto", JsonContent(body), cancellationToken);
 		var id = created is null ? null : Str(created.RootElement, "id");
-		return new WorklogPushResult(id ?? throw new BoardProviderException(BoardErrorKind.Remote, "Jira no devolvió el id del worklog."), 0);
+		return new WorklogPushResult(id ?? throw new BoardProviderException(BoardErrorKind.Remote), 0);
 	}
 
 	public async Task RemoveWorklogAsync(BoardCredentials credentials, WorklogRemoval removal, CancellationToken cancellationToken = default)

@@ -46,13 +46,13 @@ public sealed class AuthService(
 		if (user is null || !user.IsActive)
 		{
 			await audit.LogForAsync(user?.Id, userName, AuditActions.LoginFailed, nameof(User), user?.Id.ToString(), new { reason = user is null ? "unknown" : "inactive" }, cancellationToken);
-			throw new QuorumException(ErrorCodes.Auth.InvalidCredentials, "Usuario o contraseña incorrectos.", 401);
+			throw new QuorumException(ErrorCodes.Auth.InvalidCredentials, 401);
 		}
 
 		if (user.LockoutEnd is { } lockedUntil && lockedUntil > now)
 		{
 			var minutes = (int)Math.Ceiling((lockedUntil - now).TotalMinutes);
-			throw new QuorumException(ErrorCodes.Auth.Locked, $"Usuario bloqueado por intentos fallidos. Probá de nuevo en {minutes} minutos.", 401, minutes);
+			throw new QuorumException(ErrorCodes.Auth.Locked, 401, minutes);
 		}
 
 		if (!PasswordHasher.Verify(request.Password, user.PasswordHash))
@@ -66,11 +66,11 @@ public sealed class AuthService(
 				await db.SaveChangesAsync(cancellationToken);
 				await audit.LogForAsync(user.Id, user.UserName, AuditActions.UserLocked, nameof(User), user.Id.ToString(), new { minutes = _options.LockoutMinutes }, cancellationToken);
 				logger.LogWarning("User {UserName} locked out after failed attempts", user.UserName);
-				throw new QuorumException(ErrorCodes.Auth.Locked, $"Usuario bloqueado por intentos fallidos. Probá de nuevo en {_options.LockoutMinutes} minutos.", 401, _options.LockoutMinutes);
+				throw new QuorumException(ErrorCodes.Auth.Locked, 401, _options.LockoutMinutes);
 			}
 			await db.SaveChangesAsync(cancellationToken);
 			await audit.LogForAsync(user.Id, user.UserName, AuditActions.LoginFailed, nameof(User), user.Id.ToString(), new { remaining = remaining }, cancellationToken);
-			throw new QuorumException(ErrorCodes.Auth.InvalidCredentialsWithAttempts, $"Usuario o contraseña incorrectos. Te quedan {remaining} intentos.", 401, remaining);
+			throw new QuorumException(ErrorCodes.Auth.InvalidCredentialsWithAttempts, 401, remaining);
 		}
 
 		if (PasswordHasher.NeedsRehash(user.PasswordHash))
@@ -157,10 +157,10 @@ public sealed class AuthService(
 	{
 		var user = await db.Set<User>().FirstOrDefaultAsync(u => u.Id == userId, cancellationToken) ?? throw new NotFoundException();
 		if (!PasswordHasher.Verify(request.CurrentPassword, user.PasswordHash))
-			throw new ValidationRuleException("La contraseña actual no es correcta.", ErrorCodes.Auth.CurrentPasswordIncorrect);
+			throw new ValidationRuleException(ErrorCodes.Auth.CurrentPasswordIncorrect);
 		PasswordPolicy.Ensure(request.NewPassword, _options.PasswordMinLength);
 		if (request.NewPassword == request.CurrentPassword)
-			throw new ValidationRuleException("La contraseña nueva tiene que ser distinta de la actual.", ErrorCodes.Auth.WeakPassword, _options.PasswordMinLength);
+			throw new ValidationRuleException(ErrorCodes.Auth.WeakPassword, _options.PasswordMinLength);
 
 		user.PasswordHash = PasswordHasher.Hash(request.NewPassword);
 		user.MustChangePassword = false;
@@ -200,7 +200,7 @@ public sealed class AuthService(
 		var hash = OpaqueTokens.Hash(request.Token);
 		var reset = await db.Set<PasswordResetToken>().Include(t => t.User).FirstOrDefaultAsync(t => t.TokenHash == hash, cancellationToken);
 		if (reset is null || reset.UsedAt is not null || reset.ExpiresAt <= now || !reset.User.IsActive)
-			throw new ValidationRuleException("El enlace para restablecer la contraseña no es válido o venció.", ErrorCodes.Auth.InvalidRecoveryToken);
+			throw new ValidationRuleException(ErrorCodes.Auth.InvalidRecoveryToken);
 		PasswordPolicy.Ensure(request.NewPassword, _options.PasswordMinLength);
 
 		reset.UsedAt = now;
@@ -274,7 +274,7 @@ public sealed class AuthService(
 		new(user.Id, user.UserName, user.DisplayName, user.Email, user.PersonId, roles, permissions, user.MustChangePassword);
 
 	private static QuorumException InvalidSession() =>
-		new(ErrorCodes.Auth.SessionInvalid, "La sesión venció o fue cerrada. Volvé a iniciar sesión.", 401);
+		new(ErrorCodes.Auth.SessionInvalid, 401);
 
 	private static string? Truncate(string? value, int max) => value is null || value.Length <= max ? value : value[..max];
 }

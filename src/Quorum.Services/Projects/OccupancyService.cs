@@ -84,7 +84,7 @@ public sealed class OccupancyService(QuorumDbContext db, ICurrentUser currentUse
 		if (!currentUser.IsAdministrator && !Permissions.Any(currentUser.HasPermission))
 			throw new ForbiddenException();
 		if (year is < 2000 or > 2100 || month is < 1 or > 12)
-			throw new ValidationRuleException("Mes inválido.");
+			throw new ValidationRuleException();
 		var from = new DateOnly(year, month, 1);
 		var to = from.AddMonths(1).AddDays(-1);
 

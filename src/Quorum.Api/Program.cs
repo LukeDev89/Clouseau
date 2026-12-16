@@ -4,6 +4,7 @@ using Bassline.Security.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Quorum.Api.Workers;
+using Quorum.Contracts.Errors;
 using Quorum.Persistence;
 using Quorum.Services;
 using Quorum.Services.Absences;
@@ -111,6 +112,8 @@ if (swaggerEnabled)
 var app = builder.Build();
 
 app.UseBasslineSerilog("Quorum.Api");
+// First: the culture of the request (Accept-Language) also applies to the errors written by the exception handler.
+app.UseQuorumRequestLocalization();
 app.UseExceptionHandler();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 if (swaggerEnabled)
@@ -142,7 +145,7 @@ app.MapBasslineDelegatedLicenseEndpoints();
 app.MapQuorumCommunication();
 app.MapHealthChecks("/health").AllowAnonymous();
 // Anything not belonging to the API goes to the web (client routes); unknown /api: 404 JSON.
-app.Map("/api/{**rest}", (HttpContext context) => Results.Problem(statusCode: 404, title: "Recurso inexistente.", extensions: new Dictionary<string, object?> { ["code"] = "general.notFound" }));
+app.Map("/api/{**rest}", () => Results.Json(ApiProblems.Create(404, ErrorCodes.NotFound), statusCode: 404, contentType: "application/problem+json"));
 app.MapFallbackToFile("index.html");
 
 using (var scope = app.Services.CreateScope())

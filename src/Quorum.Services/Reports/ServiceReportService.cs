@@ -104,7 +104,7 @@ public sealed class ServiceReportService(
 		var report = await GetAsync(query, cancellationToken);
 		var recipients = report.Contacts.Where(c => c.ReceivesServiceReport && !string.IsNullOrWhiteSpace(c.Email)).ToList();
 		if (recipients.Count == 0)
-			throw new QuorumException(ErrorCodes.Reports.NoServiceReportContacts, "The client has no contacts that receive the service report.", 400);
+			throw new QuorumException(ErrorCodes.Reports.NoServiceReportContacts, 400);
 
 		var token = Protector().Protect($"{report.ContractId:N}|{report.Month:yyyy-MM-dd}", LinkLifetime);
 		var link = $"{publicBaseUrl.TrimEnd('/')}/api/reports/service-report/download/{Uri.EscapeDataString(token)}";
@@ -128,12 +128,12 @@ public sealed class ServiceReportService(
 		}
 		catch (System.Security.Cryptography.CryptographicException)
 		{
-			throw new NotFoundException("Invalid or expired download link.", ErrorCodes.Reports.InvalidDownloadLink);
+			throw new NotFoundException(ErrorCodes.Reports.InvalidDownloadLink);
 		}
 		var parts = payload.Split('|');
 		if (parts.Length != 2 || !Guid.TryParseExact(parts[0], "N", out var contractId)
 			|| !DateOnly.TryParseExact(parts[1], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month))
-			throw new NotFoundException("Invalid or expired download link.", ErrorCodes.Reports.InvalidDownloadLink);
+			throw new NotFoundException(ErrorCodes.Reports.InvalidDownloadLink);
 		var report = await BuildAsync(contractId, month, cancellationToken);
 		return await PdfOfAsync(report, cancellationToken);
 	}
@@ -146,7 +146,7 @@ public sealed class ServiceReportService(
 			throw new NotFoundException();
 		var access = await accessService.GetAsync(cancellationToken);
 		if (!await access.Contracts(db.Set<Contract>(), db.Set<Model.Projects.Project>()).AnyAsync(c => c.Id == contractId, cancellationToken))
-			throw new ForbiddenException("The contract is not visible for the user.", ErrorCodes.Reports.ContractNotVisible);
+			throw new ForbiddenException(ErrorCodes.Reports.ContractNotVisible);
 	}
 
 	private async Task<ServiceReportDto> BuildAsync(Guid contractId, DateOnly anyDay, CancellationToken cancellationToken)

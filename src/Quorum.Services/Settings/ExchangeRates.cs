@@ -7,6 +7,8 @@ using Quorum.Contracts.Common;
 using Quorum.Contracts.Settings;
 using Quorum.Model.Settings;
 using Quorum.Services.Security;
+using Quorum.Contracts.Errors;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Settings;
 
@@ -91,9 +93,9 @@ public sealed class SaveCurrencyRateRequestValidator : AbstractValidator<SaveCur
 {
 	public SaveCurrencyRateRequestValidator()
 	{
-		RuleFor(x => x.FromCurrency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
-		RuleFor(x => x.ToCurrency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
-		RuleFor(x => x.ToCurrency).NotEqual(x => x.FromCurrency).WithMessage("Las monedas tienen que ser distintas.");
+		RuleFor(x => x.FromCurrency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
+		RuleFor(x => x.ToCurrency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
+		RuleFor(x => x.ToCurrency).NotEqual(x => x.FromCurrency).WithError(ErrorCodes.Input.SameCurrencies);
 		RuleFor(x => x.Rate).GreaterThan(0);
 		RuleFor(x => x.Date).NotEqual(default(DateOnly));
 	}
@@ -132,7 +134,7 @@ public sealed class CurrencyRateService(
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var rate = await db.Set<CurrencyRate>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró la cotización.");
+		var rate = await db.Set<CurrencyRate>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException();
 		db.Set<CurrencyRate>().Remove(rate);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(AuditActions.ExchangeRateDeleted, nameof(CurrencyRate), id.ToString(), new { rate.Date, rate.FromCurrency, rate.ToCurrency, rate.Rate }, cancellationToken);
@@ -149,7 +151,7 @@ public sealed class CurrencyRateService(
 			var value = await provider.GetRateToArsAsync(code, cancellationToken);
 			if (value is not { } rate || rate <= 0)
 			{
-				errors.Add($"Sin cotización para {code}.");
+				errors.Add(ErrorTexts.Format(ErrorCodes.ExchangeRates.ProviderRateMissing, code));
 				continue;
 			}
 			var existing = await db.Set<CurrencyRate>().FirstOrDefaultAsync(r => r.Date == today && r.FromCurrency == code && r.ToCurrency == Currencies.Ars, cancellationToken);

@@ -8,6 +8,7 @@ using Quorum.Model.People;
 using Quorum.Model.Security;
 using Quorum.Services.Notifications;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Feedback;
 
@@ -36,7 +37,7 @@ public sealed class SaveFeedbackReviewRequestValidator : AbstractValidator<SaveF
 			s.RuleFor(x => x.Rating).InclusiveBetween(FeedbackRatings.Min, FeedbackRatings.Max).When(x => x.Rating is not null);
 			s.RuleFor(x => x.Comment).MaximumLength(2000);
 		});
-		RuleFor(x => x.Scores).Must(s => s.Select(x => x.CriterionId).Distinct().Count() == s.Count).WithMessage("Hay criterios repetidos.");
+		RuleFor(x => x.Scores).Must(s => s.Select(x => x.CriterionId).Distinct().Count() == s.Count).WithError(ErrorCodes.Input.DuplicateCriteria);
 		RuleFor(x => x.Strengths).MaximumLength(4000);
 		RuleFor(x => x.Improvements).MaximumLength(4000);
 		RuleFor(x => x.Goals).MaximumLength(4000);
@@ -118,7 +119,7 @@ public sealed class FeedbackReviewService(
 		var review = await LoadAsync(id, tracking: false, cancellationToken);
 		var access = await AccessAsync(review, cancellationToken);
 		if (!FeedbackRules.CanSee(access, review.Status))
-			throw new NotFoundException("No se encontró la evaluación.");
+			throw new NotFoundException();
 		return await ToDtoAsync(review, access, cancellationToken);
 	}
 
@@ -134,7 +135,7 @@ public sealed class FeedbackReviewService(
 		{
 			var existing = review.Scores.FirstOrDefault(s => s.CriterionId == score.CriterionId);
 			if (!criteria.TryGetValue(score.CriterionId, out var active) || (!active && existing is null))
-				throw new ValidationRuleException("Hay un criterio inexistente o inactivo.", ErrorCodes.Feedback.InvalidCriterion);
+				throw new ValidationRuleException(ErrorCodes.Feedback.InvalidCriterion);
 			if (score.Rating is not { } rating)
 			{
 				if (existing is not null)
@@ -167,7 +168,7 @@ public sealed class FeedbackReviewService(
 		var active = await db.Set<FeedbackCriterion>().AsNoTracking().Where(c => c.IsActive).Select(c => c.Id).ToListAsync(cancellationToken);
 		var missing = FeedbackRules.MissingCriteria(active, review.Scores.Select(s => s.CriterionId));
 		if (missing.Count > 0)
-			throw new QuorumException(ErrorCodes.Feedback.IncompleteReview, $"Faltan calificar {missing.Count} criterio(s) para poder compartir la evaluación.", 409, missing.Count);
+			throw new QuorumException(ErrorCodes.Feedback.IncompleteReview, 409, missing.Count);
 
 		review.Status = FeedbackReviewStatus.Shared;
 		review.SharedAt = clock.GetUtcNow();
@@ -183,9 +184,9 @@ public sealed class FeedbackReviewService(
 		var review = await LoadAsync(id, tracking: true, cancellationToken);
 		var access = await EnsureVisibleAsync(review, cancellationToken);
 		if (!access.IsSubject)
-			throw new ForbiddenException("Solo la persona evaluada puede dar el acuse de recibo.");
+			throw new ForbiddenException();
 		if (review.Status != FeedbackReviewStatus.Shared)
-			throw new QuorumException(ErrorCodes.Feedback.NotShared, "La evaluación no está compartida o ya tiene acuse de recibo.");
+			throw new QuorumException(ErrorCodes.Feedback.NotShared);
 		review.Status = FeedbackReviewStatus.Acknowledged;
 		review.AcknowledgedAt = clock.GetUtcNow();
 		await db.SaveChangesAsync(cancellationToken);
@@ -199,7 +200,7 @@ public sealed class FeedbackReviewService(
 		var review = await LoadAsync(id, tracking: true, cancellationToken);
 		var access = await EnsureVisibleAsync(review, cancellationToken);
 		if (!FeedbackRules.Permissions(access, review.Cycle.Status, review.Status).Comment || currentUser.UserId is not { } userId)
-			throw new ForbiddenException("No podés comentar esta evaluación.");
+			throw new ForbiddenException();
 		var comment = new FeedbackComment { ReviewId = id, AuthorUserId = userId, Body = request.Body.Trim() };
 		db.Add(comment);
 		await db.SaveChangesAsync(cancellationToken);
@@ -223,15 +224,15 @@ public sealed class FeedbackReviewService(
 		if (!FeedbackRules.Permissions(access, review.Cycle.Status, review.Status).Reassign)
 		{
 			if (!access.CanConfigure && !access.IsAdministrator)
-				throw new ForbiddenException("No tenés permiso para cambiar el evaluador.");
-			throw new QuorumException(ErrorCodes.Feedback.ReviewNotEditable, "La evaluación ya se compartió o el ciclo está cerrado.");
+				throw new ForbiddenException();
+			throw new QuorumException(ErrorCodes.Feedback.ReviewNotEditable);
 		}
 		if (request.ReviewerPersonId == review.PersonId)
-			throw new QuorumException(ErrorCodes.Feedback.SelfReview, "El evaluador no puede ser la misma persona evaluada.", 400);
+			throw new QuorumException(ErrorCodes.Feedback.SelfReview, 400);
 		if (!await db.Set<Person>().AnyAsync(p => p.Id == request.ReviewerPersonId && p.IsActive, cancellationToken))
-			throw new NotFoundException("No se encontró el evaluador o está inactivo.");
+			throw new NotFoundException();
 		if (await db.Set<FeedbackReview>().AnyAsync(r => r.Id != id && r.CycleId == review.CycleId && r.PersonId == review.PersonId && r.ReviewerPersonId == request.ReviewerPersonId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Feedback.DuplicateReview, "Esa persona ya tiene una evaluación con ese evaluador en el ciclo.");
+			throw new QuorumException(ErrorCodes.Feedback.DuplicateReview);
 		var previous = review.ReviewerPersonId;
 		review.ReviewerPersonId = request.ReviewerPersonId;
 		await db.SaveChangesAsync(cancellationToken);
@@ -244,9 +245,9 @@ public sealed class FeedbackReviewService(
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var review = await db.Set<FeedbackReview>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró la evaluación.");
+		var review = await db.Set<FeedbackReview>().FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException();
 		if (!FeedbackRules.IsDraft(review.Status))
-			throw new QuorumException(ErrorCodes.Feedback.ReviewNotEditable, "No se puede eliminar una evaluación ya compartida.");
+			throw new QuorumException(ErrorCodes.Feedback.ReviewNotEditable);
 		db.Remove(review);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(FeedbackAuditActions.ReviewDeleted, nameof(FeedbackReview), id.ToString(), new { review.PersonId, review.CycleId }, cancellationToken);
@@ -255,7 +256,7 @@ public sealed class FeedbackReviewService(
 	public async Task<FeedbackHistoryDto> HistoryAsync(Guid personId, CancellationToken cancellationToken = default)
 	{
 		var person = await db.Set<Person>().AsNoTracking().Where(p => p.Id == personId).Select(p => new { p.Id, Name = p.FirstName + " " + p.LastName })
-			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("No se encontró la persona.");
+			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException();
 		var scope = await visibility.GetScopeAsync(cancellationToken);
 		var reviews = await (await VisibleAsync(FeedbackReviewScope.Visible, cancellationToken)).Where(r => r.PersonId == personId)
 			.OrderBy(r => r.Cycle.StartDate).ThenBy(r => r.CreatedAt)
@@ -267,7 +268,7 @@ public sealed class FeedbackReviewService(
 			})
 			.ToListAsync(cancellationToken);
 		if (reviews.Count == 0 && !SeesAll && !scope.Includes(personId))
-			throw new ForbiddenException("No podés ver el feedback de esta persona.");
+			throw new ForbiddenException();
 
 		var me = currentUser.PersonId;
 		var items = reviews
@@ -328,17 +329,17 @@ public sealed class FeedbackReviewService(
 	{
 		var access = await AccessAsync(review, cancellationToken);
 		if (!FeedbackRules.CanSee(access, review.Status))
-			throw new NotFoundException("No se encontró la evaluación.");
+			throw new NotFoundException();
 		return access;
 	}
 
 	private static QuorumException NotEditable(FeedbackReview review, FeedbackReviewAccess access)
 	{
 		if (!access.IsReviewer && !access.IsAdministrator)
-			return new ForbiddenException("Solo el evaluador asignado puede completar la evaluación.");
+			return new ForbiddenException();
 		if (review.Cycle.Status != FeedbackCycleStatus.Open)
-			return new QuorumException(ErrorCodes.Feedback.CycleNotOpen, "El ciclo no está abierto.");
-		return new QuorumException(ErrorCodes.Feedback.ReviewNotEditable, "La evaluación ya se compartió y no se puede modificar.");
+			return new QuorumException(ErrorCodes.Feedback.CycleNotOpen);
+		return new QuorumException(ErrorCodes.Feedback.ReviewNotEditable);
 	}
 
 	private async Task<FeedbackReview> LoadAsync(Guid id, bool tracking, CancellationToken cancellationToken)
@@ -347,7 +348,7 @@ public sealed class FeedbackReviewService(
 			.Include(r => r.Scores).Include(r => r.Comments).ThenInclude(c => c.AuthorUser).AsSplitQuery();
 		if (!tracking)
 			query = query.AsNoTracking();
-		return await query.FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró la evaluación.");
+		return await query.FirstOrDefaultAsync(r => r.Id == id, cancellationToken) ?? throw new NotFoundException();
 	}
 
 	private async Task<FeedbackReviewDto> ToDtoAsync(FeedbackReview review, FeedbackReviewAccess access, CancellationToken cancellationToken)

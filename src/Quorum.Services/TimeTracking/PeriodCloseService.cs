@@ -25,7 +25,7 @@ public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentU
 	private static void Check(int year, int month)
 	{
 		if (month is < 1 or > 12 || year is < 2000 or > 2100)
-			throw new ValidationRuleException("Invalid period.");
+			throw new ValidationRuleException();
 	}
 
 	private async Task<Loader> LoadAsync(int year, CancellationToken cancellationToken)
@@ -119,7 +119,7 @@ public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentU
 		Check(year, month);
 		var close = await db.Set<PeriodClose>().FirstOrDefaultAsync(p => p.Year == year && p.Month == month, cancellationToken);
 		if (close is { ReopenedAt: null })
-			throw new QuorumException(ErrorCodes.Timesheets.PeriodAlreadyClosed, "The period is already closed.", 409);
+			throw new QuorumException(ErrorCodes.Timesheets.PeriodAlreadyClosed, 409);
 		if (close is null)
 		{
 			close = new PeriodClose { Year = year, Month = month };
@@ -137,7 +137,7 @@ public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentU
 	{
 		Check(year, month);
 		var close = await db.Set<PeriodClose>().FirstOrDefaultAsync(p => p.Year == year && p.Month == month && p.ReopenedAt == null, cancellationToken)
-			?? throw new QuorumException(ErrorCodes.Timesheets.PeriodNotClosed, "The period is not closed.", 409);
+			?? throw new QuorumException(ErrorCodes.Timesheets.PeriodNotClosed, 409);
 		close.ReopenedAt = clock.GetUtcNow();
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("timesheets.reopenPeriod", nameof(PeriodClose), close.Id.ToString(), new { year, month }, cancellationToken);

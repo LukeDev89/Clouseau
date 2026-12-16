@@ -64,7 +64,7 @@
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     private readonly ReportQuery _query = new()
     {

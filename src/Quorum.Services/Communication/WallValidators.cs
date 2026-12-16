@@ -1,5 +1,7 @@
 using FluentValidation;
 using Quorum.Contracts.Communication;
+using Quorum.Contracts.Errors;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Communication;
 
@@ -7,12 +9,12 @@ public sealed class CreatePostRequestValidator : AbstractValidator<CreatePostReq
 {
 	public CreatePostRequestValidator()
 	{
-		RuleFor(x => x.ChannelId).NotEmpty().WithMessage("Elegí el canal.");
-		RuleFor(x => x.Title).MaximumLength(WallLimits.TitleMaxLength).WithMessage($"El título admite hasta {WallLimits.TitleMaxLength} caracteres.");
-		RuleFor(x => x.Body).NotEmpty().WithMessage("Escribí algo para publicar.")
-			.MaximumLength(WallLimits.BodyMaxLength).WithMessage($"La publicación admite hasta {WallLimits.BodyMaxLength} caracteres.");
+		RuleFor(x => x.ChannelId).NotEmpty().WithError(ErrorCodes.Input.ChannelRequired);
+		RuleFor(x => x.Title).MaximumLength(WallLimits.TitleMaxLength).WithError(ErrorCodes.Input.TitleTooLong, WallLimits.TitleMaxLength);
+		RuleFor(x => x.Body).NotEmpty().WithError(ErrorCodes.Input.PostBodyRequired)
+			.MaximumLength(WallLimits.BodyMaxLength).WithError(ErrorCodes.Input.PostTooLong, WallLimits.BodyMaxLength);
 		RuleFor(x => x.AttachmentFileIds).Must(f => f.Count <= WallLimits.MaxAttachmentsPerPost)
-			.WithMessage($"Se pueden adjuntar hasta {WallLimits.MaxAttachmentsPerPost} archivos.");
+			.WithError(ErrorCodes.Input.TooManyAttachments, WallLimits.MaxAttachmentsPerPost);
 	}
 }
 
@@ -20,9 +22,9 @@ public sealed class UpdatePostRequestValidator : AbstractValidator<UpdatePostReq
 {
 	public UpdatePostRequestValidator()
 	{
-		RuleFor(x => x.Title).MaximumLength(WallLimits.TitleMaxLength).WithMessage($"El título admite hasta {WallLimits.TitleMaxLength} caracteres.");
-		RuleFor(x => x.Body).NotEmpty().WithMessage("Escribí algo para publicar.")
-			.MaximumLength(WallLimits.BodyMaxLength).WithMessage($"La publicación admite hasta {WallLimits.BodyMaxLength} caracteres.");
+		RuleFor(x => x.Title).MaximumLength(WallLimits.TitleMaxLength).WithError(ErrorCodes.Input.TitleTooLong, WallLimits.TitleMaxLength);
+		RuleFor(x => x.Body).NotEmpty().WithError(ErrorCodes.Input.PostBodyRequired)
+			.MaximumLength(WallLimits.BodyMaxLength).WithError(ErrorCodes.Input.PostTooLong, WallLimits.BodyMaxLength);
 	}
 }
 
@@ -30,8 +32,8 @@ public sealed class CreateCommentRequestValidator : AbstractValidator<CreateComm
 {
 	public CreateCommentRequestValidator()
 	{
-		RuleFor(x => x.Body).NotEmpty().WithMessage("Escribí el comentario.")
-			.MaximumLength(WallLimits.CommentMaxLength).WithMessage($"El comentario admite hasta {WallLimits.CommentMaxLength} caracteres.");
+		RuleFor(x => x.Body).NotEmpty().WithError(ErrorCodes.Input.CommentRequired)
+			.MaximumLength(WallLimits.CommentMaxLength).WithError(ErrorCodes.Input.CommentTooLong, WallLimits.CommentMaxLength);
 	}
 }
 
@@ -39,8 +41,8 @@ public sealed class UpdateCommentRequestValidator : AbstractValidator<UpdateComm
 {
 	public UpdateCommentRequestValidator()
 	{
-		RuleFor(x => x.Body).NotEmpty().WithMessage("Escribí el comentario.")
-			.MaximumLength(WallLimits.CommentMaxLength).WithMessage($"El comentario admite hasta {WallLimits.CommentMaxLength} caracteres.");
+		RuleFor(x => x.Body).NotEmpty().WithError(ErrorCodes.Input.CommentRequired)
+			.MaximumLength(WallLimits.CommentMaxLength).WithError(ErrorCodes.Input.CommentTooLong, WallLimits.CommentMaxLength);
 	}
 }
 
@@ -48,6 +50,6 @@ public sealed class ToggleReactionRequestValidator : AbstractValidator<ToggleRea
 {
 	public ToggleReactionRequestValidator()
 	{
-		RuleFor(x => x.Emoji).NotEmpty().WithMessage("Elegí una reacción.");
+		RuleFor(x => x.Emoji).NotEmpty().WithError(ErrorCodes.Input.ReactionRequired);
 	}
 }

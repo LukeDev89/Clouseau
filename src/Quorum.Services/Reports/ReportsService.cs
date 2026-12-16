@@ -350,7 +350,7 @@ public sealed class ReportsService(
 	internal static void ValidateRange(DateOnly from, DateOnly to)
 	{
 		if (from == default || to == default || to < from || ProfitabilityCalculator.Months(from, to).Count > MaxMonths)
-			throw new ValidationRuleException($"Invalid range: from must not be after to and the range cannot exceed {MaxMonths} months.", ErrorCodes.Reports.InvalidRange, MaxMonths);
+			throw new ValidationRuleException(ErrorCodes.Reports.InvalidRange, MaxMonths);
 	}
 
 	private static (DateOnly From, DateOnly To) WholeMonths(ReportQuery query)

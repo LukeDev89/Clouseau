@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using Quorum.Contracts.Communication;
+using Quorum.Contracts.Errors;
 
 namespace Quorum.Services.Communication.Realtime;
 
@@ -24,11 +25,11 @@ public sealed class NotificationsHub(IWallAccess access, ILogger<NotificationsHu
 		await base.OnConnectedAsync();
 	}
 
-	/// <summary>Follows a channel the user can see.</summary>
+	/// <summary>Follows a channel the user can see. Errors carry the stable code (ErrorCodes): the web translates it.</summary>
 	public async Task JoinChannel(Guid channelId)
 	{
-		var userId = UserId(Context.User) ?? throw new HubException("Sin sesión.");
-		var viewer = await access.ForUserAsync(userId, Context.ConnectionAborted) ?? throw new HubException("Usuario inactivo.");
+		var userId = UserId(Context.User) ?? throw new HubException(ErrorCodes.NotAuthenticated);
+		var viewer = await access.ForUserAsync(userId, Context.ConnectionAborted) ?? throw new HubException(ErrorCodes.Auth.UserInactive);
 		try
 		{
 			await access.VisibleChannelAsync(viewer, channelId, Context.ConnectionAborted);
@@ -36,7 +37,7 @@ public sealed class NotificationsHub(IWallAccess access, ILogger<NotificationsHu
 		catch (QuorumException ex)
 		{
 			logger.LogInformation(ex, "User {UserId} cannot follow channel {ChannelId}: {Code}", userId, channelId, ex.Code);
-			throw new HubException(ex.Message);
+			throw new HubException(ex.Code);
 		}
 		await Groups.AddToGroupAsync(Context.ConnectionId, ChannelGroup(channelId), Context.ConnectionAborted);
 	}

@@ -107,7 +107,7 @@ else
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Projects> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     [Parameter] public Guid ProjectId { get; set; }
     [Parameter] public bool CanAssign { get; set; }

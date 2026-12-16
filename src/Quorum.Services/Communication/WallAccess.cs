@@ -139,9 +139,9 @@ public sealed class WallAccess(QuorumDbContext db, ICurrentUser currentUser, Tim
 	public async Task<Channel> VisibleChannelAsync(WallViewer viewer, Guid channelId, CancellationToken cancellationToken = default)
 	{
 		var channel = await db.Set<Channel>().Include(c => c.Team).Include(c => c.Project)
-			.FirstOrDefaultAsync(c => c.Id == channelId, cancellationToken) ?? throw new NotFoundException("El canal no existe.");
+			.FirstOrDefaultAsync(c => c.Id == channelId, cancellationToken) ?? throw new NotFoundException();
 		if (!ChannelRules.CanSee(viewer, channel.Kind, channel.TeamId, channel.ProjectId))
-			throw new ForbiddenException("No participás de este canal.", ErrorCodes.Wall.ChannelNotVisible);
+			throw new ForbiddenException(ErrorCodes.Wall.ChannelNotVisible);
 		return channel;
 	}
 

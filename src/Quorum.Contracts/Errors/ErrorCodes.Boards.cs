@@ -14,6 +14,7 @@ public static partial class ErrorCodes
 		public const string Unreachable = "boards.unreachable";
 		public const string RemoteError = "boards.remoteError";
 		public const string SyncInProgress = "boards.syncInProgress";
+		public const string SyncInterrupted = "boards.syncInterrupted";
 		public const string ConnectionInactive = "boards.connectionInactive";
 		public const string LinkDuplicated = "boards.linkDuplicated";
 		public const string ActivityTypeNameTaken = "boards.activityTypeNameTaken";

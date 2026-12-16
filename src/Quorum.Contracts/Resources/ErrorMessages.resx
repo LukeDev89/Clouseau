@@ -171,4 +171,66 @@
   <data name="wall.notAuthor" xml:space="preserve"><value>Solo el autor (o un moderador) puede hacer eso.</value></data>
   <data name="wall.postDeleted" xml:space="preserve"><value>La publicación fue eliminada.</value></data>
   <data name="wall.teamOrProjectNotFound" xml:space="preserve"><value>El equipo o proyecto del canal no existe.</value></data>
+  <data name="input.absenceTypeRequired" xml:space="preserve"><value>Elegí el tipo de ausencia.</value></data>
+  <data name="input.startDateRequired" xml:space="preserve"><value>Indicá la fecha de inicio.</value></data>
+  <data name="input.endDateRequired" xml:space="preserve"><value>Indicá la fecha de fin.</value></data>
+  <data name="input.endBeforeStart" xml:space="preserve"><value>La fecha de fin no puede ser anterior a la de inicio.</value></data>
+  <data name="input.rangeTooLong" xml:space="preserve"><value>El rango no puede superar un año.</value></data>
+  <data name="input.nameRequired" xml:space="preserve"><value>Indicá el nombre.</value></data>
+  <data name="input.mustBePositive" xml:space="preserve"><value>Tiene que ser mayor a cero.</value></data>
+  <data name="input.daysOutOfRange" xml:space="preserve"><value>Entre 0 y 365 días.</value></data>
+  <data name="input.monthOutOfRange" xml:space="preserve"><value>Mes entre 1 y 12.</value></data>
+  <data name="input.invalidColor" xml:space="preserve"><value>Color inválido (#RRGGBB).</value></data>
+  <data name="input.dateRequired" xml:space="preserve"><value>Indicá la fecha.</value></data>
+  <data name="input.requestsRequired" xml:space="preserve"><value>Elegí al menos una solicitud.</value></data>
+  <data name="input.requestsLimit" xml:space="preserve"><value>Hasta {0} solicitudes por vez.</value></data>
+  <data name="input.personRequired" xml:space="preserve"><value>Elegí la persona.</value></data>
+  <data name="input.adjustmentZero" xml:space="preserve"><value>El ajuste no puede ser cero.</value></data>
+  <data name="input.adjustmentReasonRequired" xml:space="preserve"><value>Indicá el motivo del ajuste.</value></data>
+  <data name="input.invalidBoardProvider" xml:space="preserve"><value>Proveedor de tablero inválido.</value></data>
+  <data name="input.httpsUrlRequired" xml:space="preserve"><value>La URL tiene que ser https (por ejemplo https://dev.azure.com/miorg o https://misitio.atlassian.net).</value></data>
+  <data name="input.jiraEmailRequired" xml:space="preserve"><value>Jira pide el correo del usuario del token.</value></data>
+  <data name="input.invalidCustomField" xml:space="preserve"><value>Campo inválido (por ejemplo {0}).</value></data>
+  <data name="input.quorumProjectRequired" xml:space="preserve"><value>Elegí el proyecto de Quorum.</value></data>
+  <data name="input.boardProjectRequired" xml:space="preserve"><value>Elegí el proyecto del tablero.</value></data>
+  <data name="input.closedDaysOutOfRange" xml:space="preserve"><value>Los días de cerrados van de 0 a 365.</value></data>
+  <data name="input.titleRequired" xml:space="preserve"><value>El título es obligatorio.</value></data>
+  <data name="input.invalidStatus" xml:space="preserve"><value>Estado inválido.</value></data>
+  <data name="input.contactEmailRequired" xml:space="preserve"><value>Para recibir la planilla de servicio el contacto necesita un correo.</value></data>
+  <data name="input.invalidBillingMode" xml:space="preserve"><value>Modalidad de facturación inválida.</value></data>
+  <data name="input.invalidCurrency" xml:space="preserve"><value>Moneda inválida (código ISO de 3 letras).</value></data>
+  <data name="input.fixedPriceAmountRequired" xml:space="preserve"><value>Un contrato a precio fijo necesita el monto total.</value></data>
+  <data name="input.retainerFeeRequired" xml:space="preserve"><value>Un contrato de abono necesita el abono mensual.</value></data>
+  <data name="input.seniorityRateRoleRequired" xml:space="preserve"><value>Una tarifa por seniority necesita el rol.</value></data>
+  <data name="input.channelRequired" xml:space="preserve"><value>Elegí el canal.</value></data>
+  <data name="input.titleTooLong" xml:space="preserve"><value>El título admite hasta {0} caracteres.</value></data>
+  <data name="input.postBodyRequired" xml:space="preserve"><value>Escribí algo para publicar.</value></data>
+  <data name="input.postTooLong" xml:space="preserve"><value>La publicación admite hasta {0} caracteres.</value></data>
+  <data name="input.tooManyAttachments" xml:space="preserve"><value>Se pueden adjuntar hasta {0} archivos.</value></data>
+  <data name="input.commentRequired" xml:space="preserve"><value>Escribí el comentario.</value></data>
+  <data name="input.commentTooLong" xml:space="preserve"><value>El comentario admite hasta {0} caracteres.</value></data>
+  <data name="input.reactionRequired" xml:space="preserve"><value>Elegí una reacción.</value></data>
+  <data name="input.duplicateCriteria" xml:space="preserve"><value>Hay criterios repetidos.</value></data>
+  <data name="input.cancellationBeforeStart" xml:space="preserve"><value>La baja no puede ser anterior al inicio.</value></data>
+  <data name="input.toBeforeFrom" xml:space="preserve"><value>El hasta no puede ser anterior al desde.</value></data>
+  <data name="input.exitBeforeHire" xml:space="preserve"><value>El egreso no puede ser anterior al ingreso.</value></data>
+  <data name="input.birthAfterHire" xml:space="preserve"><value>La fecha de nacimiento tiene que ser anterior al ingreso.</value></data>
+  <data name="input.invalidProvider" xml:space="preserve"><value>Proveedor inválido.</value></data>
+  <data name="input.invalidCode" xml:space="preserve"><value>El código solo admite letras, números, punto, guion y guion bajo.</value></data>
+  <data name="input.clientRequiredForContract" xml:space="preserve"><value>Para elegir un contrato elegí primero el cliente.</value></data>
+  <data name="input.monthRequired" xml:space="preserve"><value>Indicá el mes.</value></data>
+  <data name="input.categoryRequired" xml:space="preserve"><value>Indicá la categoría.</value></data>
+  <data name="input.categoryTooLong" xml:space="preserve"><value>La categoría admite hasta {0} caracteres.</value></data>
+  <data name="input.descriptionTooLong" xml:space="preserve"><value>La descripción admite hasta {0} caracteres.</value></data>
+  <data name="input.nameTooLong" xml:space="preserve"><value>El nombre admite hasta {0} caracteres.</value></data>
+  <data name="input.amountMustBePositive" xml:space="preserve"><value>El importe tiene que ser mayor que cero.</value></data>
+  <data name="input.invalidFactorKind" xml:space="preserve"><value>El tipo tiene que ser automático o manual.</value></data>
+  <data name="input.unknownMetric" xml:space="preserve"><value>La métrica no existe.</value></data>
+  <data name="input.weightOutOfRange" xml:space="preserve"><value>El peso va de 0 a 100.</value></data>
+  <data name="input.unknownPermission" xml:space="preserve"><value>El permiso {PropertyValue} no existe.</value></data>
+  <data name="input.invalidUserName" xml:space="preserve"><value>El usuario solo puede tener letras, números, punto, guion, guion bajo y arroba.</value></data>
+  <data name="input.workingDayRequired" xml:space="preserve"><value>Elegí al menos un día hábil.</value></data>
+  <data name="input.sameCurrencies" xml:space="preserve"><value>Las monedas tienen que ser distintas.</value></data>
+  <data name="exchangeRates.providerRateMissing" xml:space="preserve"><value>Sin cotización para {0}.</value></data>
+  <data name="boards.syncInterrupted" xml:space="preserve"><value>La sincronización se interrumpió (reinicio del servidor).</value></data>
 </root>

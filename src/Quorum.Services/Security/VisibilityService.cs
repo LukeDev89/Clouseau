@@ -174,6 +174,6 @@ public sealed class VisibilityService(QuorumDbContext db, ICurrentUser currentUs
 	public async Task EnsureCanActOnAsync(Guid personId, string permission, CancellationToken cancellationToken = default)
 	{
 		if (!await CanActOnAsync(personId, permission, cancellationToken))
-			throw new ForbiddenException("La persona no es de tu equipo o no tenés el permiso necesario.");
+			throw new ForbiddenException();
 	}
 }

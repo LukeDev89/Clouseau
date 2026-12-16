@@ -15,14 +15,14 @@ public sealed record ApiError(HttpStatusCode? Status, string Code, string Messag
 
 public static class ApiErrors
 {
-	/// <summary>Translates any exception from an API call. The text: Resources/Errors (by code) or the API detail.</summary>
+	/// <summary>Translates any exception from an API call. The text: ErrorMessages (by code) or the API detail (already in the user language).</summary>
 	public static ApiError From(Exception exception, IStringLocalizer? localizer = null)
 	{
 		switch (exception)
 		{
 			case ApiException api:
 				var (code, detail, errors, args) = Parse(api.Content);
-				// Per-field messages can be codes (validators return Resources/Errors codes): they are translated one by one.
+				// Per-field messages come translated by the API; a code among them is translated here.
 				if (errors.Count > 0)
 					detail = string.Join(" ", errors.Values.SelectMany(v => v).Distinct().Select(m => Localize(m, localizer) ?? m));
 				var text = Localize(code, localizer, args) ?? detail ?? Localize(DefaultCode(api.StatusCode), localizer) ?? api.ReasonPhrase ?? api.Message;
@@ -46,7 +46,7 @@ public static class ApiErrors
 		return error;
 	}
 
-	/// <summary>Text of an error code (Resources/Errors) or null if there is none.</summary>
+	/// <summary>Text of an error code (ErrorMessages) or null if there is none.</summary>
 	public static string? Text(string? code, IStringLocalizer localizer) => Localize(code, localizer);
 
 	private static readonly IReadOnlyDictionary<string, string[]> Empty = new Dictionary<string, string[]>();

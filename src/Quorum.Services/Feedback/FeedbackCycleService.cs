@@ -7,6 +7,7 @@ using Quorum.Model.People;
 using Quorum.Model.Security;
 using Quorum.Services.Notifications;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Feedback;
 
@@ -30,7 +31,7 @@ public sealed class SaveFeedbackCycleRequestValidator : AbstractValidator<SaveFe
 	{
 		RuleFor(x => x.Name).NotEmpty().MaximumLength(150);
 		RuleFor(x => x.StartDate).NotEmpty();
-		RuleFor(x => x.EndDate).NotEmpty().GreaterThanOrEqualTo(x => x.StartDate).WithMessage("La fecha de fin no puede ser anterior a la de inicio.");
+		RuleFor(x => x.EndDate).NotEmpty().GreaterThanOrEqualTo(x => x.StartDate).WithError(ErrorCodes.Input.EndBeforeStart);
 	}
 }
 
@@ -57,7 +58,7 @@ public sealed class FeedbackCycleService(QuorumDbContext db, INotifier notifier,
 
 	public async Task<FeedbackCycleDto> GetAsync(Guid id, CancellationToken cancellationToken = default) =>
 		ToDto(await Project(db.Set<FeedbackCycle>().AsNoTracking().Where(c => c.Id == id)).FirstOrDefaultAsync(cancellationToken)
-			?? throw new NotFoundException("No se encontró el ciclo."));
+			?? throw new NotFoundException());
 
 	public async Task<FeedbackCycleDto> CreateAsync(SaveFeedbackCycleRequest request, CancellationToken cancellationToken = default)
 	{
@@ -71,7 +72,7 @@ public sealed class FeedbackCycleService(QuorumDbContext db, INotifier notifier,
 	{
 		var cycle = await FindAsync(id, cancellationToken);
 		if (cycle.Status == FeedbackCycleStatus.Closed)
-			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState, "Un ciclo cerrado no se puede modificar.");
+			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState);
 		cycle.Name = request.Name.Trim();
 		cycle.StartDate = request.StartDate;
 		cycle.EndDate = request.EndDate;
@@ -82,9 +83,9 @@ public sealed class FeedbackCycleService(QuorumDbContext db, INotifier notifier,
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var cycle = await db.Set<FeedbackCycle>().Include(c => c.Reviews).FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el ciclo.");
+			?? throw new NotFoundException();
 		if (cycle.Status != FeedbackCycleStatus.Draft || cycle.Reviews.Any(r => !FeedbackRules.IsDraft(r.Status)))
-			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState, "Solo se puede eliminar un ciclo en borrador.");
+			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState);
 		db.RemoveRange(cycle.Reviews);
 		db.Remove(cycle);
 		await db.SaveChangesAsync(cancellationToken);
@@ -94,9 +95,9 @@ public sealed class FeedbackCycleService(QuorumDbContext db, INotifier notifier,
 	{
 		var cycle = await FindAsync(id, cancellationToken);
 		if (!FeedbackRules.CanChangeCycle(cycle.Status, FeedbackCycleStatus.Open) || cycle.Status != FeedbackCycleStatus.Draft)
-			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState, "Solo se puede abrir un ciclo en borrador.");
+			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState);
 		if (!await db.Set<FeedbackCriterion>().AnyAsync(c => c.IsActive, cancellationToken))
-			throw new QuorumException(ErrorCodes.Feedback.NoActiveCriteria, "Configurá al menos un criterio activo antes de abrir el ciclo.");
+			throw new QuorumException(ErrorCodes.Feedback.NoActiveCriteria);
 
 		var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
 		var people = await db.Set<Person>().AsNoTracking()
@@ -130,23 +131,23 @@ public sealed class FeedbackCycleService(QuorumDbContext db, INotifier notifier,
 	}
 
 	public Task<FeedbackCycleDto> CloseAsync(Guid id, CancellationToken cancellationToken = default) =>
-		ChangeAsync(id, FeedbackCycleStatus.Open, FeedbackCycleStatus.Closed, FeedbackAuditActions.CycleClosed, "Solo se puede cerrar un ciclo abierto.", cancellationToken);
+		ChangeAsync(id, FeedbackCycleStatus.Open, FeedbackCycleStatus.Closed, FeedbackAuditActions.CycleClosed, cancellationToken);
 
 	public Task<FeedbackCycleDto> ReopenAsync(Guid id, CancellationToken cancellationToken = default) =>
-		ChangeAsync(id, FeedbackCycleStatus.Closed, FeedbackCycleStatus.Open, FeedbackAuditActions.CycleReopened, "Solo se puede reabrir un ciclo cerrado.", cancellationToken);
+		ChangeAsync(id, FeedbackCycleStatus.Closed, FeedbackCycleStatus.Open, FeedbackAuditActions.CycleReopened, cancellationToken);
 
 	public async Task<FeedbackReviewListItemDto> AddReviewAsync(Guid cycleId, AddFeedbackReviewRequest request, CancellationToken cancellationToken = default)
 	{
 		var cycle = await FindAsync(cycleId, cancellationToken);
 		if (cycle.Status == FeedbackCycleStatus.Closed)
-			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState, "El ciclo está cerrado.");
+			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState);
 		if (request.PersonId == request.ReviewerPersonId)
-			throw new QuorumException(ErrorCodes.Feedback.SelfReview, "El evaluador no puede ser la misma persona evaluada.", 400);
+			throw new QuorumException(ErrorCodes.Feedback.SelfReview, 400);
 		var found = await db.Set<Person>().CountAsync(p => (p.Id == request.PersonId || p.Id == request.ReviewerPersonId) && p.IsActive, cancellationToken);
 		if (found != 2)
-			throw new NotFoundException("No se encontró la persona o el evaluador (o están inactivos).");
+			throw new NotFoundException();
 		if (await db.Set<FeedbackReview>().AnyAsync(r => r.CycleId == cycleId && r.PersonId == request.PersonId && r.ReviewerPersonId == request.ReviewerPersonId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Feedback.DuplicateReview, "Esa persona ya tiene una evaluación con ese evaluador en el ciclo.");
+			throw new QuorumException(ErrorCodes.Feedback.DuplicateReview);
 		var review = new FeedbackReview { CycleId = cycleId, PersonId = request.PersonId, ReviewerPersonId = request.ReviewerPersonId, Status = FeedbackReviewStatus.Pending };
 		db.Add(review);
 		await db.SaveChangesAsync(cancellationToken);
@@ -157,11 +158,11 @@ public sealed class FeedbackCycleService(QuorumDbContext db, INotifier notifier,
 			.FirstAsync(cancellationToken);
 	}
 
-	private async Task<FeedbackCycleDto> ChangeAsync(Guid id, FeedbackCycleStatus from, FeedbackCycleStatus to, string action, string error, CancellationToken cancellationToken)
+	private async Task<FeedbackCycleDto> ChangeAsync(Guid id, FeedbackCycleStatus from, FeedbackCycleStatus to, string action, CancellationToken cancellationToken)
 	{
 		var cycle = await FindAsync(id, cancellationToken);
 		if (cycle.Status != from || !FeedbackRules.CanChangeCycle(from, to))
-			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState, error);
+			throw new QuorumException(ErrorCodes.Feedback.InvalidCycleState);
 		cycle.Status = to;
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(action, nameof(FeedbackCycle), id.ToString(), new { cycle.Name }, cancellationToken);
@@ -169,7 +170,7 @@ public sealed class FeedbackCycleService(QuorumDbContext db, INotifier notifier,
 	}
 
 	private async Task<FeedbackCycle> FindAsync(Guid id, CancellationToken cancellationToken) =>
-		await db.Set<FeedbackCycle>().FirstOrDefaultAsync(c => c.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el ciclo.");
+		await db.Set<FeedbackCycle>().FirstOrDefaultAsync(c => c.Id == id, cancellationToken) ?? throw new NotFoundException();
 
 	private sealed record CycleRow(Guid Id, string Name, DateOnly StartDate, DateOnly EndDate, FeedbackCycleStatus Status, int Reviews, int Shared, int Acknowledged);
 

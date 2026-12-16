@@ -49,7 +49,7 @@ else
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     private sealed record Card(string Key, string Icon, string Route, string[] Permissions);

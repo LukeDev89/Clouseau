@@ -272,7 +272,7 @@ public sealed class AzureDevOpsBoardProvider(IHttpClientFactory httpClients, ILo
 	{
 		var url = $"{NormalizeBaseUrl(credentials.BaseUrl)}/_apis/wit/workitems/{Uri.EscapeDataString(id)}?fields={CompletedWork},{RemainingWork}&api-version={ApiVersion}";
 		using var doc = await SendAsync(credentials, HttpMethod.Get, url, null, cancellationToken)
-			?? throw new BoardProviderException(BoardErrorKind.Remote, "El tablero no devolvió el work item.");
+			?? throw new BoardProviderException(BoardErrorKind.Remote);
 		var root = doc.RootElement;
 		var rev = Prop(root, "rev") is { ValueKind: JsonValueKind.Number } r ? r.GetInt32() : 0;
 		var fields = Prop(root, "fields");

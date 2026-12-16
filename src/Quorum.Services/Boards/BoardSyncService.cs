@@ -47,9 +47,9 @@ public sealed class BoardSyncService(
 	{
 		var connection = await db.Set<BoardConnection>().FirstOrDefaultAsync(c => c.Id == connectionId, cancellationToken) ?? throw new NotFoundException();
 		if (!connection.IsActive)
-			throw new QuorumException(ErrorCodes.Boards.ConnectionInactive, "La conexión está desactivada.", 409);
+			throw new QuorumException(ErrorCodes.Boards.ConnectionInactive, 409);
 		if (!syncLock.TryEnter(connectionId))
-			throw new QuorumException(ErrorCodes.Boards.SyncInProgress, "Ya hay una sincronización en curso para esta conexión.", 409);
+			throw new QuorumException(ErrorCodes.Boards.SyncInProgress, 409);
 		try
 		{
 			var run = await RunAsync(connection, trigger, cancellationToken);
@@ -90,8 +90,8 @@ public sealed class BoardSyncService(
 		var limit = clock.GetUtcNow() - StaleRun;
 		await db.Set<SyncRun>().Where(r => r.Status == SyncStatus.Running && r.StartedAt < limit).ExecuteUpdateAsync(s => s
 			.SetProperty(r => r.Status, SyncStatus.Failed)
-			.SetProperty(r => r.ErrorCode, ErrorCodes.Boards.RemoteError)
-			.SetProperty(r => r.Error, "La sincronización se interrumpió (reinicio del servidor)."), cancellationToken);
+			.SetProperty(r => r.ErrorCode, ErrorCodes.Boards.SyncInterrupted)
+			.SetProperty(r => r.Error, ErrorTexts.Format(ErrorCodes.Boards.SyncInterrupted)), cancellationToken);
 	}
 
 	private async Task<SyncRun> RunAsync(BoardConnection connection, string trigger, CancellationToken cancellationToken)

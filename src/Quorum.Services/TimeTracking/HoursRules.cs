@@ -27,7 +27,7 @@ public sealed record EntryRuleInput(
 /// <summary>A broken rule: stable code (ErrorCodes.Timesheets) and its arguments.</summary>
 public sealed record RuleViolation(string Code, int StatusCode, params object[] Args)
 {
-	public QuorumException ToException() => new(Code, "Time entry rule broken: " + Code, StatusCode, Args);
+	public QuorumException ToException() => new(Code, StatusCode, Args);
 }
 
 /// <summary>Hours module rules that do not need the database.</summary>

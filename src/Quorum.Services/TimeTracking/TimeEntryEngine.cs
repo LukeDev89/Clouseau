@@ -74,7 +74,7 @@ public sealed class TimeEntryEngine(
 				p.Status,
 				Allowed = p.IsInternal || p.Assignments.Any(a => a.PersonId == personId && a.From <= date && (a.To == null || a.To >= date)),
 			})
-			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Project not found.");
+			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException();
 		if (project.Status == ProjectStatus.Closed)
 			throw new RuleViolation(ErrorCodes.Timesheets.ProjectClosed, 400).ToException();
 		if (!project.Allowed)
@@ -88,7 +88,7 @@ public sealed class TimeEntryEngine(
 		if (key.WorkItemId is { } wi)
 		{
 			workItem = await db.Set<WorkItem>().AsNoTracking().FirstOrDefaultAsync(w => w.Id == wi, cancellationToken)
-				?? throw new NotFoundException("Work item not found.");
+				?? throw new NotFoundException();
 			if (workItem.ProjectId != key.ProjectId)
 				throw new RuleViolation(ErrorCodes.Timesheets.WorkItemMismatch, 400).ToException();
 		}
@@ -96,7 +96,7 @@ public sealed class TimeEntryEngine(
 		if (key.ActivityTypeId is { } at)
 		{
 			activity = await db.Set<ActivityType>().AsNoTracking().FirstOrDefaultAsync(a => a.Id == at, cancellationToken)
-				?? throw new NotFoundException("Activity type not found.");
+				?? throw new NotFoundException();
 		}
 		return (workItem, activity);
 	}
@@ -138,7 +138,7 @@ public sealed class TimeEntryEngine(
 				p.IsBillable,
 				Allowed = p.IsInternal || p.Assignments.Any(a => a.PersonId == personId && a.From <= date && (a.To == null || a.To >= date)),
 			})
-			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Project not found.");
+			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException();
 		var (workItem, activity) = await EnsureKeyPartsAsync(key, cancellationToken);
 
 		var cell = await CellEntriesAsync(personId, key, date, cancellationToken);

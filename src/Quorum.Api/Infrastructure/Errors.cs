@@ -7,11 +7,15 @@ using Quorum.Services.Common;
 
 namespace Quorum.Api.Infrastructure;
 
-/// <summary>ProblemDetails with a stable <c>code</c> (and <c>args</c>, <c>errors</c> when applicable): the error format of the whole API.</summary>
+/// <summary>
+/// ProblemDetails with a stable <c>code</c> (and <c>args</c>, <c>errors</c> when applicable): the error format of the whole API. The
+/// <c>detail</c> is the text of the code in the language of the request (Accept-Language, see UseQuorumRequestLocalization).
+/// </summary>
 public static class ApiProblems
 {
-	public static ProblemDetails Create(int status, string code, string detail, IReadOnlyList<object>? args = null, IDictionary<string, string[]>? errors = null)
+	public static ProblemDetails Create(int status, string code, IReadOnlyList<object>? args = null, IDictionary<string, string[]>? errors = null)
 	{
+		var detail = ErrorTexts.Format(code, args is null ? null : [.. args]);
 		var problem = errors is null ? new ProblemDetails() : new ValidationProblemDetails(errors);
 		problem.Status = status;
 		problem.Title = detail;
@@ -22,8 +26,8 @@ public static class ApiProblems
 		return problem;
 	}
 
-	public static ObjectResult Result(int status, string code, string detail, IReadOnlyList<object>? args = null) =>
-		new(Create(status, code, detail, args)) { StatusCode = status, ContentTypes = { "application/problem+json" } };
+	public static ObjectResult Result(int status, string code, IReadOnlyList<object>? args = null) =>
+		new(Create(status, code, args)) { StatusCode = status, ContentTypes = { "application/problem+json" } };
 }
 
 /// <summary>Maps business and validation exceptions to ProblemDetails; anything unexpected becomes a 500 without internal details.</summary>
@@ -35,19 +39,19 @@ public sealed class QuorumExceptionHandler(ILogger<QuorumExceptionHandler> logge
 		switch (exception)
 		{
 			case QuorumException q:
-				problem = ApiProblems.Create(q.StatusCode, q.Code, q.Message, q.Args);
+				problem = ApiProblems.Create(q.StatusCode, q.Code, q.Args);
 				break;
 			case ValidationException v:
-				problem = ApiProblems.Create(400, ErrorCodes.Validation, "Hay datos inválidos.", errors: Group(v.Errors));
+				problem = ApiProblems.Create(400, ErrorCodes.Validation, errors: Group(v.Errors));
 				break;
 			case DbUpdateConcurrencyException:
-				problem = ApiProblems.Create(409, ErrorCodes.Conflict, "Otro usuario modificó el registro. Recargá e intentá de nuevo.");
+				problem = ApiProblems.Create(409, ErrorCodes.Conflict);
 				break;
 			case OperationCanceledException when httpContext.RequestAborted.IsCancellationRequested:
 				return true;
 			default:
 				logger.LogError(exception, "Unhandled error in {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
-				problem = ApiProblems.Create(500, ErrorCodes.Unexpected, "Ocurrió un error inesperado.");
+				problem = ApiProblems.Create(500, ErrorCodes.Unexpected);
 				break;
 		}
 		httpContext.Response.StatusCode = problem.Status ?? 500;
@@ -77,7 +81,7 @@ public sealed class ValidationFilter(IServiceProvider services) : IAsyncActionFi
 			var result = await validator.ValidateAsync(new ValidationContext<object>(argument), context.HttpContext.RequestAborted);
 			if (!result.IsValid)
 			{
-				var problem = ApiProblems.Create(400, ErrorCodes.Validation, "Hay datos inválidos.", errors: QuorumExceptionHandler.Group(result.Errors));
+				var problem = ApiProblems.Create(400, ErrorCodes.Validation, errors: QuorumExceptionHandler.Group(result.Errors));
 				context.Result = new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
 				return;
 			}

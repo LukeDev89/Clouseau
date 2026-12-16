@@ -45,14 +45,14 @@ public sealed class InventoryOverviewService(
 	{
 		// Inventory staff see anybody; a manager sees the equipment of their people; everybody sees their own.
 		if (!currentUser.IsAdministrator && !currentUser.HasPermission(QuorumPermissions.Inventory.View) && !await visibility.CanSeeAsync(personId, cancellationToken))
-			throw new ForbiddenException("No podés ver el equipamiento de esta persona.");
+			throw new ForbiddenException();
 		return await LoadAsync(personId, cancellationToken);
 	}
 
 	private async Task<MyEquipmentDto> LoadAsync(Guid personId, CancellationToken cancellationToken)
 	{
 		var name = await db.Set<Person>().AsNoTracking().Where(p => p.Id == personId).Select(p => p.FirstName + " " + p.LastName).FirstOrDefaultAsync(cancellationToken)
-			?? throw new NotFoundException("No se encontró la persona.");
+			?? throw new NotFoundException();
 		var assets = await db.Set<AssetAssignment>().AsNoTracking().Where(a => a.PersonId == personId && a.To == null)
 			.OrderBy(a => a.Asset.Type).ThenBy(a => a.Asset.Code)
 			.Select(a => new { a.Asset.Id, a.Asset.Code, a.Asset.Type, a.Asset.Brand, a.Asset.Model, a.Asset.SerialNumber, a.Asset.Specs, a.From })

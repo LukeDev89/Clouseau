@@ -33,7 +33,10 @@ builder.Services.AddBasslineBlazorWasm(builder.Configuration, auth =>
 	app.LicenseSuccessDelayMs = BasslineAppOptions.MinLicenseSuccessDelayMs;
 });
 var apiBase = builder.HostEnvironment.BaseAddress;
-builder.Services.AddHttpClient(AuthSession.ApiClient, c => c.BaseAddress = new Uri(apiBase)).AddBasslineDeviceSigning();
+builder.Services.AddTransient<AcceptLanguageHandler>();
+builder.Services.AddHttpClient(AuthSession.ApiClient, c => c.BaseAddress = new Uri(apiBase))
+	.AddHttpMessageHandler<AcceptLanguageHandler>()
+	.AddBasslineDeviceSigning();
 
 builder.Services.AddMudServices(o =>
 {
@@ -55,7 +58,7 @@ builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationP
 builder.Services.AddTransient<AuthHeaderHandler>();
 
 // Refit clients: all the Quorum.Contracts interfaces with [QuorumApi] (a new module does not touch this list). They carry the JWT and the
-// device signature of the login and the refresh.
+// device signature of the login and the refresh, and Accept-Language with the language chosen by the user (the API answers the errors in it).
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 json.Converters.Add(new JsonStringEnumConverter());
 var refitSettings = new RefitSettings { ContentSerializer = new SystemTextJsonContentSerializer(json) };
@@ -64,6 +67,7 @@ foreach (var api in QuorumApis.All)
 	builder.Services.AddRefitClient(api, refitSettings)
 		.ConfigureHttpClient(c => c.BaseAddress = new Uri(apiBase))
 		.AddHttpMessageHandler<AuthHeaderHandler>()
+		.AddHttpMessageHandler<AcceptLanguageHandler>()
 		.AddBasslineDeviceSigning();
 }
 

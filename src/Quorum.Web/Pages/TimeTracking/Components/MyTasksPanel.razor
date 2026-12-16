@@ -75,7 +75,7 @@
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     [Parameter, EditorRequired] public WeekGridDto Week { get; set; } = default!;
     [Parameter] public EventCallback<TimeRowKey> OnAdd { get; set; }

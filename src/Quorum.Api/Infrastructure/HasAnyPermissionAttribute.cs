@@ -18,6 +18,6 @@ public sealed class HasAnyPermissionAttribute(params string[] permissions) : Att
 		if (user.Identity?.IsAuthenticated != true)
 			return;
 		if (!Permissions.Any(p => user.HasClaim(QuorumPermissions.ClaimType, p)))
-			context.Result = ApiProblems.Result(403, ErrorCodes.NoPermission, "No tenés permiso para esta acción.");
+			context.Result = ApiProblems.Result(403, ErrorCodes.NoPermission);
 	}
 }

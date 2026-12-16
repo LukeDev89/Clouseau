@@ -36,7 +36,7 @@ public sealed class AbsenceConfigurationService(QuorumDbContext db, AbsenceBalan
 
 	public async Task<AbsenceTypeDto> UpdateTypeAsync(Guid id, AbsenceTypeDto request, CancellationToken cancellationToken = default)
 	{
-		var type = await db.Set<AbsenceType>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el tipo de ausencia.");
+		var type = await db.Set<AbsenceType>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException();
 		await EnsureUniqueNameAsync(request.Name, id, cancellationToken);
 		Apply(type, request);
 		await db.SaveChangesAsync(cancellationToken);
@@ -46,11 +46,11 @@ public sealed class AbsenceConfigurationService(QuorumDbContext db, AbsenceBalan
 
 	public async Task DeleteTypeAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var type = await db.Set<AbsenceType>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el tipo de ausencia.");
+		var type = await db.Set<AbsenceType>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException();
 		var inUse = await db.Set<AbsenceRequest>().AnyAsync(r => r.AbsenceTypeId == id, cancellationToken)
 			|| await db.Set<AbsenceBalance>().AnyAsync(b => b.AbsenceTypeId == id, cancellationToken);
 		if (inUse)
-			throw new QuorumException(ErrorCodes.Absences.TypeInUse, "El tipo tiene solicitudes o saldos: desactivalo en lugar de eliminarlo.");
+			throw new QuorumException(ErrorCodes.Absences.TypeInUse);
 		db.Remove(type);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(AbsenceAuditActions.TypeDeleted, nameof(AbsenceType), id.ToString(), new { type.Name }, cancellationToken);
@@ -104,7 +104,7 @@ public sealed class AbsenceConfigurationService(QuorumDbContext db, AbsenceBalan
 	{
 		var type = await FindTypeAsync(request.AbsenceTypeId, cancellationToken);
 		if (type.AnnualAllowanceDays is null && !await db.Set<AbsenceBalance>().AnyAsync(b => b.AbsenceTypeId == type.Id && b.Year == request.FromYear, cancellationToken))
-			throw new QuorumException(ErrorCodes.Absences.TypeWithoutAllowance, "El tipo no tiene días asignados por año: no hay saldo para arrastrar.");
+			throw new QuorumException(ErrorCodes.Absences.TypeWithoutAllowance);
 
 		var people = await db.Set<Person>()
 			.Where(p => p.IsActive || db.Set<AbsenceBalance>().Any(b => b.PersonId == p.Id && b.AbsenceTypeId == type.Id && b.Year == request.FromYear))
@@ -148,7 +148,7 @@ public sealed class AbsenceConfigurationService(QuorumDbContext db, AbsenceBalan
 	{
 		var type = await FindTypeAsync(request.AbsenceTypeId, cancellationToken);
 		var person = await db.Set<Person>().AsNoTracking().Where(p => p.Id == request.PersonId).Select(p => new { p.Id, Name = p.FirstName + " " + p.LastName })
-			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("No se encontró la persona.");
+			.FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException();
 		var balance = await db.Set<AbsenceBalance>().FirstOrDefaultAsync(b => b.PersonId == person.Id && b.AbsenceTypeId == type.Id && b.Year == request.Year, cancellationToken);
 		if (balance is null)
 		{
@@ -201,12 +201,12 @@ public sealed class AbsenceConfigurationService(QuorumDbContext db, AbsenceBalan
 	{
 		var normalized = name.Trim().ToLower();
 		if (await db.Set<AbsenceType>().AnyAsync(t => t.Name.ToLower() == normalized && t.Id != exceptId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Absences.TypeNameDuplicated, "Ya existe un tipo de ausencia con ese nombre.");
+			throw new QuorumException(ErrorCodes.Absences.TypeNameDuplicated);
 	}
 
 	private async Task<AbsenceType> FindTypeAsync(Guid id, CancellationToken cancellationToken) =>
 		await db.Set<AbsenceType>().AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
-		?? throw new NotFoundException("No se encontró el tipo de ausencia.");
+		?? throw new NotFoundException();
 
 	private Task<AbsenceTypeDto> GetTypeAsync(Guid id, CancellationToken cancellationToken) =>
 		db.Set<AbsenceType>().AsNoTracking().Where(t => t.Id == id).Select(AbsenceRequestService.ToTypeDto).FirstAsync(cancellationToken);

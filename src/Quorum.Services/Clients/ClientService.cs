@@ -7,6 +7,7 @@ using Quorum.Model.People;
 using Quorum.Model.Projects;
 using Quorum.Services.People;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Clients;
 
@@ -57,7 +58,7 @@ public sealed class SaveContactRequestValidator : AbstractValidator<SaveContactR
 	{
 		RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
 		RuleFor(x => x.Email).EmailAddress().MaximumLength(200).When(x => !string.IsNullOrWhiteSpace(x.Email));
-		RuleFor(x => x.Email).NotEmpty().When(x => x.ReceivesServiceReport).WithMessage("Para recibir la planilla de servicio el contacto necesita un correo.");
+		RuleFor(x => x.Email).NotEmpty().When(x => x.ReceivesServiceReport).WithError(ErrorCodes.Input.ContactEmailRequired);
 		RuleFor(x => x.Phone).MaximumLength(50);
 		RuleFor(x => x.Role).MaximumLength(100);
 	}
@@ -71,15 +72,15 @@ public sealed class SaveContractRequestValidator : AbstractValidator<SaveContrac
 		RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
 		RuleFor(x => x.Code).MaximumLength(50);
 		RuleFor(x => x.StartDate).NotEqual(default(DateOnly));
-		RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate).When(x => x.EndDate is not null).WithMessage("El fin no puede ser anterior al inicio.");
-		RuleFor(x => x.BillingMode).Must(m => BillingModes.All.Contains(m)).WithMessage("Modalidad de facturación inválida.");
-		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
+		RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate).When(x => x.EndDate is not null).WithError(ErrorCodes.Input.EndBeforeStart);
+		RuleFor(x => x.BillingMode).Must(m => BillingModes.All.Contains(m)).WithError(ErrorCodes.Input.InvalidBillingMode);
+		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
 		RuleFor(x => x.MonthlyHours).GreaterThanOrEqualTo(0).When(x => x.MonthlyHours is not null);
 		RuleFor(x => x.TotalHours).GreaterThanOrEqualTo(0).When(x => x.TotalHours is not null);
 		RuleFor(x => x.FixedAmount).NotNull().GreaterThan(0).When(x => x.BillingMode == BillingModes.FixedPrice)
-			.WithMessage("Un contrato a precio fijo necesita el monto total.");
+			.WithError(ErrorCodes.Input.FixedPriceAmountRequired);
 		RuleFor(x => x.MonthlyFee).NotNull().GreaterThan(0).When(x => x.BillingMode == BillingModes.Retainer)
-			.WithMessage("Un contrato de abono necesita el abono mensual.");
+			.WithError(ErrorCodes.Input.RetainerFeeRequired);
 		RuleFor(x => x.FixedAmount).GreaterThanOrEqualTo(0).When(x => x.FixedAmount is not null);
 		RuleFor(x => x.MonthlyFee).GreaterThanOrEqualTo(0).When(x => x.MonthlyFee is not null);
 	}
@@ -90,7 +91,7 @@ public sealed class SaveContractRateRequestValidator : AbstractValidator<SaveCon
 	public SaveContractRateRequestValidator()
 	{
 		RuleFor(x => x.HourlyRate).GreaterThanOrEqualTo(0);
-		RuleFor(x => x.JobRoleId).NotNull().When(x => x.SeniorityId is not null).WithMessage("Una tarifa por seniority necesita el rol.");
+		RuleFor(x => x.JobRoleId).NotNull().When(x => x.SeniorityId is not null).WithError(ErrorCodes.Input.SeniorityRateRoleRequired);
 	}
 }
 
@@ -156,7 +157,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 	{
 		var name = request.Name.Trim();
 		if (await db.Set<Client>().AnyAsync(c => c.Id != id && c.Name.ToLower() == name.ToLower(), cancellationToken))
-			throw new QuorumException(ErrorCodes.Clients.DuplicateName, "Ya existe un cliente con ese nombre.");
+			throw new QuorumException(ErrorCodes.Clients.DuplicateName);
 		var client = id is { } existing
 			? await db.Set<Client>().FirstOrDefaultAsync(c => c.Id == existing, cancellationToken) ?? throw ClientNotFound()
 			: db.Add(new Client()).Entity;
@@ -174,7 +175,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 	{
 		var client = await db.Set<Client>().FirstOrDefaultAsync(c => c.Id == id, cancellationToken) ?? throw ClientNotFound();
 		if (await db.Set<Contract>().AnyAsync(k => k.ClientId == id, cancellationToken) || await db.Set<Project>().AnyAsync(p => p.ClientId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Clients.InUse, "El cliente tiene contratos o proyectos: desactivalo en lugar de eliminarlo.");
+			throw new QuorumException(ErrorCodes.Clients.InUse);
 		db.Remove(client);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(ClientAuditActions.ClientDeleted, nameof(Client), id.ToString(), new { client.Name }, cancellationToken);
@@ -185,7 +186,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 		if (!await db.Set<Client>().AnyAsync(c => c.Id == clientId, cancellationToken))
 			throw ClientNotFound();
 		var contact = contactId is { } existing
-			? await db.Set<ClientContact>().FirstOrDefaultAsync(c => c.Id == existing && c.ClientId == clientId, cancellationToken) ?? throw new NotFoundException("No se encontró el contacto.")
+			? await db.Set<ClientContact>().FirstOrDefaultAsync(c => c.Id == existing && c.ClientId == clientId, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new ClientContact { ClientId = clientId }).Entity;
 		contact.Name = request.Name.Trim();
 		contact.Email = PersonService.Clean(request.Email);
@@ -200,7 +201,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 	public async Task DeleteContactAsync(Guid clientId, Guid contactId, CancellationToken cancellationToken = default)
 	{
 		var contact = await db.Set<ClientContact>().FirstOrDefaultAsync(c => c.Id == contactId && c.ClientId == clientId, cancellationToken)
-			?? throw new NotFoundException("No se encontró el contacto.");
+			?? throw new NotFoundException();
 		db.Remove(contact);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(ClientAuditActions.ContactDeleted, nameof(ClientContact), contactId.ToString(), new { clientId, contact.Name }, cancellationToken);
@@ -285,7 +286,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 	{
 		var contract = await db.Set<Contract>().FirstOrDefaultAsync(k => k.Id == contractId, cancellationToken) ?? throw ContractNotFound();
 		if (await db.Set<Project>().AnyAsync(p => p.ContractId == contractId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Clients.ContractInUse, "Hay proyectos con este contrato: desactivalo en lugar de eliminarlo.");
+			throw new QuorumException(ErrorCodes.Clients.ContractInUse);
 		db.Remove(contract);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(ClientAuditActions.ContractDeleted, nameof(Contract), contractId.ToString(), new { contract.Name, contract.ClientId }, cancellationToken);
@@ -296,14 +297,14 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 		if (!await db.Set<Contract>().AnyAsync(k => k.Id == contractId, cancellationToken))
 			throw ContractNotFound();
 		if (request.JobRoleId is { } roleId && !await db.Set<JobRole>().AnyAsync(r => r.Id == roleId, cancellationToken))
-			throw new ValidationRuleException("El rol no existe.");
+			throw new ValidationRuleException();
 		if (request.SeniorityId is { } seniorityId && !await db.Set<Seniority>().AnyAsync(s => s.Id == seniorityId, cancellationToken))
-			throw new ValidationRuleException("La seniority no existe.");
+			throw new ValidationRuleException();
 		if (await db.Set<ContractRate>().AnyAsync(r => r.ContractId == contractId && r.Id != rateId && r.JobRoleId == request.JobRoleId && r.SeniorityId == request.SeniorityId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Clients.DuplicateRate, "Ya hay una tarifa para ese rol y seniority.");
+			throw new QuorumException(ErrorCodes.Clients.DuplicateRate);
 
 		var rate = rateId is { } existing
-			? await db.Set<ContractRate>().FirstOrDefaultAsync(r => r.Id == existing && r.ContractId == contractId, cancellationToken) ?? throw new NotFoundException("No se encontró la tarifa.")
+			? await db.Set<ContractRate>().FirstOrDefaultAsync(r => r.Id == existing && r.ContractId == contractId, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new ContractRate { ContractId = contractId }).Entity;
 		rate.JobRoleId = request.JobRoleId;
 		rate.SeniorityId = request.SeniorityId;
@@ -316,7 +317,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 	public async Task DeleteRateAsync(Guid contractId, Guid rateId, CancellationToken cancellationToken = default)
 	{
 		var rate = await db.Set<ContractRate>().FirstOrDefaultAsync(r => r.Id == rateId && r.ContractId == contractId, cancellationToken)
-			?? throw new NotFoundException("No se encontró la tarifa.");
+			?? throw new NotFoundException();
 		db.Remove(rate);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(ClientAuditActions.RateDeleted, nameof(ContractRate), rateId.ToString(), new { contractId, rate.HourlyRate }, cancellationToken);
@@ -326,9 +327,9 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	private static ContractRateDto ToDto(ContractRate r) => new(r.Id, r.JobRoleId, r.JobRole?.Name, r.SeniorityId, r.Seniority?.Name, r.HourlyRate);
 
-	private static NotFoundException ClientNotFound() => new("No se encontró el cliente.");
+	private static NotFoundException ClientNotFound() => new();
 
-	private static NotFoundException ContractNotFound() => new("No se encontró el contrato.");
+	private static NotFoundException ContractNotFound() => new();
 }
 
 /// <summary>Sale rate of an hour (T&amp;M): assignment override &gt; contract rate by (role, seniority) &gt; by role &gt; 0. Used by reports.</summary>

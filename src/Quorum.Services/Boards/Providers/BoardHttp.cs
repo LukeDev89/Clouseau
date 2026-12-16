@@ -126,11 +126,11 @@ public abstract class BoardHttpProvider(IHttpClientFactory httpClients, string c
 		catch (HttpRequestException ex)
 		{
 			logger.LogWarning(ex, "Board {Host} unreachable", request.RequestUri?.Host);
-			throw new BoardProviderException(BoardErrorKind.Unreachable, $"No se pudo conectar con {request.RequestUri?.Host}.", inner: ex);
+			throw new BoardProviderException(BoardErrorKind.Unreachable, remoteDetail: request.RequestUri?.Host, inner: ex);
 		}
 		catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
 		{
-			throw new BoardProviderException(BoardErrorKind.Unreachable, $"{request.RequestUri?.Host} no respondió a tiempo.", inner: ex);
+			throw new BoardProviderException(BoardErrorKind.Unreachable, remoteDetail: request.RequestUri?.Host, inner: ex);
 		}
 
 		using (response)
@@ -149,10 +149,10 @@ public abstract class BoardHttpProvider(IHttpClientFactory httpClients, string c
 					HttpStatusCode.NotFound => BoardErrorKind.NotFound,
 					_ => BoardErrorKind.Remote,
 				};
-				throw new BoardProviderException(kind, string.IsNullOrWhiteSpace(detail) ? $"El tablero respondió {status}." : $"El tablero respondió {status}: {detail}", status);
+				throw new BoardProviderException(kind, status, string.IsNullOrWhiteSpace(detail) ? $"HTTP {status}" : $"HTTP {status}: {detail}");
 			}
 			if (response.StatusCode == HttpStatusCode.NonAuthoritativeInformation || IsHtml(response))
-				throw new BoardProviderException(BoardErrorKind.Authentication, "El tablero pidió iniciar sesión: revisá el token.", (int)response.StatusCode);
+				throw new BoardProviderException(BoardErrorKind.Authentication, (int)response.StatusCode);
 			if (string.IsNullOrWhiteSpace(body))
 				return null;
 			try
@@ -161,7 +161,7 @@ public abstract class BoardHttpProvider(IHttpClientFactory httpClients, string c
 			}
 			catch (JsonException ex)
 			{
-				throw new BoardProviderException(BoardErrorKind.Remote, "El tablero devolvió una respuesta que no es JSON.", (int)response.StatusCode, ex);
+				throw new BoardProviderException(BoardErrorKind.Remote, (int)response.StatusCode, inner: ex);
 			}
 		}
 	}

@@ -171,4 +171,66 @@
   <data name="wall.notAuthor" xml:space="preserve"><value>Only the author (or a moderator) can do that.</value></data>
   <data name="wall.postDeleted" xml:space="preserve"><value>The post was deleted.</value></data>
   <data name="wall.teamOrProjectNotFound" xml:space="preserve"><value>The team or project of the channel does not exist.</value></data>
+  <data name="input.absenceTypeRequired" xml:space="preserve"><value>Choose the absence type.</value></data>
+  <data name="input.startDateRequired" xml:space="preserve"><value>Enter the start date.</value></data>
+  <data name="input.endDateRequired" xml:space="preserve"><value>Enter the end date.</value></data>
+  <data name="input.endBeforeStart" xml:space="preserve"><value>The end date cannot be earlier than the start date.</value></data>
+  <data name="input.rangeTooLong" xml:space="preserve"><value>The range cannot be longer than one year.</value></data>
+  <data name="input.nameRequired" xml:space="preserve"><value>Enter the name.</value></data>
+  <data name="input.mustBePositive" xml:space="preserve"><value>It must be greater than zero.</value></data>
+  <data name="input.daysOutOfRange" xml:space="preserve"><value>Between 0 and 365 days.</value></data>
+  <data name="input.monthOutOfRange" xml:space="preserve"><value>Month between 1 and 12.</value></data>
+  <data name="input.invalidColor" xml:space="preserve"><value>Invalid color (#RRGGBB).</value></data>
+  <data name="input.dateRequired" xml:space="preserve"><value>Enter the date.</value></data>
+  <data name="input.requestsRequired" xml:space="preserve"><value>Choose at least one request.</value></data>
+  <data name="input.requestsLimit" xml:space="preserve"><value>Up to {0} requests at a time.</value></data>
+  <data name="input.personRequired" xml:space="preserve"><value>Choose the person.</value></data>
+  <data name="input.adjustmentZero" xml:space="preserve"><value>The adjustment cannot be zero.</value></data>
+  <data name="input.adjustmentReasonRequired" xml:space="preserve"><value>Enter the reason for the adjustment.</value></data>
+  <data name="input.invalidBoardProvider" xml:space="preserve"><value>Invalid board provider.</value></data>
+  <data name="input.httpsUrlRequired" xml:space="preserve"><value>The URL must be https (for example https://dev.azure.com/myorg or https://mysite.atlassian.net).</value></data>
+  <data name="input.jiraEmailRequired" xml:space="preserve"><value>Jira requires the email of the token's user.</value></data>
+  <data name="input.invalidCustomField" xml:space="preserve"><value>Invalid field (for example {0}).</value></data>
+  <data name="input.quorumProjectRequired" xml:space="preserve"><value>Choose the Quorum project.</value></data>
+  <data name="input.boardProjectRequired" xml:space="preserve"><value>Choose the board project.</value></data>
+  <data name="input.closedDaysOutOfRange" xml:space="preserve"><value>Closed days range from 0 to 365.</value></data>
+  <data name="input.titleRequired" xml:space="preserve"><value>The title is required.</value></data>
+  <data name="input.invalidStatus" xml:space="preserve"><value>Invalid status.</value></data>
+  <data name="input.contactEmailRequired" xml:space="preserve"><value>The contact needs an email to receive the service report.</value></data>
+  <data name="input.invalidBillingMode" xml:space="preserve"><value>Invalid billing mode.</value></data>
+  <data name="input.invalidCurrency" xml:space="preserve"><value>Invalid currency (3-letter ISO code).</value></data>
+  <data name="input.fixedPriceAmountRequired" xml:space="preserve"><value>A fixed-price contract needs the total amount.</value></data>
+  <data name="input.retainerFeeRequired" xml:space="preserve"><value>A retainer contract needs the monthly fee.</value></data>
+  <data name="input.seniorityRateRoleRequired" xml:space="preserve"><value>A seniority rate needs the role.</value></data>
+  <data name="input.channelRequired" xml:space="preserve"><value>Choose the channel.</value></data>
+  <data name="input.titleTooLong" xml:space="preserve"><value>The title allows up to {0} characters.</value></data>
+  <data name="input.postBodyRequired" xml:space="preserve"><value>Write something to post.</value></data>
+  <data name="input.postTooLong" xml:space="preserve"><value>The post allows up to {0} characters.</value></data>
+  <data name="input.tooManyAttachments" xml:space="preserve"><value>You can attach up to {0} files.</value></data>
+  <data name="input.commentRequired" xml:space="preserve"><value>Write the comment.</value></data>
+  <data name="input.commentTooLong" xml:space="preserve"><value>The comment allows up to {0} characters.</value></data>
+  <data name="input.reactionRequired" xml:space="preserve"><value>Choose a reaction.</value></data>
+  <data name="input.duplicateCriteria" xml:space="preserve"><value>There are repeated criteria.</value></data>
+  <data name="input.cancellationBeforeStart" xml:space="preserve"><value>The cancellation cannot be earlier than the start.</value></data>
+  <data name="input.toBeforeFrom" xml:space="preserve"><value>The end cannot be earlier than the start.</value></data>
+  <data name="input.exitBeforeHire" xml:space="preserve"><value>The exit date cannot be earlier than the hire date.</value></data>
+  <data name="input.birthAfterHire" xml:space="preserve"><value>The birth date must be earlier than the hire date.</value></data>
+  <data name="input.invalidProvider" xml:space="preserve"><value>Invalid provider.</value></data>
+  <data name="input.invalidCode" xml:space="preserve"><value>The code only allows letters, numbers, dot, hyphen and underscore.</value></data>
+  <data name="input.clientRequiredForContract" xml:space="preserve"><value>Choose the client before choosing a contract.</value></data>
+  <data name="input.monthRequired" xml:space="preserve"><value>Enter the month.</value></data>
+  <data name="input.categoryRequired" xml:space="preserve"><value>Enter the category.</value></data>
+  <data name="input.categoryTooLong" xml:space="preserve"><value>The category allows up to {0} characters.</value></data>
+  <data name="input.descriptionTooLong" xml:space="preserve"><value>The description allows up to {0} characters.</value></data>
+  <data name="input.nameTooLong" xml:space="preserve"><value>The name allows up to {0} characters.</value></data>
+  <data name="input.amountMustBePositive" xml:space="preserve"><value>The amount must be greater than zero.</value></data>
+  <data name="input.invalidFactorKind" xml:space="preserve"><value>The type must be automatic or manual.</value></data>
+  <data name="input.unknownMetric" xml:space="preserve"><value>The metric does not exist.</value></data>
+  <data name="input.weightOutOfRange" xml:space="preserve"><value>The weight ranges from 0 to 100.</value></data>
+  <data name="input.unknownPermission" xml:space="preserve"><value>The permission {PropertyValue} does not exist.</value></data>
+  <data name="input.invalidUserName" xml:space="preserve"><value>The user name can only have letters, numbers, dot, hyphen, underscore and at sign.</value></data>
+  <data name="input.workingDayRequired" xml:space="preserve"><value>Choose at least one working day.</value></data>
+  <data name="input.sameCurrencies" xml:space="preserve"><value>The currencies must be different.</value></data>
+  <data name="exchangeRates.providerRateMissing" xml:space="preserve"><value>No exchange rate for {0}.</value></data>
+  <data name="boards.syncInterrupted" xml:space="preserve"><value>The sync was interrupted (server restart).</value></data>
 </root>

@@ -21,7 +21,7 @@ public sealed class TeamCalendarService(QuorumDbContext db, ICurrentUser current
 	public async Task<TeamCalendarDto> GetAsync(int year, int month, Guid? teamId, CancellationToken cancellationToken = default)
 	{
 		if (year is < 2000 or > 2100 || month is < 1 or > 12)
-			throw new ValidationRuleException("Mes inválido.");
+			throw new ValidationRuleException();
 		var from = new DateOnly(year, month, 1);
 		var to = from.AddMonths(1).AddDays(-1);
 		var today = await access.TodayAsync(cancellationToken);

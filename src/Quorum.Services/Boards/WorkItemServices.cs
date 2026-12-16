@@ -50,7 +50,7 @@ public sealed class ActivityTypeService(QuorumDbContext db, IAuditLogger audit) 
 	{
 		var type = await db.Set<ActivityType>().FirstOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw new NotFoundException();
 		if (await db.Set<TimeEntry>().AnyAsync(e => e.ActivityTypeId == id, cancellationToken) || await db.Set<RunningTimer>().AnyAsync(t => t.ActivityTypeId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Boards.ActivityTypeInUse, "El tipo de actividad tiene horas cargadas: desactivalo en lugar de eliminarlo.", 409);
+			throw new QuorumException(ErrorCodes.Boards.ActivityTypeInUse, 409);
 		db.Remove(type);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("Boards.ActivityTypeDeleted", nameof(ActivityType), id.ToString(), new { type.Name }, cancellationToken);
@@ -72,7 +72,7 @@ public sealed class ActivityTypeService(QuorumDbContext db, IAuditLogger audit) 
 	{
 		var normalized = name.Trim().ToLower();
 		if (await db.Set<ActivityType>().AnyAsync(a => a.Name.ToLower() == normalized && a.Id != exceptId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Boards.ActivityTypeNameTaken, "Ya existe un tipo de actividad con ese nombre.", 409);
+			throw new QuorumException(ErrorCodes.Boards.ActivityTypeNameTaken, 409);
 	}
 }
 
@@ -131,7 +131,7 @@ public sealed class InternalTaskService(QuorumDbContext db, ICurrentUser current
 		var item = await LoadInternalAsync(id, cancellationToken);
 		await EnsureCanManageAsync(item.ProjectId, manageAll, cancellationToken);
 		if (await db.Set<TimeEntry>().AnyAsync(e => e.WorkItemId == id, cancellationToken) || await db.Set<RunningTimer>().AnyAsync(t => t.WorkItemId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Boards.TaskHasHours, "La tarea tiene horas cargadas: desactivala en lugar de eliminarla.", 409);
+			throw new QuorumException(ErrorCodes.Boards.TaskHasHours, 409);
 		db.Remove(item);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("Boards.InternalTaskDeleted", nameof(WorkItem), id.ToString(), new { item.ProjectId, item.Title }, cancellationToken);
@@ -141,7 +141,7 @@ public sealed class InternalTaskService(QuorumDbContext db, ICurrentUser current
 	{
 		var item = await db.Set<WorkItem>().FirstOrDefaultAsync(w => w.Id == id, cancellationToken) ?? throw new NotFoundException();
 		if (item.Source != WorkItemSource.Internal)
-			throw new QuorumException(ErrorCodes.Boards.NotInternalTask, "Las tareas de un tablero externo se editan en el tablero.", 409);
+			throw new QuorumException(ErrorCodes.Boards.NotInternalTask, 409);
 		return item;
 	}
 
@@ -149,7 +149,7 @@ public sealed class InternalTaskService(QuorumDbContext db, ICurrentUser current
 	{
 		var category = Enum.TryParse<StateCategory>(request.StateCategory, ignoreCase: true, out var c) && Enum.IsDefined(c) ? c : StateCategory.ToDo;
 		if (request.AssigneePersonId is { } personId && !await db.Set<Person>().AnyAsync(p => p.Id == personId, cancellationToken))
-			throw new NotFoundException("No se encontró la persona.");
+			throw new NotFoundException();
 		item.Title = request.Title.Trim();
 		item.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
 		item.Type = string.IsNullOrWhiteSpace(request.Type) ? null : request.Type.Trim();
@@ -168,11 +168,11 @@ public sealed class InternalTaskService(QuorumDbContext db, ICurrentUser current
 	private async Task EnsureCanManageAsync(Guid projectId, bool manageAll, CancellationToken cancellationToken)
 	{
 		var project = await db.Set<Project>().AsNoTracking().Where(p => p.Id == projectId).Select(p => new { p.ManagerPersonId }).FirstOrDefaultAsync(cancellationToken)
-			?? throw new NotFoundException("No se encontró el proyecto.");
+			?? throw new NotFoundException();
 		if (manageAll || (await visibility.GetScopeAsync(cancellationToken)).All)
 			return;
 		if (currentUser.PersonId is null || project.ManagerPersonId != currentUser.PersonId)
-			throw new ForbiddenException("Solo el gestor del proyecto puede administrar sus tareas internas.");
+			throw new ForbiddenException();
 	}
 }
 

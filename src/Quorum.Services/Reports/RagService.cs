@@ -13,6 +13,7 @@ using Quorum.Model.Boards;
 using Quorum.Services.Notifications;
 using Quorum.Services.Reports.Calculation;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Reports;
 
@@ -34,11 +35,11 @@ public sealed class SaveRagFactorRequestValidator : AbstractValidator<SaveRagFac
 {
 	public SaveRagFactorRequestValidator()
 	{
-		RuleFor(x => x.Name).NotEmpty().WithMessage("Indicá el nombre.").MaximumLength(150).WithMessage("El nombre admite hasta 150 caracteres.");
-		RuleFor(x => x.Description).MaximumLength(1000).WithMessage("La descripción admite hasta 1000 caracteres.");
-		RuleFor(x => x.Kind).Must(k => Enum.TryParse<RagFactorKind>(k, out _)).WithMessage("El tipo tiene que ser automático o manual.");
-		RuleFor(x => x.MetricCode).Must(m => m is null || Enum.TryParse<RagMetric>(m, out _)).WithMessage("La métrica no existe.");
-		RuleFor(x => x.Weight).InclusiveBetween(0, 100).WithMessage("El peso va de 0 a 100.");
+		RuleFor(x => x.Name).NotEmpty().WithError(ErrorCodes.Input.NameRequired).MaximumLength(150).WithError(ErrorCodes.Input.NameTooLong, 150);
+		RuleFor(x => x.Description).MaximumLength(1000).WithError(ErrorCodes.Input.DescriptionTooLong, 1000);
+		RuleFor(x => x.Kind).Must(k => Enum.TryParse<RagFactorKind>(k, out _)).WithError(ErrorCodes.Input.InvalidFactorKind);
+		RuleFor(x => x.MetricCode).Must(m => m is null || Enum.TryParse<RagMetric>(m, out _)).WithError(ErrorCodes.Input.UnknownMetric);
+		RuleFor(x => x.Weight).InclusiveBetween(0, 100).WithError(ErrorCodes.Input.WeightOutOfRange);
 	}
 }
 
@@ -85,7 +86,7 @@ public sealed class RagService(
 	{
 		var factor = await db.Set<RagFactor>().FirstOrDefaultAsync(f => f.Id == id, cancellationToken) ?? throw new NotFoundException();
 		if (await db.Set<RagReportItem>().AnyAsync(i => i.RagFactorId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Reports.RagFactorInUse, "The factor is used by saved RAG reports: deactivate it instead.");
+			throw new QuorumException(ErrorCodes.Reports.RagFactorInUse);
 		db.Remove(factor);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("rag.factor.delete", nameof(RagFactor), id.ToString(), new { factor.Name }, cancellationToken);
@@ -95,11 +96,11 @@ public sealed class RagService(
 	{
 		var name = request.Name.Trim();
 		if (await db.Set<RagFactor>().AnyAsync(f => f.Id != factor.Id && f.Name == name, cancellationToken))
-			throw new QuorumException(ErrorCodes.Reports.RagFactorDuplicateName, "Another factor already has that name.");
+			throw new QuorumException(ErrorCodes.Reports.RagFactorDuplicateName);
 		var kind = Enum.Parse<RagFactorKind>(request.Kind);
 		RagMetric? metric = request.MetricCode is null ? null : Enum.Parse<RagMetric>(request.MetricCode);
 		if (kind == RagFactorKind.Automatic && metric is null)
-			throw new ValidationRuleException("An automatic factor needs a metric.", ErrorCodes.Reports.RagFactorMetricRequired);
+			throw new ValidationRuleException(ErrorCodes.Reports.RagFactorMetricRequired);
 		factor.Name = name;
 		factor.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
 		factor.Kind = kind;
@@ -320,7 +321,7 @@ public sealed class RagService(
 			.FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken) ?? throw new NotFoundException();
 		var access = await accessService.GetForRagAsync(cancellationToken);
 		if (!access.CanSeeProject(projectId))
-			throw new ForbiddenException("The project is not visible for the user.", ErrorCodes.Reports.ProjectNotVisible);
+			throw new ForbiddenException(ErrorCodes.Reports.ProjectNotVisible);
 		return project;
 	}
 
@@ -332,7 +333,7 @@ public sealed class RagService(
 	private void EnsureCanEdit(Project project)
 	{
 		if (!CanEdit(project))
-			throw new ForbiddenException("Only the project manager can edit its RAG.", ErrorCodes.Reports.ProjectNotVisible);
+			throw new ForbiddenException(ErrorCodes.Reports.ProjectNotVisible);
 	}
 
 	private static List<ItemState> BuildItems(IEnumerable<RagFactor> factors, IReadOnlyDictionary<RagMetric, decimal?> metrics, IEnumerable<RagReportItem>? saved, SaveRagReportRequest? request)
@@ -355,7 +356,7 @@ public sealed class RagService(
 				if (req?.Status is { } s)
 					status = Enum.TryParse<RagStatus>(s, out var parsed) && RagStatusCodes.IsValid(s)
 						? parsed
-						: throw new ValidationRuleException("Invalid RAG status.", ErrorCodes.Reports.InvalidRagStatus);
+						: throw new ValidationRuleException(ErrorCodes.Reports.InvalidRagStatus);
 				else
 					status = savedItems.GetValueOrDefault(factor.Id)?.Status ?? RagStatus.Green;
 				items.Add(new ItemState(factor, status, null, true, comment));
@@ -379,12 +380,12 @@ public sealed class RagService(
 		if (request.OverrideStatus is { } o)
 		{
 			if (!RagStatusCodes.IsValid(o))
-				throw new ValidationRuleException("Invalid RAG status.", ErrorCodes.Reports.InvalidRagStatus);
+				throw new ValidationRuleException(ErrorCodes.Reports.InvalidRagStatus);
 			var overrideStatus = Enum.Parse<RagStatus>(o);
 			if (overrideStatus != computed)
 			{
 				reason = Clean(request.OverrideReason)
-					?? throw new ValidationRuleException("Overriding the computed status needs a reason.", ErrorCodes.Reports.OverrideReasonRequired);
+					?? throw new ValidationRuleException(ErrorCodes.Reports.OverrideReasonRequired);
 				overall = overrideStatus;
 			}
 		}

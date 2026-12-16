@@ -41,7 +41,7 @@ public sealed class HolidayService(QuorumDbContext db, IAuditLogger audit) : IHo
 
 	public async Task<HolidayDto> UpdateAsync(Guid id, HolidayDto request, CancellationToken cancellationToken = default)
 	{
-		var holiday = await db.Set<Holiday>().FirstOrDefaultAsync(h => h.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el feriado.");
+		var holiday = await db.Set<Holiday>().FirstOrDefaultAsync(h => h.Id == id, cancellationToken) ?? throw new NotFoundException();
 		await ApplyAsync(holiday, request, cancellationToken);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(AbsenceAuditActions.HolidaySaved, nameof(Holiday), holiday.Id.ToString(), new { holiday.Date, holiday.Name, holiday.Province }, cancellationToken);
@@ -50,7 +50,7 @@ public sealed class HolidayService(QuorumDbContext db, IAuditLogger audit) : IHo
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var holiday = await db.Set<Holiday>().FirstOrDefaultAsync(h => h.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el feriado.");
+		var holiday = await db.Set<Holiday>().FirstOrDefaultAsync(h => h.Id == id, cancellationToken) ?? throw new NotFoundException();
 		db.Remove(holiday);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(AbsenceAuditActions.HolidayDeleted, nameof(Holiday), id.ToString(), new { holiday.Date, holiday.Name }, cancellationToken);
@@ -60,7 +60,7 @@ public sealed class HolidayService(QuorumDbContext db, IAuditLogger audit) : IHo
 	{
 		var list = ArgentineHolidays.ForYear(year).ToList();
 		if (list.Count == 0)
-			throw new QuorumException(ErrorCodes.Absences.NoHolidaysForYear, $"No hay una lista de feriados incluida para {year}.", 404, year);
+			throw new QuorumException(ErrorCodes.Absences.NoHolidaysForYear, 404, year);
 		var from = new DateOnly(year, 1, 1);
 		var to = new DateOnly(year, 12, 31);
 		var existing = (await db.Set<Holiday>().Where(h => h.Province == null && h.Date >= from && h.Date <= to).Select(h => h.Date).ToListAsync(cancellationToken)).ToHashSet();
@@ -75,7 +75,7 @@ public sealed class HolidayService(QuorumDbContext db, IAuditLogger audit) : IHo
 	{
 		var province = string.IsNullOrWhiteSpace(request.Province) ? null : request.Province.Trim();
 		if (await db.Set<Holiday>().AnyAsync(h => h.Date == request.Date && h.Province == province && h.Id != holiday.Id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Absences.HolidayDuplicated, "Ya hay un feriado ese día para el mismo alcance.");
+			throw new QuorumException(ErrorCodes.Absences.HolidayDuplicated);
 		holiday.Date = request.Date;
 		holiday.Name = request.Name.Trim();
 		holiday.Province = province;

@@ -49,7 +49,7 @@ public sealed class TimesheetService(
 		public static RowKey From(TimeRowKey k) => new(k.ProjectId, k.WorkItemId, k.ActivityTypeId);
 	}
 
-	private Guid Me => currentUser.PersonId ?? throw new QuorumException(ErrorCodes.Timesheets.NoPerson, "The user has no person.", 409);
+	private Guid Me => currentUser.PersonId ?? throw new QuorumException(ErrorCodes.Timesheets.NoPerson, 409);
 
 	public async Task<WeekGridDto> GetWeekAsync(DateOnly weekStart, Guid? personId, CancellationToken cancellationToken = default)
 	{
@@ -70,7 +70,7 @@ public sealed class TimesheetService(
 		var company = await engine.CompanyAsync(cancellationToken);
 		var today = await engine.TodayAsync(cancellationToken);
 		var person = await db.Set<Person>().AsNoTracking().Where(p => p.Id == personId)
-			.Select(p => new { p.FirstName, p.LastName }).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Person not found.");
+			.Select(p => new { p.FirstName, p.LastName }).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException();
 		var timesheet = await db.Set<Timesheet>().AsNoTracking().Where(t => t.PersonId == personId && t.WeekStart == weekStart)
 			.Select(t => new { t.Id, t.Status, t.RejectionReason, t.SubmittedAt, t.DecidedAt, DecidedBy = t.DecidedBy != null ? t.DecidedBy.DisplayName : null })
 			.FirstOrDefaultAsync(cancellationToken);
@@ -297,7 +297,7 @@ public sealed class TimesheetService(
 		// Down to a quarter so the cell always holds a valid amount.
 		var missing = Math.Floor((day.ExpectedHours - logged) / HoursFormat.Step) * HoursFormat.Step;
 		if (missing <= 0)
-			throw new QuorumException(ErrorCodes.Timesheets.NothingToFill, "The day is already complete.", 409);
+			throw new QuorumException(ErrorCodes.Timesheets.NothingToFill, 409);
 		var result = await engine.WriteCellAsync(me, request, request.Date, missing, request.Comment, add: true, cancellationToken: cancellationToken);
 		return new SaveCellResponse(result.Cell, result.DayTotal, result.Status.ToString());
 	}
@@ -308,7 +308,7 @@ public sealed class TimesheetService(
 		var weekStart = HoursRules.WeekStartOf(request.WeekStart);
 		var timesheet = await engine.GetOrCreateTimesheetAsync(me, weekStart, cancellationToken);
 		if (timesheet.Status is not (TimesheetStatus.Draft or TimesheetStatus.Rejected))
-			throw new QuorumException(ErrorCodes.Timesheets.InvalidStatus, "Only draft or rejected weeks can be submitted.", 409);
+			throw new QuorumException(ErrorCodes.Timesheets.InvalidStatus, 409);
 		timesheet.Status = TimesheetStatus.Submitted;
 		timesheet.SubmittedAt = clock.GetUtcNow();
 		timesheet.DecidedAt = null;
@@ -330,7 +330,7 @@ public sealed class TimesheetService(
 	public async Task<MonthCalendarDto> GetMonthAsync(int year, int month, CancellationToken cancellationToken = default)
 	{
 		if (month is < 1 or > 12 || year is < 2000 or > 2100)
-			throw new ValidationRuleException("Invalid month.");
+			throw new ValidationRuleException();
 		var me = Me;
 		var first = new DateOnly(year, month, 1);
 		var last = first.AddMonths(1).AddDays(-1);

@@ -94,7 +94,7 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 	private async Task EnsureProjectAsync(Guid projectId, CancellationToken cancellationToken)
 	{
 		if (!await db.Set<Project>().AnyAsync(p => p.Id == projectId, cancellationToken))
-			throw new NotFoundException("No se encontró el proyecto.");
+			throw new NotFoundException();
 	}
 
 	private async Task EnsureUniqueAsync(Guid connectionId, SaveProjectBoardLinkRequest request, Guid? exceptId, CancellationToken cancellationToken)
@@ -102,6 +102,6 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 		var external = request.ExternalProjectId.Trim();
 		if (await db.Set<ProjectBoardLink>().AnyAsync(l => l.BoardConnectionId == connectionId && l.ProjectId == request.ProjectId
 			&& l.ExternalProjectId == external && l.Id != exceptId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Boards.LinkDuplicated, "Ese proyecto ya está vinculado con ese proyecto externo.", 409);
+			throw new QuorumException(ErrorCodes.Boards.LinkDuplicated, 409);
 	}
 }

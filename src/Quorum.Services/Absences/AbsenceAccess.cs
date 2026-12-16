@@ -53,7 +53,7 @@ public sealed class AbsenceAccess(QuorumDbContext db, ICurrentUser currentUser, 
 	}
 
 	public Guid RequirePersonId() =>
-		currentUser.PersonId ?? throw new QuorumException(ErrorCodes.Absences.NoPerson, "Tu usuario no está vinculado a una persona.", 400);
+		currentUser.PersonId ?? throw new QuorumException(ErrorCodes.Absences.NoPerson, 400);
 
 	public async Task<bool> HasCompanyScopeAsync(CancellationToken cancellationToken = default) =>
 		currentUser.HasPermission(QuorumPermissions.Absences.Configure) || (await visibility.GetScopeAsync(cancellationToken)).All;

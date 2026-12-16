@@ -119,9 +119,9 @@ public sealed class IncidentService(
 		if (currentUser.UserId is not { } userId)
 			throw new ForbiddenException();
 		var subject = await db.Set<Person>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == request.SubjectPersonId && p.IsActive, cancellationToken)
-			?? throw new ValidationRuleException("La persona no existe o está inactiva.", ErrorCodes.Incidents.PersonNotFound);
+			?? throw new ValidationRuleException(ErrorCodes.Incidents.PersonNotFound);
 		if (subject.Id == currentUser.PersonId)
-			throw new ValidationRuleException("No podés reportar una incidencia sobre vos mismo.", ErrorCodes.Incidents.SelfReport);
+			throw new ValidationRuleException(ErrorCodes.Incidents.SelfReport);
 
 		var incident = new HrIncident
 		{
@@ -151,7 +151,7 @@ public sealed class IncidentService(
 		if (request.SubjectPersonId != incident.SubjectPersonId)
 		{
 			if (!await db.Set<Person>().AnyAsync(p => p.Id == request.SubjectPersonId && p.IsActive, cancellationToken))
-				throw new ValidationRuleException("La persona no existe o está inactiva.", ErrorCodes.Incidents.PersonNotFound);
+				throw new ValidationRuleException(ErrorCodes.Incidents.PersonNotFound);
 			incident.SubjectPersonId = request.SubjectPersonId;
 		}
 		Apply(incident, request);
@@ -167,7 +167,7 @@ public sealed class IncidentService(
 		var target = request.State.ToModel();
 		var note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
 		if (IncidentRules.RequiresNote(target) && note is null)
-			throw new ValidationRuleException("Para resolver la incidencia escribí una nota de cierre.", ErrorCodes.Incidents.ResolutionNoteRequired);
+			throw new ValidationRuleException(ErrorCodes.Incidents.ResolutionNoteRequired);
 		var previous = incident.Status;
 		incident.ResolvedAt = IncidentRules.ResolvedAt(previous, target, incident.ResolvedAt, clock.GetUtcNow());
 		incident.Status = target;
@@ -186,7 +186,7 @@ public sealed class IncidentService(
 		var incident = await LoadAsync(id, true, cancellationToken);
 		var access = await EnsureVisibleAsync(incident, cancellationToken);
 		if (!IncidentRules.Permissions(access).AddNote || currentUser.UserId is not { } userId)
-			throw new ForbiddenException("Solo RRHH y quien reportó pueden agregar notas.");
+			throw new ForbiddenException();
 		var note = new HrIncidentNote { IncidentId = id, AuthorUserId = userId, Body = request.Body.Trim() };
 		db.Add(note);
 		await db.SaveChangesAsync(cancellationToken);
@@ -246,14 +246,14 @@ public sealed class IncidentService(
 		var isManager = !CanManage && (await visibility.GetScopeAsync(cancellationToken)).IncludesInTeam(incident.SubjectPersonId);
 		var access = new IncidentAccess(CanManage, incident.ReporterUserId == currentUser.UserId, isManager);
 		if (!IncidentRules.CanSee(access, incident.IsConfidential))
-			throw new NotFoundException("No se encontró la incidencia.");
+			throw new NotFoundException();
 		return access;
 	}
 
 	private void EnsureManager()
 	{
 		if (!CanManage)
-			throw new ForbiddenException("Solo RRHH puede gestionar incidencias.");
+			throw new ForbiddenException();
 	}
 
 	private async Task<HrIncident> LoadAsync(Guid id, bool tracking, CancellationToken cancellationToken)
@@ -261,7 +261,7 @@ public sealed class IncidentService(
 		var query = db.Set<HrIncident>().Include(i => i.SubjectPerson).Include(i => i.ReporterUser).Include(i => i.Notes).ThenInclude(n => n.AuthorUser).AsSplitQuery();
 		if (!tracking)
 			query = query.AsNoTracking();
-		return await query.FirstOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró la incidencia.");
+		return await query.FirstOrDefaultAsync(i => i.Id == id, cancellationToken) ?? throw new NotFoundException();
 	}
 
 	/// <summary>Active users with Incidents.Manage (HR and administrators).</summary>

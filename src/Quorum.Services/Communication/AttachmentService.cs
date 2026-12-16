@@ -40,13 +40,13 @@ public sealed class AttachmentService(QuorumDbContext db, IWallAccess access, IF
 	{
 		await access.CurrentAsync(cancellationToken);
 		if (length > WallLimits.MaxAttachmentBytes)
-			throw new ValidationRuleException("El archivo supera los 8 MB.", ErrorCodes.Wall.AttachmentTooLarge);
+			throw new ValidationRuleException(ErrorCodes.Wall.AttachmentTooLarge);
 		using var buffer = new MemoryStream();
 		await content.CopyToAsync(buffer, cancellationToken);
 		if (buffer.Length > WallLimits.MaxAttachmentBytes)
-			throw new ValidationRuleException("El archivo supera los 8 MB.", ErrorCodes.Wall.AttachmentTooLarge);
+			throw new ValidationRuleException(ErrorCodes.Wall.AttachmentTooLarge);
 		if (buffer.Length == 0)
-			throw new ValidationRuleException("El archivo está vacío.");
+			throw new ValidationRuleException();
 		var bytes = buffer.ToArray();
 		var file = files.Add(fileName, AttachmentRules.SafeContentType(contentType), bytes);
 		await db.SaveChangesAsync(cancellationToken);
@@ -60,10 +60,10 @@ public sealed class AttachmentService(QuorumDbContext db, IWallAccess access, IF
 		var allowed = await db.Set<PostAttachment>().AnyAsync(a => a.FileId == fileId && a.Post.DeletedAt == null && visibleChannels.Contains(a.Post.ChannelId), cancellationToken)
 			|| await db.Set<StoredFile>().AnyAsync(f => f.Id == fileId && f.CreatedBy == viewer.UserId && !db.Set<PostAttachment>().Any(a => a.FileId == f.Id), cancellationToken);
 		if (!allowed)
-			throw new NotFoundException("El adjunto no existe.", ErrorCodes.Wall.AttachmentNotFound);
+			throw new NotFoundException(ErrorCodes.Wall.AttachmentNotFound);
 		var file = await files.GetAsync(fileId, cancellationToken);
 		if (file?.Content is null)
-			throw new NotFoundException("El adjunto no existe.", ErrorCodes.Wall.AttachmentNotFound);
+			throw new NotFoundException(ErrorCodes.Wall.AttachmentNotFound);
 		var image = AttachmentRules.IsPreviewableImage(file.ContentType);
 		return new AttachmentContent(file.Name, image ? file.ContentType : "application/octet-stream", file.Content, image);
 	}

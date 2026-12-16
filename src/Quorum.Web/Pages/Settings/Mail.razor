@@ -78,7 +78,7 @@ else
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
 
     private MailSettingsDto? _model;
     private QTable<MailOutboxItemDto>? _table;

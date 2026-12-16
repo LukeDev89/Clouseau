@@ -24,7 +24,7 @@ public static class QuorumRateLimiting
 				if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
 					context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
 				await context.HttpContext.Response.WriteAsJsonAsync(
-					ApiProblems.Create(429, ErrorCodes.TooManyRequests, "Demasiados pedidos seguidos. Esperá un momento y probá de nuevo."), cancellationToken);
+					ApiProblems.Create(429, ErrorCodes.TooManyRequests), cancellationToken);
 			};
 			if (!enabled)
 			{

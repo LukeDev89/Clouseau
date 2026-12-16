@@ -2,7 +2,7 @@ namespace Quorum.Contracts.Errors;
 
 public static partial class ErrorCodes
 {
-	/// <summary>Hours module (timesheets, approvals, period close, import). The web translates them with Resources/TimeTracking.resx.</summary>
+	/// <summary>Hours module (timesheets, approvals, period close, import). Texts in Resources/ErrorMessages.resx.</summary>
 	public static class Timesheets
 	{
 		public const string NoPerson = "timesheets.noPerson";

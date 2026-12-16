@@ -141,7 +141,7 @@ public sealed class WorkCalendar(QuorumDbContext db) : IWorkCalendar
 		var result = await GetAsync([personId], from, to, cancellationToken);
 		return result.TryGetValue(personId, out var calendar)
 			? calendar
-			: throw new NotFoundException("No se encontró la persona.");
+			: throw new NotFoundException();
 	}
 
 	public async Task<IReadOnlyDictionary<Guid, PersonCalendar>> GetAsync(IReadOnlyCollection<Guid> personIds, DateOnly from, DateOnly to, CancellationToken cancellationToken = default)

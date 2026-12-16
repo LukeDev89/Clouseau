@@ -9,10 +9,13 @@ public sealed record AllowancePeriod(int Year, DateOnly Start, DateOnly End)
 	public bool Contains(DateOnly date) => Start <= date && date <= End;
 }
 
-/// <summary>A rule the request breaks: stable code, message (Spanish fallback for the web) and args for the localized text.</summary>
-public sealed record AbsenceRuleViolation(string Code, string Message, params object[] Args)
+/// <summary>A rule the request breaks: stable code and args for the localized text.</summary>
+public sealed record AbsenceRuleViolation(string Code, params object[] Args)
 {
-	public QuorumException ToException() => new(Code, Message, 409, Args);
+	/// <summary>Text of the code in the current culture.</summary>
+	public string Message => ErrorTexts.Format(Code, Args);
+
+	public QuorumException ToException() => new(Code, 409, Args);
 }
 
 /// <summary>Everything the rules need to judge a request (gathered from the database by <see cref="AbsenceRequestService"/>).</summary>
@@ -63,25 +66,25 @@ public static class AbsenceRules
 	public static AbsenceRuleViolation? Validate(AbsenceType type, AbsenceRequestFacts facts)
 	{
 		if (!type.IsActive)
-			return new(ErrorCodes.Absences.TypeInactive, "El tipo de ausencia no está activo.");
+			return new(ErrorCodes.Absences.TypeInactive);
 		if (facts.EndDate < facts.StartDate)
-			return new(ErrorCodes.Absences.InvalidRange, "La fecha de fin no puede ser anterior a la de inicio.");
+			return new(ErrorCodes.Absences.InvalidRange);
 		if (facts.HalfDay && (!type.AllowHalfDay || facts.StartDate != facts.EndDate))
-			return new(ErrorCodes.Absences.HalfDayNotAllowed, "Medio día solo se puede pedir para un único día y en tipos que lo permitan.");
+			return new(ErrorCodes.Absences.HalfDayNotAllowed);
 		if (facts.StartDate < facts.Today && !type.AllowPastDates)
-			return new(ErrorCodes.Absences.PastDatesNotAllowed, "Este tipo de ausencia no se puede pedir con fechas pasadas.");
+			return new(ErrorCodes.Absences.PastDatesNotAllowed);
 		if (facts.Days <= 0)
-			return new(ErrorCodes.Absences.NoWorkingDays, "El rango elegido no tiene días hábiles.");
+			return new(ErrorCodes.Absences.NoWorkingDays);
 		if (type.MaxConsecutiveDays is { } maxConsecutive && facts.Days > maxConsecutive)
-			return new(ErrorCodes.Absences.MaxConsecutiveDaysExceeded, $"Este tipo permite hasta {maxConsecutive} días seguidos.", maxConsecutive);
+			return new(ErrorCodes.Absences.MaxConsecutiveDaysExceeded, maxConsecutive);
 		if (type.MaxDaysPerYear is { } maxYear && facts.UsedInPeriod + facts.Days > maxYear)
-			return new(ErrorCodes.Absences.MaxDaysPerYearExceeded, $"Este tipo permite hasta {maxYear} días por año y ya usaste {facts.UsedInPeriod:0.#}.", maxYear, facts.UsedInPeriod);
+			return new(ErrorCodes.Absences.MaxDaysPerYearExceeded, maxYear, facts.UsedInPeriod);
 		if (facts.Available is { } available && facts.Days > available)
-			return new(ErrorCodes.Absences.InsufficientBalance, $"No tenés saldo suficiente: te quedan {available:0.#} días.", available);
+			return new(ErrorCodes.Absences.InsufficientBalance, available);
 		if (facts.Overlaps)
-			return new(ErrorCodes.Absences.Overlap, "Ya tenés una ausencia pendiente o aprobada en esas fechas.");
+			return new(ErrorCodes.Absences.Overlap);
 		if (type.RequiresAttachment && !facts.HasAttachment)
-			return new(ErrorCodes.Absences.AttachmentRequired, "Este tipo de ausencia requiere un adjunto.");
+			return new(ErrorCodes.Absences.AttachmentRequired);
 		return null;
 	}
 

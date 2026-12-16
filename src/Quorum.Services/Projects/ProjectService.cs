@@ -11,6 +11,7 @@ using Quorum.Model.Reports;
 using Quorum.Model.Boards;
 using Quorum.Services.People;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Projects;
 
@@ -66,17 +67,17 @@ public sealed class SaveProjectRequestValidator : AbstractValidator<SaveProjectR
 {
 	public SaveProjectRequestValidator()
 	{
-		RuleFor(x => x.Code).NotEmpty().MaximumLength(30).Matches("^[A-Za-z0-9._-]+$").WithMessage("El código solo admite letras, números, punto, guion y guion bajo.");
+		RuleFor(x => x.Code).NotEmpty().MaximumLength(30).Matches("^[A-Za-z0-9._-]+$").WithError(ErrorCodes.Input.InvalidCode);
 		RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
 		RuleFor(x => x.Description).MaximumLength(4000);
 		RuleFor(x => x.StartDate).NotEqual(default(DateOnly));
-		RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate).When(x => x.EndDate is not null).WithMessage("El fin no puede ser anterior al inicio.");
-		RuleFor(x => x.Status).Must(s => ProjectStatuses.All.Contains(s)).WithMessage("Estado inválido.");
-		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
+		RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate).When(x => x.EndDate is not null).WithError(ErrorCodes.Input.EndBeforeStart);
+		RuleFor(x => x.Status).Must(s => ProjectStatuses.All.Contains(s)).WithError(ErrorCodes.Input.InvalidStatus);
+		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
 		RuleFor(x => x.BudgetHours).GreaterThanOrEqualTo(0).When(x => x.BudgetHours is not null);
 		RuleFor(x => x.BudgetAmount).GreaterThanOrEqualTo(0).When(x => x.BudgetAmount is not null);
-		RuleFor(x => x.Color).Matches("^#[0-9a-fA-F]{6}$").When(x => !string.IsNullOrWhiteSpace(x.Color)).WithMessage("Color inválido (#RRGGBB).");
-		RuleFor(x => x.ClientId).NotNull().When(x => x.ContractId is not null).WithMessage("Para elegir un contrato elegí primero el cliente.");
+		RuleFor(x => x.Color).Matches("^#[0-9a-fA-F]{6}$").When(x => !string.IsNullOrWhiteSpace(x.Color)).WithError(ErrorCodes.Input.InvalidColor);
+		RuleFor(x => x.ClientId).NotNull().When(x => x.ContractId is not null).WithError(ErrorCodes.Input.ClientRequiredForContract);
 	}
 }
 
@@ -86,7 +87,7 @@ public sealed class SaveAssignmentRequestValidator : AbstractValidator<SaveAssig
 	{
 		RuleFor(x => x.PersonId).NotEmpty();
 		RuleFor(x => x.From).NotEqual(default(DateOnly));
-		RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.To is not null).WithMessage("El hasta no puede ser anterior al desde.");
+		RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.To is not null).WithError(ErrorCodes.Input.ToBeforeFrom);
 		RuleFor(x => x.SoldAllocationPercent).InclusiveBetween(0m, 100m);
 		RuleFor(x => x.PlannedAllocationPercent).InclusiveBetween(0m, 100m);
 		RuleFor(x => x.BillRateOverride).GreaterThanOrEqualTo(0).When(x => x.BillRateOverride is not null);
@@ -203,7 +204,7 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 	{
 		var project = await db.Set<Project>().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
 		if (!ProjectAccess.CanEdit(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException("Solo el gestor del proyecto o un administrador pueden editarlo.");
+			throw new ForbiddenException();
 		await ApplyAsync(project, request, cancellationToken);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(ProjectAuditActions.ProjectSaved, nameof(Project), project.Id.ToString(), request, cancellationToken);
@@ -214,14 +215,14 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 	{
 		var code = request.Code.Trim().ToUpperInvariant();
 		if (await db.Set<Project>().AnyAsync(p => p.Id != project.Id && p.Code.ToUpper() == code, cancellationToken))
-			throw new QuorumException(ErrorCodes.Projects.DuplicateCode, "Ya existe un proyecto con ese código.");
+			throw new QuorumException(ErrorCodes.Projects.DuplicateCode);
 		if (request.ClientId is { } clientId && !await db.Set<Client>().AnyAsync(c => c.Id == clientId, cancellationToken))
-			throw new ValidationRuleException("El cliente no existe.");
+			throw new ValidationRuleException();
 		if (request.ContractId is { } contractId
 			&& !await db.Set<Contract>().AnyAsync(k => k.Id == contractId && k.ClientId == request.ClientId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Projects.ContractMismatch, "El contrato no pertenece al cliente elegido.", 400);
+			throw new QuorumException(ErrorCodes.Projects.ContractMismatch, 400);
 		if (request.ManagerPersonId is { } managerId && !await db.Set<Person>().AnyAsync(p => p.Id == managerId, cancellationToken))
-			throw new ValidationRuleException("El gestor no existe.");
+			throw new ValidationRuleException();
 
 		project.Code = code;
 		project.Name = request.Name.Trim();
@@ -244,7 +245,7 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 	{
 		var project = await db.Set<Project>().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
 		if (!ProjectAccess.CanEdit(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException("Solo el gestor del proyecto o un administrador pueden eliminarlo.");
+			throw new ForbiddenException();
 		if (await db.Set<TimeEntry>().AnyAsync(e => e.ProjectId == id, cancellationToken)
 			|| await db.Set<WorkItem>().AnyAsync(w => w.ProjectId == id, cancellationToken)
 			|| await db.Set<RagReport>().AnyAsync(r => r.ProjectId == id, cancellationToken))
@@ -286,19 +287,19 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 	{
 		var project = await db.Set<Project>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
 		if (!ProjectAccess.CanAssign(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException("Solo el gestor del proyecto o un administrador pueden asignar personas.");
+			throw new ForbiddenException();
 		var person = await db.Set<Person>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken)
-			?? throw new ValidationRuleException("La persona no existe.");
+			?? throw new ValidationRuleException();
 		if (request.JobRoleId is { } roleId && !await db.Set<JobRole>().AnyAsync(r => r.Id == roleId, cancellationToken))
-			throw new ValidationRuleException("El rol no existe.");
+			throw new ValidationRuleException();
 		var others = await db.Set<ProjectAssignment>().AsNoTracking()
 			.Where(a => a.ProjectId == id && a.PersonId == request.PersonId && a.Id != assignmentId)
 			.Select(a => new { a.From, a.To }).ToListAsync(cancellationToken);
 		if (others.Any(o => Periods.Overlap(o.From, o.To, request.From, request.To)))
-			throw new QuorumException(ErrorCodes.Projects.OverlappingAssignment, "La persona ya está asignada al proyecto en ese período.");
+			throw new QuorumException(ErrorCodes.Projects.OverlappingAssignment);
 
 		var assignment = assignmentId is { } existing
-			? await db.Set<ProjectAssignment>().FirstOrDefaultAsync(a => a.Id == existing && a.ProjectId == id, cancellationToken) ?? throw new NotFoundException("No se encontró la asignación.")
+			? await db.Set<ProjectAssignment>().FirstOrDefaultAsync(a => a.Id == existing && a.ProjectId == id, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new ProjectAssignment { ProjectId = id }).Entity;
 		assignment.PersonId = request.PersonId;
 		assignment.JobRoleId = request.JobRoleId ?? person.JobRoleId;
@@ -317,9 +318,9 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 	{
 		var project = await db.Set<Project>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
 		if (!ProjectAccess.CanAssign(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException("Solo el gestor del proyecto o un administrador pueden quitar asignaciones.");
+			throw new ForbiddenException();
 		var assignment = await db.Set<ProjectAssignment>().FirstOrDefaultAsync(a => a.Id == assignmentId && a.ProjectId == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró la asignación.");
+			?? throw new NotFoundException();
 		db.Remove(assignment);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(ProjectAuditActions.AssignmentDeleted, nameof(ProjectAssignment), assignmentId.ToString(), new { ProjectId = id, assignment.PersonId }, cancellationToken);
@@ -350,14 +351,14 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 		if (project is not null)
 			return project;
 		if (await db.Set<Project>().AnyAsync(p => p.Id == id, cancellationToken))
-			throw new ForbiddenException("No participás de este proyecto.");
+			throw new ForbiddenException();
 		throw NotFound();
 	}
 
-	private static NotFoundException NotFound() => new("No se encontró el proyecto.");
+	private static NotFoundException NotFound() => new();
 
 	private static QuorumException InUse() =>
-		new(ErrorCodes.Projects.HasTimeEntries, "El proyecto tiene horas, tareas o reportes: cerralo en lugar de eliminarlo.");
+		new(ErrorCodes.Projects.HasTimeEntries);
 }
 
 /// <summary>Pure hours summary (unit tested).</summary>

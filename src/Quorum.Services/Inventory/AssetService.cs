@@ -7,6 +7,7 @@ using Quorum.Model.People;
 using Quorum.Model.Security;
 using Quorum.Services.Notifications;
 using Quorum.Services.Security;
+using Quorum.Services.Common;
 
 namespace Quorum.Services.Inventory;
 
@@ -36,7 +37,7 @@ public sealed class SaveAssetRequestValidator : AbstractValidator<SaveAssetReque
 		RuleFor(x => x.Specs).MaximumLength(2000);
 		RuleFor(x => x.Notes).MaximumLength(4000);
 		RuleFor(x => x.PurchaseCost).GreaterThanOrEqualTo(0).When(x => x.PurchaseCost is not null);
-		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithMessage("Moneda inválida (código ISO de 3 letras).");
+		RuleFor(x => x.Currency).Must(Currencies.IsValid).WithError(ErrorCodes.Input.InvalidCurrency);
 		RuleFor(x => x.UsefulLifeMonths).InclusiveBetween(1, 240);
 	}
 }
@@ -120,7 +121,7 @@ public sealed class AssetService(QuorumDbContext db, ICurrentUser currentUser, I
 			.Include(a => a.Assignments).ThenInclude(x => x.Person)
 			.Include(a => a.Events).ThenInclude(e => e.Person)
 			.AsSplitQuery()
-			.FirstOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el activo.");
+			.FirstOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw new NotFoundException();
 		var current = asset.Assignments.FirstOrDefault(x => x.To == null);
 		var input = new AssetCostInput(asset.PurchaseCost, asset.Currency, asset.PurchaseDate, asset.UsefulLifeMonths);
 		var monthly = asset.PurchaseCost is > 0 && asset.PurchaseDate is not null
@@ -164,7 +165,7 @@ public sealed class AssetService(QuorumDbContext db, ICurrentUser currentUser, I
 	{
 		var asset = await FindAsync(id, cancellationToken);
 		if (await db.Set<AssetAssignment>().AnyAsync(x => x.AssetId == id, cancellationToken))
-			throw new QuorumException(ErrorCodes.Inventory.AssetHasHistory, "El activo tiene asignaciones registradas: dalo de baja (estado Retirado) en lugar de eliminarlo.");
+			throw new QuorumException(ErrorCodes.Inventory.AssetHasHistory);
 		db.Remove(asset);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(InventoryAuditActions.AssetDeleted, nameof(Asset), id.ToString(), new { asset.Code }, cancellationToken);
@@ -173,16 +174,16 @@ public sealed class AssetService(QuorumDbContext db, ICurrentUser currentUser, I
 	public async Task<AssetDto> AssignAsync(Guid id, AssignAssetRequest request, CancellationToken cancellationToken = default)
 	{
 		var asset = await db.Set<Asset>().Include(a => a.Assignments).FirstOrDefaultAsync(a => a.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el activo.");
+			?? throw new NotFoundException();
 		if (asset.Status != AssetStatus.Available || asset.Assignments.Any(x => x.To == null))
-			throw new QuorumException(ErrorCodes.Inventory.AssetNotAvailable, "El activo no está disponible para asignar.");
+			throw new QuorumException(ErrorCodes.Inventory.AssetNotAvailable);
 		var person = await db.Set<Person>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken)
-			?? throw new NotFoundException("No se encontró la persona.");
+			?? throw new NotFoundException();
 		if (!person.IsActive)
-			throw new QuorumException(ErrorCodes.Inventory.PersonInactive, "La persona está inactiva.", 400);
+			throw new QuorumException(ErrorCodes.Inventory.PersonInactive, 400);
 		var from = request.From == default ? Today : request.From;
 		if (asset.Assignments.Any(x => x.To > from))
-			throw new ValidationRuleException("La fecha de asignación es anterior a la última devolución.", ErrorCodes.Inventory.InvalidDate);
+			throw new ValidationRuleException(ErrorCodes.Inventory.InvalidDate);
 
 		db.Add(new AssetAssignment { AssetId = id, PersonId = person.Id, From = from, Notes = Clean(request.Notes) });
 		asset.Status = AssetStatus.Assigned;
@@ -200,14 +201,14 @@ public sealed class AssetService(QuorumDbContext db, ICurrentUser currentUser, I
 	public async Task<AssetDto> ReturnAsync(Guid id, ReturnAssetRequest request, CancellationToken cancellationToken = default)
 	{
 		var asset = await db.Set<Asset>().Include(a => a.Assignments).FirstOrDefaultAsync(a => a.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el activo.");
+			?? throw new NotFoundException();
 		var current = asset.Assignments.FirstOrDefault(x => x.To == null)
-			?? throw new QuorumException(ErrorCodes.Inventory.AssetNotAssigned, "El activo no está asignado.");
+			?? throw new QuorumException(ErrorCodes.Inventory.AssetNotAssigned);
 		if (request.Status == AssetState.Assigned)
-			throw new ValidationRuleException("Elegí el estado en que queda el activo.", ErrorCodes.Inventory.InvalidStatus);
+			throw new ValidationRuleException(ErrorCodes.Inventory.InvalidStatus);
 		var date = request.Date == default ? Today : request.Date;
 		if (date < current.From)
-			throw new ValidationRuleException("La devolución no puede ser anterior a la asignación.", ErrorCodes.Inventory.InvalidDate);
+			throw new ValidationRuleException(ErrorCodes.Inventory.InvalidDate);
 		current.To = date;
 		asset.Status = request.Status.ToModel();
 		await AddEventAsync(id, AssetEventKind.Returned, current.PersonId, asset.Status, Clean(request.Notes), cancellationToken);
@@ -219,9 +220,9 @@ public sealed class AssetService(QuorumDbContext db, ICurrentUser currentUser, I
 	public async Task<AssetDto> ChangeStatusAsync(Guid id, ChangeAssetStatusRequest request, CancellationToken cancellationToken = default)
 	{
 		if (request.Status == AssetState.Assigned)
-			throw new ValidationRuleException("Para asignar el activo usá la acción Asignar.", ErrorCodes.Inventory.InvalidStatus);
+			throw new ValidationRuleException(ErrorCodes.Inventory.InvalidStatus);
 		var asset = await db.Set<Asset>().Include(a => a.Assignments).FirstOrDefaultAsync(a => a.Id == id, cancellationToken)
-			?? throw new NotFoundException("No se encontró el activo.");
+			?? throw new NotFoundException();
 		var status = request.Status.ToModel();
 		if (status == asset.Status)
 			return await GetAsync(id, cancellationToken);
@@ -267,11 +268,11 @@ public sealed class AssetService(QuorumDbContext db, ICurrentUser currentUser, I
 	private async Task EnsureUniqueCodeAsync(Guid? id, string code, CancellationToken cancellationToken)
 	{
 		if (await db.Set<Asset>().AnyAsync(a => a.Id != id && a.Code.ToUpper() == code, cancellationToken))
-			throw new QuorumException(ErrorCodes.Inventory.DuplicateCode, $"Ya existe un activo con el código {code}.", 409, code);
+			throw new QuorumException(ErrorCodes.Inventory.DuplicateCode, 409, code);
 	}
 
 	private async Task<Asset> FindAsync(Guid id, CancellationToken cancellationToken) =>
-		await db.Set<Asset>().FirstOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw new NotFoundException("No se encontró el activo.");
+		await db.Set<Asset>().FirstOrDefaultAsync(a => a.Id == id, cancellationToken) ?? throw new NotFoundException();
 
 	private static void Apply(Asset asset, SaveAssetRequest request)
 	{

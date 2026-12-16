@@ -60,7 +60,7 @@ public sealed class BoardProviderResolver(IEnumerable<IBoardProvider> providers,
 	public BoardCredentials Credentials(BoardConnection connection)
 	{
 		var token = tokens.Unprotect(connection.EncryptedToken)
-			?? throw new QuorumException(ErrorCodes.Boards.TokenUnreadable, "No se pudo leer el token de la conexión: volvé a cargarlo.", 409);
+			?? throw new QuorumException(ErrorCodes.Boards.TokenUnreadable, 409);
 		return new BoardCredentials(connection.Provider, connection.BaseUrl, connection.UserEmail, token, connection.SprintField, connection.StoryPointsField);
 	}
 }
@@ -105,7 +105,7 @@ public sealed class BoardConnectionService(
 	{
 		await EnsureUniqueNameAsync(request.Name, null, cancellationToken);
 		if (string.IsNullOrWhiteSpace(request.Token))
-			throw new ValidationRuleException("Cargá el token de acceso.", ErrorCodes.Boards.TokenRequired);
+			throw new ValidationRuleException(ErrorCodes.Boards.TokenRequired);
 		var connection = new BoardConnection();
 		Apply(connection, request);
 		db.Add(connection);
@@ -149,10 +149,10 @@ public sealed class BoardConnectionService(
 			var stored = await db.Set<BoardConnection>().AsNoTracking().FirstOrDefaultAsync(c => c.Id == connectionId, cancellationToken) ?? throw new NotFoundException();
 			token = tokens.Unprotect(stored.EncryptedToken);
 			if (token is null)
-				return new BoardTestResultDto(false, null, null, ErrorCodes.Boards.TokenUnreadable, "No se pudo leer el token guardado: volvé a cargarlo.");
+				return new BoardTestResultDto(false, null, null, ErrorCodes.Boards.TokenUnreadable, ErrorTexts.Format(ErrorCodes.Boards.TokenUnreadable));
 		}
 		if (string.IsNullOrEmpty(token))
-			return new BoardTestResultDto(false, null, null, ErrorCodes.Boards.TokenRequired, "Cargá el token de acceso.");
+			return new BoardTestResultDto(false, null, null, ErrorCodes.Boards.TokenRequired, ErrorTexts.Format(ErrorCodes.Boards.TokenRequired));
 
 		var credentials = new BoardCredentials(provider, BoardUrls.Normalize(request.BaseUrl), request.UserEmail?.Trim(), token);
 		try
@@ -192,12 +192,12 @@ public sealed class BoardConnectionService(
 	}
 
 	/// <summary>Remote failure as an API error (502: the board failed, not the user's session).</summary>
-	internal static QuorumException ToQuorum(BoardProviderException ex) => new(ex.Code, ex.Message, 502);
+	internal static QuorumException ToQuorum(BoardProviderException ex) => new(ex.Code, 502);
 
 	internal static BoardProvider ParseProvider(string? provider) =>
 		Enum.TryParse<BoardProvider>(provider, ignoreCase: true, out var p) && Enum.IsDefined(p)
 			? p
-			: throw new ValidationRuleException("Proveedor de tablero inválido.");
+			: throw new ValidationRuleException(ErrorCodes.Input.InvalidBoardProvider);
 
 	private void Apply(BoardConnection connection, SaveBoardConnectionRequest request)
 	{
@@ -219,7 +219,7 @@ public sealed class BoardConnectionService(
 	{
 		var normalized = name.Trim().ToLower();
 		if (await db.Set<BoardConnection>().AnyAsync(c => c.Name.ToLower() == normalized && c.Id != exceptId, cancellationToken))
-			throw new QuorumException(ErrorCodes.Boards.ConnectionNameTaken, "Ya existe una conexión con ese nombre.", 409);
+			throw new QuorumException(ErrorCodes.Boards.ConnectionNameTaken, 409);
 	}
 
 	private async Task<BoardConnectionDto> ToDtoAsync(BoardConnection c, CancellationToken cancellationToken)
