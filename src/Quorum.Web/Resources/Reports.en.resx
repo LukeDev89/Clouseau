@@ -186,7 +186,7 @@
   <data name="NoDataPeriodText" xml:space="preserve"><value>There are no hours or revenue in the selected period.</value></data>
   <data name="SendToContacts" xml:space="preserve"><value>Send to contacts</value></data>
   <data name="ChooseContract" xml:space="preserve"><value>Choose a contract</value></data>
-  <data name="ChooseContractText" xml:space="preserve"><value>Choose the contract and the month to build the report.</value></data>
+  <data name="ChooseContractText" xml:space="preserve"><value>The sheet shows the hours of the month against the contracted ones, week by week, and can be downloaded as PDF or Excel or sent to the client contacts.</value></data>
   <data name="WorkingDays" xml:space="preserve"><value>Business days</value></data>
   <data name="Logged" xml:space="preserve"><value>Logged hours</value></data>
   <data name="Remaining" xml:space="preserve"><value>Remaining hours</value></data>
@@ -216,4 +216,51 @@
   <data name="RedThreshold" xml:space="preserve"><value>Red threshold</value></data>
   <data name="WeightHelp" xml:space="preserve"><value>0 = informational only</value></data>
   <data name="DeleteFactorText" xml:space="preserve"><value>The factor is deleted. If it was already used in reports, deactivate it instead.</value></data>
+  <data name="NonBillable" xml:space="preserve"><value>Non billable</value></data>
+  <data name="OfTotalFmt" xml:space="preserve"><value>{0} of the total</value></data>
+  <data name="HoursByFmt" xml:space="preserve"><value>Hours by {0}</value></data>
+  <data name="People" xml:space="preserve"><value>People</value></data>
+  <data name="OccupancyByPerson" xml:space="preserve"><value>Occupancy by person and month</value></data>
+  <data name="OccupancyLegend" xml:space="preserve"><value>Green 80 to 110 % · amber 60 to 80 % · red under 60 % · blue over 110 %</value></data>
+  <data name="OvertimeByPerson" xml:space="preserve"><value>Overtime by person</value></data>
+  <data name="Day" xml:space="preserve"><value>Day</value></data>
+  <data name="ShowDays" xml:space="preserve"><value>Show the days</value></data>
+  <data name="HideDays" xml:space="preserve"><value>Hide the days</value></data>
+  <data name="Contracts" xml:space="preserve"><value>Contracts</value></data>
+  <data name="ConsumptionOfFmt" xml:space="preserve"><value>Consumption of {0}</value></data>
+  <data name="ConsumptionLegend" xml:space="preserve"><value>The bar shows the hours consumed and the line, the part of the month elapsed.</value></data>
+  <data name="HoursFmt" xml:space="preserve"><value>{0} h</value></data>
+  <data name="DirectOverheadDetail" xml:space="preserve"><value>Charged to a project</value></data>
+  <data name="TotalCostDetail" xml:space="preserve"><value>Hours and operating costs</value></data>
+  <data name="HourCostsByPerson" xml:space="preserve"><value>Hour costs by person</value></data>
+  <data name="AmountsInFmt" xml:space="preserve"><value>Amounts in {0}</value></data>
+  <data name="Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="ProjectCountOne" xml:space="preserve"><value>1 project</value></data>
+  <data name="ProjectCountFmt" xml:space="preserve"><value>{0} projects</value></data>
+  <data name="PeopleCountFmt" xml:space="preserve"><value>{0} people</value></data>
+  <data name="ShowProjects" xml:space="preserve"><value>Show the projects</value></data>
+  <data name="HideProjects" xml:space="preserve"><value>Hide the projects</value></data>
+  <data name="GeneralPlural" xml:space="preserve"><value>General</value></data>
+  <data name="FromProjectPlural" xml:space="preserve"><value>From projects</value></data>
+  <data name="MarginDetail" xml:space="preserve"><value>Revenue minus total cost</value></data>
+  <data name="MarginPercentDetail" xml:space="preserve"><value>Over revenue</value></data>
+  <data name="ProfitabilityByProject" xml:space="preserve"><value>Profitability by project</value></data>
+  <data name="ProfitabilityByClient" xml:space="preserve"><value>Profitability by client</value></data>
+  <data name="ShowMonths" xml:space="preserve"><value>Show the months</value></data>
+  <data name="HideMonths" xml:space="preserve"><value>Hide the months</value></data>
+  <data name="RagProjects" xml:space="preserve"><value>Projects</value></data>
+  <data name="RagProjectsHelp" xml:space="preserve"><value>Latest status of each project; click a row to open its weekly report.</value></data>
+  <data name="LastWeeksTimeline" xml:space="preserve"><value>Last 26 weeks</value></data>
+  <data name="WeekStatus" xml:space="preserve"><value>Week status</value></data>
+  <data name="Factors" xml:space="preserve"><value>Factors</value></data>
+  <data name="ChangeStatus" xml:space="preserve"><value>Change the status</value></data>
+  <data name="WeekNotes" xml:space="preserve"><value>Notes of the week</value></data>
+  <data name="OfContracted" xml:space="preserve"><value>Of the contracted hours</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="RecipientsHelp" xml:space="preserve"><value>Client contacts that receive the sheet</value></data>
+  <data name="DoesNotReceive" xml:space="preserve"><value>Does not receive it</value></data>
+  <data name="NoFactors" xml:space="preserve"><value>No factors</value></data>
+  <data name="NoFactorsText" xml:space="preserve"><value>Add the factors that make up the RAG status of the projects.</value></data>
+  <data name="PeriodFmt" xml:space="preserve"><value>From {0} to {1}</value></data>
+  <data name="NoContractsSheetText" xml:space="preserve"><value>Add a contract in the client record to build its sheet.</value></data>
 </root>

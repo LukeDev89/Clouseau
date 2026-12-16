@@ -1,0 +1,28 @@
+/* Indicadores de los reportes: el valor (monto con moneda) nunca se parte en dos renglones. */
+.report-kpis ::deep .q-stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.report-kpis ::deep .q-kpi-value {
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .report-kpis ::deep .q-stat-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--q-space-3);
+    }
+
+    .report-kpis--short ::deep .q-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-kpis ::deep .q-kpi {
+        min-height: 0;
+        padding: var(--q-space-4);
+    }
+
+    .report-kpis ::deep .q-kpi-value {
+        font-size: var(--q-fs-xl);
+    }
+}

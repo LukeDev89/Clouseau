@@ -1,0 +1,42 @@
+.share-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-3);
+    min-width: 160px;
+}
+
+.share-bar-value {
+    flex: 0 0 56px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.share-bar-track {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--q-primary-active-bg);
+}
+
+.share-bar-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 4px;
+    background: var(--q-primary);
+}
+
+.share-bar-fill--over {
+    background: var(--q-error);
+}
+
+.share-bar-marker {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--q-text);
+}

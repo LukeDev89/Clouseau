@@ -3,62 +3,73 @@
 @inject IJSRuntime JS
 
 @* Overtime: excess over the workday on working days + everything charged on non-working days. Each row opens the day detail. *@
-<div class="q-table-paper">
-    <div class="q-table-toolbar flex-wrap gap-2">
+<div class="q-stack overtime-tab">
+    <ReportToolbar>
         <PeriodPicker From="_query.From" To="_query.To" Months="false" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
-        <div style="min-width:240px"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
-        <MudSpacer />
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
-    </div>
+        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
+    </ReportToolbar>
+
     @if (_data is null)
     {
-        <QLoading />
+        <QSection><QLoading Compact="true" /></QSection>
     }
     else if (_data.Rows.Count == 0)
     {
-        <QEmptyState Icon="@Icons.Material.Outlined.MoreTime" Title="@L["NoHoursExtra"]" Text="@L["NoHoursExtraText"]" Compact="true" />
+        <QSection><QEmptyState Icon="@Icons.Material.Outlined.MoreTime" Title="@L["NoHoursExtra"]" Text="@L["NoHoursExtraText"]" Compact="true" /></QSection>
     }
     else
     {
-        <div class="q-grid px-4 pb-4">
-            <QKpi Title="@L["TotalOvertime"]" Value="@ReportFormat.Hours(_data.TotalOvertime)" Detail="@L["OvertimeDetail"]" />
-        </div>
-        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-            <thead>
-                <tr>
-                    <th>@L["Person"]</th>
-                    <th style="text-align:right">@L["WorkingDayExcess"]</th>
-                    <th style="text-align:right">@L["NonWorkingDays"]</th>
-                    <th style="text-align:right">@L["Total"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in _data.Rows)
-                {
-                    <tr class="cursor-pointer" @onclick="() => Toggle(r.PersonId)">
-                        <td>@r.PersonName</td>
-                        <td style="text-align:right">@ReportFormat.Hours(r.WorkingDayExcess)</td>
-                        <td style="text-align:right">@ReportFormat.Hours(r.NonWorkingDayHours)</td>
-                        <td style="text-align:right"><b>@ReportFormat.Hours(r.TotalOvertime)</b></td>
-                        <td style="text-align:right"><MudIcon Icon="@(_open.Contains(r.PersonId) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small" /></td>
-                    </tr>
-                    @if (_open.Contains(r.PersonId))
-                    {
-                        @foreach (var d in r.Days)
+        <ReportKpis Short="true">
+            <QKpi Title="@L["TotalOvertime"]" Value="@ReportFormat.Hours(_data.TotalOvertime)" Icon="@Icons.Material.Outlined.MoreTime" />
+            <QKpi Title="@L["WorkingDayExcess"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.WorkingDayExcess))" Icon="@Icons.Material.Outlined.WorkHistory" />
+            <QKpi Title="@L["NonWorkingDays"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.NonWorkingDayHours))" Icon="@Icons.Material.Outlined.Weekend" />
+            <QKpi Title="@L["People"]" Value="@ReportFormat.Count(_data.Rows.Count)" Icon="@Icons.Material.Outlined.Groups" />
+        </ReportKpis>
+        <QSection Title="@L["OvertimeByPerson"]" Subtitle="@L["OvertimeDetail"]" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="Line" Items="Lines" Bare="true" OnClick="Toggle">
+                    <Columns>
+                        <MudTh>@L["Person"]</MudTh>
+                        <MudTh Class="q-col-num">@L["WorkingDayExcess"]</MudTh>
+                        <MudTh Class="q-col-num">@L["NonWorkingDays"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Total"]</MudTh>
+                        <MudTh Class="q-col-actions"></MudTh>
+                    </Columns>
+                    <Row>
+                        @if (context.Day is { } d)
                         {
-                            <tr style="background:#f8f9fa">
-                                <td class="pl-8">@ReportFormat.Date(d.Date) · @L["Day_" + d.DayType]</td>
-                                <td style="text-align:right">@L["Expected"]: @ReportFormat.Hours(d.ExpectedHours)</td>
-                                <td style="text-align:right">@L["LoggedDays"]: @ReportFormat.Hours(d.Hours)</td>
-                                <td style="text-align:right">+@ReportFormat.Hours(d.OvertimeHours)</td>
-                                <td></td>
-                            </tr>
+                            <MudTd DataLabel="@L["Day"]" Class="report-subrow report-subrow-first">@ReportFormat.Date(d.Date) · @L["Day_" + d.DayType]</MudTd>
+                            <MudTd DataLabel="@L["Expected"]" Class="report-subrow q-col-num">@L["Expected"]: @ReportFormat.Hours(d.ExpectedHours)</MudTd>
+                            <MudTd DataLabel="@L["LoggedDays"]" Class="report-subrow q-col-num">@L["LoggedDays"]: @ReportFormat.Hours(d.Hours)</MudTd>
+                            <MudTd DataLabel="@L["Total"]" Class="report-subrow q-col-num">+@ReportFormat.Hours(d.OvertimeHours)</MudTd>
+                            <MudTd Class="report-subrow q-col-actions"></MudTd>
                         }
-                    }
-                }
-            </tbody>
-        </MudSimpleTable>
+                        else
+                        {
+                            var r = context.Person;
+                            <MudTd DataLabel="@L["Person"]">@r.PersonName</MudTd>
+                            <MudTd DataLabel="@L["WorkingDayExcess"]" Class="q-col-num">@ReportFormat.Hours(r.WorkingDayExcess)</MudTd>
+                            <MudTd DataLabel="@L["NonWorkingDays"]" Class="q-col-num">@ReportFormat.Hours(r.NonWorkingDayHours)</MudTd>
+                            <MudTd DataLabel="@L["Total"]" Class="q-col-num"><b>@ReportFormat.Hours(r.TotalOvertime)</b></MudTd>
+                            <MudTd Class="q-col-actions">
+                                <MudIcon Icon="@(_open.Contains(r.PersonId) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small"
+                                         Title="@(_open.Contains(r.PersonId) ? L["HideDays"] : L["ShowDays"])" />
+                            </MudTd>
+                        }
+                    </Row>
+                    <Footer>
+                        <MudTd DataLabel="@L["Person"]">@L["Total"]</MudTd>
+                        <MudTd DataLabel="@L["WorkingDayExcess"]" Class="q-col-num">@ReportFormat.Hours(_data.Rows.Sum(r => r.WorkingDayExcess))</MudTd>
+                        <MudTd DataLabel="@L["NonWorkingDays"]" Class="q-col-num">@ReportFormat.Hours(_data.Rows.Sum(r => r.NonWorkingDayHours))</MudTd>
+                        <MudTd DataLabel="@L["Total"]" Class="q-col-num">@ReportFormat.Hours(_data.TotalOvertime)</MudTd>
+                        <MudTd Class="q-col-actions"></MudTd>
+                    </Footer>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
     }
 </div>
 
@@ -77,10 +88,17 @@
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
-    private void Toggle(Guid personId)
+    private sealed record Line(OvertimeRowDto Person, OvertimeDayDto? Day);
+
+    private IEnumerable<Line> Lines => _data!.Rows.SelectMany(r =>
+        new[] { new Line(r, null) }.Concat(_open.Contains(r.PersonId) ? r.Days.Select(d => new Line(r, d)) : []));
+
+    private void Toggle(Line line)
     {
-        if (!_open.Remove(personId))
-            _open.Add(personId);
+        if (line.Day is not null)
+            return;
+        if (!_open.Remove(line.Person.PersonId))
+            _open.Add(line.Person.PersonId);
     }
 
     private async Task ChangeAsync(Action change)

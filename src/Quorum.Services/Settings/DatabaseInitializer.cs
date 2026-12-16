@@ -189,11 +189,11 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 			return;
 		// Thresholds in percentage points (except OverdueItems, in item count).
 		db.Set<RagFactor>().AddRange(
-			Auto(1, "Desvío de horas", RagMetric.HoursDeviation, 10, 25, "Horas imputadas sobre presupuestadas a la fecha contra el avance real (items Done por estimación)."),
+			Auto(1, "Desvío de horas", RagMetric.HoursDeviation, 10, 25, "Horas imputadas sobre presupuestadas a la fecha contra el avance real (ítems Done por estimación)."),
 			Auto(2, "Consumo del contrato", RagMetric.ContractConsumption, 10, 25, "Horas del mes sobre las horas del contrato contra el porcentaje del mes transcurrido."),
 			Auto(3, "Avance del sprint", RagMetric.SprintProgress, -15, -30, "Porcentaje de estimación Done en el sprint contra el porcentaje de tiempo transcurrido."),
 			Auto(4, "Margen", RagMetric.Margin, 20, 10, "Margen porcentual acumulado del proyecto."),
-			Auto(5, "Items vencidos", RagMetric.OverdueItems, 1, 5, "Items abiertos con el sprint vencido."),
+			Auto(5, "Ítems vencidos", RagMetric.OverdueItems, 1, 5, "Ítems abiertos con el sprint vencido."),
 			Manual(6, "Satisfacción del cliente", "Percepción del cliente sobre el servicio."),
 			Manual(7, "Equipo", "Clima, rotación y disponibilidad del equipo."),
 			Manual(8, "Riesgos", "Riesgos abiertos y su mitigación."));

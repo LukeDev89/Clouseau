@@ -1,0 +1,4 @@
+/* Sin contrato elegido: el estado vacío ocupa el alto que queda debajo de los filtros y se centra ahí. */
+.sheet-empty ::deep .q-empty--fill {
+    min-height: calc(100vh - var(--q-topbar-height) - var(--q-page-pad-top) - var(--q-page-pad-bottom) - var(--q-control-height) - var(--q-page-gap));
+}

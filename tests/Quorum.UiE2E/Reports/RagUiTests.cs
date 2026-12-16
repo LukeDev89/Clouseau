@@ -45,9 +45,9 @@ public class RagUiTests(UiFixture fixture)
 
 		// Portfolio: only the managed project, without a report yet.
 		await Expect(page).ToHaveURLAsync(new Regex("/reports/rag$"));
-		var row = page.GetByTestId("rag-row").Filter(new() { HasText = projectCode });
+		var row = PortfolioRow(page, projectCode);
 		await Expect(row).ToContainTextAsync("Sin reporte");
-		await Expect(page.GetByTestId("rag-row").Filter(new() { HasText = otherCode })).ToHaveCountAsync(0);
+		await Expect(PortfolioRow(page, otherCode)).ToHaveCountAsync(0);
 		await row.ClickAsync();
 
 		// Weekly report: factors are listed, the summary is written and the report is published.
@@ -62,6 +62,10 @@ public class RagUiTests(UiFixture fixture)
 
 		// Back in the portfolio the project shows the published status.
 		await page.GotoAsync("/reports/rag");
-		await Expect(page.GetByTestId("rag-row").Filter(new() { HasText = projectCode })).Not.ToContainTextAsync("Sin reporte");
+		await Expect(PortfolioRow(page, projectCode)).Not.ToContainTextAsync("Sin reporte");
 	}
+
+	/// <summary>Row of the portfolio table of a project (the test id marks the project cell).</summary>
+	private static ILocator PortfolioRow(IPage page, string projectCode) =>
+		page.Locator("tr").Filter(new() { Has = page.GetByTestId("rag-row").Filter(new() { HasText = projectCode }) });
 }
