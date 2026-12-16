@@ -23,6 +23,11 @@ public static class ReportFormat
 
 	public static string Month(DateOnly month) => CultureInfo.CurrentCulture.TextInfo.ToTitleCase(month.ToString("MMM yyyy", CultureInfo.CurrentCulture));
 
+	/// <summary>Month and year in words ("diciembre de 2026"), for titles.</summary>
+	public static string MonthLong(DateOnly month) => month.ToString(CultureInfo.CurrentCulture.DateTimeFormat.YearMonthPattern, CultureInfo.CurrentCulture);
+
+	public static string Count(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
+
 	public static string Date(DateOnly date) => date.ToString("d", CultureInfo.CurrentCulture);
 
 	public static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

@@ -1,26 +1,17 @@
-@* Period of a report: whole months (two month pickers) or exact days (range). Raises Changed with the new period. *@
-<div class="d-flex gap-2 flex-wrap align-center">
-    @if (Months)
-    {
-        <MudDatePicker Date="FromDate" DateChanged="d => ChangeAsync(d, ToDate)" Label="@L["From"]" OpenTo="OpenTo.Month" FixDay="1" DateFormat="MM/yyyy"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:160px" data-testid="period-from" />
-        <MudDatePicker Date="ToDate" DateChanged="d => ChangeAsync(FromDate, d)" Label="@L["To"]" OpenTo="OpenTo.Month" FixDay="1" DateFormat="MM/yyyy"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:160px" data-testid="period-to" />
-    }
-    else
-    {
-        <MudDateRangePicker DateRange="_range" DateRangeChanged="ChangeRangeAsync" Label="@L["Period"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                            Style="max-width:280px" data-testid="period" />
-    }
-    <MudButtonGroup Variant="Variant.Outlined" Size="Size.Small">
-        <MudButton OnClick="() => ShortcutAsync(0)">@L["ThisMonth"]</MudButton>
-        <MudButton OnClick="() => ShortcutAsync(-1)">@L["PreviousMonth"]</MudButton>
-        @if (Months)
-        {
-            <MudButton OnClick="YearAsync">@L["ThisYear"]</MudButton>
-        }
-    </MudButtonGroup>
-</div>
+@* Period of a report: two date pickers (whole months or exact days) and the shortcuts as pills (the active one marks the current
+   period). Goes inside a ReportToolbar; raises Changed with the new period. *@
+<MudDatePicker Date="FromDate" DateChanged="d => ChangeAsync(d, ToDate)" Label="@L["From"]" OpenTo="@(Months ? OpenTo.Month : OpenTo.Date)"
+               FixDay="@(Months ? 1 : null)" DateFormat="@(Months ? "MM/yyyy" : null)" Variant="Variant.Outlined" Margin="Margin.Dense"
+               Class="report-filter report-filter--date" data-testid="period-from" />
+<MudDatePicker Date="ToDate" DateChanged="d => ChangeAsync(FromDate, d)" Label="@L["To"]" OpenTo="@(Months ? OpenTo.Month : OpenTo.Date)"
+               FixDay="@(Months ? 1 : null)" DateFormat="@(Months ? "MM/yyyy" : null)" Variant="Variant.Outlined" Margin="Margin.Dense"
+               Class="report-filter report-filter--date" data-testid="period-to" />
+<QFilterPill Text="@L["ThisMonth"]" Active="IsMonth(0)" OnClick="() => ShortcutAsync(0)" />
+<QFilterPill Text="@L["PreviousMonth"]" Active="IsMonth(-1)" OnClick="() => ShortcutAsync(-1)" />
+@if (Months)
+{
+    <QFilterPill Text="@L["ThisYear"]" Active="IsYear" OnClick="YearAsync" />
+}
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
@@ -32,26 +23,33 @@
 
     private DateTime? FromDate => From.ToDateTime(TimeOnly.MinValue);
     private DateTime? ToDate => To.ToDateTime(TimeOnly.MinValue);
-    private DateRange _range = new();
 
-    protected override void OnParametersSet() => _range = new DateRange(FromDate, ToDate);
+    private bool IsMonth(int offset)
+    {
+        var month = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(offset);
+        return From == month && To == ReportFormat.MonthEnd(month);
+    }
+
+    private bool IsYear => From == new DateOnly(ReportFormat.Today.Year, 1, 1) && To == ReportFormat.MonthEnd(ReportFormat.Today);
 
     private Task ChangeAsync(DateTime? fromValue, DateTime? toValue)
     {
         if (fromValue is null || toValue is null)
             return Task.CompletedTask;
-        var from = ReportFormat.MonthStart(DateOnly.FromDateTime(fromValue.Value));
-        var to = ReportFormat.MonthEnd(DateOnly.FromDateTime(toValue.Value));
-        if (to < from)
-            to = ReportFormat.MonthEnd(from);
+        var from = DateOnly.FromDateTime(fromValue.Value);
+        var to = DateOnly.FromDateTime(toValue.Value);
+        if (Months)
+        {
+            from = ReportFormat.MonthStart(from);
+            to = ReportFormat.MonthEnd(to);
+            if (to < from)
+                to = ReportFormat.MonthEnd(from);
+        }
+        else if (to < from)
+        {
+            to = from;
+        }
         return Changed.InvokeAsync((from, to));
-    }
-
-    private Task ChangeRangeAsync(DateRange? range)
-    {
-        if (range?.Start is null || range.End is null)
-            return Task.CompletedTask;
-        return Changed.InvokeAsync((DateOnly.FromDateTime(range.Start.Value), DateOnly.FromDateTime(range.End.Value)));
     }
 
     private Task ShortcutAsync(int months)

@@ -3,62 +3,61 @@
 @inject IJSRuntime JS
 
 @* Occupancy person/month: billable hours over capacity (working days * workday - absences). Rows = people, columns = months. *@
-<div class="q-table-paper">
-    <div class="q-table-toolbar flex-wrap gap-2">
+<div class="q-stack">
+    <ReportToolbar>
         <PeriodPicker From="_query.From" To="_query.To" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
-        <MudSpacer />
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
-    </div>
+    </ReportToolbar>
+
     @if (_data is null)
     {
-        <QLoading />
+        <QSection><QLoading Compact="true" /></QSection>
     }
     else if (_data.Rows.Count == 0)
     {
-        <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoPeople"]" Text="@L["NoPeopleText"]" Compact="true" />
+        <QSection><QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoPeople"]" Text="@L["NoPeopleText"]" Compact="true" /></QSection>
     }
     else
     {
-        <div class="q-grid px-4 pb-4">
-            <QKpi Title="@L["AverageOccupancy"]" Value="@ReportFormat.Percent(_data.OccupancyPercent)" Detail="@L["OccupancyDetail"]" />
-            <QKpi Title="@L["Capacity"]" Value="@ReportFormat.Hours(_data.CapacityHours)" />
-            <QKpi Title="@L["Billable"]" Value="@ReportFormat.Hours(_data.BillableHours)" />
-        </div>
-        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-            <thead>
-                <tr>
-                    <th>@L["Person"]</th>
-                    @foreach (var m in _data.Months)
-                    {
-                        <th style="text-align:right">@ReportFormat.Month(m)</th>
-                    }
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var person in _data.Rows.GroupBy(r => (r.PersonId, r.PersonName)))
-                {
-                    <tr data-testid="occupancy-row">
-                        <td>@person.Key.PersonName</td>
+        <ReportKpis Short="true">
+            <QKpi Title="@L["AverageOccupancy"]" Value="@ReportFormat.Percent(_data.OccupancyPercent)" Icon="@Icons.Material.Outlined.Speed" Detail="@L["OccupancyDetail"]" />
+            <QKpi Title="@L["Capacity"]" Value="@ReportFormat.Hours(_data.CapacityHours)" Icon="@Icons.Material.Outlined.EventAvailable" />
+            <QKpi Title="@L["Billable"]" Value="@ReportFormat.Hours(_data.BillableHours)" Icon="@Icons.Material.Outlined.Paid" />
+            <QKpi Title="@L["People"]" Value="@ReportFormat.Count(_people.Count)" Icon="@Icons.Material.Outlined.Groups" />
+        </ReportKpis>
+        <QSection Title="@L["OccupancyByPerson"]" Subtitle="@L["OccupancyLegend"]" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="PersonRow" Items="_people" Bare="true">
+                    <Columns>
+                        <MudTh>@L["Person"]</MudTh>
                         @foreach (var m in _data.Months)
                         {
-                            var cell = person.FirstOrDefault(r => r.Month == m);
-                            <td style="text-align:right">
-                                @if (cell is null)
+                            <MudTh Class="q-col-num">@ReportFormat.Month(m)</MudTh>
+                        }
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Person"]" data-testid="occupancy-row">@context.Name</MudTd>
+                        @foreach (var m in _data.Months)
+                        {
+                            <MudTd DataLabel="@ReportFormat.Month(m)" Class="q-col-num">
+                                @if (context.Cells.TryGetValue(m, out var cell))
                                 {
-                                    <span>-</span>
+                                    <MudTooltip Text="@($"{ReportFormat.Hours(cell.BillableHours)} / {ReportFormat.Hours(cell.CapacityHours)} h")">
+                                        <QStatusChip Text="@ReportFormat.Percent(cell.OccupancyPercent)" Tone="@Tone(cell.OccupancyPercent)" Point="true" />
+                                    </MudTooltip>
                                 }
                                 else
                                 {
-                                    <MudTooltip Text="@($"{ReportFormat.Hours(cell.BillableHours)} / {ReportFormat.Hours(cell.CapacityHours)} h")">
-                                        <QStatusChip Text="@ReportFormat.Percent(cell.OccupancyPercent)" Tone="@Tone(cell.OccupancyPercent)" />
-                                    </MudTooltip>
+                                    <span>-</span>
                                 }
-                            </td>
+                            </MudTd>
                         }
-                    </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
+                    </Row>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
     }
 </div>
 
@@ -74,6 +73,9 @@
         To = ReportFormat.MonthEnd(ReportFormat.Today),
     };
     private OccupancyReportDto? _data;
+    private List<PersonRow> _people = [];
+
+    private sealed record PersonRow(string Name, Dictionary<DateOnly, OccupancyRowDto> Cells);
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -97,11 +99,15 @@
         try
         {
             _data = await Api.OccupancyAsync(_query);
+            _people = _data.Rows.GroupBy(r => (r.PersonId, r.PersonName))
+                .Select(g => new PersonRow(g.Key.PersonName, g.GroupBy(r => r.Month).ToDictionary(r => r.Key, r => r.First())))
+                .ToList();
         }
         catch (Exception ex)
         {
             Snackbar.Show(ex, E);
             _data = new OccupancyReportDto([], [], 0, 0, null);
+            _people = [];
         }
     }
 

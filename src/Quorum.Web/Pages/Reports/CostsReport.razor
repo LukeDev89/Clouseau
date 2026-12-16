@@ -6,78 +6,123 @@
 
 <QPageHeader Title="@L["CostsTitle"]" Subtitle="@L["CostsSubtitle"]" Back="/reports" />
 
-<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" ApplyEffectsToContainer="true" KeepPanelsAlive="true">
-    <MudTabPanel Text="@L["TabHourCosts"]">
-        <div class="q-table-paper">
-            <div class="q-table-toolbar flex-wrap gap-2">
-                <PeriodPicker From="_query.From" To="_query.To" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
-                <MudSelect T="Guid?" Value="_query.ProjectId" ValueChanged="v => ChangeAsync(() => _query.ProjectId = v)" Label="@L["Project"]" Clearable="true" Dense="true"
-                           Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:220px">
-                    @foreach (var p in _filters?.Projects ?? [])
-                    {
-                        <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
-                    }
-                </MudSelect>
-                <div style="min-width:240px"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
-                <MudSpacer />
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
-            </div>
-            @if (_data is null)
-            {
-                <QLoading />
-            }
-            else
-            {
-                <div class="q-grid px-4 pb-4">
-                    <QKpi Title="@L["HourCosts"]" Value="@ReportFormat.Money(_data.HourCost, _data.Currency)" Detail="@($"{ReportFormat.Hours(_data.Hours)} h")" />
-                    <QKpi Title="@L["DirectOverhead"]" Value="@ReportFormat.Money(_data.DirectOverhead, _data.Currency)" />
-                    <QKpi Title="@L["OverheadGeneral"]" Value="@ReportFormat.Money(_data.GeneralOverhead, _data.Currency)" Detail="@L["GeneralOverheadDetail"]" />
-                </div>
-                @if (_data.PeopleWithoutCost.Count > 0)
-                {
-                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mx-4 mb-3">@L["NoCostLoaded"]: @string.Join(", ", _data.PeopleWithoutCost)</MudAlert>
-                }
-                @if (_data.MissingCurrencies.Count > 0)
-                {
-                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mx-4 mb-3">@L["NoExchangeRate"]: @string.Join(", ", _data.MissingCurrencies)</MudAlert>
-                }
-                @if (_data.Rows.Count == 0)
-                {
-                    <QEmptyState Icon="@Icons.Material.Outlined.Payments" Title="@L["NoHours"]" Text="@L["NoHoursText"]" Compact="true" />
-                }
-                else
-                {
-                    <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-                        <thead>
-                            <tr>
-                                <th>@L["Person"]</th>
-                                <th>@L["Project"]</th>
-                                <th style="text-align:right">@L["Hours"]</th>
-                                <th style="text-align:right">@L["AverageHourlyCost"]</th>
-                                <th style="text-align:right">@L["Cost"] (@_data.Currency)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var r in _data.Rows)
+<QPageShell>
+    <div class="report-tabs">
+        <MudTabs Elevation="0" ApplyEffectsToContainer="true" KeepPanelsAlive="true" TabPanelsClass="report-tab-panels">
+            <MudTabPanel Text="@L["TabHourCosts"]">
+                <div class="q-stack">
+                    <ReportToolbar>
+                        <PeriodPicker From="_query.From" To="_query.To" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+                        <MudSelect T="Guid?" Value="_query.ProjectId" ValueChanged="v => ChangeAsync(() => _query.ProjectId = v)" Label="@L["Project"]" Clearable="true" Dense="true"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
+                            @foreach (var p in _filters?.Projects ?? [])
                             {
-                                <tr>
-                                    <td>@r.PersonName @if (r.MissingCost) { <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Title="@L["NoCostLoaded"]" /> }</td>
-                                    <td>@r.ProjectName</td>
-                                    <td style="text-align:right">@ReportFormat.Hours(r.Hours)</td>
-                                    <td style="text-align:right">@(r.AverageHourCost is { } c ? ReportFormat.Money(c) : "-")</td>
-                                    <td style="text-align:right">@ReportFormat.Money(r.Cost)</td>
-                                </tr>
+                                <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
                             }
-                        </tbody>
-                    </MudSimpleTable>
-                }
-            }
-        </div>
-    </MudTabPanel>
-    <MudTabPanel Text="@L["TabOperatingCosts"]">
-        <OverheadCosts />
-    </MudTabPanel>
-</MudTabs>
+                        </MudSelect>
+                        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
+                    </ReportToolbar>
+
+                    @if (_data is null)
+                    {
+                        <QSection><QLoading Compact="true" /></QSection>
+                    }
+                    else
+                    {
+                        <ReportKpis>
+                            <QKpi Title="@L["HourCosts"]" Value="@ReportFormat.Money(_data.HourCost, _data.Currency)" Icon="@Icons.Material.Outlined.Schedule"
+                                  Detail="@string.Format(CultureInfo.CurrentCulture, L["HoursFmt"].Value, ReportFormat.Hours(_data.Hours))" />
+                            <QKpi Title="@L["DirectOverhead"]" Value="@ReportFormat.Money(_data.DirectOverhead, _data.Currency)" Icon="@Icons.Material.Outlined.ReceiptLong"
+                                  Detail="@L["DirectOverheadDetail"]" />
+                            <QKpi Title="@L["OverheadGeneral"]" Value="@ReportFormat.Money(_data.GeneralOverhead, _data.Currency)" Icon="@Icons.Material.Outlined.Business"
+                                  Detail="@L["GeneralOverheadDetail"]" />
+                            <QKpi Title="@L["TotalCost"]" Value="@ReportFormat.Money(_data.HourCost + _data.DirectOverhead + _data.GeneralOverhead, _data.Currency)"
+                                  Icon="@Icons.Material.Outlined.Payments" Detail="@L["TotalCostDetail"]" />
+                        </ReportKpis>
+                        @if (_data.PeopleWithoutCost.Count > 0)
+                        {
+                            <MudAlert Severity="Severity.Warning" Dense="true">@L["NoCostLoaded"]: @string.Join(", ", _data.PeopleWithoutCost)</MudAlert>
+                        }
+                        @if (_data.MissingCurrencies.Count > 0)
+                        {
+                            <MudAlert Severity="Severity.Warning" Dense="true">@L["NoExchangeRate"]: @string.Join(", ", _data.MissingCurrencies)</MudAlert>
+                        }
+                        <QSection Title="@L["HourCostsByPerson"]" Subtitle="@string.Format(CultureInfo.CurrentCulture, L["AmountsInFmt"].Value, _data.Currency)"
+                                  Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+                            <Actions>
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+                            </Actions>
+                            <ChildContent>
+                                @if (_data.Rows.Count == 0)
+                                {
+                                    <QEmptyState Icon="@Icons.Material.Outlined.Payments" Title="@L["NoHours"]" Text="@L["NoHoursText"]" Compact="true" />
+                                }
+                                else
+                                {
+                                    <QDataTable TItem="Line" Items="Lines" Bare="true" OnClick="Toggle">
+                                        <Columns>
+                                            <MudTh>@L["Person"]</MudTh>
+                                            <MudTh>@L["Projects"]</MudTh>
+                                            <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                                            <MudTh Class="q-col-num">@L["AverageHourlyCost"]</MudTh>
+                                            <MudTh Class="q-col-num">@L["Cost"]</MudTh>
+                                            <MudTh Class="q-col-actions"></MudTh>
+                                        </Columns>
+                                        <Row>
+                                            @if (context.Row is { } r)
+                                            {
+                                                <MudTd DataLabel="@L["Project"]" Class="report-subrow report-subrow-first">@r.ProjectName</MudTd>
+                                                <MudTd Class="report-subrow"></MudTd>
+                                                <MudTd DataLabel="@L["Hours"]" Class="report-subrow q-col-num">@ReportFormat.Hours(r.Hours)</MudTd>
+                                                <MudTd DataLabel="@L["AverageHourlyCost"]" Class="report-subrow q-col-num">@(r.AverageHourCost is { } c ? ReportFormat.Money(c) : "-")</MudTd>
+                                                <MudTd DataLabel="@L["Cost"]" Class="report-subrow q-col-num">@ReportFormat.Money(r.Cost)</MudTd>
+                                                <MudTd Class="report-subrow q-col-actions"></MudTd>
+                                            }
+                                            else
+                                            {
+                                                var g = context.Person;
+                                                <MudTd DataLabel="@L["Person"]">
+                                                    <span class="cost-person">
+                                                        @g.Name
+                                                        @if (g.MissingCost)
+                                                        {
+                                                            <MudTooltip Text="@L["NoCostLoaded"]">
+                                                                <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" />
+                                                            </MudTooltip>
+                                                        }
+                                                    </span>
+                                                </MudTd>
+                                                <MudTd DataLabel="@L["Projects"]">@string.Format(CultureInfo.CurrentCulture, L[g.Rows.Count == 1 ? "ProjectCountOne" : "ProjectCountFmt"].Value, g.Rows.Count)</MudTd>
+                                                <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(g.Hours)</MudTd>
+                                                <MudTd DataLabel="@L["AverageHourlyCost"]" Class="q-col-num">@(g.AverageHourCost is { } c ? ReportFormat.Money(c) : "-")</MudTd>
+                                                <MudTd DataLabel="@L["Cost"]" Class="q-col-num"><b>@ReportFormat.Money(g.Cost)</b></MudTd>
+                                                <MudTd Class="q-col-actions">
+                                                    <MudIcon Icon="@(_open.Contains(g.PersonId) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small"
+                                                             Title="@(_open.Contains(g.PersonId) ? L["HideProjects"] : L["ShowProjects"])" />
+                                                </MudTd>
+                                            }
+                                        </Row>
+                                        <Footer>
+                                            <MudTd DataLabel="@L["Person"]">@L["Total"]</MudTd>
+                                            <MudTd DataLabel="@L["Projects"]">@string.Format(CultureInfo.CurrentCulture, L["PeopleCountFmt"].Value, _groups.Count)</MudTd>
+                                            <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(_data.Hours)</MudTd>
+                                            <MudTd DataLabel="@L["AverageHourlyCost"]" Class="q-col-num">@(_data.Hours > 0 ? ReportFormat.Money(_data.HourCost / _data.Hours) : "-")</MudTd>
+                                            <MudTd DataLabel="@L["Cost"]" Class="q-col-num">@ReportFormat.Money(_data.HourCost)</MudTd>
+                                            <MudTd Class="q-col-actions"></MudTd>
+                                        </Footer>
+                                    </QDataTable>
+                                }
+                            </ChildContent>
+                        </QSection>
+                    }
+                </div>
+            </MudTabPanel>
+            <MudTabPanel Text="@L["TabOperatingCosts"]">
+                <OverheadCosts />
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
@@ -91,6 +136,38 @@
     private ReportFiltersDto? _filters;
     private LookupItem? _person;
     private CostReportDto? _data;
+    private List<PersonGroup> _groups = [];
+    private readonly HashSet<Guid> _open = [];
+
+    private sealed record PersonGroup(Guid PersonId, string Name, List<CostRowDto> Rows)
+    {
+        public decimal Hours => Rows.Sum(r => r.Hours);
+        public decimal Cost => Rows.Sum(r => r.Cost);
+        public bool MissingCost => Rows.Any(r => r.MissingCost);
+
+        /// <summary>Cost over the hours that have a cost (null when none has).</summary>
+        public decimal? AverageHourCost
+        {
+            get
+            {
+                var hours = Rows.Where(r => !r.MissingCost).Sum(r => r.Hours);
+                return hours > 0 ? Cost / hours : null;
+            }
+        }
+    }
+
+    private sealed record Line(PersonGroup Person, CostRowDto? Row);
+
+    private IEnumerable<Line> Lines => _groups.SelectMany(g =>
+        new[] { new Line(g, null) }.Concat(_open.Contains(g.PersonId) ? g.Rows.Select(r => new Line(g, r)) : []));
+
+    private void Toggle(Line line)
+    {
+        if (line.Row is not null)
+            return;
+        if (!_open.Remove(line.Person.PersonId))
+            _open.Add(line.Person.PersonId);
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -116,6 +193,10 @@
         try
         {
             _data = await Api.CostsAsync(_query);
+            _groups = _data.Rows.GroupBy(r => (r.PersonId, r.PersonName))
+                .Select(g => new PersonGroup(g.Key.PersonId, g.Key.PersonName, g.OrderByDescending(r => r.Cost).ToList()))
+                .OrderBy(g => g.Name, StringComparer.CurrentCulture)
+                .ToList();
         }
         catch (Exception ex)
         {

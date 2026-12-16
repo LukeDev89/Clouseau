@@ -4,57 +4,64 @@
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 
-<QPageHeader Title="@L["RagFactorsTitle"]" Subtitle="@L["RagFactorsSubtitle"]" Back="/settings" />
+<QPageHeader Title="@L["RagFactorsTitle"]" Subtitle="@L["RagFactorsSubtitle"]" Back="/settings">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="factor-new">@L["NewFactor"]</MudButton>
+    </Actions>
+</QPageHeader>
 
-@if (_factors is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="q-table-paper">
-        <div class="q-table-toolbar">
-            <MudText Typo="Typo.body2" Color="Color.Secondary">@L["FactorsHelp"]</MudText>
-            <MudSpacer />
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="factor-new">@L["NewFactor"]</MudButton>
+<QPageShell>
+    <QSection Title="@L["Factors"]" Subtitle="@L["FactorsHelp"]" Icon="@Icons.Material.Outlined.Traffic" Flush="true">
+        <div class="rag-factors">
+            <QDataTable TItem="RagFactorDto" Items="_factors" Bare="true" OnClick="Edit" EmptyTitle="@L["NoFactors"]" EmptyText="@L["NoFactorsText"]">
+                <Columns>
+                    <MudTh Class="q-col-num">@L["Order"]</MudTh>
+                    <MudTh>@L["Factor"]</MudTh>
+                    <MudTh>@L["Type"]</MudTh>
+                    <MudTh>@L["Thresholds"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Weight"]</MudTh>
+                    <MudTh>@L["Status"]</MudTh>
+                    <MudTh Class="q-col-actions"></MudTh>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Order"]" Class="q-col-num">@context.Order</MudTd>
+                    <MudTd DataLabel="@L["Factor"]" data-testid="factor-row">
+                        <div class="report-cell-stack">
+                            <div class="q-list-row-title">@context.Name</div>
+                            @if (!string.IsNullOrWhiteSpace(context.Description))
+                            {
+                                <div class="factor-description">@context.Description</div>
+                            }
+                        </div>
+                    </MudTd>
+                    <MudTd DataLabel="@L["Type"]" Class="factor-nowrap">@(context.Kind == "Manual" ? L["Manual"] : L["Metric_" + context.MetricCode])</MudTd>
+                    <MudTd DataLabel="@L["Thresholds"]" Class="factor-nowrap">
+                        @(context.Kind == "Manual" ? "-" : string.Format(CultureInfo.CurrentCulture, "{0} {1:0.##} · {2} {3:0.##}", L["Rag_Amber"], context.AmberThreshold, L["Rag_Red"], context.RedThreshold))
+                    </MudTd>
+                    <MudTd DataLabel="@L["Weight"]" Class="q-col-num">@context.Weight.ToString("0.##", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@L["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
+                    <MudTd Class="q-col-actions">
+                        <span @onclick:stopPropagation="true">
+                            <MudTooltip Text="@C["Delete"]">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
+                            </MudTooltip>
+                        </span>
+                    </MudTd>
+                </Row>
+            </QDataTable>
         </div>
-        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-            <thead>
-                <tr>
-                    <th>@L["Order"]</th>
-                    <th>@L["Factor"]</th>
-                    <th>@L["Type"]</th>
-                    <th>@L["Thresholds"]</th>
-                    <th style="text-align:right">@L["Weight"]</th>
-                    <th>@L["Status"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var f in _factors)
-                {
-                    <tr class="cursor-pointer" @onclick="() => Edit(f)" data-testid="factor-row">
-                        <td>@f.Order</td>
-                        <td><b>@f.Name</b><MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@f.Description</MudText></td>
-                        <td>@(f.Kind == "Manual" ? L["Manual"] : L["Metric_" + f.MetricCode])</td>
-                        <td>@(f.Kind == "Manual" ? "-" : $"{L["Rag_Amber"]} {f.AmberThreshold:0.##} · {L["Rag_Red"]} {f.RedThreshold:0.##}")</td>
-                        <td style="text-align:right">@f.Weight.ToString("0.##", CultureInfo.CurrentCulture)</td>
-                        <td><QStatusChip Text="@(f.IsActive ? C["Active"] : C["Inactive"])" Tone="@(f.IsActive ? "success" : "default")" /></td>
-                        <td style="text-align:right" @onclick:stopPropagation="true">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(f)" aria-label="@C["Delete"]" />
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
-    </div>
-}
+    </QSection>
+</QPageShell>
 
 <QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewFactor"] : L["EditFactor"])" Icon="@Icons.Material.Outlined.Traffic">
     <ChildContent>
-        <MudStack Spacing="3">
-            <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" MaxLength="150" data-testid="factor-name" />
-            <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" MaxLength="1000" />
+        <QFormLayout Columns="2">
+            <div class="q-form-full">
+                <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" MaxLength="150" data-testid="factor-name" />
+            </div>
+            <div class="q-form-full">
+                <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" MaxLength="1000" />
+            </div>
             <MudSelect T="string" Value="_model.Kind" ValueChanged="ChangeType" Label="@L["Type"]" Variant="Variant.Outlined">
                 <MudSelectItem T="string" Value="@("Automatic")">@L["Automatic"]</MudSelectItem>
                 <MudSelectItem T="string" Value="@("Manual")">@L["Manual"]</MudSelectItem>
@@ -69,22 +76,26 @@ else
                 </MudSelect>
                 @if (_model.MetricCode is not null)
                 {
-                    <MudAlert Severity="Severity.Info" Dense="true">@L["MetricHelp_" + _model.MetricCode]</MudAlert>
+                    <div class="q-form-full">
+                        <MudAlert Severity="Severity.Info" Dense="true">@L["MetricHelp_" + _model.MetricCode]</MudAlert>
+                    </div>
                 }
-                <div class="d-flex gap-2">
-                    <MudNumericField @bind-Value="_model.AmberThreshold" Label="@L["AmberThreshold"]" Variant="Variant.Outlined" Class="flex-grow-1" />
-                    <MudNumericField @bind-Value="_model.RedThreshold" Label="@L["RedThreshold"]" Variant="Variant.Outlined" Class="flex-grow-1" />
-                </div>
+                <MudNumericField @bind-Value="_model.AmberThreshold" Label="@L["AmberThreshold"]" Variant="Variant.Outlined" />
+                <MudNumericField @bind-Value="_model.RedThreshold" Label="@L["RedThreshold"]" Variant="Variant.Outlined" />
             }
-            <div class="d-flex gap-2">
-                <MudNumericField @bind-Value="_model.Weight" Label="@L["Weight"]" Variant="Variant.Outlined" Min="0" Max="100" Step="0.5m" HelperText="@L["WeightHelp"]" Class="flex-grow-1" />
-                <MudNumericField @bind-Value="_model.Order" Label="@L["Order"]" Variant="Variant.Outlined" Min="0" Class="flex-grow-1" />
+            else
+            {
+                <div></div>
+            }
+            <MudNumericField @bind-Value="_model.Weight" Label="@L["Weight"]" Variant="Variant.Outlined" Min="0" Max="100" Step="0.5m" HelperText="@L["WeightHelp"]" />
+            <MudNumericField @bind-Value="_model.Order" Label="@L["Order"]" Variant="Variant.Outlined" Min="0" />
+            <div class="q-form-full">
+                <MudSwitch T="bool" @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" />
             </div>
-            <MudSwitch T="bool" @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" />
-        </MudStack>
+        </QFormLayout>
     </ChildContent>
     <Actions>
-        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false" Style="min-width:140px">@C["Cancel"]</MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="factor-save">@C["Save"]</MudButton>
     </Actions>
 </QDrawer>

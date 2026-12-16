@@ -6,155 +6,170 @@
 @inject NavigationManager Nav
 
 <QPageHeader Title="@(_report is null ? L["RagTitle"] : $"{_report.ProjectCode} · {_report.ProjectName}")"
-             Subtitle="@(_report is null ? null : string.Join(" · ", new[] { _report.ClientName, _report.ManagerName }.Where(s => s is not null)))" Back="/reports/rag" />
+             Subtitle="@(_report is null ? null : string.Join(" · ", new[] { _report.ClientName, _report.ManagerName }.Where(s => s is not null)))" Back="/reports/rag">
+    <Actions>
+        @if (Editable)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveAsync" Disabled="_busy" data-testid="rag-save">
+                @L["SaveDraft"]
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Campaign" OnClick="PublishAsync" Disabled="_busy" data-testid="rag-publish">
+                @L["Publish"]
+            </MudButton>
+        }
+    </Actions>
+</QPageHeader>
 
-@if (_report is null)
-{
-    <QLoading />
-}
-else
-{
-    <MudPaper Class="q-card pa-4 mb-4" Elevation="0">
-        <div class="d-flex flex-wrap align-center gap-3 mb-3">
-            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => GoToWeekAsync(_week.AddDays(-7))" aria-label="@L["PreviousWeek"]" />
-            <MudText Typo="Typo.h6" data-testid="rag-week">@L["WeekOf"] @ReportFormat.Date(_week)</MudText>
-            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => GoToWeekAsync(_week.AddDays(7))" aria-label="@L["NextWeek"]" />
-            <MudDatePicker Date="_week.ToDateTime(TimeOnly.MinValue)" DateChanged="d => GoToWeekAsync(d is null ? _week : DateOnly.FromDateTime(d.Value))"
-                           Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:170px" Label="@L["GoToWeek"]" />
-            <MudSpacer />
-            @if (_report.PublishedAt is { } published)
-            {
-                <QStatusChip Text="@($"{L["Published"]} {published.ToLocalTime():g}")" Tone="success" Point="true" />
-            }
-            else if (_report.IsSaved)
-            {
-                <QStatusChip Text="@L["Draft"]" Tone="info" Point="true" />
-            }
-            else
-            {
-                <QStatusChip Text="@L["Unsaved"]" />
-            }
-        </div>
-        <RagTimeline Points="_history" Selected="_week" OnChoose="GoToWeekAsync" />
-    </MudPaper>
-
-    <div class="q-grid mb-4">
-        <div class="q-kpi">
-            <div class="q-kpi-title">@L["OverallStatus"]</div>
-            <div class="q-kpi-value" data-testid="rag-general"><QStatusChip Text="@L["Rag_" + _report.OverallStatus]" Rag="@_report.OverallStatus" /></div>
-            @if (_report.IsOverridden)
-            {
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["AdjustedByManager"]</MudText>
-            }
-        </div>
-        <div class="q-kpi">
-            <div class="q-kpi-title">@L["CalculatedStatus"]</div>
-            <div class="q-kpi-value"><QStatusChip Text="@L["Rag_" + _report.ComputedStatus]" Rag="@_report.ComputedStatus" /></div>
-            <MudText Typo="Typo.caption" Color="Color.Secondary">@L["DataAsOf"] @ReportFormat.Date(_report.ReferenceDate)</MudText>
-        </div>
-    </div>
-
-    <MudPaper Class="q-card pa-0 mb-4" Elevation="0">
-        <MudSimpleTable Elevation="0" Class="q-table" Dense="false">
-            <thead>
-                <tr>
-                    <th>@L["Factor"]</th>
-                    <th>@L["Value"]</th>
-                    <th>@L["Thresholds"]</th>
-                    <th>@L["Status"]</th>
-                    <th style="min-width:240px">@L["Comment"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in _report.Items)
-                {
-                    var editable = Editable && item.Kind == "Manual";
-                    <tr data-testid="rag-factor">
-                        <td>
-                            <b>@item.FactorName</b>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
-                                @(item.Kind == "Manual" ? L["Manual"] : L["Metric_" + item.MetricCode])@(item.Weight != 1 ? $" · {L["Weight"]} {item.Weight:0.##}" : string.Empty)
-                            </MudText>
-                        </td>
-                        <td>@ValueText(item)</td>
-                        <td>@ThresholdsText(item)</td>
-                        <td>
-                            @if (editable)
+<QPageShell>
+    @if (_report is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="q-stack rag-project">
+            <div class="q-columns">
+                <QSection Icon="@Icons.Material.Outlined.CalendarMonth">
+                    <Header>
+                        <div class="rag-week-nav">
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => GoToWeekAsync(_week.AddDays(-7))" aria-label="@L["PreviousWeek"]" />
+                            <h2 class="q-section-title" data-testid="rag-week">@L["WeekOf"] @ReportFormat.Date(_week)</h2>
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => GoToWeekAsync(_week.AddDays(7))" aria-label="@L["NextWeek"]" />
+                        </div>
+                    </Header>
+                    <Actions>
+                        @if (_report.PublishedAt is { } published)
+                        {
+                            <QStatusChip Text="@($"{L["Published"]} {published.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)}")" Tone="success" Point="true" />
+                        }
+                        else if (_report.IsSaved)
+                        {
+                            <QStatusChip Text="@L["Draft"]" Tone="info" Point="true" />
+                        }
+                        else
+                        {
+                            <QStatusChip Text="@L["Unsaved"]" Point="true" />
+                        }
+                    </Actions>
+                    <ChildContent>
+                        <h3 class="q-subheading">@L["LastWeeksTimeline"]</h3>
+                        <RagTimeline Points="_history" Selected="_week" OnChoose="GoToWeekAsync" />
+                    </ChildContent>
+                </QSection>
+                <QSection Title="@L["WeekStatus"]" Icon="@Icons.Material.Outlined.Traffic">
+                    <QInfoList>
+                        <QInfoItem Label="@L["OverallStatus"]">
+                            <span data-testid="rag-general"><QStatusChip Text="@L["Rag_" + _report.OverallStatus]" Rag="@_report.OverallStatus" /></span>
+                            @if (_report.IsOverridden)
                             {
-                                <MudSelect T="string" @bind-Value="_statuses[item.FactorId]" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:130px"
-                                           data-testid="rag-manual">
-                                    @foreach (var s in RagStatusCodes.All)
-                                    {
-                                        <MudSelectItem T="string" Value="s">@L["Rag_" + s]</MudSelectItem>
-                                    }
-                                </MudSelect>
+                                <span class="rag-note">@L["AdjustedByManager"]</span>
                             }
-                            else if (!item.HasData)
+                        </QInfoItem>
+                        <QInfoItem Label="@L["CalculatedStatus"]"><QStatusChip Text="@L["Rag_" + _report.ComputedStatus]" Rag="@_report.ComputedStatus" /></QInfoItem>
+                        <QInfoItem Label="@L["DataAsOf"]">@ReportFormat.Date(_report.ReferenceDate)</QInfoItem>
+                        @if (!Editable && _report.OverrideReason is not null)
+                        {
+                            <QInfoItem Label="@L["AdjustmentReason"]">@_report.OverrideReason</QInfoItem>
+                        }
+                    </QInfoList>
+                    @if (Editable)
+                    {
+                        <div class="rag-adjust">
+                            <MudSwitch T="bool" Value="_adjust" ValueChanged="v => _adjust = v" Label="@L["AdjustStatus"]" Color="Color.Primary" data-testid="rag-adjust" />
+                            @if (_adjust)
+                            {
+                                <QFormLayout Columns="1">
+                                    <MudSelect T="string" @bind-Value="_adjustment" Label="@L["OverallStatus"]" Variant="Variant.Outlined">
+                                        @foreach (var s in RagStatusCodes.All)
+                                        {
+                                            <MudSelectItem T="string" Value="s">@L["Rag_" + s]</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <MudTextField @bind-Value="_request.OverrideReason" Label="@L["AdjustmentReason"]" Variant="Variant.Outlined" Required="true"
+                                                  RequiredError="@L["ReasonRequired"]" HelperText="@L["AdjustmentReasonHelp"]" data-testid="rag-reason" />
+                                </QFormLayout>
+                            }
+                        </div>
+                    }
+                </QSection>
+            </div>
+
+            <QSection Title="@L["Factors"]" Subtitle="@L["FactorsHelp"]" Icon="@Icons.Material.Outlined.Rule" Flush="true">
+                <QDataTable TItem="RagReportItemDto" Items="_report.Items" Bare="true">
+                    <Columns>
+                        <MudTh>@L["Factor"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Value"]</MudTh>
+                        <MudTh>@L["Thresholds"]</MudTh>
+                        <MudTh>@L["Status"]</MudTh>
+                        <MudTh Class="rag-col-comment">@L["Comment"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Factor"]" data-testid="rag-factor">
+                            <div class="report-cell-stack">
+                                <div class="q-list-row-title">@context.FactorName</div>
+                                @if (FactorMeta(context) is { } meta)
+                                {
+                                    <div class="q-list-row-meta">@meta</div>
+                                }
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Value"]" Class="q-col-num rag-nowrap">@ValueText(context)</MudTd>
+                        <MudTd DataLabel="@L["Thresholds"]" Class="rag-nowrap">@ThresholdsText(context)</MudTd>
+                        <MudTd DataLabel="@L["Status"]">
+                            @if (Editable && context.Kind == "Manual")
+                            {
+                                var item = context;
+                                <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft">
+                                    <ActivatorContent Context="menu">
+                                        <button type="button" class="rag-status-btn" @onclick="e => menu.ToggleAsync(e)" aria-label="@L["ChangeStatus"]" data-testid="rag-manual">
+                                            <QStatusChip Text="@L["Rag_" + _statuses[item.FactorId]]" Rag="@_statuses[item.FactorId]" />
+                                            <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small" />
+                                        </button>
+                                    </ActivatorContent>
+                                    <ChildContent>
+                                        @foreach (var s in RagStatusCodes.All)
+                                        {
+                                            <MudMenuItem OnClick="() => _statuses[item.FactorId] = s">
+                                                <QStatusChip Text="@L["Rag_" + s]" Rag="@s" />
+                                            </MudMenuItem>
+                                        }
+                                    </ChildContent>
+                                </MudMenu>
+                            }
+                            else if (!context.HasData)
                             {
                                 <QStatusChip Text="@L["NoData"]" />
                             }
                             else
                             {
-                                <QStatusChip Text="@L["Rag_" + item.Status]" Rag="@item.Status" />
+                                <QStatusChip Text="@L["Rag_" + context.Status]" Rag="@context.Status" />
                             }
-                        </td>
-                        <td>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Comment"]" Class="rag-col-comment">
                             @if (Editable)
                             {
-                                <MudTextField @bind-Value="_comments[item.FactorId]" Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="@L["Comment"]" />
+                                <MudTextField @bind-Value="_comments[context.FactorId]" Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="@L["Comment"]" />
                             }
                             else
                             {
-                                @(item.Comment ?? "-")
+                                @(context.Comment ?? "-")
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
-    </MudPaper>
+                        </MudTd>
+                    </Row>
+                </QDataTable>
+            </QSection>
 
-    <MudPaper Class="q-card pa-6 mb-4" Elevation="0">
-        <div class="q-form-grid">
-            <MudTextField @bind-Value="_request.Summary" Label="@L["Summary"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" data-testid="rag-summary" />
-            <MudTextField @bind-Value="_request.Achievements" Label="@L["Achievements"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
-            <MudTextField @bind-Value="_request.Risks" Label="@L["Risks"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
-            <MudTextField @bind-Value="_request.NextSteps" Label="@L["NextSteps"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+            <QSection Title="@L["WeekNotes"]" Icon="@Icons.Material.Outlined.Notes">
+                <QFormLayout Columns="2">
+                    <MudTextField @bind-Value="_request.Summary" Label="@L["Summary"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" data-testid="rag-summary" />
+                    <MudTextField @bind-Value="_request.Achievements" Label="@L["Achievements"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+                    <MudTextField @bind-Value="_request.Risks" Label="@L["Risks"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+                    <MudTextField @bind-Value="_request.NextSteps" Label="@L["NextSteps"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+                </QFormLayout>
+            </QSection>
         </div>
-        @if (Editable)
-        {
-            <div class="mt-4 mb-6">
-                <MudSwitch T="bool" Value="_adjust" ValueChanged="v => _adjust = v" Label="@L["AdjustStatus"]" Color="Color.Primary" data-testid="rag-adjust" />
-                @if (_adjust)
-                {
-                    <div class="q-form-grid mt-2">
-                        <MudSelect T="string" @bind-Value="_adjustment" Label="@L["OverallStatus"]" Variant="Variant.Outlined">
-                            @foreach (var s in RagStatusCodes.All)
-                            {
-                                <MudSelectItem T="string" Value="s">@L["Rag_" + s]</MudSelectItem>
-                            }
-                        </MudSelect>
-                        <MudTextField @bind-Value="_request.OverrideReason" Label="@L["AdjustmentReason"]" Variant="Variant.Outlined" Required="true"
-                                      RequiredError="@L["ReasonRequired"]" HelperText="@L["AdjustmentReasonHelp"]" data-testid="rag-reason" />
-                    </div>
-                }
-            </div>
-            <div class="d-flex justify-end gap-2 mt-4">
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveAsync" Disabled="_busy" Style="min-width:140px" data-testid="rag-save">
-                    @L["SaveDraft"]
-                </MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Campaign" OnClick="PublishAsync" Disabled="_busy"
-                           Style="min-width:140px" data-testid="rag-publish">
-                    @L["Publish"]
-                </MudButton>
-            </div>
-        }
-        else if (_report.OverrideReason is not null)
-        {
-            <MudAlert Severity="Severity.Info" Class="mt-4" Dense="true">@L["AdjustmentReason"]: @_report.OverrideReason</MudAlert>
-        }
-    </MudPaper>
-}
+    }
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
@@ -286,5 +301,17 @@ else
     private string ThresholdsText(RagReportItemDto item) =>
         item.Kind == "Manual" || item.AmberThreshold is null
             ? "-"
-            : $"{L["Rag_Amber"]} {item.AmberThreshold:0.##} · {L["Rag_Red"]} {item.RedThreshold:0.##}";
+            : string.Format(CultureInfo.CurrentCulture, "{0} {1:0.##} · {2} {3:0.##}", L["Rag_Amber"], item.AmberThreshold, L["Rag_Red"], item.RedThreshold);
+
+    /// <summary>Kind or metric of the factor and its weight, when they add something to the name.</summary>
+    private string? FactorMeta(RagReportItemDto item)
+    {
+        var kind = item.Kind == "Manual" ? L["Manual"].Value : L["Metric_" + item.MetricCode].Value;
+        var parts = new List<string>();
+        if (!string.Equals(kind, item.FactorName, StringComparison.CurrentCultureIgnoreCase))
+            parts.Add(kind);
+        if (item.Weight != 1)
+            parts.Add($"{L["Weight"]} {item.Weight.ToString("0.##", CultureInfo.CurrentCulture)}");
+        return parts.Count == 0 ? null : string.Join(" · ", parts);
+    }
 }

@@ -1,35 +1,177 @@
-.profit-chart svg {
-    width: 100%;
-    height: auto;
-    display: block;
-}
-
-.profit-chart .grid { stroke: #e5e8f0; stroke-width: 1; }
-.profit-chart .zero { stroke: #9ca3af; stroke-width: 1; }
-.profit-chart .axis { fill: #6b7280; font-size: 11px; font-family: var(--q-font); }
-.profit-chart rect.revenue { fill: #2563eb; }
-.profit-chart rect.cost { fill: #9ca3af; }
-.profit-chart .margin { fill: none; stroke: #10B981; stroke-width: 2.5; }
-.profit-chart .margin-dot { fill: #10B981; }
-
-.profit-chart .legend {
+/* Gráfico de rentabilidad: barras de venta (primario) y costo total (gris) con la línea de margen % (verde, puntos rojos si es negativo).
+   Ejes a los costados con el texto a su tamaño real; los dos ejes comparten las cinco líneas de la grilla. */
+.pc {
+    --pc-axis: 64px;
+    --pc-height: 280px;
     display: flex;
-    gap: 16px;
-    justify-content: center;
-    font-size: .8125rem;
-    color: #6b7280;
-    margin-top: 4px;
+    flex-direction: column;
+    gap: var(--q-space-2);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
 }
 
-.profit-chart .legend i {
+.pc-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: var(--q-fw-semibold);
+}
+
+.pc-body,
+.pc-labels {
+    display: grid;
+    grid-template-columns: var(--pc-axis) minmax(0, 1fr) var(--pc-axis);
+}
+
+.pc-label-row {
+    display: flex;
+}
+
+.pc-axis,
+.pc-plot {
+    position: relative;
+    height: var(--pc-height);
+}
+
+.pc-tick {
+    position: absolute;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.pc-axis--left .pc-tick {
+    right: var(--q-space-2);
+}
+
+.pc-axis--right .pc-tick {
+    left: var(--q-space-2);
+}
+
+.pc-grid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--q-border-header);
+}
+
+.pc-grid--zero {
+    border-top-color: var(--q-text-3);
+}
+
+.pc-months {
+    position: absolute;
+    inset: 0;
+    display: flex;
+}
+
+.pc-month {
+    position: relative;
+    flex: 1;
+}
+
+.pc-bar {
+    position: absolute;
+    width: 30%;
+    min-height: 1px;
+    border-radius: 3px 3px 0 0;
+    cursor: default;
+}
+
+.pc-bar--revenue {
+    left: 18%;
+    background: var(--q-primary);
+}
+
+.pc-bar--cost {
+    left: 52%;
+    background: var(--q-text-3);
+}
+
+.pc-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.pc-line polyline {
+    fill: none;
+    stroke: var(--q-success);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.pc-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--q-paper);
+    background: var(--q-success);
+    transform: translate(-50%, -50%);
+}
+
+.pc-dot--negative {
+    background: var(--q-error);
+}
+
+.pc-label {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pc-label-short {
+    display: none;
+}
+
+.pc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--q-space-2) var(--q-space-5);
+    font-size: var(--q-fs-sm);
+    padding-top: var(--q-space-2);
+}
+
+.pc-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.pc-key {
     display: inline-block;
     width: 12px;
     height: 12px;
     border-radius: 3px;
-    margin-right: 6px;
-    vertical-align: -1px;
 }
 
-.profit-chart .legend i.revenue { background: #2563eb; }
-.profit-chart .legend i.cost { background: #9ca3af; }
-.profit-chart .legend i.margin { background: #10B981; }
+.pc-key--revenue { background: var(--q-primary); }
+.pc-key--cost { background: var(--q-text-3); }
+.pc-key--margin {
+    height: 3px;
+    width: 16px;
+    border-radius: 2px;
+    background: var(--q-success);
+}
+
+@media (max-width: 600px) {
+    .pc {
+        --pc-axis: 44px;
+        --pc-height: 220px;
+    }
+
+    .pc-label-long {
+        display: none;
+    }
+
+    .pc-label-short {
+        display: inline;
+    }
+}

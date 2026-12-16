@@ -1,0 +1,24 @@
+@* Share of a total: the percentage (es-AR, one decimal) and a bar in the primary color. Over: paints the bar red past 100 %. *@
+<div class="share-bar">
+    <span class="share-bar-value">@ReportFormat.Percent(Percent)</span>
+    <span class="share-bar-track">
+        <span class="share-bar-fill @(Over && Percent > 100 ? "share-bar-fill--over" : null)" style="width:@Width"></span>
+        @if (Marker is { } marker)
+        {
+            <span class="share-bar-marker" style="left:@Css(marker)" title="@MarkerText"></span>
+        }
+    </span>
+</div>
+
+@code {
+    [Parameter] public decimal? Percent { get; set; }
+    [Parameter] public bool Over { get; set; }
+
+    /// <summary>Optional reference (for example, the part of the month elapsed), drawn as a vertical line.</summary>
+    [Parameter] public decimal? Marker { get; set; }
+    [Parameter] public string? MarkerText { get; set; }
+
+    private string Width => Css(Percent ?? 0);
+
+    private static string Css(decimal percent) => Math.Clamp(percent, 0, 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}

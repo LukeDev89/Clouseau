@@ -1,0 +1,10 @@
+@* Filter bar of every report: QToolbar with the filters on the left (PeriodPicker and fields with Class="report-filter") and the list
+   actions on the right (Excel). Gives all the filters the same height and width and stacks them on the phone. *@
+<div class="report-toolbar">
+    <QToolbar Actions="Actions">@ChildContent</QToolbar>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+}

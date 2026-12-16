@@ -3,79 +3,89 @@
 @inject IJSRuntime JS
 
 @* Contract consumption: billable hours of the month against the contracted hours and the part of the month elapsed. *@
-<div class="q-table-paper">
-    <div class="q-table-toolbar flex-wrap gap-2">
+<div class="q-stack">
+    <ReportToolbar>
         <MudDatePicker Date="_query.From.ToDateTime(TimeOnly.MinValue)" DateChanged="d => ChangeMonthAsync(d)" Label="@L["Month"]" OpenTo="OpenTo.Month" FixDay="1"
-                       DateFormat="MM/yyyy" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:160px" />
+                       DateFormat="MM/yyyy" Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter report-filter--date" />
         <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => ChangeAsync(() => _query.ClientId = v)" Label="@L["Client"]" Clearable="true" Dense="true"
-                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:200px">
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
             @foreach (var c in Filters.Clients)
             {
                 <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
             }
         </MudSelect>
-        <MudSpacer />
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
-    </div>
+    </ReportToolbar>
+
     @if (_data is null)
     {
-        <QLoading />
+        <QSection><QLoading Compact="true" /></QSection>
     }
     else if (_data.Rows.Count == 0)
     {
-        <QEmptyState Icon="@Icons.Material.Outlined.Handshake" Title="@L["NoContracts"]" Text="@L["NoContractsText"]" Compact="true" />
+        <QSection><QEmptyState Icon="@Icons.Material.Outlined.Handshake" Title="@L["NoContracts"]" Text="@L["NoContractsText"]" Compact="true" /></QSection>
     }
     else
     {
-        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
-            <thead>
-                <tr>
-                    <th>@L["Contract"]</th>
-                    <th style="text-align:right">@L["Contracted"]</th>
-                    <th style="text-align:right">@L["MonthHours"]</th>
-                    <th style="width:28%">@L["Consumed"]</th>
-                    <th style="text-align:right">@L["Deviation"]</th>
-                    <th>@L["Status"]</th>
-                    <th style="text-align:right">@L["AccumulatedDays"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in _data.Rows)
-                {
-                    <tr>
-                        <td><b>@r.ContractName</b><MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@r.ClientName · @L["Mode_" + r.BillingMode]</MudText></td>
-                        <td style="text-align:right">@(r.ContractedHours is { } h ? ReportFormat.Hours(h) : "-")</td>
-                        <td style="text-align:right">@ReportFormat.Hours(r.Hours)</td>
-                        <td>
-                            @if (r.ConsumedPercent is { } consumed)
+        <ReportKpis Short="true">
+            <QKpi Title="@L["Contracts"]" Value="@ReportFormat.Count(_data.Rows.Count)" Icon="@Icons.Material.Outlined.Handshake" />
+            <QKpi Title="@L["Contracted"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.ContractedHours ?? 0))" Icon="@Icons.Material.Outlined.EventAvailable" />
+            <QKpi Title="@L["MonthHours"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.Hours))" Icon="@Icons.Material.Outlined.Schedule" />
+            <QKpi Title="@L["ElapsedMonth"]" Value="@ReportFormat.Percent(_data.Rows[0].MonthElapsedPercent)" Icon="@Icons.Material.Outlined.HourglassBottom" />
+        </ReportKpis>
+        <QSection Title="@string.Format(CultureInfo.CurrentCulture, L["ConsumptionOfFmt"].Value, ReportFormat.MonthLong(_data.Month))" Subtitle="@L["ConsumptionLegend"]"
+                  Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="ContractConsumptionRowDto" Items="_data.Rows" Bare="true">
+                    <Columns>
+                        <MudTh>@L["Contract"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Contracted"]</MudTh>
+                        <MudTh Class="q-col-num">@L["MonthHours"]</MudTh>
+                        <MudTh>@L["Consumed"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Deviation"]</MudTh>
+                        <MudTh>@L["Status"]</MudTh>
+                        <MudTh Class="q-col-num">@L["AccumulatedDays"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Contract"]">
+                            <div class="report-cell-stack">
+                                <div class="q-list-row-title">@context.ContractName</div>
+                                <div class="q-list-row-meta">@context.ClientName · @L["Mode_" + context.BillingMode]</div>
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Contracted"]" Class="q-col-num">@(context.ContractedHours is { } h ? ReportFormat.Hours(h) : "-")</MudTd>
+                        <MudTd DataLabel="@L["MonthHours"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
+                        <MudTd DataLabel="@L["Consumed"]">
+                            @if (context.ConsumedPercent is { } consumed)
                             {
-                                <MudTooltip Text="@($"{L["ElapsedMonth"]}: {ReportFormat.Percent(r.MonthElapsedPercent)}")">
-                                    <div class="d-flex align-center gap-2">
-                                        <MudProgressLinear Value="(double)Math.Min(consumed, 100)" BufferValue="(double)r.MonthElapsedPercent" Buffer="true"
-                                                           Color="@(consumed > 100 ? Color.Error : Color.Primary)" Rounded="true" Size="Size.Medium" Class="flex-grow-1" />
-                                        <span style="min-width:56px;text-align:right">@ReportFormat.Percent(consumed)</span>
-                                    </div>
-                                </MudTooltip>
+                                <ShareBar Percent="consumed" Over="true" Marker="context.MonthElapsedPercent"
+                                          MarkerText="@($"{L["ElapsedMonth"]}: {ReportFormat.Percent(context.MonthElapsedPercent)}")" />
                             }
                             else
                             {
                                 <span>-</span>
                             }
-                        </td>
-                        <td style="text-align:right">@ReportFormat.Points(r.DeviationPoints)</td>
-                        <td>
-                            @if (r.Status is not null)
+                        </MudTd>
+                        <MudTd DataLabel="@L["Deviation"]" Class="q-col-num">@ReportFormat.Points(context.DeviationPoints)</MudTd>
+                        <MudTd DataLabel="@L["Status"]">
+                            @if (context.Status is not null)
                             {
-                                <QStatusChip Text="@L["Rag_" + r.Status]" Rag="@r.Status" />
+                                <QStatusChip Text="@L["Rag_" + context.Status]" Rag="@context.Status" />
                             }
-                        </td>
-                        <td style="text-align:right">
-                            @ReportFormat.Hours(r.AccumulatedHours)@(r.TotalHours is { } t ? $" / {ReportFormat.Hours(t)}" : string.Empty)
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["AccumulatedDays"]" Class="q-col-num">
+                            @ReportFormat.Hours(context.AccumulatedHours)@(context.TotalHours is { } t ? $" / {ReportFormat.Hours(t)}" : string.Empty)
+                        </MudTd>
+                    </Row>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
     }
 </div>
 

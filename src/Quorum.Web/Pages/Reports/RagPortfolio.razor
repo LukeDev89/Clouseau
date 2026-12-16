@@ -6,113 +6,125 @@
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 
-<QPageHeader Title="@L["RagTitle"]" Subtitle="@L["RagSubtitle"]" Back="/reports" />
+<QPageHeader Title="@L["RagTitle"]" Subtitle="@L["RagSubtitle"]" Back="/reports">
+    <Actions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+    </Actions>
+</QPageHeader>
 
-@if (_data is null)
-{
-    <QLoading />
-}
-else
-{
-    <div class="q-grid mb-4">
-        <QKpi Title="@L["Rag_Green"]" Value="@_data.Green.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Filled.Circle" />
-        <QKpi Title="@L["Rag_Amber"]" Value="@_data.Amber.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Filled.Circle" />
-        <QKpi Title="@L["Rag_Red"]" Value="@_data.Red.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Filled.Circle" />
-        <QKpi Title="@L["NoReport"]" Value="@_data.WithoutReport.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.HelpOutline" />
-    </div>
-
-    <div class="q-table-paper">
-        <div class="q-table-toolbar flex-wrap gap-2">
-            <MudTextField T="string" Value="_query.Search" ValueChanged="v => FilterAsync(() => _query.Search = v)" DebounceInterval="300" Clearable="true"
-                          Placeholder="@L["SearchProject"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="q-search" Underline="false" />
-            <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => FilterAsync(() => _query.ClientId = v)" Label="@L["Client"]" Dense="true"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:180px">
-                @foreach (var c in _filters?.Clients ?? [])
-                {
-                    <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
-                }
-            </MudSelect>
-            <MudSelect T="Guid?" Value="_query.ManagerPersonId" ValueChanged="v => FilterAsync(() => _query.ManagerPersonId = v)" Label="@L["Manager"]" Dense="true"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:180px">
-                @foreach (var m in _filters?.Managers ?? [])
-                {
-                    <MudSelectItem T="Guid?" Value="m.Id">@m.Text</MudSelectItem>
-                }
-            </MudSelect>
-            <MudSelect T="string" Value="_query.ProjectStatus" ValueChanged="v => FilterAsync(() => _query.ProjectStatus = v)" Label="@L["ProjectStatus"]" Dense="true"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:160px">
-                @foreach (var s in new[] { "Planned", "Active", "OnHold", "Closed" })
-                {
-                    <MudSelectItem T="string" Value="s">@L["Project_" + s]</MudSelectItem>
-                }
-            </MudSelect>
-            <MudSpacer />
-            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
-        </div>
-        <div class="d-flex gap-2 px-4 pb-3 flex-wrap">
-            @foreach (var (value, key) in new (string?, string)[] { (null, "All"), ("Red", "Rag_Red"), ("Amber", "Rag_Amber"), ("Green", "Rag_Green"), ("None", "NoReport") })
+<QPageShell>
+    @if (_data is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <ReportKpis Short="true">
+            @foreach (var (status, key, count) in new (string, string, int)[]
             {
-                <QFilterPill Text="@L[key]" Active="@(_query.RagStatus == value)" OnClick="() => FilterAsync(() => _query.RagStatus = value)" />
+                ("green", "Rag_Green", _data.Green), ("amber", "Rag_Amber", _data.Amber), ("red", "Rag_Red", _data.Red), ("none", "NoReport", _data.WithoutReport),
+            })
+            {
+                <div class="q-kpi" data-testid="kpi">
+                    <div class="rag-kpi-head">
+                        <span class="q-kpi-title">@L[key]</span>
+                        <span class="rag-kpi-dot rag-@status"></span>
+                    </div>
+                    <div class="q-kpi-value">@ReportFormat.Count(count)</div>
+                </div>
             }
-        </div>
-        @if (_data.Items.Count == 0)
-        {
-            <QEmptyState Icon="@Icons.Material.Outlined.Traffic" Title="@L["NoProjects"]" Text="@L["NoProjectsText"]" Compact="true" />
-        }
-        else
-        {
-            <MudSimpleTable Hover="true" Elevation="0" Class="q-table" Dense="false">
-                <thead>
-                    <tr>
-                        <th>@L["Project"]</th>
-                        <th>@L["Client"]</th>
-                        <th>@L["Manager"]</th>
-                        <th>@L["StatusRag"]</th>
-                        <th>@L["Trend"]</th>
-                        <th>@L["LastWeeks"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var p in _data.Items)
+        </ReportKpis>
+
+        <ReportToolbar>
+            <ChildContent>
+                @foreach (var (value, key) in new (string?, string)[] { (null, "All"), ("Red", "Rag_Red"), ("Amber", "Rag_Amber"), ("Green", "Rag_Green"), ("None", "NoReport") })
+                {
+                    <QFilterPill Text="@L[key]" Active="@(_query.RagStatus == value)" OnClick="() => FilterAsync(() => _query.RagStatus = value)" />
+                }
+                <span class="q-toolbar-divider"></span>
+                <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => FilterAsync(() => _query.ClientId = v)" Label="@L["Client"]" Dense="true"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Class="report-filter">
+                    @foreach (var c in _filters?.Clients ?? [])
                     {
-                        <tr class="cursor-pointer" @onclick="@(() => Nav.NavigateTo($"/reports/rag/{p.ProjectId}"))" data-testid="rag-row">
-                            <td><b>@p.Code</b> · @p.Name</td>
-                            <td>@(p.ClientName ?? "-")</td>
-                            <td>@(p.ManagerName ?? "-")</td>
-                            <td>
-                                @if (p.CurrentStatus is null)
-                                {
-                                    <QStatusChip Text="@L["NoReport"]" />
-                                }
-                                else
-                                {
-                                    <QStatusChip Text="@L["Rag_" + p.CurrentStatus]" Rag="@p.CurrentStatus" />
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
-                                        @ReportFormat.Date(p.LastWeekStart!.Value)@(p.IsPublished ? string.Empty : " · " + L["Draft"])
-                                    </MudText>
-                                }
-                            </td>
-                            <td>
-                                <span class="d-flex align-center gap-1">
-                                    <MudIcon Icon="@IconTrend(p.Trend)" Size="Size.Small" Color="@TrendColor(p.Trend)" />
-                                    @L["Trend_" + p.Trend]
-                                </span>
-                            </td>
-                            <td>
-                                <span class="d-flex gap-1">
-                                    @foreach (var h in p.Recent)
-                                    {
-                                        <span class="q-dot" title="@ReportFormat.Date(h.WeekStart)" style="width:10px;height:10px;background:@RagColor(h.OverallStatus)"></span>
-                                    }
-                                </span>
-                            </td>
-                        </tr>
+                        <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
                     }
-                </tbody>
-            </MudSimpleTable>
-        }
-    </div>
-}
+                </MudSelect>
+                <MudSelect T="Guid?" Value="_query.ManagerPersonId" ValueChanged="v => FilterAsync(() => _query.ManagerPersonId = v)" Label="@L["Manager"]" Dense="true"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Class="report-filter">
+                    @foreach (var m in _filters?.Managers ?? [])
+                    {
+                        <MudSelectItem T="Guid?" Value="m.Id">@m.Text</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="string" Value="_query.ProjectStatus" ValueChanged="v => FilterAsync(() => _query.ProjectStatus = v)" Label="@L["ProjectStatus"]" Dense="true"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Class="report-filter report-filter--md">
+                    @foreach (var st in new[] { "Planned", "Active", "OnHold", "Closed" })
+                    {
+                        <MudSelectItem T="string" Value="st">@L["Project_" + st]</MudSelectItem>
+                    }
+                </MudSelect>
+            </ChildContent>
+            <Actions>
+                <QSearch Value="@_query.Search" ValueChanged="v => FilterAsync(() => _query.Search = v)" Placeholder="@L["SearchProject"]" data-testid="rag-search" />
+            </Actions>
+        </ReportToolbar>
+
+        <QSection Title="@L["RagProjects"]" Subtitle="@L["RagProjectsHelp"]" Icon="@Icons.Material.Outlined.Traffic" Flush="true">
+            <QDataTable TItem="RagPortfolioItemDto" Items="_data.Items" Bare="true" OnClick="Open">
+                <Columns>
+                    <MudTh>@L["Project"]</MudTh>
+                    <MudTh>@L["Client"]</MudTh>
+                    <MudTh>@L["Manager"]</MudTh>
+                    <MudTh>@L["StatusRag"]</MudTh>
+                    <MudTh>@L["Trend"]</MudTh>
+                    <MudTh>@L["LastWeeks"]</MudTh>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Project"]" data-testid="rag-row"><span><b>@context.Code</b> · @context.Name</span></MudTd>
+                    <MudTd DataLabel="@L["Client"]">@(context.ClientName ?? "-")</MudTd>
+                    <MudTd DataLabel="@L["Manager"]">@(context.ManagerName ?? "-")</MudTd>
+                    <MudTd DataLabel="@L["StatusRag"]">
+                        @if (context.CurrentStatus is null)
+                        {
+                            <QStatusChip Text="@L["NoReport"]" />
+                        }
+                        else
+                        {
+                            <MudTooltip Text="@($"{L["WeekOf"]} {ReportFormat.Date(context.LastWeekStart!.Value)}{(context.IsPublished ? string.Empty : " · " + L["Draft"])}")">
+                                <QStatusChip Text="@(L["Rag_" + context.CurrentStatus] + (context.IsPublished ? string.Empty : " · " + L["Draft"]))" Rag="@context.CurrentStatus" />
+                            </MudTooltip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="@L["Trend"]">
+                        <span class="rag-trend">
+                            <MudIcon Icon="@IconTrend(context.Trend)" Size="Size.Small" Color="@TrendColor(context.Trend)" />
+                            @L["Trend_" + context.Trend]
+                        </span>
+                    </MudTd>
+                    <MudTd DataLabel="@L["LastWeeks"]">
+                        @if (context.Recent.Count == 0)
+                        {
+                            <span>-</span>
+                        }
+                        else
+                        {
+                            <span class="rag-recent">
+                                @foreach (var h in context.Recent)
+                                {
+                                    <span class="rag-kpi-dot rag-@h.OverallStatus.ToLowerInvariant()"
+                                          title="@($"{L["WeekOf"]} {ReportFormat.Date(h.WeekStart)}: {L["Rag_" + h.OverallStatus]}")"></span>
+                                }
+                            </span>
+                        }
+                    </MudTd>
+                </Row>
+                <EmptyState>
+                    <QEmptyState Icon="@Icons.Material.Outlined.Traffic" Title="@L["NoProjects"]" Text="@L["NoProjectsText"]" Compact="true" />
+                </EmptyState>
+            </QDataTable>
+        </QSection>
+    }
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
@@ -166,13 +178,7 @@ else
         }
     }
 
-    private static string RagColor(string status) => status switch
-    {
-        "Green" => "#10B981",
-        "Amber" => "#F59E0B",
-        "Red" => "#EF4444",
-        _ => "#e5e8f0",
-    };
+    private void Open(RagPortfolioItemDto project) => Nav.NavigateTo($"/reports/rag/{project.ProjectId}");
 
     private static string IconTrend(string trend) => trend switch
     {

@@ -1,0 +1,49 @@
+/* Accesos a los reportes: tarjetas del mismo alto, ícono arriba y el texto con todo el ancho de la tarjeta. */
+.report-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--q-space-4);
+}
+
+.report-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-1);
+    padding: var(--q-space-5);
+    color: inherit;
+    text-decoration: none;
+}
+
+.report-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: var(--q-space-2);
+    border-radius: var(--q-radius);
+    background: var(--q-primary-hover-bg);
+    color: var(--q-primary);
+}
+
+.report-link-title {
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.report-link-text {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+@media (max-width: 600px) {
+    .report-links {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--q-space-3);
+    }
+
+    .report-link {
+        padding: var(--q-space-4);
+    }
+}

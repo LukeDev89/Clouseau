@@ -1,16 +1,22 @@
+/* Semanas en una sola fila: cada una ocupa una columna de la grilla, del ancho que haya (también en el celular). */
 .rag-timeline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(var(--rag-weeks), minmax(0, 1fr));
+    gap: var(--q-space-1);
+}
+
+::deep .rag-week-slot {
+    display: block;
+    min-width: 0;
 }
 
 .rag-week {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
+    display: block;
+    width: 100%;
+    height: 28px;
+    border-radius: 4px;
     border: 2px solid transparent;
     cursor: pointer;
-    position: relative;
     padding: 0;
     transition: transform .2s ease;
 }
@@ -19,20 +25,67 @@
     transform: translateY(-2px);
 }
 
-.rag-week.green { background: #10B981; }
-.rag-week.amber { background: #F59E0B; }
-.rag-week.red { background: #EF4444; }
-.rag-week.none { background: #e5e8f0; }
+.rag-week.green,
+.rag-week-key.green { background: var(--q-success); }
+.rag-week.amber,
+.rag-week-key.amber { background: var(--q-warning); }
+.rag-week.red,
+.rag-week-key.red { background: var(--q-error); }
+.rag-week.none,
+.rag-week-key.none { background: var(--q-border-header); }
 
 .rag-week.selected {
-    border-color: #1f2937;
+    border-color: var(--q-text);
 }
 
 .rag-week-mark {
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 18px;
+    color: var(--q-paper);
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-bold);
+}
+
+.rag-timeline-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--q-space-2) var(--q-space-4);
+    margin-top: var(--q-space-2);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.rag-timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--q-space-1) var(--q-space-3);
+}
+
+.rag-timeline-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.rag-week-key {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+@media (max-width: 600px) {
+    .rag-week {
+        height: 22px;
+        border-radius: 3px;
+    }
+
+    .rag-timeline-legend {
+        order: 3;
+        flex-basis: 100%;
+        justify-content: flex-start;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
