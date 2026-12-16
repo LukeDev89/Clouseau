@@ -14,9 +14,13 @@ using static Quorum.IntegrationTests.Ausencias.AbsenceTestHelpers;
 namespace Quorum.IntegrationTests.Ausencias;
 
 [Collection(ApiCollection.Name)]
-public class AbsenceRequestTests(ApiFixture fixture)
+public class AbsenceRequestTests(ApiFixture fixture) : IAsyncLifetime
 {
 	private readonly QuorumApiFactory _api = fixture.Api;
+
+	public Task InitializeAsync() => Task.CompletedTask;
+
+	public Task DisposeAsync() => CleanupAsync(_api);
 
 	private async Task<(Guid PersonId, HttpClient Client, Guid ManagerPersonId, HttpClient Manager, Guid UserId)> TeamAsync(string? province = null)
 	{

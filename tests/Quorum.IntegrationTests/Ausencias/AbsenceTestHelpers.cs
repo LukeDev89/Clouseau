@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Quorum.Contracts.Ausencias;
 using Quorum.Model.Ausencias;
 using Quorum.Persistence.Context;
+using Microsoft.EntityFrameworkCore;
 using Quorum.Testing;
 
 namespace Quorum.IntegrationTests.Ausencias;
@@ -25,6 +26,21 @@ internal static class AbsenceTestHelpers
 		});
 		return type;
 	}
+
+	/// <summary>
+	/// Removes what the Absences tests leave in the shared database (test types with their requests and balances, the 2028 national holidays
+	/// and test provinces) so tests of other modules that count seed data keep passing.
+	/// </summary>
+	public static Task CleanupAsync(QuorumApiFactory api) => api.WithDbAsync(async (QuorumDbContext db) =>
+	{
+		var types = db.Set<AbsenceType>().Where(t => t.Name.StartsWith(TestTypePrefix) || t.Name.StartsWith("Licencia-"));
+		await db.Set<AbsenceRequest>().Where(r => types.Any(t => t.Id == r.AbsenceTypeId)).ExecuteDeleteAsync();
+		await db.Set<AbsenceBalance>().Where(b => types.Any(t => t.Id == b.AbsenceTypeId)).ExecuteDeleteAsync();
+		await types.ExecuteDeleteAsync();
+		await db.Set<Holiday>().Where(h => (h.Province == null && h.Date.Year == 2028) || (h.Province != null && h.Province.StartsWith("Provincia-"))).ExecuteDeleteAsync();
+	});
+
+	public const string TestTypePrefix = "Tipo-";
 
 	public static Task<HttpResponseMessage> RequestAsync(HttpClient client, Guid typeId, DateOnly start, DateOnly end, bool halfDay = false, Guid? attachment = null, string? comment = null) =>
 		client.PostAsJsonAsync("/api/absences/requests", new CreateAbsenceRequest

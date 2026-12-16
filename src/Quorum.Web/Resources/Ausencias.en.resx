@@ -11,5 +11,159 @@
   <data name="FeriadosTitulo" xml:space="preserve"><value>Holidays</value></data>
   <data name="FeriadosSubtitulo" xml:space="preserve"><value>National and provincial holidays</value></data>
   <data name="AprobacionesAusenciasTitulo" xml:space="preserve"><value>Time off approvals</value></data>
-  <data name="PendientesAusenciasInicioTitulo" xml:space="preserve"><value>Time off to-dos</value></data>
+  <data name="PendientesAusenciasInicioTitulo" xml:space="preserve"><value>Time off</value></data>
+  <data name="TabMisAusencias" xml:space="preserve"><value>My time off</value></data>
+  <data name="TabCalendario" xml:space="preserve"><value>Team calendar</value></data>
+  <data name="TabTipos" xml:space="preserve"><value>Types</value></data>
+  <data name="TabSaldos" xml:space="preserve"><value>Balances</value></data>
+  <data name="Adjunto" xml:space="preserve"><value>Attachment</value></data>
+  <data name="AdjuntoObligatorio" xml:space="preserve"><value>Attach (required)</value></data>
+  <data name="AdjuntoAyuda" xml:space="preserve"><value>PDF or image, up to 5 MB.</value></data>
+  <data name="AjusteIncompleto" xml:space="preserve"><value>Enter the person, the days (not zero) and a note.</value></data>
+  <data name="AjusteManual" xml:space="preserve"><value>Manual adjustment</value></data>
+  <data name="Ajustes" xml:space="preserve"><value>Adjustments</value></data>
+  <data name="Alcance" xml:space="preserve"><value>Scope</value></data>
+  <data name="AlcanceAyuda" xml:space="preserve"><value>Empty = national holiday.</value></data>
+  <data name="Anio" xml:space="preserve"><value>Year</value></data>
+  <data name="AnioAnterior" xml:space="preserve"><value>Previous year</value></data>
+  <data name="AnioSiguiente" xml:space="preserve"><value>Next year</value></data>
+  <data name="AprobadasFmt" xml:space="preserve"><value>{0} requests approved.</value></data>
+  <data name="Aprobar" xml:space="preserve"><value>Approve</value></data>
+  <data name="AprobarTitulo" xml:space="preserve"><value>Approve time off</value></data>
+  <data name="Arrastre" xml:space="preserve"><value>Carried over</value></data>
+  <data name="Asignados" xml:space="preserve"><value>Allowance</value></data>
+  <data name="BuscarPersona" xml:space="preserve"><value>Search person</value></data>
+  <data name="BuscarPersonaOTipo" xml:space="preserve"><value>Search by person or type</value></data>
+  <data name="CalendarioVacio" xml:space="preserve"><value>Nobody to show</value></data>
+  <data name="CalendarioVacioTexto" xml:space="preserve"><value>Try another team or month.</value></data>
+  <data name="Cancelar" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CancelarTitulo" xml:space="preserve"><value>Cancel the request?</value></data>
+  <data name="CancelarPendienteTexto" xml:space="preserve"><value>The request is withdrawn and the days go back to your balance.</value></data>
+  <data name="CancelarAprobadaTexto" xml:space="preserve"><value>This absence was already approved: it is cancelled right away, the days go back to your balance and your approvers are notified.</value></data>
+  <data name="CancelarSolicitud" xml:space="preserve"><value>Cancel request</value></data>
+  <data name="CargaAnual" xml:space="preserve"><value>Yearly load</value></data>
+  <data name="CargaAnualTextoFmt" xml:space="preserve"><value>Sets the {0} allowance of {1} for every active person.</value></data>
+  <data name="Cargar" xml:space="preserve"><value>Load</value></data>
+  <data name="CerrarAnio" xml:space="preserve"><value>Close year</value></data>
+  <data name="CerrarAnioTextoFmt" xml:space="preserve"><value>What each person has left in {0} (pending requests not counted) is carried over to {1}.</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Comentario" xml:space="preserve"><value>Comment</value></data>
+  <data name="ComentarioOpcional" xml:space="preserve"><value>Comment (optional)</value></data>
+  <data name="ConGoce" xml:space="preserve"><value>Paid</value></data>
+  <data name="CuentaHabiles" xml:space="preserve"><value>Counts working days only (otherwise calendar days)</value></data>
+  <data name="Decision" xml:space="preserve"><value>Decision</value></data>
+  <data name="DecisionTextoFmt" xml:space="preserve"><value>You are deciding {0} request(s). The person gets notified.</value></data>
+  <data name="DescargarAdjunto" xml:space="preserve"><value>Download attachment</value></data>
+  <data name="DesdeMesFmt" xml:space="preserve"><value>Period from {0}</value></data>
+  <data name="Dia" xml:space="preserve"><value>Day</value></data>
+  <data name="Dias" xml:space="preserve"><value>Days</value></data>
+  <data name="DiasAjuste" xml:space="preserve"><value>Days</value></data>
+  <data name="DiasAjusteAyuda" xml:space="preserve"><value>Positive adds, negative removes.</value></data>
+  <data name="DiasAsignados" xml:space="preserve"><value>Allowance days</value></data>
+  <data name="DiasCorridos" xml:space="preserve"><value>Calendar days</value></data>
+  <data name="DiasFmt" xml:space="preserve"><value>{0} days</value></data>
+  <data name="UnDia" xml:space="preserve"><value>1 day</value></data>
+  <data name="DiasHabiles" xml:space="preserve"><value>Working days</value></data>
+  <data name="DiasPorAnio" xml:space="preserve"><value>Days per year</value></data>
+  <data name="DiasPorAnioAyuda" xml:space="preserve"><value>Yearly allowance; empty = no balance.</value></data>
+  <data name="Disponibles" xml:space="preserve"><value>Available</value></data>
+  <data name="EditarFeriado" xml:space="preserve"><value>Edit holiday</value></data>
+  <data name="EditarTipo" xml:space="preserve"><value>Edit type</value></data>
+  <data name="ElegiTipo" xml:space="preserve"><value>Choose a time off type</value></data>
+  <data name="ElegiTipoTexto" xml:space="preserve"><value>Balances are loaded per type and year.</value></data>
+  <data name="EliminarFeriadoFmt" xml:space="preserve"><value>{0} ({1}) will be deleted.</value></data>
+  <data name="EliminarTipoTexto" xml:space="preserve"><value>Only types without requests or balances can be deleted; otherwise deactivate it.</value></data>
+  <data name="Enviar" xml:space="preserve"><value>Send request</value></data>
+  <data name="Equipo" xml:space="preserve"><value>Team</value></data>
+  <data name="EstadoApproved" xml:space="preserve"><value>Approved</value></data>
+  <data name="EstadoCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="EstadoPending" xml:space="preserve"><value>Pending</value></data>
+  <data name="EstadoRejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Fechas" xml:space="preserve"><value>Dates</value></data>
+  <data name="Feriado" xml:space="preserve"><value>Holiday</value></data>
+  <data name="Historial" xml:space="preserve"><value>Adjustment history</value></data>
+  <data name="Hoy" xml:space="preserve"><value>Today</value></data>
+  <data name="ImportadosFmt" xml:space="preserve"><value>{0} holidays added ({1} already there).</value></data>
+  <data name="ImportarFmt" xml:space="preserve"><value>Import Argentine holidays {0}</value></data>
+  <data name="InicioPeriodo" xml:space="preserve"><value>Period starts in</value></data>
+  <data name="InicioPeriodoAyuda" xml:space="preserve"><value>For example, vacation from May. Empty = January.</value></data>
+  <data name="MaxPorAnio" xml:space="preserve"><value>Maximum days per year</value></data>
+  <data name="MaxPorAnioFmt" xml:space="preserve"><value>Up to {0} per year</value></data>
+  <data name="MaxSeguidos" xml:space="preserve"><value>Maximum consecutive days</value></data>
+  <data name="MaxSeguidosFmt" xml:space="preserve"><value>Up to {0} in a row</value></data>
+  <data name="MaximoArrastre" xml:space="preserve"><value>Maximum to carry over per person</value></data>
+  <data name="MaximoArrastreAyuda" xml:space="preserve"><value>Empty = everything left.</value></data>
+  <data name="MedioDia" xml:space="preserve"><value>Half day</value></data>
+  <data name="MensajeAyuda" xml:space="preserve"><value>Helper message</value></data>
+  <data name="MensajeAyudaAyuda" xml:space="preserve"><value>Shown when the type is chosen in a request.</value></data>
+  <data name="MesAnterior" xml:space="preserve"><value>Previous month</value></data>
+  <data name="MesSiguiente" xml:space="preserve"><value>Next month</value></data>
+  <data name="MisPendientes" xml:space="preserve"><value>My pending requests</value></data>
+  <data name="MotivoRechazo" xml:space="preserve"><value>Rejection reason</value></data>
+  <data name="Nacional" xml:space="preserve"><value>National</value></data>
+  <data name="Nacionales" xml:space="preserve"><value>National</value></data>
+  <data name="NoLaborable" xml:space="preserve"><value>Non-working day</value></data>
+  <data name="Nombre" xml:space="preserve"><value>Name</value></data>
+  <data name="Nota" xml:space="preserve"><value>Note</value></data>
+  <data name="NuevaSolicitud" xml:space="preserve"><value>New request</value></data>
+  <data name="NuevoFeriado" xml:space="preserve"><value>New holiday</value></data>
+  <data name="NuevoTipo" xml:space="preserve"><value>New type</value></data>
+  <data name="PeriodoDeFmt" xml:space="preserve"><value>Period from {0} {1} to {2}</value></data>
+  <data name="PeriodoFmt" xml:space="preserve"><value>period {0} to {1}</value></data>
+  <data name="PermiteMedioDia" xml:space="preserve"><value>Allows half day</value></data>
+  <data name="PermitePasado" xml:space="preserve"><value>Allows past dates (for example, sick leave)</value></data>
+  <data name="PermitePasadoCorto" xml:space="preserve"><value>Past dates</value></data>
+  <data name="PorAprobar" xml:space="preserve"><value>Requests to approve</value></data>
+  <data name="Provinciales" xml:space="preserve"><value>Provincial</value></data>
+  <data name="ProximaFmt" xml:space="preserve"><value>Next: {0}, {1}</value></data>
+  <data name="RangoFmt" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="RechazadasFmt" xml:space="preserve"><value>{0} requests rejected.</value></data>
+  <data name="Rechazar" xml:space="preserve"><value>Reject</value></data>
+  <data name="RechazarTitulo" xml:space="preserve"><value>Reject time off</value></data>
+  <data name="Reglas" xml:space="preserve"><value>Rules</value></data>
+  <data name="RequiereAdjunto" xml:space="preserve"><value>Requires an attachment (certificate)</value></data>
+  <data name="ResultadoFmt" xml:space="preserve"><value>Done: {0} balances created and {1} updated.</value></data>
+  <data name="Saldo" xml:space="preserve"><value>Balance</value></data>
+  <data name="SaldoActualFmt" xml:space="preserve"><value>Available: {0} days of {1} {2}.</value></data>
+  <data name="SaldoDetalleFmt" xml:space="preserve"><value>{0} allowed · {1} taken · {2} pending</value></data>
+  <data name="SaldoPorDefecto" xml:space="preserve"><value>Not loaded: uses the type's days</value></data>
+  <data name="SeleccionadasFmt" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="SeleccionarTodas" xml:space="preserve"><value>Select all</value></data>
+  <data name="SinFeriados" xml:space="preserve"><value>No holidays</value></data>
+  <data name="SinFeriadosImportar" xml:space="preserve"><value>Import the bundled national holiday list or add them by hand.</value></data>
+  <data name="SinFeriadosTexto" xml:space="preserve"><value>Add them with New holiday.</value></data>
+  <data name="SinGoce" xml:space="preserve"><value>Unpaid</value></data>
+  <data name="SinPendientes" xml:space="preserve"><value>No requests</value></data>
+  <data name="SinPendientesTexto" xml:space="preserve"><value>Requests from your people show up here.</value></data>
+  <data name="SinSolicitudes" xml:space="preserve"><value>No requests yet</value></data>
+  <data name="SinSolicitudesTexto" xml:space="preserve"><value>Use New request to ask for vacation, leave or study days.</value></data>
+  <data name="SinTipos" xml:space="preserve"><value>No time off types</value></data>
+  <data name="Sobrescribir" xml:space="preserve"><value>Overwrite balances already loaded</value></data>
+  <data name="SolapamientoFmt" xml:space="preserve"><value>{0} teammate(s) away those days</value></data>
+  <data name="SolicitudCancelada" xml:space="preserve"><value>Request cancelled.</value></data>
+  <data name="SolicitudEnviada" xml:space="preserve"><value>Request sent. You will be notified of the decision.</value></data>
+  <data name="Tipo" xml:space="preserve"><value>Type</value></data>
+  <data name="TodosLosEquipos" xml:space="preserve"><value>All teams</value></data>
+  <data name="Tomados" xml:space="preserve"><value>Taken</value></data>
+  <data name="absences.typeInactive" xml:space="preserve"><value>The time off type is not active.</value></data>
+  <data name="absences.typeNameDuplicated" xml:space="preserve"><value>A time off type with that name already exists.</value></data>
+  <data name="absences.typeInUse" xml:space="preserve"><value>The type has requests or balances: deactivate it instead.</value></data>
+  <data name="absences.invalidRange" xml:space="preserve"><value>The end date cannot be before the start date.</value></data>
+  <data name="absences.halfDayNotAllowed" xml:space="preserve"><value>Half day is only allowed for a single day and on types that allow it.</value></data>
+  <data name="absences.pastDatesNotAllowed" xml:space="preserve"><value>This type cannot be requested for past dates.</value></data>
+  <data name="absences.noWorkingDays" xml:space="preserve"><value>The chosen range has no working days.</value></data>
+  <data name="absences.maxConsecutiveDaysExceeded" xml:space="preserve"><value>This type allows up to {0} consecutive days.</value></data>
+  <data name="absences.maxDaysPerYearExceeded" xml:space="preserve"><value>This type allows up to {0} days per year and you already used {1}.</value></data>
+  <data name="absences.insufficientBalance" xml:space="preserve"><value>Not enough balance: {0} days left.</value></data>
+  <data name="absences.overlap" xml:space="preserve"><value>You already have a pending or approved absence on those dates.</value></data>
+  <data name="absences.attachmentRequired" xml:space="preserve"><value>This type requires an attachment.</value></data>
+  <data name="absences.attachmentInvalid" xml:space="preserve"><value>Only PDF or images (PNG, JPG, GIF, WEBP) are accepted.</value></data>
+  <data name="absences.attachmentTooLarge" xml:space="preserve"><value>The attachment is larger than 5 MB.</value></data>
+  <data name="absences.noPerson" xml:space="preserve"><value>Your user is not linked to a person.</value></data>
+  <data name="absences.notPending" xml:space="preserve"><value>The request is no longer pending.</value></data>
+  <data name="absences.cannotCancel" xml:space="preserve"><value>Only pending requests or approved ones that have not started can be cancelled.</value></data>
+  <data name="absences.rejectionCommentRequired" xml:space="preserve"><value>Enter the rejection reason.</value></data>
+  <data name="absences.holidayDuplicated" xml:space="preserve"><value>There is already a holiday that day for the same scope.</value></data>
+  <data name="absences.noHolidaysForYear" xml:space="preserve"><value>There is no bundled holiday list for {0}.</value></data>
+  <data name="absences.typeWithoutAllowance" xml:space="preserve"><value>The type has no yearly allowance: nothing to carry over.</value></data>
 </root>

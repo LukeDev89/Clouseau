@@ -1,10 +1,207 @@
 @page "/configuracion/feriados"
 @attribute [RequierePermiso(QuorumPermissions.Ausencias.Configurar)]
+@using Quorum.Contracts.Ausencias
+@using Quorum.Web.Pages.Ausencias.Components
+@inject IHolidaysApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
 
-@* Módulo Ausencias: placeholder de la fase 0. Textos en Resources/Ausencias.resx (+ .en.resx). *@
-<QEncabezado Titulo="@L["FeriadosTitulo"]" Subtitulo="@L["FeriadosSubtitulo"]" />
-<QEnConstruccion />
+@* Configuration > Holidays: national and provincial, by year, with import of the bundled Argentine list. *@
+<QEncabezado Titulo="@L["FeriadosTitulo"]" Subtitulo="@L["FeriadosSubtitulo"]" Volver="/configuracion" />
+
+<div class="d-flex gap-2 align-center flex-wrap mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => CambiarAnioAsync(_anio - 1)" aria-label="@L["AnioAnterior"]" />
+    <MudText Typo="Typo.h6" data-testid="feriados-anio">@_anio</MudText>
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => CambiarAnioAsync(_anio + 1)" aria-label="@L["AnioSiguiente"]" data-testid="feriados-siguiente" />
+    <QPildoraFiltro Texto="@C["Todos"]" Activa="_alcance == Alcance.Todos" OnClick="() => _alcance = Alcance.Todos" Cantidad="_feriados?.Count" />
+    <QPildoraFiltro Texto="@L["Nacionales"]" Activa="_alcance == Alcance.Nacionales" OnClick="() => _alcance = Alcance.Nacionales" Cantidad="@_feriados?.Count(f => f.Province is null)" />
+    <QPildoraFiltro Texto="@L["Provinciales"]" Activa="_alcance == Alcance.Provinciales" OnClick="() => _alcance = Alcance.Provinciales" Cantidad="@_feriados?.Count(f => f.Province is not null)" />
+    <MudSpacer />
+    @if (_importables.Contains(_anio))
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CloudDownload" OnClick="ImportarAsync" Disabled="_importando" data-testid="feriados-importar">
+            @string.Format(CultureInfo.CurrentCulture, L["ImportarFmt"].Value, _anio)
+        </MudButton>
+    }
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Abrir(null)" data-testid="feriado-nuevo">@L["NuevoFeriado"]</MudButton>
+</div>
+
+@if (_feriados is null)
+{
+    <QCargando />
+}
+else if (Visibles().Count == 0)
+{
+    <QEstadoVacio Icono="@Icons.Material.Outlined.Celebration" Titulo="@L["SinFeriados"]" Texto="@(_importables.Contains(_anio) ? L["SinFeriadosImportar"] : L["SinFeriadosTexto"])" />
+}
+else
+{
+    <div class="q-table-paper">
+        <MudTable T="HolidayDto" Items="Visibles()" Hover="true" Elevation="0" Class="q-table" Breakpoint="Breakpoint.Sm" OnRowClick="a => Abrir(a.Item)" RowClass="cursor-pointer">
+            <HeaderContent>
+                <MudTh>@C["Fecha"]</MudTh>
+                <MudTh>@L["Dia"]</MudTh>
+                <MudTh>@L["Nombre"]</MudTh>
+                <MudTh>@L["Alcance"]</MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@AbsenceUi.Date(context.Date)</MudTd>
+                <MudTd Style="text-transform:capitalize">@context.Date.ToString("dddd", CultureInfo.CurrentCulture)</MudTd>
+                <MudTd>@context.Name</MudTd>
+                <MudTd><QChipEstado Texto="@(context.Province ?? L["Nacional"])" Tono="@(context.Province is null ? "info" : "default")" /></MudTd>
+                <MudTd Style="text-align:right">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Eliminar"]" OnClick="() => EliminarAsync(context)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </div>
+}
+
+<QDrawer @bind-Abierto="_drawer" Titulo="@(_modelo.Id == Guid.Empty ? L["NuevoFeriado"] : L["EditarFeriado"])" Icono="@Icons.Material.Outlined.Celebration">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudDatePicker Date="_fecha" DateChanged="d => _fecha = d" Label="@C["Fecha"]" Variant="Variant.Outlined" Required="true" Editable="true" InputId="feriado-fecha" />
+            <MudTextField @bind-Value="_modelo.Name" Label="@L["Nombre"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]" MaxLength="200" InputId="feriado-nombre" />
+            <MudSelect T="string" @bind-Value="_modelo.Province" Label="@L["Alcance"]" Variant="Variant.Outlined" Clearable="true" HelperText="@L["AlcanceAyuda"]"
+                       ToStringFunc="@(p => p ?? L["Nacional"])">
+                <MudSelectItem T="string" Value="@((string?)null)">@L["Nacional"]</MudSelectItem>
+                @foreach (var p in ArgentineProvinces.All)
+                {
+                    <MudSelectItem T="string" Value="p">@p</MudSelectItem>
+                }
+            </MudSelect>
+        </MudStack>
+    </ChildContent>
+    <Acciones>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="GuardarAsync" Style="min-width:140px" data-testid="feriado-guardar">@C["Guardar"]</MudButton>
+    </Acciones>
+</QDrawer>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Ausencias> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    private enum Alcance { Todos, Nacionales, Provinciales }
+
+    private int _anio = DateTime.Today.Year;
+    private Alcance _alcance;
+    private List<HolidayDto>? _feriados;
+    private IReadOnlyList<int> _importables = [];
+    private bool _importando;
+    private bool _drawer;
+    private HolidayDto _modelo = new();
+    private DateTime? _fecha;
+
+    private AbsenceErrorLocalizer Errors => new(L, E);
+
+    private List<HolidayDto> Visibles() => (_feriados ?? []).Where(f => _alcance switch
+    {
+        Alcance.Nacionales => f.Province is null,
+        Alcance.Provinciales => f.Province is not null,
+        _ => true,
+    }).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _importables = await Api.ImportableYearsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        try
+        {
+            _feriados = (await Api.ListAsync(_anio)).ToList();
+        }
+        catch (Exception ex)
+        {
+            _feriados = [];
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private Task CambiarAnioAsync(int anio)
+    {
+        _anio = anio;
+        _feriados = null;
+        return CargarAsync();
+    }
+
+    private async Task ImportarAsync()
+    {
+        _importando = true;
+        try
+        {
+            var r = await Api.ImportAsync(_anio);
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["ImportadosFmt"].Value, r.Added, r.Skipped), Severity.Success);
+            await CargarAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        finally
+        {
+            _importando = false;
+        }
+    }
+
+    private void Abrir(HolidayDto? feriado)
+    {
+        _modelo = feriado is null ? new HolidayDto() : new HolidayDto { Id = feriado.Id, Date = feriado.Date, Name = feriado.Name, Province = feriado.Province };
+        _fecha = feriado?.Date.ToDateTime(TimeOnly.MinValue);
+        _drawer = true;
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_fecha is null || string.IsNullOrWhiteSpace(_modelo.Name))
+        {
+            Snackbar.Add(C["Requerido"], Severity.Warning);
+            return;
+        }
+        _modelo.Date = DateOnly.FromDateTime(_fecha.Value);
+        try
+        {
+            if (_modelo.Id == Guid.Empty)
+                await Api.CreateAsync(_modelo);
+            else
+                await Api.UpdateAsync(_modelo.Id, _modelo);
+            Snackbar.Add(C["Guardado"], Severity.Success);
+            _drawer = false;
+            if (_modelo.Date.Year != _anio)
+                _anio = _modelo.Date.Year;
+            await CargarAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private async Task EliminarAsync(HolidayDto feriado)
+    {
+        if (!await Dialogs.ConfirmarAsync(C["ConfirmarEliminarTitulo"], string.Format(CultureInfo.CurrentCulture, L["EliminarFeriadoFmt"].Value, feriado.Name, AbsenceUi.Date(feriado.Date)), C["Eliminar"], peligro: true))
+            return;
+        try
+        {
+            await Api.DeleteAsync(feriado.Id);
+            Snackbar.Add(C["Eliminado"], Severity.Success);
+            await CargarAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
 }
