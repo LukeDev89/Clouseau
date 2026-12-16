@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216001440_InitialCreate";
+    public override string LastMigrationId => "20261216005814_ModuloTableros_SyncAndWorklogs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3134,6 +3134,10 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
+                b.Property<string>("LastSyncErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<string>("LastSyncStatus")
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
@@ -3177,6 +3181,69 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("BoardConnections");
             });
 
+        modelBuilder.Entity("Quorum.Model.Tableros.PublishedWorklog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ConnectionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ExternalWorklogId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<decimal>("Hours")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Provider")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<DateTimeOffset?>("PublishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("RemainingSubtracted")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<Guid>("TimeEntryId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkItemId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TimeEntryId")
+                    .IsUnique();
+
+                b.HasIndex("WorkItemId");
+
+                b.ToTable("PublishedWorklogs");
+            });
+
         modelBuilder.Entity("Quorum.Model.Tableros.SyncRun", b =>
             {
                 b.Property<Guid>("Id")
@@ -3195,8 +3262,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(4000)
                     .HasColumnType("character varying(4000)");
 
+                b.Property<string>("ErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<DateTimeOffset?>("FinishedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("ItemsDeactivated")
+                    .HasColumnType("integer");
 
                 b.Property<int>("ItemsUpserted")
                     .HasColumnType("integer");
@@ -3208,6 +3282,10 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
+
+                b.Property<string>("Trigger")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3234,6 +3312,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("AssigneePersonId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("BoardConnectionId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset?>("ClosedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -3246,6 +3327,10 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
 
                 b.Property<DateTimeOffset?>("ExternalChangedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3272,6 +3357,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Priority")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<Guid?>("ProjectBoardLinkId")
+                    .HasColumnType("uuid");
 
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
@@ -3329,12 +3417,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("BoardConnectionId");
+
+                b.HasIndex("ProjectBoardLinkId");
+
                 b.HasIndex("AssigneePersonId", "IsActive");
 
-                var index = b.HasIndex("ProjectId", "Source", "ExternalId")
-                    .IsUnique();
-
-                NpgsqlIndexBuilderExtensions.AreNullsDistinct(index, false);
+                b.HasIndex("ProjectId", "BoardConnectionId", "ExternalId")
+                    .IsUnique()
+                    .HasFilter("\"ExternalId\" IS NOT NULL");
 
                 b.ToTable("WorkItems");
             });
@@ -4143,6 +4234,16 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("AssigneePersonId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.HasOne("Quorum.Model.Tableros.BoardConnection", "BoardConnection")
+                    .WithMany()
+                    .HasForeignKey("BoardConnectionId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Quorum.Model.Proyectos.ProjectBoardLink", "ProjectBoardLink")
+                    .WithMany()
+                    .HasForeignKey("ProjectBoardLinkId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("Quorum.Model.Proyectos.Project", "Project")
                     .WithMany()
                     .HasForeignKey("ProjectId")
@@ -4151,7 +4252,11 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("AssigneePerson");
 
+                b.Navigation("BoardConnection");
+
                 b.Navigation("Project");
+
+                b.Navigation("ProjectBoardLink");
             });
 
         modelBuilder.Entity("Quorum.Model.Clientes.Client", b =>
