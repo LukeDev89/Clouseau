@@ -24,7 +24,7 @@
   <data name="DescriptionHelp" xml:space="preserve"><value>Contá qué pasó, cuándo y quiénes estaban. Evitá opiniones: hechos.</value></data>
   <data name="Confidential" xml:space="preserve"><value>Confidencial</value></data>
   <data name="ConfidentialHelp" xml:space="preserve"><value>Una incidencia confidencial solo la ven RRHH y quien la reportó; los responsables de la persona no.</value></data>
-  <data name="NotesFmt" xml:space="preserve"><value>{0} nota(s) de seguimiento</value></data>
+  <data name="NotesFmt" xml:space="preserve"><value>{0} notas de seguimiento</value></data>
   <data name="Report" xml:space="preserve"><value>Reportar incidencia</value></data>
   <data name="ReportHelp" xml:space="preserve"><value>RRHH recibe un aviso y te informa los cambios de estado. La persona involucrada no ve el reporte.</value></data>
   <data name="Edit" xml:space="preserve"><value>Editar incidencia</value></data>
@@ -49,4 +49,7 @@
   <data name="StateOpen" xml:space="preserve"><value>Abierta</value></data>
   <data name="StateInReview" xml:space="preserve"><value>En revisión</value></data>
   <data name="StateResolved" xml:space="preserve"><value>Resuelta</value></data>
+  <data name="OneNote" xml:space="preserve"><value>1 nota de seguimiento</value></data>
+  <data name="KpiOpenDetail" xml:space="preserve"><value>Sin revisar todavía</value></data>
+  <data name="KpiInReviewDetail" xml:space="preserve"><value>Con seguimiento abierto</value></data>
 </root>

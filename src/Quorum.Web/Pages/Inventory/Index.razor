@@ -4,144 +4,169 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 
-<QPageHeader Title="@L["InventoryTitle"]" Subtitle="@L["InventorySubtitle"]" />
+<QPageHeader Title="@L["InventoryTitle"]" Subtitle="@L["InventorySubtitle"]">
+    <Actions>
+        @if (_canEdit && _tab == 0)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="NewAsset" data-testid="asset-new">@L["NewAsset"]</MudButton>
+        }
+        else if (_canEdit && _tab == 1)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenSubscription(null)" data-testid="subscription-new">@L["NewSubscription"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
 
-@if (_summary is { } s)
-{
-    <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">
-        <QKpi Title="@L["KpiAssets"]" Value="@s.Assets.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Devices"
-              Detail="@string.Format(CultureInfo.CurrentCulture, L["KpiAssetsFmt"].Value, s.Assigned, s.Available)" />
-        <QKpi Title="@L["KpiRepair"]" Value="@s.InRepair.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Build" />
-        <QKpi Title="@L["KpiSeats"]" Value="@($"{s.SeatsUsed}/{s.SeatsTotal}")" Icon="@Icons.Material.Outlined.AppRegistration"
-              Detail="@string.Format(CultureInfo.CurrentCulture, L["KpiSubscriptionsFmt"].Value, s.ActiveSubscriptions)" />
-        <QKpi Title="@L["KpiRenewals"]" Value="@s.RenewalsSoon.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.EventNote" Detail="@L["KpiRenewalsDetail"]" />
-        <QKpi Title="@L["KpiMonthlyCost"]" Value="@MonthlyCost(s)" Icon="@Icons.Material.Outlined.Payments" Detail="@L["KpiMonthlyCostDetail"]" />
+<QPageShell>
+    @* display: contents: keeps the page rhythm and scopes the classes of the blocks. *@
+    <div class="inventory-page">
+    @if (_summary is { } s)
+    {
+        <QStatGrid>
+            <QKpi Title="@L["KpiAssets"]" Value="@s.Assets.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Devices"
+                  Detail="@string.Format(CultureInfo.CurrentCulture, L["KpiAssetsFmt"].Value, s.Assigned, s.Available)" />
+            <QKpi Title="@L["KpiRepair"]" Value="@s.InRepair.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Build" Detail="@L["KpiRepairDetail"]" />
+            <QKpi Title="@L["KpiSeats"]" Value="@($"{s.SeatsUsed.ToString("N0", CultureInfo.CurrentCulture)} / {s.SeatsTotal.ToString("N0", CultureInfo.CurrentCulture)}")" Icon="@Icons.Material.Outlined.AppRegistration"
+                  Detail="@string.Format(CultureInfo.CurrentCulture, L["KpiSubscriptionsFmt"].Value, s.ActiveSubscriptions)" />
+            <QKpi Title="@L["KpiRenewals"]" Value="@s.RenewalsSoon.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.EventNote" Detail="@L["KpiRenewalsDetail"]" />
+            <QKpi Title="@L["KpiMonthlyCost"]" Value="@MonthlyCost(s)" Icon="@Icons.Material.Outlined.Payments" Detail="@MonthlyCostDetail(s)" />
+        </QStatGrid>
+    }
+
+    <MudTabs Elevation="0" Rounded="true" @bind-ActivePanelIndex="_tab">
+        <MudTabPanel Text="@L["TabAssets"]" Icon="@Icons.Material.Outlined.Devices">
+            <div class="inventory-tab">
+                <QToolbar>
+                    <ChildContent>
+                        <QFilterPill Text="@C["All"]" Active="_status is null" OnClick="() => FilterAssetsAsync(() => _status = null)" />
+                        @foreach (var state in Enum.GetValues<AssetState>())
+                        {
+                            <QFilterPill Text="@InventoryTexts.State(L, state)" Active="_status == state" OnClick="() => FilterAssetsAsync(() => _status = state)" />
+                        }
+                    </ChildContent>
+                    <Actions>
+                        <QSearch Value="@_assetSearch" ValueChanged="v => FilterAssetsAsync(() => _assetSearch = v)" Placeholder="@L["SearchAssets"]" data-testid="assets-search" />
+                        <MudSelect T="AssetKind?" Value="_kind" ValueChanged="v => FilterAssetsAsync(() => _kind = v)" Label="@L["Type"]" Variant="Variant.Outlined"
+                                   Margin="Margin.Dense" Clearable="true" Class="inventory-filter">
+                            @foreach (var kind in Enum.GetValues<AssetKind>())
+                            {
+                                <MudSelectItem T="AssetKind?" Value="kind">@InventoryTexts.Kind(L, kind)</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </Actions>
+                </QToolbar>
+                <QTable @ref="_assets" TItem="AssetListItemDto" Load="LoadAssetsAsync" OnClick="OpenAsset" Searchable="false">
+                    <Columns>
+                        <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="code" InitialDirection="SortDirection.Ascending">@L["Code"]</MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="type">@L["Type"]</MudTableSortLabel></MudTh>
+                        <MudTh>@L["BrandModel"]</MudTh>
+                        <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="status">@C["Status"]</MudTableSortLabel></MudTh>
+                        <MudTh>@L["AssignedTo"]</MudTh>
+                        <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="purchaseDate">@L["PurchaseDate"]</MudTableSortLabel></MudTh>
+                        <MudTh Class="q-col-num">@L["PurchaseCost"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Code"]" Class="inventory-nowrap"><b>@context.Code</b></MudTd>
+                        <MudTd DataLabel="@L["Type"]">
+                            <span class="inventory-kind"><MudIcon Icon="@InventoryTexts.Icon(context.Type)" Size="Size.Small" Color="Color.Secondary" />@InventoryTexts.Kind(L, context.Type)</span>
+                        </MudTd>
+                        <MudTd DataLabel="@L["BrandModel"]">
+                            <div class="inventory-cell">
+                            <span class="inventory-cell-main">@InventoryTexts.Model(context.Brand, context.Model)</span>
+                            @if (!string.IsNullOrEmpty(context.SerialNumber))
+                            {
+                                <span class="inventory-cell-meta">@L["Serial"]: @context.SerialNumber</span>
+                            }
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@C["Status"]" Class="inventory-nowrap"><QStatusChip Text="@InventoryTexts.State(L, context.Status)" Tone="@InventoryTexts.Tone(context.Status)" Point="true" /></MudTd>
+                        <MudTd DataLabel="@L["AssignedTo"]">
+                            <div class="inventory-cell">
+                            @if (context.AssignedPersonName is { } person)
+                            {
+                                <span class="inventory-cell-main">@person</span>
+                                <span class="inventory-cell-meta">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(context.AssignedFrom))</span>
+                            }
+                            else
+                            {
+                                <span class="inventory-cell-meta">@L["Unassigned"]</span>
+                            }
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["PurchaseDate"]" Class="inventory-nowrap">@InventoryTexts.Date(context.PurchaseDate)</MudTd>
+                        <MudTd DataLabel="@L["PurchaseCost"]" Class="q-col-num inventory-nowrap">@InventoryTexts.Money(context.PurchaseCost, context.Currency)</MudTd>
+                    </Row>
+                    <EmptyState>
+                        <QEmptyState Icon="@Icons.Material.Outlined.Devices" Title="@L["NoAssets"]" Text="@L["NoAssetsText"]" Compact="true" />
+                    </EmptyState>
+                </QTable>
+            </div>
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["TabSubscriptions"]" Icon="@Icons.Material.Outlined.AppRegistration">
+            <div class="inventory-tab">
+                <QToolbar>
+                    <ChildContent>
+                        <QFilterPill Text="@C["All"]" Active="!_renewalSoon" OnClick="() => FilterSubscriptionsAsync(() => _renewalSoon = false)" />
+                        <QFilterPill Text="@L["RenewalSoon"]" Icon="@Icons.Material.Outlined.EventNote" Active="_renewalSoon" Count="_summary?.RenewalsSoon"
+                                     OnClick="() => FilterSubscriptionsAsync(() => _renewalSoon = true)" />
+                        <span class="q-toolbar-divider"></span>
+                        <QFilterPill Text="@L["IncludeEnded"]" Icon="@Icons.Material.Outlined.History" Active="_includeEnded" OnClick="() => FilterSubscriptionsAsync(() => _includeEnded = !_includeEnded)" />
+                    </ChildContent>
+                    <Actions>
+                        <QSearch Value="@_subscriptionSearch" ValueChanged="v => FilterSubscriptionsAsync(() => _subscriptionSearch = v)" Placeholder="@L["SearchSubscriptions"]" data-testid="subscriptions-search" />
+                    </Actions>
+                </QToolbar>
+                <QTable @ref="_subscriptions" TItem="SubscriptionListItemDto" Load="LoadSubscriptionsAsync" OnClick="s => OpenSubscription(s.Id)" Searchable="false">
+                    <Columns>
+                        <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
+                        <MudTh Class="inventory-col-seats">@L["Seats"]</MudTh>
+                        <MudTh Class="q-col-num"><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="cost">@L["Cost"]</MudTableSortLabel></MudTh>
+                        <MudTh Class="q-col-num">@L["MonthlyCost"]</MudTh>
+                        <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="renewalDate">@L["RenewalDate"]</MudTableSortLabel></MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Name"]">
+                            <div class="inventory-cell">
+                            <span class="inventory-cell-main"><b>@context.Name</b></span>
+                            <span class="inventory-cell-meta">@context.Vendor</span>
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Seats"]" Class="inventory-col-seats">
+                            <MudProgressLinear Value="@(context.Seats == 0 ? 0 : context.UsedSeats * 100.0 / context.Seats)" Color="@(context.UsedSeats >= context.Seats ? Color.Warning : Color.Primary)" Rounded="true" Size="Size.Small" />
+                            <span class="inventory-cell-meta">@string.Format(CultureInfo.CurrentCulture, L["SeatsFmt"].Value, context.UsedSeats, context.Seats)</span>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Cost"]" Class="q-col-num inventory-nowrap">
+                            <div class="inventory-cell">
+                            <span class="inventory-cell-main">@InventoryTexts.Money(context.Cost, context.Currency)</span>
+                            <span class="inventory-cell-meta">@InventoryTexts.Period(L, context.BillingPeriod)</span>
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["MonthlyCost"]" Class="q-col-num inventory-nowrap">@InventoryTexts.Money(context.MonthlyCost, context.Currency)</MudTd>
+                        <MudTd DataLabel="@L["RenewalDate"]">
+                            @if (!context.IsActive)
+                            {
+                                <QStatusChip Text="@L["Ended"]" />
+                            }
+                            else if (context.RenewalSoon)
+                            {
+                                <QStatusChip Text="@InventoryTexts.Date(context.RenewalDate)" Tone="warning" Point="true" />
+                            }
+                            else
+                            {
+                                @InventoryTexts.Date(context.RenewalDate)
+                            }
+                        </MudTd>
+                    </Row>
+                    <EmptyState>
+                        <QEmptyState Icon="@Icons.Material.Outlined.AppRegistration" Title="@L["NoSubscriptions"]" Text="@L["NoSubscriptionsText"]" Compact="true" />
+                    </EmptyState>
+                </QTable>
+            </div>
+        </MudTabPanel>
+    </MudTabs>
     </div>
-}
-
-<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" @bind-ActivePanelIndex="_tab">
-    <MudTabPanel Text="@L["TabAssets"]" Icon="@Icons.Material.Outlined.Devices">
-        <div class="d-flex gap-2 mb-3 flex-wrap">
-            <QFilterPill Text="@C["All"]" Active="_status is null" OnClick="() => FilterAssetsAsync(() => _status = null)" />
-            @foreach (var state in Enum.GetValues<AssetState>())
-            {
-                <QFilterPill Text="@InventoryTexts.State(L, state)" Active="_status == state" OnClick="() => FilterAssetsAsync(() => _status = state)" />
-            }
-        </div>
-        <QTable @ref="_assets" TItem="AssetListItemDto" Load="LoadAssetsAsync" OnClick="OpenAsset" SearchPlaceholder="@L["SearchAssets"]">
-            <Tools>
-                <MudSelect T="AssetKind?" Value="_kind" ValueChanged="v => FilterAssetsAsync(() => _kind = v)" Label="@L["Type"]" Variant="Variant.Outlined"
-                           Margin="Margin.Dense" Clearable="true" Style="min-width:160px">
-                    @foreach (var kind in Enum.GetValues<AssetKind>())
-                    {
-                        <MudSelectItem T="AssetKind?" Value="kind">@InventoryTexts.Kind(L, kind)</MudSelectItem>
-                    }
-                </MudSelect>
-                @if (_canEdit)
-                {
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="NewAsset" data-testid="asset-new">@L["NewAsset"]</MudButton>
-                }
-            </Tools>
-            <Columns>
-                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="code" InitialDirection="SortDirection.Ascending">@L["Code"]</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="type">@L["Type"]</MudTableSortLabel></MudTh>
-                <MudTh>@L["BrandModel"]</MudTh>
-                <MudTh>@L["Serial"]</MudTh>
-                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="status">@C["Status"]</MudTableSortLabel></MudTh>
-                <MudTh>@L["AssignedTo"]</MudTh>
-                <MudTh><MudTableSortLabel T="AssetListItemDto" SortLabel="purchaseDate">@L["Purchase"]</MudTableSortLabel></MudTh>
-            </Columns>
-            <Row>
-                <MudTd DataLabel="@L["Code"]"><b>@context.Code</b></MudTd>
-                <MudTd DataLabel="@L["Type"]">
-                    <div class="d-flex align-center gap-2"><MudIcon Icon="@InventoryTexts.Icon(context.Type)" Size="Size.Small" Color="Color.Secondary" />@InventoryTexts.Kind(L, context.Type)</div>
-                </MudTd>
-                <MudTd DataLabel="@L["BrandModel"]">@InventoryTexts.Model(context.Brand, context.Model)</MudTd>
-                <MudTd DataLabel="@L["Serial"]">@(context.SerialNumber ?? "-")</MudTd>
-                <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@InventoryTexts.State(L, context.Status)" Tone="@InventoryTexts.Tone(context.Status)" Point="true" /></MudTd>
-                <MudTd DataLabel="@L["AssignedTo"]">
-                    @if (context.AssignedPersonName is { } person)
-                    {
-                        <div>@person</div>
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(context.AssignedFrom))</MudText>
-                    }
-                    else
-                    {
-                        <span>-</span>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Purchase"]">
-                    <div>@InventoryTexts.Date(context.PurchaseDate)</div>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">@InventoryTexts.Money(context.PurchaseCost, context.Currency)</MudText>
-                </MudTd>
-            </Row>
-            <EmptyState>
-                <QEmptyState Icon="@Icons.Material.Outlined.Devices" Title="@L["NoAssets"]" Text="@L["NoAssetsText"]" Compact="true" />
-            </EmptyState>
-        </QTable>
-    </MudTabPanel>
-
-    <MudTabPanel Text="@L["TabSubscriptions"]" Icon="@Icons.Material.Outlined.AppRegistration">
-        <div class="d-flex gap-2 mb-3 flex-wrap align-center">
-            <QFilterPill Text="@C["All"]" Active="!_renewalSoon" OnClick="() => FilterSubscriptionsAsync(() => _renewalSoon = false)" />
-            <QFilterPill Text="@L["RenewalSoon"]" Icon="@Icons.Material.Outlined.EventNote" Active="_renewalSoon" Count="_summary?.RenewalsSoon"
-                            OnClick="() => FilterSubscriptionsAsync(() => _renewalSoon = true)" />
-            <MudSpacer />
-            <MudSwitch T="bool" Value="_includeEnded" ValueChanged="v => FilterSubscriptionsAsync(() => _includeEnded = v)" Label="@L["IncludeEnded"]" Color="Color.Primary" />
-        </div>
-        <QTable @ref="_subscriptions" TItem="SubscriptionListItemDto" Load="LoadSubscriptionsAsync" OnClick="s => OpenSubscription(s.Id)" SearchPlaceholder="@L["SearchSubscriptions"]">
-            <Tools>
-                @if (_canEdit)
-                {
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenSubscription(null)" data-testid="subscription-new">@L["NewSubscription"]</MudButton>
-                }
-            </Tools>
-            <Columns>
-                <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
-                <MudTh>@L["Seats"]</MudTh>
-                <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="cost">@L["Cost"]</MudTableSortLabel></MudTh>
-                <MudTh Style="text-align:right">@L["MonthlyCost"]</MudTh>
-                <MudTh><MudTableSortLabel T="SubscriptionListItemDto" SortLabel="renewalDate">@L["RenewalDate"]</MudTableSortLabel></MudTh>
-            </Columns>
-            <Row>
-                <MudTd DataLabel="@L["Name"]">
-                    <div><b>@context.Name</b></div>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Vendor</MudText>
-                </MudTd>
-                <MudTd DataLabel="@L["Seats"]" Style="min-width:120px">
-                    <MudProgressLinear Value="@(context.Seats == 0 ? 0 : context.UsedSeats * 100.0 / context.Seats)" Color="@(context.UsedSeats >= context.Seats ? Color.Warning : Color.Primary)" Rounded="true" Size="Size.Small" />
-                    <MudText Typo="Typo.caption">@string.Format(CultureInfo.CurrentCulture, L["SeatsFmt"].Value, context.UsedSeats, context.Seats)</MudText>
-                </MudTd>
-                <MudTd DataLabel="@L["Cost"]">
-                    <div>@InventoryTexts.Money(context.Cost, context.Currency)</div>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">@InventoryTexts.Period(L, context.BillingPeriod)</MudText>
-                </MudTd>
-                <MudTd DataLabel="@L["MonthlyCost"]" Style="text-align:right">@InventoryTexts.Money(context.MonthlyCost, context.Currency)</MudTd>
-                <MudTd DataLabel="@L["RenewalDate"]">
-                    @if (!context.IsActive)
-                    {
-                        <QStatusChip Text="@L["Ended"]" />
-                    }
-                    else if (context.RenewalSoon)
-                    {
-                        <QStatusChip Text="@InventoryTexts.Date(context.RenewalDate)" Tone="warning" Point="true" />
-                    }
-                    else
-                    {
-                        @InventoryTexts.Date(context.RenewalDate)
-                    }
-                </MudTd>
-            </Row>
-            <EmptyState>
-                <QEmptyState Icon="@Icons.Material.Outlined.AppRegistration" Title="@L["NoSubscriptions"]" Text="@L["NoSubscriptionsText"]" Compact="true" />
-            </EmptyState>
-        </QTable>
-    </MudTabPanel>
-
-    <MudTabPanel Text="@L["MyEquipment"]" Icon="@Icons.Material.Outlined.Laptop">
-        <MyEquipment />
-    </MudTabPanel>
-</MudTabs>
+</QPageShell>
 
 <QDrawer @bind-Open="_assetOpen" Title="@L["NewAsset"]" Icon="@Icons.Material.Outlined.Devices">
     <ChildContent>
@@ -178,6 +203,8 @@
     private QTable<SubscriptionListItemDto>? _subscriptions;
     private bool _renewalSoon;
     private bool _includeEnded;
+    private string? _assetSearch;
+    private string? _subscriptionSearch;
     private bool _subscriptionOpen;
     private Guid? _subscriptionId;
 
@@ -185,7 +212,13 @@
     {
         if (AuthTask is not null)
             _canEdit = (await AuthTask).User.Has(QuorumPermissions.Inventory.Edit);
-        _tab = Tab switch { "subscriptions" => 1, "mine" => 2, _ => 0 };
+        // "Mis equipos" has its own menu entry and page: the old ?tab=mine goes there.
+        if (Tab == "mine")
+        {
+            Navigation.NavigateTo("/inventory/my-equipment", replace: true);
+            return;
+        }
+        _tab = Tab == "subscriptions" ? 1 : 0;
         _renewalSoon = Tab == "subscriptions";
         await LoadSummaryAsync();
     }
@@ -202,15 +235,26 @@
         }
     }
 
+    // The KPI shows the main currency without decimals (it has to fit in one line); the rest go to the detail.
     private static string MonthlyCost(InventorySummaryDto s) => s.CurrentMonthCost.Count == 0
         ? "-"
-        : string.Join(" + ", s.CurrentMonthCost.Select(c => InventoryTexts.Money(c.Total, c.Currency)));
+        : s.CurrentMonthCost[0].Currency + " " + s.CurrentMonthCost[0].Total.ToString("N0", CultureInfo.CurrentCulture);
+
+    private string MonthlyCostDetail(InventorySummaryDto s) => s.CurrentMonthCost.Count <= 1
+        ? L["KpiMonthlyCostDetail"]
+        : "+ " + string.Join(" + ", s.CurrentMonthCost.Skip(1).Select(c => c.Currency + " " + c.Total.ToString("N0", CultureInfo.CurrentCulture)));
 
     private Task<PagedResult<AssetListItemDto>> LoadAssetsAsync(PageQuery q, CancellationToken ct) =>
-        Api.AssetsAsync(new AssetQuery { Status = _status, Type = _kind }.With(q), ct);
+        Api.AssetsAsync(Searched(new AssetQuery { Status = _status, Type = _kind }.With(q), _assetSearch), ct);
 
     private Task<PagedResult<SubscriptionListItemDto>> LoadSubscriptionsAsync(PageQuery q, CancellationToken ct) =>
-        Api.SubscriptionsAsync(new SubscriptionQuery { RenewalSoon = _renewalSoon ? true : null, IncludeEnded = _includeEnded }.With(q), ct);
+        Api.SubscriptionsAsync(Searched(new SubscriptionQuery { RenewalSoon = _renewalSoon ? true : null, IncludeEnded = _includeEnded }.With(q), _subscriptionSearch), ct);
+
+    private static T Searched<T>(T query, string? search) where T : PageQuery
+    {
+        query.Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        return query;
+    }
 
     private async Task FilterAssetsAsync(Action apply)
     {

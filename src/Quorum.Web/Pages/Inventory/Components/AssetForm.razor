@@ -15,7 +15,7 @@
             <MudTextField @bind-Value="Model.SerialNumber" Label="@L["Serial"]" Variant="Variant.Outlined" />
         </div>
         <MudTextField @bind-Value="Model.Specs" Label="@L["Specs"]" Variant="Variant.Outlined" Lines="3" HelperText="@L["SpecsHelp"]" />
-        <MudText Typo="Typo.subtitle2">@L["Purchase"]</MudText>
+        <h3 class="q-subheading">@L["Purchase"]</h3>
         <div class="q-form-grid">
             <DateOnlyPicker Value="Model.PurchaseDate" ValueChanged="v => Model.PurchaseDate = v" Label="@L["PurchaseDate"]" Clearable="true" />
             <MudNumericField @bind-Value="Model.PurchaseCost" Label="@L["PurchaseCost"]" Variant="Variant.Outlined" Min="0m" Format="N2" />

@@ -5,134 +5,156 @@
 @inject IDialogService Dialogs
 @inject NavigationManager Navigation
 
-<QPageHeader Title="@(_asset is null ? L["Asset"] : _asset.Code)" Subtitle="@(_asset is null ? null : InventoryTexts.Model(_asset.Brand, _asset.Model))" Back="/inventory" />
+<QPageHeader Title="@(_asset is null ? L["Asset"] : _asset.Code)" Subtitle="@(_asset is null ? null : InventoryTexts.Model(_asset.Brand, _asset.Model))" Back="/inventory">
+    <Actions>
+        @if (_asset is { } h && _canEdit)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Edit" OnClick="OpenEdit" data-testid="asset-edit">@C["Edit"]</MudButton>
+            <MudMenu Label="@L["ChangeStatus"]" Variant="Variant.Outlined" EndIcon="@Icons.Material.Filled.ArrowDropDown" StartIcon="@Icons.Material.Outlined.SwapVert">
+                @foreach (var state in Enum.GetValues<AssetState>().Where(s => s != AssetState.Assigned && s != h.Status))
+                {
+                    <MudMenuItem OnClick="() => ChangeStatusAsync(state)">@InventoryTexts.State(L, state)</MudMenuItem>
+                }
+            </MudMenu>
+            @if (h.Status == AssetState.Available)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="OpenAssign" data-testid="asset-assign">@L["Assign"]</MudButton>
+            }
+            @if (h.AssignedPersonId is not null)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AssignmentReturn" OnClick="OpenReturn" data-testid="asset-return">@L["Return"]</MudButton>
+            }
+        }
+    </Actions>
+</QPageHeader>
 
-@if (_asset is null)
-{
-    @if (_notFound)
+<QPageShell>
+    @* display: contents: keeps the page rhythm and scopes the classes of the blocks. *@
+    <div class="asset-page">
+    @if (_asset is null)
     {
-        <QEmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L["AssetNotFound"]" />
+        @if (_notFound)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L["AssetNotFound"]" Text="@L["AssetNotFoundText"]" Fill="true" />
+        }
+        else
+        {
+            <QLoading Fill="true" />
+        }
     }
     else
     {
-        <QLoading />
-    }
-}
-else
-{
-    var a = _asset;
-    <div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
-        <div>
-            <div class="q-card pa-4 mb-4">
-                <div class="d-flex align-center gap-3 mb-3">
-                    <MudIcon Icon="@InventoryTexts.Icon(a.Type)" Color="Color.Primary" Size="Size.Large" />
-                    <div class="flex-grow-1">
-                        <MudText Typo="Typo.h6">@InventoryTexts.Kind(L, a.Type)</MudText>
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">@a.Code</MudText>
-                    </div>
-                    <div data-testid="asset-status"><QStatusChip Text="@InventoryTexts.State(L, a.Status)" Tone="@InventoryTexts.Tone(a.Status)" Point="true" /></div>
-                </div>
-                <div class="q-form-grid">
-                    @foreach (var (label, value) in Fields(a))
-                    {
-                        <div>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@label</MudText>
-                            <MudText>@value</MudText>
+        var a = _asset;
+        <div class="q-columns">
+            <div class="q-stack">
+                <QSection Title="@InventoryTexts.Kind(L, a.Type)" Subtitle="@a.Code" Icon="@InventoryTexts.Icon(a.Type)">
+                    <Actions>
+                        <span data-testid="asset-status"><QStatusChip Text="@InventoryTexts.State(L, a.Status)" Tone="@InventoryTexts.Tone(a.Status)" Point="true" /></span>
+                    </Actions>
+                    <ChildContent>
+                        <div class="asset-facts">
+                            <QInfoList>
+                                <QInfoItem Label="@L["BrandModel"]">@InventoryTexts.Model(a.Brand, a.Model)</QInfoItem>
+                                <QInfoItem Label="@L["PurchaseCost"]">@InventoryTexts.Money(a.PurchaseCost, a.Currency)</QInfoItem>
+                                <QInfoItem Label="@L["Serial"]">@(a.SerialNumber ?? "-")</QInfoItem>
+                                <QInfoItem Label="@L["MonthlyDepreciation"]">@InventoryTexts.Money(a.MonthlyDepreciation, a.Currency)</QInfoItem>
+                                <QInfoItem Label="@L["PurchaseDate"]">@InventoryTexts.Date(a.PurchaseDate)</QInfoItem>
+                                <QInfoItem Label="@L["BookValue"]">@InventoryTexts.Money(a.BookValue, a.Currency)</QInfoItem>
+                                <QInfoItem Label="@L["UsefulLife"]">@string.Format(CultureInfo.CurrentCulture, L["MonthsFmt"].Value, a.UsefulLifeMonths)</QInfoItem>
+                            </QInfoList>
                         </div>
+                        @if (!string.IsNullOrEmpty(a.Specs) || !string.IsNullOrEmpty(a.Notes))
+                        {
+                            <div class="asset-texts">
+                                @if (!string.IsNullOrEmpty(a.Specs))
+                                {
+                                    <div>
+                                        <h3 class="q-subheading">@L["Specs"]</h3>
+                                        <p class="asset-prose">@a.Specs</p>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(a.Notes))
+                                {
+                                    <div>
+                                        <h3 class="q-subheading">@L["Notes"]</h3>
+                                        <p class="asset-prose">@a.Notes</p>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </ChildContent>
+                </QSection>
+
+                <QSection Title="@L["CurrentHolder"]" Icon="@Icons.Material.Outlined.Person" Flush="true">
+                    <div class="asset-holder">
+                        @if (a.AssignedPersonName is { } holder)
+                        {
+                            <MudAvatar Size="Size.Medium" Color="Color.Primary">@Initials(holder)</MudAvatar>
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title" data-testid="asset-holder">@holder</div>
+                                <div class="q-list-row-meta">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(a.AssignedFrom))</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <MudAvatar Size="Size.Medium" Color="Color.Default"><MudIcon Icon="@Icons.Material.Outlined.PersonOff" /></MudAvatar>
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@L["NotAssigned"]</div>
+                            </div>
+                        }
+                    </div>
+                    @if (a.Assignments.Count > 0)
+                    {
+                        <QDataTable TItem="AssetAssignmentDto" Items="a.Assignments" Bare="true">
+                            <Columns>
+                                <MudTh>@C["Person"]</MudTh>
+                                <MudTh>@C["From"]</MudTh>
+                                <MudTh>@C["To"]</MudTh>
+                            </Columns>
+                            <Row>
+                                <MudTd DataLabel="@C["Person"]">@context.PersonName</MudTd>
+                                <MudTd DataLabel="@C["From"]">@InventoryTexts.Date(context.From)</MudTd>
+                                <MudTd DataLabel="@C["To"]">@(context.To is null ? L["Current"] : InventoryTexts.Date(context.To))</MudTd>
+                            </Row>
+                        </QDataTable>
                     }
-                </div>
-                @if (!string.IsNullOrEmpty(a.Specs))
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-3 d-block">@L["Specs"]</MudText>
-                    <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@a.Specs</MudText>
-                }
-                @if (!string.IsNullOrEmpty(a.Notes))
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-3 d-block">@L["Notes"]</MudText>
-                    <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@a.Notes</MudText>
-                }
+                </QSection>
             </div>
 
-            <div class="q-card pa-4 mb-4">
-                <MudText Typo="Typo.h6" Class="mb-2">@L["CurrentHolder"]</MudText>
-                @if (a.AssignedPersonName is { } holder)
-                {
-                    <MudText Typo="Typo.subtitle1" data-testid="asset-holder"><b>@holder</b></MudText>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(a.AssignedFrom))</MudText>
-                }
-                else
-                {
-                    <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NotAssigned"]</MudText>
-                }
+            <QSection Title="@L["Timeline"]" Icon="@Icons.Material.Outlined.History">
                 @if (_canEdit)
                 {
-                    <div class="d-flex flex-wrap gap-2 mt-3">
-                        @if (a.Status == AssetState.Available)
-                        {
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="OpenAssign" data-testid="asset-assign">@L["Assign"]</MudButton>
-                        }
-                        @if (a.AssignedPersonId is not null)
-                        {
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AssignmentReturn" OnClick="OpenReturn" data-testid="asset-return">@L["Return"]</MudButton>
-                        }
-                        <MudMenu Label="@L["ChangeStatus"]" Variant="Variant.Outlined" EndIcon="@Icons.Material.Filled.ArrowDropDown">
-                            @foreach (var state in Enum.GetValues<AssetState>().Where(s => s != AssetState.Assigned && s != a.Status))
-                            {
-                                <MudMenuItem OnClick="() => ChangeStatusAsync(state)">@InventoryTexts.State(L, state)</MudMenuItem>
-                            }
-                        </MudMenu>
-                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Edit" OnClick="OpenEdit">@C["Edit"]</MudButton>
+                    <div class="asset-composer">
+                        <MudTextField @bind-Value="_note" Placeholder="@L["AddNotePlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="AddNoteAsync" Disabled="@string.IsNullOrWhiteSpace(_note)">@L["AddNote"]</MudButton>
                     </div>
                 }
-            </div>
-
-            @if (a.Assignments.Count > 0)
-            {
-                <div class="q-table-paper mb-4">
-                    <MudSimpleTable Dense="true" Class="q-table">
-                        <thead><tr><th>@C["Person"]</th><th>@C["From"]</th><th>@C["To"]</th></tr></thead>
-                        <tbody>
-                            @foreach (var assignment in a.Assignments)
-                            {
-                                <tr>
-                                    <td>@assignment.PersonName</td>
-                                    <td>@InventoryTexts.Date(assignment.From)</td>
-                                    <td>@(assignment.To is null ? L["Current"] : InventoryTexts.Date(assignment.To))</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </MudSimpleTable>
-                </div>
-            }
-        </div>
-
-        <div class="q-card pa-4">
-            <MudText Typo="Typo.h6" Class="mb-2">@L["Timeline"]</MudText>
-            @if (_canEdit)
-            {
-                <div class="d-flex gap-2 align-start mb-3">
-                    <MudTextField @bind-Value="_note" Placeholder="@L["AddNotePlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="flex-grow-1" />
-                    <MudButton Variant="Variant.Outlined" OnClick="AddNoteAsync" Disabled="@string.IsNullOrWhiteSpace(_note)" Class="mt-1">@L["AddNote"]</MudButton>
-                </div>
-            }
-            <MudTimeline TimelinePosition="TimelinePosition.Start" Class="pa-0">
-                @foreach (var ev in a.Timeline)
+                @if (a.Timeline.Count == 0)
                 {
-                    <MudTimelineItem Size="Size.Small" Color="@EventColor(ev.Type)">
-                        <div data-testid="asset-event">
-                            <MudText Typo="Typo.body2"><b>@InventoryTexts.Event(L, ev.Type)</b>@EventSuffix(ev)</MudText>
-                            @if (!string.IsNullOrEmpty(ev.Notes))
-                            {
-                                <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@ev.Notes</MudText>
-                            }
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@ev.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)@(ev.UserName is null ? null : " · " + ev.UserName)</MudText>
-                        </div>
-                    </MudTimelineItem>
+                    <QEmptyState Icon="@Icons.Material.Outlined.History" Title="@L["NoEvents"]" Text="@L["NoEventsText"]" Compact="true" />
                 }
-            </MudTimeline>
+                <div class="asset-timeline">
+                <MudTimeline TimelinePosition="TimelinePosition.Start">
+                    @foreach (var ev in a.Timeline)
+                    {
+                        <MudTimelineItem Size="Size.Small" Color="@EventColor(ev.Type)">
+                            <div data-testid="asset-event">
+                                <div class="q-list-row-title">@InventoryTexts.Event(L, ev.Type)@EventSuffix(ev)</div>
+                                @if (!string.IsNullOrEmpty(ev.Notes))
+                                {
+                                    <p class="asset-prose">@ev.Notes</p>
+                                }
+                                <div class="q-list-row-meta">@ev.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)@(ev.UserName is null ? null : " · " + ev.UserName)</div>
+                            </div>
+                        </MudTimelineItem>
+                    }
+                </MudTimeline>
+                </div>
+            </QSection>
         </div>
+    }
     </div>
-}
+</QPageShell>
 
 <QDrawer @bind-Open="_editOpen" Title="@C["Edit"]" Icon="@Icons.Material.Outlined.Devices">
     <ChildContent>
@@ -222,16 +244,8 @@ else
         }
     }
 
-    private IEnumerable<(string Label, string Value)> Fields(AssetDto a)
-    {
-        yield return (L["BrandModel"], InventoryTexts.Model(a.Brand, a.Model));
-        yield return (L["Serial"], a.SerialNumber ?? "-");
-        yield return (L["PurchaseDate"], InventoryTexts.Date(a.PurchaseDate));
-        yield return (L["PurchaseCost"], InventoryTexts.Money(a.PurchaseCost, a.Currency));
-        yield return (L["UsefulLife"], string.Format(CultureInfo.CurrentCulture, L["MonthsFmt"].Value, a.UsefulLifeMonths));
-        yield return (L["MonthlyDepreciation"], InventoryTexts.Money(a.MonthlyDepreciation, a.Currency));
-        yield return (L["BookValue"], InventoryTexts.Money(a.BookValue, a.Currency));
-    }
+    private static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
 
     private static Color EventColor(AssetEventType type) => type switch
     {

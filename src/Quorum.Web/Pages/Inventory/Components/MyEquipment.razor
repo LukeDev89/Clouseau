@@ -3,61 +3,56 @@
 @* Equipment assigned to a person (assets and software subscriptions). Without PersonId: the current user ("Mis equipos"). *@
 @if (_data is null)
 {
-    <QLoading />
+    <QLoading Fill="Fill" Compact="!Fill" />
 }
 else if (_data.Assets.Count == 0 && _data.Subscriptions.Count == 0)
 {
-    <QEmptyState Icon="@Icons.Material.Outlined.DevicesOther" Title="@L["NoEquipment"]" Text="@(PersonId is null ? L["NoEquipmentMine"] : L["NoEquipmentText"])" />
+    <QEmptyState Icon="@Icons.Material.Outlined.DevicesOther" Title="@L["NoEquipment"]" Text="@(PersonId is null ? L["NoEquipmentMine"] : L["NoEquipmentText"])" Fill="Fill" Compact="!Fill" />
 }
 else
 {
     @if (_data.Assets.Count > 0)
     {
-        <MudText Typo="Typo.h6" Class="mb-2">@L["Assets"]</MudText>
-        <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
-            @foreach (var asset in _data.Assets)
-            {
-                <div class="q-card pa-4" data-testid="my-asset">
-                    <div class="d-flex align-center gap-3">
-                        <MudIcon Icon="@InventoryTexts.Icon(asset.Type)" Color="Color.Primary" Size="Size.Large" />
-                        <div class="flex-grow-1">
-                            <MudText Typo="Typo.subtitle1"><b>@InventoryTexts.Model(asset.Brand, asset.Model)</b></MudText>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@InventoryTexts.Kind(L, asset.Type) · @asset.Code</MudText>
+        <QSection Title="@L["Assets"]" Subtitle="@L["EquipmentHelp"]" Icon="@Icons.Material.Outlined.Devices">
+            <div class="equipment-grid">
+                @foreach (var asset in _data.Assets)
+                {
+                    <div class="equipment-card" data-testid="my-asset">
+                        <div class="equipment-icon"><MudIcon Icon="@InventoryTexts.Icon(asset.Type)" /></div>
+                        <div class="equipment-body">
+                            <div class="equipment-title">@InventoryTexts.Model(asset.Brand, asset.Model)</div>
+                            <div class="equipment-meta">@InventoryTexts.Kind(L, asset.Type) · @asset.Code</div>
+                            @if (!string.IsNullOrEmpty(asset.SerialNumber))
+                            {
+                                <div class="equipment-meta">@L["Serial"]: @asset.SerialNumber</div>
+                            }
+                            @if (!string.IsNullOrEmpty(asset.Specs))
+                            {
+                                <div class="equipment-specs">@asset.Specs</div>
+                            }
+                            <div class="equipment-meta">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(asset.From))</div>
                         </div>
                     </div>
-                    @if (!string.IsNullOrEmpty(asset.SerialNumber))
-                    {
-                        <MudText Typo="Typo.body2" Class="mt-2">@L["Serial"]: @asset.SerialNumber</MudText>
-                    }
-                    @if (!string.IsNullOrEmpty(asset.Specs))
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Secondary" Style="white-space:pre-wrap">@asset.Specs</MudText>
-                    }
-                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2 d-block">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(asset.From))</MudText>
-                </div>
-            }
-        </div>
+                }
+            </div>
+        </QSection>
     }
     @if (_data.Subscriptions.Count > 0)
     {
-        <MudText Typo="Typo.h6" Class="mb-2">@L["Subscriptions"]</MudText>
-        <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+        <QSection Title="@L["Subscriptions"]" Subtitle="@(_data.Assets.Count == 0 ? L["EquipmentHelp"].Value : null)" Icon="@Icons.Material.Outlined.AppRegistration">
             @foreach (var sub in _data.Subscriptions)
             {
-                <div class="q-card pa-4" data-testid="my-subscription">
-                    <div class="d-flex align-center gap-3">
-                        <MudIcon Icon="@Icons.Material.Outlined.AppRegistration" Color="Color.Primary" />
-                        <div>
-                            <MudText Typo="Typo.subtitle1"><b>@sub.Name</b></MudText>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@sub.Vendor</MudText>
-                        </div>
+                <div class="q-list-row" data-testid="my-subscription">
+                    <div class="equipment-icon equipment-icon--small"><MudIcon Icon="@Icons.Material.Outlined.AppRegistration" Size="Size.Small" /></div>
+                    <div class="q-list-row-main">
+                        <div class="q-list-row-title">@sub.Name</div>
+                        <div class="q-list-row-meta">@sub.Vendor</div>
                     </div>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2 d-block">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(sub.From))</MudText>
+                    <span class="equipment-meta">@string.Format(CultureInfo.CurrentCulture, L["SinceFmt"].Value, InventoryTexts.Date(sub.From))</span>
                 </div>
             }
-        </div>
+        </QSection>
     }
-    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-4 d-block">@L["EquipmentHelp"]</MudText>
 }
 
 @code {
@@ -65,6 +60,9 @@ else
     [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
     [Inject] private ISnackbar Snackbar { get; set; } = default!;
     [Parameter] public Guid? PersonId { get; set; }
+
+    /// <summary>Alone in the page: loading and empty states take the visible height.</summary>
+    [Parameter] public bool Fill { get; set; }
 
     private MyEquipmentDto? _data;
 

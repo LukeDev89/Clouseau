@@ -2,7 +2,10 @@
 
 @* Any signed-in user: what the company assigned to them. *@
 <QPageHeader Title="@L["MyEquipment"]" Subtitle="@L["MyEquipmentSubtitle"]" />
-<MyEquipment />
+
+<QPageShell>
+    <MyEquipment Fill="true" />
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventory> L { get; set; } = default!;

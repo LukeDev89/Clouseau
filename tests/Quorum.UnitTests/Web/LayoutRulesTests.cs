@@ -19,18 +19,6 @@ public class LayoutRulesTests
 	/// <summary>Relative paths (from src/Quorum.Web, with '/') not migrated yet. Remove each one when its screen is migrated.</summary>
 	private static readonly HashSet<string> PendingMigration = new(StringComparer.Ordinal)
 	{
-		"Pages/Feedback/Index.razor",
-		"Pages/Feedback/PersonHistory.razor",
-		"Pages/Feedback/ReviewDetail.razor",
-		"Pages/Incidents/Index.razor",
-		"Pages/Inventory/AssetDetail.razor",
-		"Pages/Inventory/Index.razor",
-		"Pages/Inventory/MyEquipmentPage.razor",
-		"Pages/Settings/Audit.razor",
-		"Pages/Settings/ExchangeRates.razor",
-		"Pages/Settings/Index.razor",
-		"Pages/Settings/Mail.razor",
-		"Pages/Settings/Users.razor",
 	};
 
 	private static string WebRoot()

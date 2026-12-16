@@ -2,63 +2,82 @@
 @attribute [RequirePermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
 @inject IFeedbackApi Api
 @inject ISnackbar Snackbar
-@inject NavigationManager Navigation
 
-<QPageHeader Title="@L["FeedbackTitle"]" Subtitle="@L["FeedbackSubtitle"]" />
-
-@if (_summary is not null)
-{
-    <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
-        <QKpi Title="@L["KpiToReview"]" Value="@_summary.PendingToReview.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.EditNote" Detail="@L["KpiToReviewDetail"]" />
-        <QKpi Title="@L["KpiToAcknowledge"]" Value="@_summary.SharedToAcknowledge.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.MarkEmailUnread" Detail="@L["KpiToAcknowledgeDetail"]" />
-        @if (_summary.CurrentCycle is { } cycle)
+<QPageHeader Title="@L["FeedbackTitle"]" Subtitle="@L["FeedbackSubtitle"]">
+    <Actions>
+        @if (_own && _myPersonId is { } me)
         {
-            <QKpi Title="@cycle.Name" Value="@(cycle.Reviews == 0 ? "0%" : (cycle.Shared * 100 / cycle.Reviews).ToString(CultureInfo.CurrentCulture) + "%")"
-                  Icon="@Icons.Material.Outlined.EventRepeat" Detail="@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, cycle.Shared, cycle.Reviews, cycle.Acknowledged)" />
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline" Href="@($"/feedback/people/{me}")" data-testid="feedback-my-evolution">@L["MyEvolution"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @* display: contents: keeps the page rhythm and scopes the classes of the blocks. *@
+    <div class="feedback-page">
+    @if (!_ready)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        @if (_summary is not null)
+        {
+            <QStatGrid>
+                <QKpi Title="@L["KpiToReview"]" Value="@_summary.PendingToReview.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.EditNote" Detail="@L["KpiToReviewDetail"]" />
+                <QKpi Title="@L["KpiToAcknowledge"]" Value="@_summary.SharedToAcknowledge.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.MarkEmailUnread" Detail="@L["KpiToAcknowledgeDetail"]" />
+                @if (_summary.CurrentCycle is { } cycle)
+                {
+                    <QKpi Title="@cycle.Name" Value="@CyclePercent(cycle)" Icon="@Icons.Material.Outlined.EventRepeat"
+                          Detail="@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, cycle.Shared, cycle.Reviews, cycle.Acknowledged)" />
+                }
+                else
+                {
+                    <QKpi Title="@L["KpiCycle"]" Value="-" Icon="@Icons.Material.Outlined.EventRepeat" Detail="@L["NoOpenCycle"]" />
+                }
+            </QStatGrid>
+        }
+
+        @if (TabCount == 1)
+        {
+            @if (_own)
+            {
+                @MineTab
+            }
+            else if (_reviewer)
+            {
+                @ToReviewTab
+            }
         }
         else
         {
-            <QKpi Title="@L["KpiCycle"]" Value="-" Icon="@Icons.Material.Outlined.EventRepeat" Detail="@L["NoOpenCycle"]" />
+            <MudTabs Elevation="0" Rounded="true" @bind-ActivePanelIndex="_tab">
+                @if (_own)
+                {
+                    <MudTabPanel Text="@L["TabMine"]" Icon="@Icons.Material.Outlined.Person">
+                        <div class="feedback-tab">@MineTab</div>
+                    </MudTabPanel>
+                }
+                @if (_reviewer)
+                {
+                    <MudTabPanel Text="@L["TabToReview"]" Icon="@Icons.Material.Outlined.EditNote">
+                        <div class="feedback-tab">@ToReviewTab</div>
+                    </MudTabPanel>
+                }
+                @if (_configure)
+                {
+                    <MudTabPanel Text="@L["TabCycles"]" Icon="@Icons.Material.Outlined.EventRepeat">
+                        <div class="feedback-tab"><CycleAdmin OnShowReviews="ShowCycleReviewsAsync" OnChanged="LoadSummaryAsync" /></div>
+                    </MudTabPanel>
+                    <MudTabPanel Text="@L["TabCatalog"]" Icon="@Icons.Material.Outlined.Checklist">
+                        <div class="feedback-tab"><CatalogAdmin /></div>
+                    </MudTabPanel>
+                }
+            </MudTabs>
         }
+    }
     </div>
-}
-
-<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" @bind-ActivePanelIndex="_tab">
-    @if (_own)
-    {
-        <MudTabPanel Text="@L["TabMine"]" Icon="@Icons.Material.Outlined.Person">
-            @if (_myPersonId is { } me)
-            {
-                <div class="d-flex justify-end mb-2">
-                    <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Timeline" Href="@($"/feedback/people/{me}")">@L["MyEvolution"]</MudButton>
-                </div>
-            }
-            <ReviewList Scope="FeedbackReviewScope.AboutMe" ShowPerson="false" EmptyTitle="@L["NoMine"]" EmptyText="@L["NoMineText"]" />
-        </MudTabPanel>
-    }
-    @if (_reviewer)
-    {
-        <MudTabPanel Text="@L["TabToReview"]" Icon="@Icons.Material.Outlined.EditNote">
-            @if (_seesTeam)
-            {
-                <div class="d-flex gap-2 mb-3">
-                    <QFilterPill Text="@L["AssignedToMe"]" Active="_scope == FeedbackReviewScope.ToReview" OnClick="() => _scope = FeedbackReviewScope.ToReview" />
-                    <QFilterPill Text="@(_configure ? L["AllReviews"] : L["MyTeam"])" Active="_scope == FeedbackReviewScope.Visible" OnClick="() => _scope = FeedbackReviewScope.Visible" />
-                </div>
-            }
-            <ReviewList @ref="_reviews" Scope="_scope" ShowReviewer="@(_scope != FeedbackReviewScope.ToReview)" EmptyTitle="@L["NoToReview"]" EmptyText="@L["NoToReviewText"]" />
-        </MudTabPanel>
-    }
-    @if (_configure)
-    {
-        <MudTabPanel Text="@L["TabCycles"]" Icon="@Icons.Material.Outlined.EventRepeat">
-            <CycleAdmin OnShowReviews="ShowCycleReviewsAsync" OnChanged="LoadSummaryAsync" />
-        </MudTabPanel>
-        <MudTabPanel Text="@L["TabCatalog"]" Icon="@Icons.Material.Outlined.Checklist">
-            <CatalogAdmin />
-        </MudTabPanel>
-    }
-</MudTabs>
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
@@ -66,6 +85,7 @@
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     private FeedbackSummaryDto? _summary;
+    private bool _ready;
     private bool _own;
     private bool _reviewer;
     private bool _seesTeam;
@@ -74,6 +94,27 @@
     private int _tab;
     private FeedbackReviewScope _scope = FeedbackReviewScope.ToReview;
     private ReviewList? _reviews;
+
+    private int TabCount => (_own ? 1 : 0) + (_reviewer ? 1 : 0) + (_configure ? 2 : 0);
+
+    private RenderFragment MineTab => __builder =>
+    {
+        <ReviewList Scope="FeedbackReviewScope.AboutMe" ShowPerson="false" EmptyTitle="@L["NoMine"]" EmptyText="@L["NoMineText"]" />
+    };
+
+    private RenderFragment ToReviewTab => __builder =>
+    {
+        <ReviewList @ref="_reviews" Scope="_scope" ShowReviewer="@(_scope != FeedbackReviewScope.ToReview)" EmptyTitle="@L["NoToReview"]" EmptyText="@L["NoToReviewText"]">
+            <ScopeFilters>
+                @if (_seesTeam)
+                {
+                    <QFilterPill Text="@L["AssignedToMe"]" Icon="@Icons.Material.Outlined.Person" Active="_scope == FeedbackReviewScope.ToReview" OnClick="() => _scope = FeedbackReviewScope.ToReview" />
+                    <QFilterPill Text="@(_configure ? L["AllReviews"] : L["MyTeam"])" Icon="@Icons.Material.Outlined.Groups" Active="_scope == FeedbackReviewScope.Visible" OnClick="() => _scope = FeedbackReviewScope.Visible" />
+                    <span class="q-toolbar-divider"></span>
+                }
+            </ScopeFilters>
+        </ReviewList>
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -88,6 +129,7 @@
         await LoadSummaryAsync();
         // A collaborator who is manager of somebody (without Feedback.Evaluate) still writes the reviews assigned to them.
         _reviewer = _seesTeam || _summary?.PendingToReview > 0;
+        _ready = true;
     }
 
     private async Task LoadSummaryAsync()
@@ -101,6 +143,9 @@
             Snackbar.Show(ex, E);
         }
     }
+
+    private static string CyclePercent(FeedbackCycleDto cycle) =>
+        (cycle.Reviews == 0 ? 0 : cycle.Shared * 100 / cycle.Reviews).ToString("N0", CultureInfo.CurrentCulture) + " %";
 
     private async Task ShowCycleReviewsAsync(Guid cycleId)
     {

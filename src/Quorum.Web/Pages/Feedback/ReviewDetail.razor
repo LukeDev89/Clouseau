@@ -5,152 +5,149 @@
 @inject IDialogService Dialogs
 
 <QPageHeader Title="@(_review is null ? L["Review"] : string.Format(CultureInfo.CurrentCulture, L["ReviewOfFmt"].Value, _review.PersonName))"
-             Subtitle="@_review?.CycleName" Back="/feedback" />
-
-@if (_review is null)
-{
-    @if (_notFound)
-    {
-        <QEmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L["ReviewNotFound"]" Text="@L["ReviewNotFoundText"]" />
-    }
-    else
-    {
-        <QLoading />
-    }
-}
-else
-{
-    var r = _review;
-    <div class="q-card pa-4 mb-4">
-        <div class="d-flex flex-wrap align-center gap-4">
-            <div class="flex-grow-1">
-                <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Reviewer"]</MudText>
-                <MudText Typo="Typo.subtitle1"><b>@r.ReviewerName</b></MudText>
-            </div>
-            <div>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Period"]</MudText>
-                <MudText Typo="Typo.body1">@r.CycleStartDate.ToString("d", CultureInfo.CurrentCulture) - @r.CycleEndDate.ToString("d", CultureInfo.CurrentCulture)</MudText>
-            </div>
-            <div>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Average"]</MudText>
-                <MudText Typo="Typo.h5" data-testid="review-average"><b>@FeedbackTexts.Average(r.Average)</b></MudText>
-            </div>
-            <div data-testid="review-state"><QStatusChip Text="@FeedbackTexts.State(L, r.State)" Tone="@FeedbackTexts.Tone(r.State)" Point="true" /></div>
-        </div>
-        @if (r.SharedAt is { } shared)
+             Subtitle="@_review?.CycleName" Back="/feedback">
+    <Actions>
+        @if (_review is { } h)
         {
-            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2 d-block">
-                @string.Format(CultureInfo.CurrentCulture, L["SharedOnFmt"].Value, shared.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
-                @if (r.AcknowledgedAt is { } ack)
-                {
-                    <span> · @string.Format(CultureInfo.CurrentCulture, L["AcknowledgedOnFmt"].Value, ack.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</span>
-                }
-            </MudText>
-        }
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Timeline" Href="@($"/feedback/people/{r.PersonId}")">@L["SeeHistory"]</MudButton>
-            @if (r.Can.Reassign)
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline" Href="@($"/feedback/people/{h.PersonId}")">@L["SeeHistory"]</MudButton>
+            @if (h.Can.Reassign)
             {
-                <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.SwapHoriz" OnClick="() => _reassignOpen = true">@L["ChangeReviewer"]</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.SwapHoriz" OnClick="() => _reassignOpen = true">@L["ChangeReviewer"]</MudButton>
             }
-            @if (r.Can.Acknowledge)
+            @if (h.Can.Edit)
+            {
+                <MudButton Variant="Variant.Outlined" OnClick="SaveAsync" Disabled="_busy" StartIcon="@Icons.Material.Outlined.Save" data-testid="review-save">@L["SaveDraft"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ShareAsync" Disabled="_busy" StartIcon="@Icons.Material.Outlined.Send" data-testid="review-share">@L["Share"]</MudButton>
+            }
+            @if (h.Can.Acknowledge)
             {
                 <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Outlined.DoneAll" OnClick="AcknowledgeAsync" data-testid="review-acknowledge">@L["Acknowledge"]</MudButton>
             }
-        </div>
-    </div>
+        }
+    </Actions>
+</QPageHeader>
 
-    @if (r.CycleState != FeedbackCycleState.Open && r.State is FeedbackReviewState.Pending or FeedbackReviewState.InProgress)
+<QPageShell>
+    @if (_review is null)
     {
-        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-4">@L["CycleNotOpenHelp"]</MudAlert>
+        @if (_notFound)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L["ReviewNotFound"]" Text="@L["ReviewNotFoundText"]" Fill="true" />
+        }
+        else
+        {
+            <QLoading Fill="true" />
+        }
     }
-
-    @foreach (var category in r.Categories)
+    else
     {
-        <div class="q-card pa-4 mb-4">
-            <div class="d-flex align-center mb-2">
-                <MudText Typo="Typo.h6" Class="flex-grow-1">@category.Name</MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Average"]: <b>@FeedbackTexts.Average(CategoryAverage(category))</b></MudText>
-            </div>
-            @foreach (var criterion in category.Criteria)
-            {
-                var score = _scores[criterion.CriterionId];
-                <div class="py-3" style="border-top:1px solid #f0f0f0">
-                    <div class="d-flex flex-wrap align-center gap-3">
-                        <div class="flex-grow-1" style="min-width:220px">
-                            <MudText Typo="Typo.body1"><b>@criterion.Name</b></MudText>
-                            @if (!string.IsNullOrEmpty(criterion.Description))
+        var r = _review;
+        @if (r.CycleState != FeedbackCycleState.Open && r.State is FeedbackReviewState.Pending or FeedbackReviewState.InProgress)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true">@L["CycleNotOpenHelp"]</MudAlert>
+        }
+        <div class="q-columns">
+            <div class="q-stack">
+                @foreach (var category in r.Categories)
+                {
+                    <QSection Title="@category.Name" Icon="@Icons.Material.Outlined.Checklist">
+                        <Actions>
+                            <span class="review-category-average">@L["Average"]: <b>@FeedbackTexts.Average(CategoryAverage(category))</b></span>
+                        </Actions>
+                        <ChildContent>
+                            @foreach (var criterion in category.Criteria)
                             {
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">@criterion.Description</MudText>
+                                var score = _scores[criterion.CriterionId];
+                                <div class="review-criterion">
+                                    <div class="review-criterion-head">
+                                        <div class="review-criterion-text">
+                                            <div class="q-list-row-title">@criterion.Name</div>
+                                            @if (!string.IsNullOrEmpty(criterion.Description))
+                                            {
+                                                <div class="q-list-row-meta">@criterion.Description</div>
+                                            }
+                                        </div>
+                                        <RatingSelector Value="score.Rating" ValueChanged="v => score.Rating = v" ReadOnly="!r.Can.Edit" AriaLabel="@criterion.Name" TestId="@criterion.CriterionId.ToString("N")[..8]" />
+                                    </div>
+                                    @if (r.Can.Edit)
+                                    {
+                                        <MudTextField @bind-Value="score.Comment" Placeholder="@L["CriterionCommentPlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    }
+                                    else if (!string.IsNullOrEmpty(score.Comment))
+                                    {
+                                        <p class="review-prose">@score.Comment</p>
+                                    }
+                                </div>
                             }
-                        </div>
-                        <RatingSelector Value="score.Rating" ValueChanged="v => score.Rating = v" ReadOnly="!r.Can.Edit" AriaLabel="@criterion.Name" TestId="@criterion.CriterionId.ToString("N")[..8]" />
+                        </ChildContent>
+                    </QSection>
+                }
+
+                <QSection Title="@L["Synthesis"]" Icon="@Icons.Material.Outlined.Notes">
+                    <div class="review-texts">
+                        @foreach (var (label, help, get, set, testId) in TextSections())
+                        {
+                            <div>
+                                <h3 class="q-subheading">@label</h3>
+                                @if (r.Can.Edit)
+                                {
+                                    <MudTextField T="string" Value="get()" ValueChanged="set" Placeholder="@help" Variant="Variant.Outlined" Lines="3" Sizing="InputSizing.Auto" InputId="@testId" />
+                                }
+                                else if (string.IsNullOrEmpty(get()))
+                                {
+                                    <p class="review-prose review-prose--empty">@L["NothingWritten"]</p>
+                                }
+                                else
+                                {
+                                    <p class="review-prose">@get()</p>
+                                }
+                            </div>
+                        }
                     </div>
-                    @if (r.Can.Edit)
+                </QSection>
+            </div>
+
+            <div class="q-stack">
+                <QSection Title="@L["Summary"]" Icon="@Icons.Material.Outlined.Assignment">
+                    <QInfoList>
+                        <QInfoItem Label="@C["Status"]"><span data-testid="review-state"><QStatusChip Text="@FeedbackTexts.State(L, r.State)" Tone="@FeedbackTexts.Tone(r.State)" Point="true" /></span></QInfoItem>
+                        <QInfoItem Label="@L["Reviewer"]">@r.ReviewerName</QInfoItem>
+                        <QInfoItem Label="@L["Period"]">@r.CycleStartDate.ToString("d", CultureInfo.CurrentCulture) - @r.CycleEndDate.ToString("d", CultureInfo.CurrentCulture)</QInfoItem>
+                        <QInfoItem Label="@L["Average"]"><span class="@(r.Average is null ? "review-prose--empty" : "review-average")" data-testid="review-average">@(r.Average is null ? L["NoAverage"] : FeedbackTexts.Average(r.Average))</span></QInfoItem>
+                        <QInfoItem Label="@L["SharedOn"]">@(r.SharedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</QInfoItem>
+                        <QInfoItem Label="@L["AcknowledgedOn"]">@(r.AcknowledgedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</QInfoItem>
+                    </QInfoList>
+                </QSection>
+
+                <QSection Title="@L["Conversation"]" Icon="@Icons.Material.Outlined.Forum">
+                    @if (r.Comments.Count == 0)
                     {
-                        <MudTextField @bind-Value="score.Comment" Placeholder="@L["CriterionCommentPlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-2" />
+                        <QEmptyState Icon="@Icons.Material.Outlined.ChatBubbleOutline" Title="@L["NoComments"]" Compact="true" />
                     }
-                    else if (!string.IsNullOrEmpty(score.Comment))
+                    @foreach (var comment in r.Comments)
                     {
-                        <MudText Typo="Typo.body2" Class="mt-1" Style="white-space:pre-wrap">@score.Comment</MudText>
+                        <div class="q-list-row review-comment" data-testid="review-comment">
+                            <MudAvatar Size="Size.Small" Color="@(comment.IsMine ? Color.Primary : Color.Default)">@Initials(comment.AuthorName)</MudAvatar>
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@comment.AuthorName <span class="review-comment-date">· @comment.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</span></div>
+                                <p class="review-prose">@comment.Body</p>
+                            </div>
+                        </div>
                     }
-                </div>
-            }
+                    @if (r.Can.Comment)
+                    {
+                        <div class="review-composer">
+                            <MudTextField @bind-Value="_comment" Placeholder="@L["WriteComment"]" Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto" InputId="review-comment-text" Immediate="true" />
+                            <div class="review-composer-actions">
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Send" OnClick="CommentAsync" Disabled="@(string.IsNullOrWhiteSpace(_comment) || _busy)" data-testid="review-comment-send">@L["Send"]</MudButton>
+                            </div>
+                        </div>
+                    }
+                </QSection>
+            </div>
         </div>
     }
-
-    <div class="q-card pa-4 mb-4">
-        <MudStack Spacing="3">
-            @foreach (var (label, help, get, set, testId) in TextSections())
-            {
-                <div>
-                    <MudText Typo="Typo.h6">@label</MudText>
-                    @if (r.Can.Edit)
-                    {
-                        <MudTextField T="string" Value="get()" ValueChanged="set" Placeholder="@help" Variant="Variant.Outlined" Lines="3" Sizing="InputSizing.Auto" InputId="@testId" />
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body2" Style="white-space:pre-wrap" Color="@(string.IsNullOrEmpty(get()) ? Color.Secondary : Color.Default)">@(string.IsNullOrEmpty(get()) ? "-" : get())</MudText>
-                    }
-                </div>
-            }
-        </MudStack>
-    </div>
-
-    @if (r.Can.Edit)
-    {
-        <div class="d-flex flex-wrap justify-end gap-2 mb-6">
-            <MudButton Variant="Variant.Outlined" OnClick="SaveAsync" Disabled="_busy" StartIcon="@Icons.Material.Outlined.Save" data-testid="review-save">@L["SaveDraft"]</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ShareAsync" Disabled="_busy" StartIcon="@Icons.Material.Outlined.Send" Style="min-width:140px" data-testid="review-share">@L["Share"]</MudButton>
-        </div>
-    }
-
-    <div class="q-card pa-4">
-        <MudText Typo="Typo.h6" Class="mb-2">@L["Conversation"]</MudText>
-        @if (r.Comments.Count == 0)
-        {
-            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">@L["NoComments"]</MudText>
-        }
-        @foreach (var comment in r.Comments)
-        {
-            <div class="d-flex gap-3 py-2" style="border-top:1px solid #f0f0f0" data-testid="review-comment">
-                <MudAvatar Size="Size.Small" Color="@(comment.IsMine ? Color.Primary : Color.Default)">@Initials(comment.AuthorName)</MudAvatar>
-                <div class="flex-grow-1">
-                    <MudText Typo="Typo.body2"><b>@comment.AuthorName</b> <span style="color:#9ca3af">· @comment.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</span></MudText>
-                    <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@comment.Body</MudText>
-                </div>
-            </div>
-        }
-        @if (r.Can.Comment)
-        {
-            <div class="d-flex gap-2 align-start mt-3">
-                <MudTextField @bind-Value="_comment" Placeholder="@L["WriteComment"]" Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto" Class="flex-grow-1" InputId="review-comment-text" />
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CommentAsync" Disabled="@(string.IsNullOrWhiteSpace(_comment) || _busy)" data-testid="review-comment-send">@L["Send"]</MudButton>
-            </div>
-        }
-    </div>
-}
+</QPageShell>
 
 <QDrawer @bind-Open="_reassignOpen" Title="@L["ChangeReviewer"]" Icon="@Icons.Material.Outlined.SwapHoriz">
     <ChildContent>

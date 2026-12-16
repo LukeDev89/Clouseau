@@ -3,58 +3,65 @@
 @inject IDialogService Dialogs
 
 @* Catalog of categories and criteria (Feedback.Configure). *@
+<div class="catalog-admin">
 @if (_categories is null)
 {
-    <QLoading />
+    <QLoading Compact="true" />
 }
 else if (_categories.Count == 0)
 {
-    <QEmptyState Icon="@Icons.Material.Outlined.Checklist" Title="@L["NoCatalog"]" Text="@L["NoCatalogText"]">
-        <div class="d-flex gap-2 mt-4 justify-center">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadDefaultsAsync" data-testid="catalog-defaults">@L["LoadDefaults"]</MudButton>
+    <QSection>
+        <QEmptyState Icon="@Icons.Material.Outlined.Checklist" Title="@L["NoCatalog"]" Text="@L["NoCatalogText"]" Compact="true">
             <MudButton Variant="Variant.Outlined" OnClick="() => EditCategory(null)">@L["NewCategory"]</MudButton>
-        </div>
-    </QEmptyState>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadDefaultsAsync" data-testid="catalog-defaults">@L["LoadDefaults"]</MudButton>
+        </QEmptyState>
+    </QSection>
 }
 else
 {
-    <div class="d-flex justify-end mb-3 gap-2">
-        <MudSwitch T="bool" Value="_showInactive" ValueChanged="ToggleInactiveAsync" Label="@L["ShowInactive"]" Color="Color.Primary" />
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => EditCategory(null)">@L["NewCategory"]</MudButton>
-    </div>
-    <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+    <QToolbar>
+        <ChildContent>
+            <MudSwitch T="bool" Value="_showInactive" ValueChanged="ToggleInactiveAsync" Label="@L["ShowInactive"]" Color="Color.Primary" />
+        </ChildContent>
+        <Actions>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => EditCategory(null)">@L["NewCategory"]</MudButton>
+        </Actions>
+    </QToolbar>
+    <div class="catalog-grid">
         @foreach (var category in _categories)
         {
-            <div class="q-card pa-4" data-testid="catalog-category">
-                <div class="d-flex align-center gap-2 mb-2">
-                    <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@category.Name</b></MudText>
-                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => EditCategory(category)" aria-label="@C["Edit"]" />
-                    <MudIconButton Icon="@Icons.Material.Outlined.Add" Size="Size.Small" OnClick="() => EditCriterion(category, null)" aria-label="@L["NewCriterion"]" />
-                </div>
-                @if (category.Criteria.Count == 0)
-                {
-                    <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NoCriteria"]</MudText>
-                }
-                @foreach (var criterion in category.Criteria)
-                {
-                    <div class="d-flex align-center gap-2 py-1" style="border-top:1px solid #f0f0f0;cursor:pointer" @onclick="() => EditCriterion(category, criterion)">
-                        <div class="flex-grow-1">
-                            <MudText Typo="Typo.body2" Style="@(criterion.IsActive ? null : "text-decoration:line-through;color:#9ca3af")">@criterion.Name</MudText>
-                            @if (!string.IsNullOrEmpty(criterion.Description))
+            <QSection Title="@category.Name" data-testid="catalog-category">
+                <Actions>
+                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => EditCategory(category)" aria-label="@C["Edit"]" title="@C["Edit"]" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Add" Size="Size.Small" OnClick="() => EditCriterion(category, null)" aria-label="@L["NewCriterion"]" title="@L["NewCriterion"]" />
+                </Actions>
+                <ChildContent>
+                    @if (category.Criteria.Count == 0)
+                    {
+                        <QEmptyState Icon="@Icons.Material.Outlined.Checklist" Title="@L["NoCriteria"]" Compact="true" />
+                    }
+                    @foreach (var criterion in category.Criteria)
+                    {
+                        <div class="q-list-row catalog-criterion" @onclick="() => EditCriterion(category, criterion)">
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title @(criterion.IsActive ? null : "catalog-inactive")">@criterion.Name</div>
+                                @if (!string.IsNullOrEmpty(criterion.Description))
+                                {
+                                    <div class="q-list-row-meta">@criterion.Description</div>
+                                }
+                            </div>
+                            @if (!criterion.IsActive)
                             {
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">@criterion.Description</MudText>
+                                <QStatusChip Text="@C["Inactive"]" />
                             }
                         </div>
-                        @if (!criterion.IsActive)
-                        {
-                            <QStatusChip Text="@C["Inactive"]" />
-                        }
-                    </div>
-                }
-            </div>
+                    }
+                </ChildContent>
+            </QSection>
         }
     </div>
 }
+</div>
 
 <QDrawer @bind-Open="_categoryOpen" Title="@(_category is null ? L["NewCategory"] : L["EditCategory"])" Icon="@Icons.Material.Outlined.Category">
     <ChildContent>

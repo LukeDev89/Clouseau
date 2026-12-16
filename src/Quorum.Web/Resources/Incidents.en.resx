@@ -24,7 +24,7 @@
   <data name="DescriptionHelp" xml:space="preserve"><value>Describe what happened, when and who was there. Facts, not opinions.</value></data>
   <data name="Confidential" xml:space="preserve"><value>Confidential</value></data>
   <data name="ConfidentialHelp" xml:space="preserve"><value>A confidential incident is only visible to HR and the reporter, not to the person's managers.</value></data>
-  <data name="NotesFmt" xml:space="preserve"><value>{0} follow-up note(s)</value></data>
+  <data name="NotesFmt" xml:space="preserve"><value>{0} follow-up notes</value></data>
   <data name="Report" xml:space="preserve"><value>Report incident</value></data>
   <data name="ReportHelp" xml:space="preserve"><value>HR is notified and will keep you posted. The person involved does not see the report.</value></data>
   <data name="Edit" xml:space="preserve"><value>Edit incident</value></data>
@@ -49,4 +49,7 @@
   <data name="StateOpen" xml:space="preserve"><value>Open</value></data>
   <data name="StateInReview" xml:space="preserve"><value>In review</value></data>
   <data name="StateResolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="OneNote" xml:space="preserve"><value>1 follow-up note</value></data>
+  <data name="KpiOpenDetail" xml:space="preserve"><value>Not reviewed yet</value></data>
+  <data name="KpiInReviewDetail" xml:space="preserve"><value>Being followed up</value></data>
 </root>

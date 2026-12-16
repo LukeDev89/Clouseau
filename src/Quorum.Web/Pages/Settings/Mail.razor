@@ -4,76 +4,104 @@
 @inject IMailApi Api
 @inject ISnackbar Snackbar
 
-<QPageHeader Title="@L["MailTitle"]" Subtitle="@L["MailSubtitle"]" Back="/settings" />
-
-@if (_model is null)
-{
-    <QLoading />
-}
-else
-{
-    <MudPaper Class="q-card pa-6 mb-6" Elevation="0">
-        <div class="q-form-grid">
-            <MudSelect T="string" @bind-Value="_model.Provider" Label="@L["Provider"]" Variant="Variant.Outlined">
-                <MudSelectItem Value="@("Smtp")">SMTP</MudSelectItem>
-                <MudSelectItem Value="@("Microsoft365")">Microsoft 365 (Graph)</MudSelectItem>
-            </MudSelect>
-            <MudTextField @bind-Value="_model.FromAddress" Label="@L["Sender"]" Variant="Variant.Outlined" />
-            <MudTextField @bind-Value="_model.FromName" Label="@L["SenderName"]" Variant="Variant.Outlined" />
-        </div>
-        @if (_model.Provider == "Microsoft365")
+<QPageHeader Title="@L["MailTitle"]" Subtitle="@L["MailSubtitle"]" Back="/settings">
+    <Actions>
+        @if (_model is not null)
         {
-            <div class="q-form-grid mt-4">
-                <MudTextField @bind-Value="_model.TenantId" Label="@L["TenantId"]" Variant="Variant.Outlined" />
-                <MudTextField @bind-Value="_model.ClientId" Label="@L["ClientId"]" Variant="Variant.Outlined" />
-                <MudTextField @bind-Value="_model.Password" Label="@L["ClientSecret"]" Variant="Variant.Outlined" InputType="InputType.Password"
-                              HelperText="@(_model.HasPassword ? L["SecretSaved"].Value : null)" autocomplete="new-password" />
-            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveAsync" Disabled="_saving" data-testid="mail-save">@C["Save"]</MudButton>
         }
-        else
-        {
-            <div class="q-form-grid mt-4">
-                <MudTextField @bind-Value="_model.Host" Label="@L["Server"]" Variant="Variant.Outlined" />
-                <MudNumericField @bind-Value="_model.Port" Label="@L["Port"]" Variant="Variant.Outlined" Min="1" Max="65535" />
-                <MudTextField @bind-Value="_model.User" Label="@L["SmtpUser"]" Variant="Variant.Outlined" />
-                <MudTextField @bind-Value="_model.Password" Label="@L["SmtpPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
-                              HelperText="@(_model.HasPassword ? L["SecretSaved"].Value : null)" autocomplete="new-password" />
-            </div>
-            <MudSwitch @bind-Value="_model.UseTls" Label="@L["UseTls"]" Color="Color.Primary" Class="mt-2" />
-        }
-        <div class="d-flex justify-end gap-3 mt-4 flex-wrap">
-            <MudTextField @bind-Value="_testRecipient" Label="@L["TestRecipient"]" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:280px" />
-            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="SendTestAsync" Disabled="_testing" StartIcon="@Icons.Material.Outlined.Send">
-                @L["SendTest"]
-            </MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px">@C["Save"]</MudButton>
-        </div>
-    </MudPaper>
+    </Actions>
+</QPageHeader>
 
-    <MudText Typo="Typo.h6" Class="mb-3">@L["Queue"]</MudText>
-    <QTable @ref="_table" TItem="MailOutboxItemDto" Load="(q, ct) => Api.OutboxAsync(q, ct)" SearchPlaceholder="@L["SearchQueue"]">
-        <Columns>
-            <MudTh>@L["ToLabel"]</MudTh>
-            <MudTh>@L["MailSubject"]</MudTh>
-            <MudTh>@C["Status"]</MudTh>
-            <MudTh>@L["Attempts"]</MudTh>
-            <MudTh>@C["Date"]</MudTh>
-        </Columns>
-        <Row>
-            <MudTd>@context.To</MudTd>
-            <MudTd>@context.Subject</MudTd>
-            <MudTd>
-                <QStatusChip Text="@context.Status" Point="true" Tone="@(context.Status switch { "Sent" => "success", "Failed" => "error", _ => "warning" })" />
-                @if (!string.IsNullOrEmpty(context.LastError))
-                {
-                    <MudTooltip Text="@context.LastError"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Secondary" /></MudTooltip>
-                }
-            </MudTd>
-            <MudTd>@context.Attempts</MudTd>
-            <MudTd>@context.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
-        </Row>
-    </QTable>
-}
+<QPageShell>
+    @* display: contents: keeps the page rhythm and scopes the classes of the blocks. *@
+    <div class="mail-page">
+    @if (_model is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="q-columns">
+            <QSection Title="@L["MailServer"]" Subtitle="@L["MailServerText"]" Icon="@Icons.Material.Outlined.Dns">
+                <QFormLayout Columns="2">
+                    <div class="q-form-full">
+                        <MudSelect T="string" @bind-Value="_model.Provider" Label="@L["Provider"]" Variant="Variant.Outlined">
+                            <MudSelectItem Value="@("Smtp")">SMTP</MudSelectItem>
+                            <MudSelectItem Value="@("Microsoft365")">Microsoft 365 (Graph)</MudSelectItem>
+                        </MudSelect>
+                    </div>
+                    <MudTextField @bind-Value="_model.FromAddress" Label="@L["Sender"]" Variant="Variant.Outlined" InputId="mail-from" />
+                    <MudTextField @bind-Value="_model.FromName" Label="@L["SenderName"]" Variant="Variant.Outlined" InputId="mail-from-name" />
+                    @if (_model.Provider == "Microsoft365")
+                    {
+                        <MudTextField @bind-Value="_model.TenantId" Label="@L["TenantId"]" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="_model.ClientId" Label="@L["ClientId"]" Variant="Variant.Outlined" />
+                        <div class="q-form-full">
+                            <MudTextField @bind-Value="_model.Password" Label="@L["ClientSecret"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                                          HelperText="@(_model.HasPassword ? L["SecretSaved"].Value : null)" autocomplete="new-password" />
+                        </div>
+                    }
+                    else
+                    {
+                        <MudTextField @bind-Value="_model.Host" Label="@L["Server"]" Variant="Variant.Outlined" InputId="mail-host" />
+                        <MudNumericField @bind-Value="_model.Port" Label="@L["Port"]" Variant="Variant.Outlined" Min="1" Max="65535" HideSpinButtons="true" Format="0" />
+                        <MudTextField @bind-Value="_model.User" Label="@L["SmtpUser"]" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="_model.Password" Label="@L["SmtpPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                                      HelperText="@(_model.HasPassword ? L["SecretSaved"].Value : null)" autocomplete="new-password" />
+                        <div class="q-form-full">
+                            <MudSwitch @bind-Value="_model.UseTls" Label="@L["UseTls"]" Color="Color.Primary" />
+                        </div>
+                    }
+                </QFormLayout>
+            </QSection>
+
+            <QSection Title="@L["SendTest"]" Subtitle="@L["SendTestText"]" Icon="@Icons.Material.Outlined.Send">
+                <QFormLayout Columns="1">
+                    <ChildContent>
+                        <MudTextField @bind-Value="_testRecipient" Label="@L["TestRecipient"]" Variant="Variant.Outlined" InputType="InputType.Email" InputId="mail-test-to" />
+                    </ChildContent>
+                    <Actions>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="SendTestAsync" Disabled="_testing" StartIcon="@Icons.Material.Outlined.Send" data-testid="mail-test">
+                            @L["SendTestButton"]
+                        </MudButton>
+                    </Actions>
+                </QFormLayout>
+            </QSection>
+        </div>
+
+        <QSection Title="@L["Queue"]" Subtitle="@L["QueueText"]" Icon="@Icons.Material.Outlined.Outbox" Flush="true">
+            <QTable @ref="_table" TItem="MailOutboxItemDto" Load="(q, ct) => Api.OutboxAsync(q, ct)" SearchPlaceholder="@L["SearchQueue"]" Bare="true">
+                <Columns>
+                    <MudTh>@L["ToLabel"]</MudTh>
+                    <MudTh>@L["MailSubject"]</MudTh>
+                    <MudTh>@C["Status"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Attempts"]</MudTh>
+                    <MudTh>@C["Date"]</MudTh>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["ToLabel"]">@context.To</MudTd>
+                    <MudTd DataLabel="@L["MailSubject"]">@context.Subject</MudTd>
+                    <MudTd DataLabel="@C["Status"]">
+                        <span class="mail-status">
+                            <QStatusChip Text="@L["MailStatus_" + context.Status]" Point="true" Tone="@(context.Status switch { "Sent" => "success", "Failed" => "error", _ => "warning" })" />
+                            @if (!string.IsNullOrEmpty(context.LastError))
+                            {
+                                <MudTooltip Text="@context.LastError"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Secondary" /></MudTooltip>
+                            }
+                        </span>
+                    </MudTd>
+                    <MudTd DataLabel="@L["Attempts"]" Class="q-col-num">@context.Attempts.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@C["Date"]">@context.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
+                </Row>
+                <EmptyState>
+                    <QEmptyState Icon="@Icons.Material.Outlined.Outbox" Title="@L["QueueEmpty"]" Text="@L["QueueEmptyText"]" Compact="true" />
+                </EmptyState>
+            </QTable>
+        </QSection>
+    }
+    </div>
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;

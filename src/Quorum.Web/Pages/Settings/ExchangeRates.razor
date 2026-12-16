@@ -5,32 +5,45 @@
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 
-<QPageHeader Title="@L["ExchangeRatesTitle"]" Subtitle="@L["ExchangeRatesSubtitle"]" Back="/settings" />
-
-<QTable @ref="_table" TItem="CurrencyRateDto" Load="(q, ct) => Api.ListAsync(new CurrencyRateQuery().With(q), ct)" Searchable="false">
-    <Tools>
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Sync" OnClick="UpdateAsync" Disabled="_updating">
+<QPageHeader Title="@L["ExchangeRatesTitle"]" Subtitle="@L["ExchangeRatesSubtitle"]" Back="/settings">
+    <Actions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Sync" OnClick="UpdateAsync" Disabled="_updating" data-testid="rates-update">
             @L["UpdateNow"]
         </MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _drawer = true">@L["ManualLoad"]</MudButton>
-    </Tools>
-    <Columns>
-        <MudTh><MudTableSortLabel T="CurrencyRateDto" SortLabel="Date" InitialDirection="SortDirection.Descending">@C["Date"]</MudTableSortLabel></MudTh>
-        <MudTh>@L["Currency"]</MudTh>
-        <MudTh Style="text-align:right">@L["ExchangeRate"]</MudTh>
-        <MudTh>@L["Source"]</MudTh>
-        <MudTh></MudTh>
-    </Columns>
-    <Row>
-        <MudTd>@context.Date.ToString("d", CultureInfo.CurrentCulture)</MudTd>
-        <MudTd>@context.FromCurrency / @context.ToCurrency</MudTd>
-        <MudTd Style="text-align:right">@context.Rate.ToString("N4", CultureInfo.CurrentCulture)</MudTd>
-        <MudTd><QStatusChip Text="@context.Source" Tone="@(context.Source == "Manual" ? "info" : "default")" /></MudTd>
-        <MudTd Style="text-align:right">
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
-        </MudTd>
-    </Row>
-</QTable>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _drawer = true" data-testid="rates-manual">@L["ManualLoad"]</MudButton>
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @* display: contents: keeps the page rhythm and scopes the classes of the blocks. *@
+    <div class="rates-page">
+    <QSection Title="@L["LoadedRates"]" Subtitle="@L["LoadedRatesText"]" Icon="@Icons.Material.Outlined.CurrencyExchange" Flush="true">
+        <QTable @ref="_table" TItem="CurrencyRateDto" Load="(q, ct) => Api.ListAsync(new CurrencyRateQuery().With(q), ct)" Searchable="false" Bare="true">
+            <Columns>
+                <MudTh><MudTableSortLabel T="CurrencyRateDto" SortLabel="Date" InitialDirection="SortDirection.Descending">@C["Date"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["Currency"]</MudTh>
+                <MudTh>@L["Source"]</MudTh>
+                <MudTh Class="q-col-num">@L["ExchangeRate"]</MudTh>
+                <MudTh Class="q-col-actions" />
+            </Columns>
+            <Row>
+                <MudTd DataLabel="@C["Date"]">@context.Date.ToString("d", CultureInfo.CurrentCulture)</MudTd>
+                <MudTd DataLabel="@L["Currency"]">@context.FromCurrency / @context.ToCurrency</MudTd>
+                <MudTd DataLabel="@L["Source"]"><QStatusChip Text="@L["RateSource_" + context.Source]" Tone="@(context.Source == "Manual" ? "info" : "default")" Point="true" /></MudTd>
+                <MudTd DataLabel="@L["ExchangeRate"]" Class="q-col-num">@context.Rate.ToString("N4", CultureInfo.CurrentCulture)</MudTd>
+                <MudTd Class="q-col-actions">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" title="@C["Delete"]" />
+                </MudTd>
+            </Row>
+            <EmptyState>
+                <QEmptyState Icon="@Icons.Material.Outlined.CurrencyExchange" Title="@L["NoRates"]" Text="@L["NoRatesText"]" Compact="true">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="UpdateAsync" Disabled="_updating">@L["UpdateNow"]</MudButton>
+                </QEmptyState>
+            </EmptyState>
+        </QTable>
+    </QSection>
+    </div>
+</QPageShell>
 
 <QDrawer @bind-Open="_drawer" Title="@L["ManualLoad"]" Icon="@Icons.Material.Outlined.CurrencyExchange">
     <ChildContent>
