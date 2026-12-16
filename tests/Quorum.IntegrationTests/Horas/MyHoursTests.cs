@@ -175,7 +175,7 @@ public class MyHoursTests(ApiFixture fixture)
 		var project = await ProjectAsync(_api, null, me.Person.Id);
 		var start = await me.Client.PostAsJsonAsync("/api/horas/timer/start", new StartTimerRequest { ProjectId = project.Id, Comment = "Soporte" });
 		Assert.True(start.IsSuccessStatusCode, await start.Content.ReadAsStringAsync());
-		await Problemas.AssertProblemaAsync(await me.Client.PostAsJsonAsync("/api/horas/timer/start", new StartTimerRequest { ProjectId = project.Id }), HttpStatusCode.Conflict, ErrorCodes.Conflicto);
+		await Problemas.AssertProblemaAsync(await me.Client.PostAsJsonAsync("/api/horas/timer/start", new StartTimerRequest { ProjectId = project.Id }), HttpStatusCode.Conflict, ErrorCodes.Timesheets.TimerRunning);
 
 		var now = _api.Clock.GetUtcNow();
 		try

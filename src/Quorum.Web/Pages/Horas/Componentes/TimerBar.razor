@@ -1,0 +1,164 @@
+@implements IDisposable
+@inject IHorasApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Timer: start it on a row of the week, pause/resume, and stop it to log the time (rounded to a quarter of an hour) today. *@
+<div class="q-timer @EstadoCss" data-testid="temporizador">
+    @if (_timer is null)
+    {
+        <MudIcon Icon="@Icons.Material.Outlined.Timer" Color="Color.Secondary" />
+        <span class="q-timer-idle">@L["TemporizadorDetenido"]</span>
+        <MudSpacer />
+        <MudMenu Dense="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Disabled="@(Rows.Count == 0)">
+            <ActivatorContent Context="menu">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.PlayArrow"
+                           Disabled="@(Rows.Count == 0)" OnClick="e => menu.ToggleAsync(e)" data-testid="temporizador-iniciar">@L["IniciarTemporizador"]</MudButton>
+            </ActivatorContent>
+            <ChildContent>
+                @foreach (var row in Rows)
+                {
+                    <MudMenuItem OnClick="() => StartAsync(row)">@row.ProjectCode · @HoursUi.RowTitle(row, L)</MudMenuItem>
+                }
+            </ChildContent>
+        </MudMenu>
+    }
+    else
+    {
+        <span class="q-timer-dot"></span>
+        <span class="q-timer-clock" data-testid="temporizador-reloj">@Clock</span>
+        <span class="q-timer-what">
+            <b>@_timer.ProjectName</b>
+            @if ((_timer.WorkItemTitle ?? _timer.ActivityName) is { } what)
+            {
+                <span> · @what</span>
+            }
+        </span>
+        <MudSpacer />
+        @if (_timer.IsPaused)
+        {
+            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="ResumeAsync">@L["Reanudar"]</MudButton>
+        }
+        else
+        {
+            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Pause" OnClick="PauseAsync" data-testid="temporizador-pausar">@L["Pausar"]</MudButton>
+        }
+        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Stop" OnClick="StopAsync"
+                   data-testid="temporizador-detener">@L["DetenerYCargar"]</MudButton>
+        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Delete" OnClick="DiscardAsync" aria-label="@L["Descartar"]" title="@L["Descartar"]" />
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Horas> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<WeekRowDto> Rows { get; set; } = [];
+    /// <summary>Hours were logged (the week has to be reloaded).</summary>
+    [Parameter] public EventCallback<StopTimerResponse> OnStopped { get; set; }
+
+    private TimerDto? _timer;
+    private DateTime _fetchedAt;
+    private System.Threading.Timer? _tick;
+
+    private long Elapsed
+    {
+        get
+        {
+            if (_timer is null)
+                return 0;
+            return _timer.IsPaused ? _timer.ElapsedSeconds : _timer.ElapsedSeconds + (long)(DateTime.UtcNow - _fetchedAt).TotalSeconds;
+        }
+    }
+
+    private string? EstadoCss
+    {
+        get
+        {
+            if (_timer is null)
+                return null;
+            return _timer.IsPaused ? "paused" : "running";
+        }
+    }
+
+    private string Clock
+    {
+        get
+        {
+            var t = TimeSpan.FromSeconds(Elapsed);
+            return $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Set((await Api.GetTimerAsync()).Timer);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+        _tick = new System.Threading.Timer(_ =>
+        {
+            if (_timer is { IsPaused: false })
+                InvokeAsync(StateHasChanged);
+        }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+    }
+
+    private void Set(TimerDto? timer)
+    {
+        _timer = timer;
+        _fetchedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>Starts the timer on a row (also from the row menu of the grid).</summary>
+    public async Task StartAsync(WeekRowDto row)
+    {
+        if (_timer is not null)
+        {
+            Snackbar.Add(L["TemporizadorYaCorre"], Severity.Warning);
+            return;
+        }
+        await RunAsync(async () => Set(await Api.StartTimerAsync(new StartTimerRequest { ProjectId = row.ProjectId, WorkItemId = row.WorkItemId, ActivityTypeId = row.ActivityTypeId })));
+    }
+
+    private Task PauseAsync() => RunAsync(async () => Set(await Api.PauseTimerAsync()));
+
+    private Task ResumeAsync() => RunAsync(async () => Set(await Api.ResumeTimerAsync()));
+
+    private Task StopAsync() => RunAsync(async () =>
+    {
+        var result = await Api.StopTimerAsync(new StopTimerRequest());
+        Set(null);
+        Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["TemporizadorCargadoFmt"].Value, HoursUi.Hours(result.HoursAdded)), Severity.Success);
+        await OnStopped.InvokeAsync(result);
+    });
+
+    private async Task DiscardAsync()
+    {
+        if (!await Dialogs.ConfirmarAsync(L["DescartarTemporizadorTitulo"], L["DescartarTemporizadorTexto"], L["Descartar"], peligro: true))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.StopTimerAsync(new StopTimerRequest { Discard = true });
+            Set(null);
+        });
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    public void Dispose() => _tick?.Dispose();
+}

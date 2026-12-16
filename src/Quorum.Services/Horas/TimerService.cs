@@ -28,7 +28,7 @@ public sealed class TimerService(QuorumDbContext db, ICurrentUser currentUser, T
 	{
 		var me = Me;
 		if (await db.Set<RunningTimer>().AnyAsync(t => t.PersonId == me, cancellationToken))
-			throw new QuorumException(ErrorCodes.Conflicto, "There is already a timer.", 409);
+			throw new QuorumException(ErrorCodes.Timesheets.TimerRunning, "There is already a timer.", 409);
 		await engine.EnsureRowUsableAsync(me, request, await engine.TodayAsync(cancellationToken), cancellationToken);
 		db.Set<RunningTimer>().Add(new RunningTimer
 		{

@@ -22,6 +22,7 @@ public static partial class ErrorCodes
 		public const string ReasonRequired = "timesheets.reasonRequired";
 		public const string NothingToFill = "timesheets.nothingToFill";
 		public const string TimerNotRunning = "timesheets.timerNotRunning";
+		public const string TimerRunning = "timesheets.timerRunning";
 		public const string TimerTooShort = "timesheets.timerTooShort";
 		public const string PeriodAlreadyClosed = "timesheets.periodAlreadyClosed";
 		public const string PeriodNotClosed = "timesheets.periodNotClosed";

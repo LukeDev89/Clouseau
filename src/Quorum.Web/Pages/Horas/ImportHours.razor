@@ -1,0 +1,157 @@
+@page "/horas/importar"
+@attribute [RequierePermiso(QuorumPermissions.Horas.Importar)]
+@inject IHorasApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<QEncabezado Titulo="@L["ImportarTitulo"]" Subtitulo="@L["ImportarSubtitulo"]" Volver="/horas" />
+
+<MudPaper Class="q-card pa-6 mb-4" Elevation="0">
+    <MudText Typo="Typo.h6" Class="mb-1">@L["ImportarPaso1"]</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">@L["ImportarFormato"]</MudText>
+    <code class="q-import-format">Fecha;Persona;Proyecto;Tarea;Actividad;Horas;Comentario</code>
+    <div class="d-flex flex-wrap align-center gap-2 mt-4">
+        <label class="mud-button-root mud-button mud-button-filled mud-button-filled-primary mud-button-filled-size-medium mud-ripple q-import-file">
+            <MudIcon Icon="@Icons.Material.Outlined.UploadFile" Class="mr-2" />
+            @L["ElegirArchivo"]
+            <InputFile OnChange="ArchivoAsync" accept=".csv,.txt" class="d-none" data-testid="importar-archivo" />
+        </label>
+        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Download" OnClick="PlantillaAsync">@L["DescargarPlantilla"]</MudButton>
+        @if (_archivo is not null)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@_archivo</MudText>
+        }
+    </div>
+    <MudTextField T="string" @bind-Value="_contenido" Label="@L["PegarCsv"]" Variant="Variant.Outlined" Lines="6" Class="mt-4" Immediate="true"
+                  Style="font-family:monospace" data-testid="importar-texto" />
+    <div class="d-flex gap-2 mt-3">
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Preview" OnClick="PrevisualizarAsync"
+                   Disabled="@(string.IsNullOrWhiteSpace(_contenido) || _trabajando)" data-testid="importar-previsualizar">@L["VistaPrevia"]</MudButton>
+    </div>
+</MudPaper>
+
+@if (_resultado is not null)
+{
+    <div class="q-grid mb-4">
+        <QKpi Titulo="@L["FilasTotales"]" Valor="@_resultado.TotalRows.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.TableRows" />
+        <QKpi Titulo="@L["FilasValidas"]" Valor="@_resultado.ValidRows.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.CheckCircle" />
+        <QKpi Titulo="@L["FilasConErrores"]" Valor="@_resultado.ErrorRows.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.ErrorOutline" />
+    </div>
+    @if (_resultado.Imported)
+    {
+        <MudAlert Severity="Severity.Success" Class="mb-3" data-testid="importar-ok">@string.Format(CultureInfo.CurrentCulture, L["ImportadasFmt"].Value, _resultado.ImportedRows)</MudAlert>
+    }
+    <div class="q-table-paper">
+        <div class="q-table-toolbar">
+            <MudSwitch T="bool" @bind-Value="_soloErrores" Label="@L["SoloErrores"]" Color="Color.Primary" />
+            <MudSpacer />
+            @if (!_resultado.Imported)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CloudUpload" OnClick="ImportarAsync"
+                           Disabled="@(_resultado.ValidRows == 0 || _trabajando)" data-testid="importar-confirmar">
+                    @string.Format(CultureInfo.CurrentCulture, L["ImportarFilasFmt"].Value, _resultado.ValidRows)
+                </MudButton>
+            }
+        </div>
+        <MudSimpleTable Dense="true" Hover="true" Class="q-table" Elevation="0">
+            <thead>
+                <tr>
+                    <th>@L["Linea"]</th><th>@C["Fecha"]</th><th>@C["Persona"]</th><th>@C["Proyecto"]</th><th>@L["Tarea"]</th>
+                    <th>@L["Actividad"]</th><th style="text-align:right">@L["Horas"]</th><th>@L["Resultado"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in _resultado.Rows.Where(r => !_soloErrores || r.Errors.Count > 0))
+                {
+                    <tr data-testid="importar-fila">
+                        <td>@row.Line</td>
+                        <td>@row.Date?.ToString("d", CultureInfo.CurrentCulture)</td>
+                        <td>@row.Person</td>
+                        <td>@row.Project</td>
+                        <td>@row.Task</td>
+                        <td>@row.Activity</td>
+                        <td style="text-align:right">@(row.Hours is { } h ? HoursUi.Hours(h) : null)</td>
+                        <td>
+                            @if (row.Errors.Count == 0)
+                            {
+                                <QChipEstado Texto="@(_resultado.Imported ? L["Importada"] : L["Valida"])" Tono="success" />
+                            }
+                            else
+                            {
+                                @foreach (var error in row.Errors)
+                                {
+                                    <QChipEstado Texto="@(HoursUi.Translate(error, L) ?? error)" Tono="error" />
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Horas> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    private const long MaxBytes = 5_000_000;
+    private string? _contenido;
+    private string? _archivo;
+    private ImportResultDto? _resultado;
+    private bool _soloErrores;
+    private bool _trabajando;
+
+    private async Task ArchivoAsync(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            await using var stream = e.File.OpenReadStream(MaxBytes);
+            using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+            _contenido = await reader.ReadToEndAsync();
+            _archivo = e.File.Name;
+            _resultado = null;
+        }
+        catch (IOException)
+        {
+            Snackbar.Add(L["ArchivoMuyGrande"], Severity.Error);
+        }
+    }
+
+    private async Task PlantillaAsync()
+    {
+        var csv = "Fecha;Persona;Proyecto;Tarea;Actividad;Horas;Comentario\n2026-01-05;persona@empresa.com;PRY-01;ABC-123;Desarrollo;2,5;Ejemplo\n";
+        try
+        {
+            await JS.InvokeVoidAsync("quorum.descargar", "plantilla-horas.csv", "text/csv", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(csv)));
+        }
+        catch (JSException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private Task PrevisualizarAsync() => EjecutarAsync(() => Api.PreviewImportAsync(new ImportHoursRequest { Content = _contenido! }));
+
+    private Task ImportarAsync() => EjecutarAsync(() => Api.ImportAsync(new ImportHoursRequest { Content = _contenido! }));
+
+    private async Task EjecutarAsync(Func<Task<ImportResultDto>> accion)
+    {
+        _trabajando = true;
+        try
+        {
+            _resultado = await accion();
+            _soloErrores = _resultado.ErrorRows > 0 && !_resultado.Imported;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+        finally
+        {
+            _trabajando = false;
+        }
+    }
+}
