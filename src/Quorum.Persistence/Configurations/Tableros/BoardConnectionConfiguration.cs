@@ -16,6 +16,7 @@ public sealed class BoardConnectionConfiguration : IEntityTypeConfiguration<Boar
 		b.Property(x => x.SprintField).HasMaxLength(100);
 		b.Property(x => x.StoryPointsField).HasMaxLength(100);
 		b.Property(x => x.LastSyncError).HasMaxLength(2000);
+		b.Property(x => x.LastSyncErrorCode).HasMaxLength(100);
 		b.HasIndex(x => x.Name).IsUnique();
 	}
 }

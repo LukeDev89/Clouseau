@@ -1,10 +1,436 @@
 @page "/configuracion/tableros"
-@attribute [RequierePermiso(QuorumPermissions.Tableros.Configurar)]
+@attribute [RequierePermiso(QuorumPermissions.Tableros.Configurar, QuorumPermissions.Tableros.Sincronizar)]
+@using Quorum.Contracts.Tableros
+@using Quorum.Web.Pages.Tableros.Componentes
+@inject ITablerosApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
 
-@* Módulo Tableros: placeholder de la fase 0. Textos en Resources/Tableros.resx (+ .en.resx). *@
-<QEncabezado Titulo="@L["TablerosTitulo"]" Subtitulo="@L["TablerosSubtitulo"]" />
-<QEnConstruccion />
+@* Configuración > Tableros: connections to Azure DevOps and Jira, test, last sync, history and "Sync now". *@
+<QEncabezado Titulo="@L["TablerosTitulo"]" Subtitulo="@L["TablerosSubtitulo"]" Volver="/configuracion" />
+
+@if (_connections is null)
+{
+    <QCargando />
+}
+else
+{
+    <div class="q-grid mb-6" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+        <QKpi Titulo="@L["KpiConnections"]" Valor="@_connections.Count.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.ViewKanban"
+              Detalle="@string.Format(CultureInfo.CurrentCulture, L["KpiActiveFmt"].Value, _connections.Count(c => c.IsActive))" />
+        <QKpi Titulo="@L["KpiItems"]" Valor="@_connections.Sum(c => c.ActiveItemCount).ToString("N0", CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.TaskAlt"
+              Detalle="@string.Format(CultureInfo.CurrentCulture, L["KpiLinksFmt"].Value, _connections.Sum(c => c.LinkCount))" />
+        <QKpi Titulo="@L["KpiLastSync"]" Valor="@LastSync()" Icono="@Icons.Material.Outlined.Sync"
+              Detalle="@(_connections.Any(c => c.LastSyncStatus == SyncStates.Failed) ? L["KpiWithErrors"].Value : null)" />
+    </div>
+
+    <div class="d-flex gap-2 mb-4 flex-wrap align-center">
+        <MudText Typo="Typo.h6" Class="flex-grow-1">@L["Connections"]</MudText>
+        @if (_canConfigureSystem)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Category" Href="/configuracion/tipos-actividad">@L["ActivityTypesTitle"]</MudButton>
+        }
+        @if (_canConfigure)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Checklist" Href="/configuracion/tableros/tareas-internas">@L["InternalTasks"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="board-new">@L["NewConnection"]</MudButton>
+        }
+    </div>
+
+    @if (_connections.Count == 0)
+    {
+        <QEstadoVacio Icono="@Icons.Material.Outlined.ViewKanban" Titulo="@L["NoConnections"]" Texto="@L["NoConnectionsText"]">
+            @if (_canConfigure)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" OnClick="New">@L["NewConnection"]</MudButton>
+            }
+        </QEstadoVacio>
+    }
+    else
+    {
+        <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
+            @foreach (var c in _connections)
+            {
+                <div class="q-card pa-4 d-flex flex-column gap-2" data-testid="connection-card">
+                    <div class="d-flex align-center gap-2">
+                        <MudIcon Icon="@(c.Provider == BoardProviders.Jira ? Icons.Material.Outlined.BugReport : Icons.Material.Outlined.Cloud)" Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@c.Name</b></MudText>
+                        <QChipEstado Texto="@(c.IsActive ? C["Activo"] : C["Inactivo"])" Tono="@(c.IsActive ? "success" : "default")" Punto="true" />
+                    </div>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="word-break:break-all">@ProviderName(c.Provider) · @c.BaseUrl</MudText>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@string.Format(CultureInfo.CurrentCulture, L["LinksFmt"].Value, c.LinkCount)</MudChip>
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@string.Format(CultureInfo.CurrentCulture, L["ActiveItemsFmt"].Value, c.ActiveItemCount)</MudChip>
+                        @if (c.PushHoursBack)
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info">@L["PushesHours"]</MudChip>
+                        }
+                    </div>
+                    <div class="d-flex align-center gap-2" data-testid="connection-sync-state">
+                        @if (c.LastSyncAt is null)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@L["NeverSynced"]</MudText>
+                        }
+                        else
+                        {
+                            <QChipEstado Texto="@SyncText(c.LastSyncStatus)" Tono="@SyncTone(c.LastSyncStatus)" Punto="true" />
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@c.LastSyncAt.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudText>
+                        }
+                    </div>
+                    @if (c.LastSyncStatus == SyncStates.Failed)
+                    {
+                        <MudAlert Severity="Severity.Error" Dense="true">@ErrorText(c.LastSyncErrorCode, c.LastSyncError)</MudAlert>
+                    }
+                    <div class="d-flex gap-1 flex-wrap mt-auto pt-2">
+                        @if (_canSync)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Sync"
+                                       Disabled="@(!c.IsActive || _syncing.Contains(c.Id))" OnClick="() => SyncAsync(c)" data-testid="connection-sync">
+                                @(_syncing.Contains(c.Id) ? L["Syncing"] : L["SyncNow"])
+                            </MudButton>
+                        }
+                        @if (_canConfigure)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Link" Href="@($"/configuracion/tableros/{c.Id}/links")"
+                                       data-testid="connection-links">@L["Links"]</MudButton>
+                        }
+                        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.History" OnClick="() => OpenHistory(c)"
+                                   data-testid="connection-history">@L["History"]</MudButton>
+                        @if (_canConfigure)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => Edit(c)" data-testid="connection-edit">@C["Editar"]</MudButton>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@* Connection drawer *@
+<QDrawer @bind-Abierto="_drawerOpen" Titulo="@(_editing is null ? L["NewConnection"] : _editing.Name)" Icono="@Icons.Material.Outlined.ViewKanban">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                <div class="q-form-grid">
+                    <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]" MaxLength="150"
+                                  InputId="connection-name" />
+                    <MudSelect T="string" Value="_model.Provider" ValueChanged="ChangeProvider" Label="@L["Provider"]" Variant="Variant.Outlined" data-testid="connection-provider">
+                        <MudSelectItem Value="@BoardProviders.AzureDevOps">Azure DevOps</MudSelectItem>
+                        <MudSelectItem Value="@BoardProviders.Jira">Jira Cloud</MudSelectItem>
+                    </MudSelect>
+                </div>
+                <MudTextField @bind-Value="_model.BaseUrl" Label="@L["Url"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]"
+                              HelperText="@(IsJira ? L["UrlHelpJira"] : L["UrlHelpAzure"])" InputId="connection-url" />
+                @if (IsJira)
+                {
+                    <MudTextField @bind-Value="_model.UserEmail" Label="@L["UserEmail"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]"
+                                  InputType="InputType.Email" HelperText="@L["UserEmailHelp"]" InputId="connection-email" />
+                }
+                <MudTextField @bind-Value="_model.Token" Label="@(IsJira ? L["TokenJira"] : L["TokenAzure"])" Variant="Variant.Outlined" InputType="InputType.Password"
+                              Required="@(_editing is null)" RequiredError="@C["Requerido"]" autocomplete="new-password" InputId="connection-token"
+                              HelperText="@TokenHelp" />
+                @if (IsJira)
+                {
+                    <div class="q-form-grid">
+                        <MudTextField @bind-Value="_model.SprintField" Label="@L["SprintField"]" Variant="Variant.Outlined" Placeholder="customfield_10020" HelperText="@L["OptionalField"]" />
+                        <MudTextField @bind-Value="_model.StoryPointsField" Label="@L["StoryPointsField"]" Variant="Variant.Outlined" Placeholder="customfield_10016" HelperText="@L["OptionalField"]" />
+                    </div>
+                }
+                <div>
+                    <MudSwitch @bind-Value="_model.PushHoursBack" Label="@L["PushHoursBack"]" Color="Color.Primary" />
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@(IsJira ? L["PushHoursHelpJira"] : L["PushHoursHelpAzure"])</MudText>
+                </div>
+                <MudSwitch @bind-Value="_model.IsActive" Label="@C["Activo"]" Color="Color.Primary" />
+
+                <MudDivider />
+                <div class="d-flex align-center gap-3 flex-wrap">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.NetworkCheck" OnClick="TestAsync" Disabled="_testing"
+                               data-testid="connection-test">
+                        @(_testing ? L["Testing"] : L["TestConnection"])
+                    </MudButton>
+                    @if (_test is not null)
+                    {
+                        <MudAlert Severity="@(_test.Success ? Severity.Success : Severity.Error)" Dense="true" Class="flex-grow-1" data-testid="test-result">
+                            @if (_test.Success)
+                            {
+                                @string.Format(CultureInfo.CurrentCulture, L["TestOkFmt"].Value, _test.AccountName ?? "-", _test.ProjectCount ?? 0)
+                            }
+                            else
+                            {
+                                @ErrorText(_test.ErrorCode, _test.Error)
+                            }
+                        </MudAlert>
+                    }
+                </div>
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Acciones>
+        @if (_editing is not null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteAsync" Class="mr-auto">@C["Eliminar"]</MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawerOpen = false">@C["Cancelar"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="connection-save">@C["Guardar"]</MudButton>
+    </Acciones>
+</QDrawer>
+
+@* History drawer *@
+<QDrawer @bind-Abierto="_historyOpen" Titulo="@(string.Format(CultureInfo.CurrentCulture, L["HistoryFmt"].Value, _history?.Name))" Icono="@Icons.Material.Outlined.History">
+    <ChildContent>
+        @if (_history is not null)
+        {
+            <QTabla TItem="SyncRunDto" Cargar="(q, ct) => Api.ListRunsAsync(_history.Id, q, ct)" Buscable="false" TamanoPagina="10">
+                <EstadoVacio>
+                    <QEstadoVacio Icono="@Icons.Material.Outlined.History" Titulo="@L["NoHistory"]" Texto="@L["NoHistoryText"]" Compacto="true" />
+                </EstadoVacio>
+                <Columnas>
+                    <MudTh>@L["Started"]</MudTh>
+                    <MudTh>@C["Estado"]</MudTh>
+                    <MudTh>@L["Upserted"]</MudTh>
+                    <MudTh>@L["Deactivated"]</MudTh>
+                    <MudTh>@L["Trigger"]</MudTh>
+                </Columnas>
+                <Fila>
+                    <MudTd>
+                        <div>@context.StartedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</div>
+                        @if (context.FinishedAt is { } finished)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["DurationFmt"].Value, (finished - context.StartedAt).TotalSeconds)</MudText>
+                        }
+                    </MudTd>
+                    <MudTd>
+                        <QChipEstado Texto="@SyncText(context.Status)" Tono="@SyncTone(context.Status)" Punto="true" />
+                        @if (context.Status == SyncStates.Failed)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Error" Style="display:block;max-width:260px">@ErrorText(context.ErrorCode, context.Error)</MudText>
+                        }
+                    </MudTd>
+                    <MudTd>@context.ItemsUpserted</MudTd>
+                    <MudTd>@context.ItemsDeactivated</MudTd>
+                    <MudTd>@(context.Trigger == "Worker" ? L["Automatic"] : context.Trigger)</MudTd>
+                </Fila>
+            </QTabla>
+        }
+    </ChildContent>
+</QDrawer>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Tableros> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private IReadOnlyList<BoardConnectionDto>? _connections;
+    private bool _canConfigure;
+    private bool _canSync;
+    private bool _canConfigureSystem;
+    private readonly HashSet<Guid> _syncing = [];
+
+    private bool _drawerOpen;
+    private MudForm? _form;
+    private BoardConnectionDto? _editing;
+    private SaveBoardConnectionRequest _model = new();
+    private BoardTestResultDto? _test;
+    private bool _testing;
+    private bool _saving;
+
+    private bool _historyOpen;
+    private BoardConnectionDto? _history;
+
+    private bool IsJira => _model.Provider == BoardProviders.Jira;
+
+    private string TokenHelp
+    {
+        get
+        {
+            if (_editing?.HasToken == true)
+                return L["TokenStored"].Value;
+            return IsJira ? L["TokenJiraHelp"].Value : L["TokenAzureHelp"].Value;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            _canConfigure = user.Tiene(QuorumPermissions.Tableros.Configurar);
+            _canSync = user.Tiene(QuorumPermissions.Tableros.Sincronizar);
+            _canConfigureSystem = user.Tiene(QuorumPermissions.Sistema.Configuracion);
+        }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _connections = await Api.ListConnectionsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+            _connections ??= [];
+        }
+    }
+
+    private string LastSync() =>
+        _connections?.Where(c => c.LastSyncAt is not null).Max(c => c.LastSyncAt)?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-";
+
+    private static string ProviderName(string provider) => provider == BoardProviders.Jira ? "Jira Cloud" : "Azure DevOps";
+
+    private string SyncText(string? status) => status switch
+    {
+        SyncStates.Succeeded => L["SyncOk"],
+        SyncStates.Failed => L["SyncError"],
+        SyncStates.Running => L["SyncRunning"],
+        _ => "-",
+    };
+
+    private static string SyncTone(string? status) => status switch
+    {
+        SyncStates.Succeeded => "success",
+        SyncStates.Failed => "error",
+        SyncStates.Running => "info",
+        _ => "default",
+    };
+
+    /// <summary>Translated code plus the detail of the board (the detail comes from the board, without secrets).</summary>
+    private string ErrorText(string? code, string? detail)
+    {
+        var text = BoardErrors.Text(code, L);
+        if (text is null)
+            return detail ?? L["UnknownError"];
+        return string.IsNullOrWhiteSpace(detail) ? text : $"{text} ({detail})";
+    }
+
+    private void New()
+    {
+        _editing = null;
+        _test = null;
+        _model = new SaveBoardConnectionRequest();
+        _drawerOpen = true;
+    }
+
+    private void Edit(BoardConnectionDto c)
+    {
+        _editing = c;
+        _test = null;
+        _model = new SaveBoardConnectionRequest
+        {
+            Name = c.Name,
+            Provider = c.Provider,
+            BaseUrl = c.BaseUrl,
+            UserEmail = c.UserEmail,
+            SprintField = c.SprintField,
+            StoryPointsField = c.StoryPointsField,
+            PushHoursBack = c.PushHoursBack,
+            IsActive = c.IsActive,
+        };
+        _drawerOpen = true;
+    }
+
+    private void ChangeProvider(string provider)
+    {
+        _model.Provider = provider;
+        _test = null;
+    }
+
+    private void OpenHistory(BoardConnectionDto c)
+    {
+        _history = c;
+        _historyOpen = true;
+    }
+
+    private async Task TestAsync()
+    {
+        _testing = true;
+        _test = null;
+        try
+        {
+            _test = await Api.TestConnectionAsync(new TestBoardConnectionRequest
+            {
+                ConnectionId = _editing?.Id,
+                Provider = _model.Provider,
+                BaseUrl = _model.BaseUrl,
+                UserEmail = _model.UserEmail,
+                Token = _model.Token,
+            });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+        finally
+        {
+            _testing = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid)
+            return;
+        _saving = true;
+        try
+        {
+            if (_editing is null)
+                await Api.CreateConnectionAsync(_model);
+            else
+                await Api.UpdateConnectionAsync(_editing.Id, _model);
+            Snackbar.Add(C["Guardado"], Severity.Success);
+            _drawerOpen = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_editing is null || !await Dialogs.ConfirmarAsync(L["DeleteConnectionTitle"], L["DeleteConnectionText"], C["Eliminar"], peligro: true))
+            return;
+        try
+        {
+            await Api.DeleteConnectionAsync(_editing.Id);
+            Snackbar.Add(C["Eliminado"], Severity.Success);
+            _drawerOpen = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+    }
+
+    private async Task SyncAsync(BoardConnectionDto c)
+    {
+        _syncing.Add(c.Id);
+        try
+        {
+            var run = await Api.SyncNowAsync(c.Id);
+            if (run.Status == SyncStates.Succeeded)
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["SyncOkFmt"].Value, run.ItemsUpserted, run.ItemsDeactivated), Severity.Success);
+            else
+                Snackbar.Add(ErrorText(run.ErrorCode, run.Error), Severity.Error);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E, L);
+        }
+        finally
+        {
+            _syncing.Remove(c.Id);
+        }
+    }
 }

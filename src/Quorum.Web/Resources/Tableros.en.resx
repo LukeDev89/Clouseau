@@ -5,5 +5,139 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="TablerosTitulo" xml:space="preserve"><value>Boards</value></data>
-  <data name="TablerosSubtitulo" xml:space="preserve"><value>Azure DevOps and Jira connections</value></data>
+  <data name="TablerosSubtitulo" xml:space="preserve"><value>Azure DevOps and Jira connections: task sync and hours publishing</value></data>
+  <data name="KpiConnections" xml:space="preserve"><value>Connections</value></data>
+  <data name="KpiActiveFmt" xml:space="preserve"><value>{0} active</value></data>
+  <data name="KpiItems" xml:space="preserve"><value>Synced tasks</value></data>
+  <data name="KpiLinksFmt" xml:space="preserve"><value>across {0} links</value></data>
+  <data name="KpiLastSync" xml:space="preserve"><value>Last sync</value></data>
+  <data name="KpiWithErrors" xml:space="preserve"><value>Some connections have errors</value></data>
+  <data name="Connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="InternalTasks" xml:space="preserve"><value>Internal tasks</value></data>
+  <data name="NewConnection" xml:space="preserve"><value>New connection</value></data>
+  <data name="NoConnections" xml:space="preserve"><value>No connections</value></data>
+  <data name="NoConnectionsText" xml:space="preserve"><value>Connect Quorum to Azure DevOps or Jira to bring each project's tasks and log hours against them.</value></data>
+  <data name="LinksFmt" xml:space="preserve"><value>{0} links</value></data>
+  <data name="ActiveItemsFmt" xml:space="preserve"><value>{0} active tasks</value></data>
+  <data name="PushesHours" xml:space="preserve"><value>Pushes hours</value></data>
+  <data name="NeverSynced" xml:space="preserve"><value>Not synced yet</value></data>
+  <data name="Syncing" xml:space="preserve"><value>Syncing...</value></data>
+  <data name="SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Links" xml:space="preserve"><value>Links</value></data>
+  <data name="History" xml:space="preserve"><value>History</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="UrlHelpAzure" xml:space="preserve"><value>Organization: https://dev.azure.com/my-organization</value></data>
+  <data name="UrlHelpJira" xml:space="preserve"><value>Site: https://my-company.atlassian.net</value></data>
+  <data name="UserEmail" xml:space="preserve"><value>Account email</value></data>
+  <data name="UserEmailHelp" xml:space="preserve"><value>Email of the Atlassian account that owns the token</value></data>
+  <data name="TokenAzure" xml:space="preserve"><value>Personal access token (PAT)</value></data>
+  <data name="TokenJira" xml:space="preserve"><value>API token</value></data>
+  <data name="TokenAzureHelp" xml:space="preserve"><value>Scopes: Work Items (read, and write to push hours) and Project and Team (read)</value></data>
+  <data name="TokenJiraHelp" xml:space="preserve"><value>Create it at id.atlassian.com &gt; Security &gt; API tokens</value></data>
+  <data name="TokenStored" xml:space="preserve"><value>A token is stored (encrypted). Leave it empty to keep it.</value></data>
+  <data name="SprintField" xml:space="preserve"><value>Sprint field</value></data>
+  <data name="StoryPointsField" xml:space="preserve"><value>Story points field</value></data>
+  <data name="OptionalField" xml:space="preserve"><value>Optional: the custom field id</value></data>
+  <data name="PushHoursBack" xml:space="preserve"><value>Push logged hours to the board</value></data>
+  <data name="PushHoursHelpAzure" xml:space="preserve"><value>Adds to Completed Work and subtracts from Remaining Work (never below zero).</value></data>
+  <data name="PushHoursHelpJira" xml:space="preserve"><value>Creates a worklog for each entry, with its date and comment.</value></data>
+  <data name="Testing" xml:space="preserve"><value>Testing...</value></data>
+  <data name="TestConnection" xml:space="preserve"><value>Test connection</value></data>
+  <data name="TestOkFmt" xml:space="preserve"><value>Connection OK: {0}, {1} visible projects</value></data>
+  <data name="HistoryFmt" xml:space="preserve"><value>{0} history</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>No syncs</value></data>
+  <data name="NoHistoryText" xml:space="preserve"><value>This connection has not been synced yet.</value></data>
+  <data name="Started" xml:space="preserve"><value>Started</value></data>
+  <data name="Upserted" xml:space="preserve"><value>Updated</value></data>
+  <data name="Deactivated" xml:space="preserve"><value>Deactivated</value></data>
+  <data name="Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="DurationFmt" xml:space="preserve"><value>{0:0.#} s</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="SyncOk" xml:space="preserve"><value>Succeeded</value></data>
+  <data name="SyncError" xml:space="preserve"><value>Failed</value></data>
+  <data name="SyncRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="SyncOkFmt" xml:space="preserve"><value>Sync finished: {0} tasks updated, {1} deactivated</value></data>
+  <data name="UnknownError" xml:space="preserve"><value>Unknown error</value></data>
+  <data name="DeleteConnectionTitle" xml:space="preserve"><value>Delete connection</value></data>
+  <data name="DeleteConnectionText" xml:space="preserve"><value>The connection, its links and tasks without hours are deleted. Tasks with logged hours are kept inactive to preserve history.</value></data>
+  <data name="LinksTitle" xml:space="preserve"><value>Links</value></data>
+  <data name="LinksTitleFmt" xml:space="preserve"><value>{0} links</value></data>
+  <data name="LinksSubtitle" xml:space="preserve"><value>Which external project feeds each Quorum project</value></data>
+  <data name="LinksHelpAzure" xml:space="preserve"><value>Optional: narrow by Area Path to split teams that share an Azure DevOps project.</value></data>
+  <data name="LinksHelpJira" xml:space="preserve"><value>Optional: add a JQL condition (for example component = Backend) to split teams that share a Jira project.</value></data>
+  <data name="LinksCountFmt" xml:space="preserve"><value>{0} links</value></data>
+  <data name="NewLink" xml:space="preserve"><value>New link</value></data>
+  <data name="EditLink" xml:space="preserve"><value>Edit link</value></data>
+  <data name="NoLinks" xml:space="preserve"><value>No links</value></data>
+  <data name="NoLinksText" xml:space="preserve"><value>Link a Quorum project to a board project to start syncing its tasks.</value></data>
+  <data name="QuorumProject" xml:space="preserve"><value>Quorum project</value></data>
+  <data name="ExternalProject" xml:space="preserve"><value>External project</value></data>
+  <data name="FilterAzure" xml:space="preserve"><value>Area Path</value></data>
+  <data name="FilterJira" xml:space="preserve"><value>Extra JQL</value></data>
+  <data name="FilterAzureHelp" xml:space="preserve"><value>Example: MyProject\Team A. Child areas are included.</value></data>
+  <data name="FilterJiraHelp" xml:space="preserve"><value>Added with AND to the project query.</value></data>
+  <data name="ClosedDays" xml:space="preserve"><value>Closed days</value></data>
+  <data name="ClosedDaysHelp" xml:space="preserve"><value>Tasks closed within these days are also imported (0: open only).</value></data>
+  <data name="ActiveItems" xml:space="preserve"><value>Active tasks</value></data>
+  <data name="LastChange" xml:space="preserve"><value>Last change</value></data>
+  <data name="LoadingRemote" xml:space="preserve"><value>Loading board projects...</value></data>
+  <data name="RemoteCountFmt" xml:space="preserve"><value>{0} projects available</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="DeleteLinkTitle" xml:space="preserve"><value>Delete link</value></data>
+  <data name="DeleteLinkText" xml:space="preserve"><value>Link tasks without hours are deleted; those with hours are kept inactive.</value></data>
+  <data name="ActivityTypesTitle" xml:space="preserve"><value>Activity types</value></data>
+  <data name="ActivityTypesSubtitle" xml:space="preserve"><value>They classify logged hours: development, meeting, support...</value></data>
+  <data name="ShowInactive" xml:space="preserve"><value>Show inactive</value></data>
+  <data name="NewActivityType" xml:space="preserve"><value>New type</value></data>
+  <data name="NoActivityTypes" xml:space="preserve"><value>No activity types</value></data>
+  <data name="NoActivityTypesText" xml:space="preserve"><value>Create the activity types people use to classify their hours.</value></data>
+  <data name="RequiresComment" xml:space="preserve"><value>Requires comment</value></data>
+  <data name="BillableDefault" xml:space="preserve"><value>Billable by default</value></data>
+  <data name="EntryCount" xml:space="preserve"><value>Entries</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="ActivityInUseHint" xml:space="preserve"><value>It has logged hours: deactivate it instead of deleting it</value></data>
+  <data name="ActivityInUseFmt" xml:space="preserve"><value>This type has {0} time entries. If it is no longer used, deactivate it.</value></data>
+  <data name="DeleteActivityTitle" xml:space="preserve"><value>Delete activity type</value></data>
+  <data name="DeleteActivityFmt" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="InternalTasksTitle" xml:space="preserve"><value>Internal tasks</value></data>
+  <data name="InternalTasksSubtitle" xml:space="preserve"><value>Each project's own tasks, to log hours outside an external board</value></data>
+  <data name="NewTask" xml:space="preserve"><value>New task</value></data>
+  <data name="PickProject" xml:space="preserve"><value>Pick a project</value></data>
+  <data name="PickProjectText" xml:space="preserve"><value>Internal tasks are managed per project.</value></data>
+  <data name="SearchTasks" xml:space="preserve"><value>Search tasks</value></data>
+  <data name="NoTasks" xml:space="preserve"><value>No internal tasks</value></data>
+  <data name="NoTasksText" xml:space="preserve"><value>Create tasks so the team can log hours against them.</value></data>
+  <data name="TaskTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="TaskType" xml:space="preserve"><value>Type</value></data>
+  <data name="TaskTypePlaceholder" xml:space="preserve"><value>Task, training, on-call...</value></data>
+  <data name="TaskState" xml:space="preserve"><value>State</value></data>
+  <data name="StateToDo" xml:space="preserve"><value>To do</value></data>
+  <data name="StateInProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="StateDone" xml:space="preserve"><value>Done</value></data>
+  <data name="Assignee" xml:space="preserve"><value>Assignee</value></data>
+  <data name="AssigneeHelp" xml:space="preserve"><value>Unassigned: everyone assigned to the project sees it.</value></data>
+  <data name="AnyoneInProject" xml:space="preserve"><value>Whole team</value></data>
+  <data name="Estimate" xml:space="preserve"><value>Estimate</value></data>
+  <data name="EstimateHours" xml:space="preserve"><value>Estimated hours</value></data>
+  <data name="Completed" xml:space="preserve"><value>Logged</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="DeleteTaskTitle" xml:space="preserve"><value>Delete task</value></data>
+  <data name="DeleteTaskFmt" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="boards.connectionNameTaken" xml:space="preserve"><value>A connection with that name already exists.</value></data>
+  <data name="boards.tokenRequired" xml:space="preserve"><value>Enter the access token.</value></data>
+  <data name="boards.tokenUnreadable" xml:space="preserve"><value>The stored token could not be read: enter it again.</value></data>
+  <data name="boards.invalidBaseUrl" xml:space="preserve"><value>The URL is not valid: it must be https, without user or parameters.</value></data>
+  <data name="boards.authenticationFailed" xml:space="preserve"><value>The board rejected the credentials (expired token or missing scopes).</value></data>
+  <data name="boards.remoteNotFound" xml:space="preserve"><value>The board could not find the resource (wrong URL, organization or project).</value></data>
+  <data name="boards.unreachable" xml:space="preserve"><value>Could not reach the board.</value></data>
+  <data name="boards.remoteError" xml:space="preserve"><value>The board returned an error.</value></data>
+  <data name="boards.syncInProgress" xml:space="preserve"><value>A sync is already running for this connection.</value></data>
+  <data name="boards.connectionInactive" xml:space="preserve"><value>The connection is inactive.</value></data>
+  <data name="boards.linkDuplicated" xml:space="preserve"><value>That project is already linked to that external project.</value></data>
+  <data name="boards.activityTypeNameTaken" xml:space="preserve"><value>An activity type with that name already exists.</value></data>
+  <data name="boards.activityTypeInUse" xml:space="preserve"><value>The activity type has logged hours: deactivate it instead of deleting it.</value></data>
+  <data name="boards.notInternalTask" xml:space="preserve"><value>The task comes from an external board and cannot be edited in Quorum.</value></data>
+  <data name="boards.taskHasHours" xml:space="preserve"><value>The task has logged hours: deactivate it instead of deleting it.</value></data>
 </root>

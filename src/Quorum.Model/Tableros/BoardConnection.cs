@@ -21,6 +21,8 @@ public class BoardConnection : AuditableEntity
 	public bool IsActive { get; set; } = true;
 	public DateTimeOffset? LastSyncAt { get; set; }
 	public SyncStatus? LastSyncStatus { get; set; }
+	/// <summary>Stable error code (ErrorCodes.Boards) of the last failed sync.</summary>
+	public string? LastSyncErrorCode { get; set; }
 	public string? LastSyncError { get; set; }
 	public List<SyncRun> Runs { get; set; } = [];
 }
