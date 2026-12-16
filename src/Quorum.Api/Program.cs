@@ -82,9 +82,8 @@ builder.Services.AddBasslineServerLicense(builder.Configuration, o =>
 	// The service report link the client receives by mail (without a session) keeps working even if the server license fails.
 	o.AdditionalExcludedPaths.Add("/api/reports/service-report/download");
 	// Without a valid server license nobody signs in, not even the administrator: the API (/api) and the real time hub (/hubs, an open
-	// session would keep receiving notifications) answer 503. The web itself and the SDK license endpoints stay open (license screen).
-	o.ProtectedPathPrefixes.Add("/api");
-	o.ProtectedPathPrefixes.Add("/hubs");
+	// session would keep receiving notifications) answer 503. Since SDK 1.24.4 both are protected by default and logout is the only standard
+	// exception. The web itself and the SDK license endpoints stay open (license screen).
 });
 
 builder.Services.AddExceptionHandler<QuorumExceptionHandler>();

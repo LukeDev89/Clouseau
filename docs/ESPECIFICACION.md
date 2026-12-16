@@ -4,7 +4,7 @@ Quorum reemplaza a Clouseau. Producto Bassline ENLATADO por empresa (como Tecton
 
 Qué hace: carga de horas cómoda sobre tareas traídas de Azure DevOps / Jira (tokens de acceso) o internas; aprobación y cierre de horas; ausencias; muro tipo foro (general, por equipo, por proyecto, anuncios) con comentarios, menciones, reacciones y notificaciones; RAG semanal por proyecto; costos operativos, rentabilidad, ocupación; planilla de servicio para el cliente; feedback de desempeño, incidencias a RRHH e inventario.
 
-Reglas de la casa: UI en español por recursos (es-AR por defecto, en-US en inglés); código, rutas, permisos, códigos de error, comentarios y nombres de tests en inglés; nunca usar el guion largo (U+2014) en UI, código, commits ni documentación. .NET 11 (net11.0), paquetes Microsoft 11.0.1, Central Package Management. Bassline.* 1.24.3 desde el feed local ../Bassline/ops/nuget (NuGet.config igual al de E:\Desarrollo\Github\Tecton\NuGet.config).
+Reglas de la casa: UI en español por recursos (es-AR por defecto, en-US en inglés); código, rutas, permisos, códigos de error, comentarios y nombres de tests en inglés; nunca usar el guion largo (U+2014) en UI, código, commits ni documentación. .NET 11 (net11.0), paquetes Microsoft 11.0.1, Central Package Management. Bassline.* 1.24.4 desde el feed local ../Bassline/ops/nuget (NuGet.config igual al de E:\Desarrollo\Github\Tecton\NuGet.config).
 
 ## Solución (E:\Desarrollo\Github\Clouseau, archivo Quorum.slnx)
 - src/Quorum.Model: entidades, enums, value objects. Sin dependencias de EF.

@@ -9,7 +9,7 @@ Leer antes `docs/ESPECIFICACION.md` (qué hace cada módulo) y `docs/DISENO-UI.m
 - UI en español por recursos: los textos viven en `Resources/<Modulo>.resx` (español, es-AR) y `.en.resx` (inglés). Los datos semilla
   visibles y los textos que ve el usuario (correos, avisos, PDF, Excel) quedan en español. Commits en español.
 - Nunca usar el guion largo (U+2014) en UI, código, comentarios, docs ni commits.
-- .NET 11, paquetes con versión solo en `Directory.Packages.props` (Central Package Management). Bassline.* 1.24.3.
+- .NET 11, paquetes con versión solo en `Directory.Packages.props` (Central Package Management). Bassline.* 1.24.4.
 - Fechas `DateOnly`; instantes `DateTimeOffset` en UTC; dinero `decimal(18,2)` (la convención ya está en el DbContext).
 - Errores: `QuorumException(code, status, args)`, `NotFoundException(code)`, `ValidationRuleException(code, args)`, sin texto libre; la API
   los devuelve como ProblemDetails con `code`, `args` y `detail` en el idioma del pedido (Accept-Language; la web lo manda con el idioma elegido).
