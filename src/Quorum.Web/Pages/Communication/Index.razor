@@ -7,95 +7,94 @@
 @inject IDialogService Dialogs
 
 @* Wall (forum): channels with unread on the left, feed of the channel (or everything mine) in the center and pinned posts and members on the right. *@
-<QPageHeader Title="@L["WallTitle"]" Subtitle="@L["WallSubtitle"]" />
+<QPageHeader Title="@L["WallTitle"]" Subtitle="@L["WallSubtitle"]">
+    <Actions>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NotificationsActive" Href="@WallRoutes.Preferences" data-testid="wall-preferences">@L["NotificationSettings"]</MudButton>
+    </Actions>
+</QPageHeader>
 
-<div class="q-forum">
-    <aside class="q-forum-channels">
-        @if (_channels is null)
-        {
-            <MudSkeleton Height="36px" /><MudSkeleton Height="36px" /><MudSkeleton Height="36px" />
-        }
-        else
-        {
-            <ChannelList Channels="_channels" SelectedId="_selected?.Id" OnSelect="SelectAsync" />
-        }
-        <a class="q-forum-prefs" href="@WallRoutes.Preferences">
-            <MudIcon Icon="@Icons.Material.Outlined.NotificationsActive" Size="Size.Small" />@L["NotificationSettings"]
-        </a>
-    </aside>
-
-    <section class="q-forum-main">
-        <div class="q-forum-head">
-            <MudIcon Icon="@(_selected is null ? Icons.Material.Outlined.DynamicFeed : ChannelList.Icon(_selected.Kind))" Color="Color.Primary" />
-            <div class="flex-grow-1" style="min-width:0">
-                <h2 data-testid="wall-channel-title">@(_selected is null ? L["AllMine"] : Name(_selected))</h2>
-                <span class="hint">@Hint</span>
-            </div>
-            @if (_selected?.IsArchived == true)
+<QPageShell>
+    <div class="q-forum">
+        <aside class="q-forum-channels">
+            @if (_channels is null)
             {
-                <QStatusChip Text="@L["Archived"]" Tone="warning" Point="true" />
+                <MudSkeleton Height="36px" /><MudSkeleton Height="36px" /><MudSkeleton Height="36px" />
             }
-            @if (_realtime?.IsConnected == true)
+            else
             {
-                <MudTooltip Text="@L["LiveTooltip"]"><span class="q-live" data-testid="wall-en-vivo">@L["Live"]</span></MudTooltip>
+                <ChannelList Channels="_channels" SelectedId="_selected?.Id" OnSelect="SelectAsync" />
             }
-            @if (_selected is { CanArchive: true } archivable)
-            {
-                <MudTooltip Text="@(archivable.IsArchived ? L["Unarchive"] : L["Archive"])">
-                    <MudIconButton Icon="@(archivable.IsArchived ? Icons.Material.Outlined.Unarchive : Icons.Material.Outlined.Archive)" Size="Size.Small"
-                                   OnClick="ToggleArchiveAsync" aria-label="@(archivable.IsArchived ? L["Unarchive"] : L["Archive"])" />
-                </MudTooltip>
-            }
-        </div>
+        </aside>
 
-        @if (_channels is not null && (_selected is null ? _channels.Any(c => c.CanPost) : _selected.CanPost))
-        {
-            <PostComposer Channel="_selected" Channels="_channels" OnPublished="PublishedAsync" />
-        }
-
-        <WallFeed @ref="_feed" ChannelId="_selected?.Id" ShowChannel="@(_selected is null)" HighlightPostId="PostId" />
-    </section>
-
-    <aside class="q-forum-side">
-        <div class="q-side-card">
-            <div class="q-side-title"><MudIcon Icon="@Icons.Material.Outlined.PushPin" Size="Size.Small" />@L["PinnedTitle"]</div>
-            @if (_pinned.Count == 0)
-            {
-                <div class="q-side-empty">@L["PinnedEmpty"]</div>
-            }
-            @foreach (var p in _pinned)
-            {
-                <a class="q-pinned @(p.IsAnnouncement ? "announcement" : null)" href="@WallRoutes.Post(p.ChannelId, p.Id)" data-testid="wall-fijado">
-                    <span class="title">@(p.Title ?? SafeMarkdown.ToPlainText(p.Body, 90))</span>
-                    <span class="meta">@p.Author.DisplayName · @TimeAgo.Format(p.CreatedAt, L)</span>
-                </a>
-            }
-        </div>
-
-        @if (_members is not null && _selected is not null)
-        {
-            <div class="q-side-card">
-                <div class="q-side-title">
-                    <MudIcon Icon="@Icons.Material.Outlined.People" Size="Size.Small" />@L["Members"]
-                    <span class="count">@_members.Total</span>
-                </div>
-                <div class="q-members">
-                    @foreach (var m in _members.Members)
+        <section class="q-forum-main">
+            <QSection Plain="true" Icon="@(_selected is null ? Icons.Material.Outlined.DynamicFeed : ChannelList.Icon(_selected.Kind))">
+                <Header>
+                    <h2 class="q-section-title q-forum-title" data-testid="wall-channel-title">@(_selected is null ? L["AllMine"] : Name(_selected))</h2>
+                    <p class="q-section-subtitle">@Hint</p>
+                </Header>
+                <Actions>
+                    @if (_selected?.IsArchived == true)
                     {
-                        <div class="q-member" title="@("@" + m.UserName)">
-                            <UserAvatar UserId="m.UserId" Initials="@m.Initials" Name="@m.DisplayName" Size="28" />
-                            <span>@m.DisplayName</span>
-                        </div>
+                        <QStatusChip Text="@L["Archived"]" Tone="warning" Point="true" />
                     }
-                    @if (_members.Total > _members.Members.Count)
+                    @if (_realtime?.IsConnected == true)
                     {
-                        <div class="q-side-empty">@string.Format(CultureInfo.CurrentCulture, L["MoreMembersFmt"].Value, _members.Total - _members.Members.Count)</div>
+                        <MudTooltip Text="@L["LiveTooltip"]"><span class="q-live" data-testid="wall-en-vivo">@L["Live"]</span></MudTooltip>
                     }
-                </div>
-            </div>
-        }
-    </aside>
-</div>
+                    @if (_selected is { CanArchive: true } archivable)
+                    {
+                        <MudTooltip Text="@(archivable.IsArchived ? L["Unarchive"] : L["Archive"])">
+                            <MudIconButton Icon="@(archivable.IsArchived ? Icons.Material.Outlined.Unarchive : Icons.Material.Outlined.Archive)" Size="Size.Small"
+                                           OnClick="ToggleArchiveAsync" aria-label="@(archivable.IsArchived ? L["Unarchive"] : L["Archive"])" />
+                        </MudTooltip>
+                    }
+                </Actions>
+            </QSection>
+
+            @if (_channels is not null && (_selected is null ? _channels.Any(c => c.CanPost) : _selected.CanPost))
+            {
+                <PostComposer Channel="_selected" Channels="_channels" OnPublished="PublishedAsync" />
+            }
+
+            <WallFeed @ref="_feed" ChannelId="_selected?.Id" ShowChannel="@(_selected is null)" HighlightPostId="PostId" />
+        </section>
+
+        <aside class="q-forum-side">
+            <QSection Title="@L["PinnedTitle"]" Icon="@Icons.Material.Outlined.PushPin">
+                @if (_pinned.Count == 0)
+                {
+                    <div class="q-side-empty">@L["PinnedEmpty"]</div>
+                }
+                @foreach (var p in _pinned)
+                {
+                    <a class="q-pinned @(p.IsAnnouncement ? "announcement" : null)" href="@WallRoutes.Post(p.ChannelId, p.Id)" data-testid="wall-fijado">
+                        <span class="title">@(p.Title ?? SafeMarkdown.ToPlainText(p.Body, 90))</span>
+                        <span class="meta">@p.Author.DisplayName · @TimeAgo.Format(p.CreatedAt, L)</span>
+                    </a>
+                }
+            </QSection>
+
+            @if (_members is not null && _selected is not null)
+            {
+                <QSection Title="@L["Members"]" Subtitle="@string.Format(CultureInfo.CurrentCulture, L[_members.Total == 1 ? "MembersOneFmt" : "MembersCountFmt"].Value, _members.Total)" Icon="@Icons.Material.Outlined.People">
+                    <div class="q-members">
+                        @foreach (var m in _members.Members)
+                        {
+                            <div class="q-member" title="@("@" + m.UserName)">
+                                <UserAvatar UserId="m.UserId" Initials="@m.Initials" Name="@m.DisplayName" Size="28" />
+                                <span>@m.DisplayName</span>
+                            </div>
+                        }
+                        @if (_members.Total > _members.Members.Count)
+                        {
+                            <div class="q-side-empty">@string.Format(CultureInfo.CurrentCulture, L["MoreMembersFmt"].Value, _members.Total - _members.Members.Count)</div>
+                        }
+                    </div>
+                </QSection>
+            }
+        </aside>
+    </div>
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;

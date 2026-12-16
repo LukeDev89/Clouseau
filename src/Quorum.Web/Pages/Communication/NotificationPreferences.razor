@@ -3,63 +3,57 @@
 @inject ISnackbar Snackbar
 
 @* My notification preferences: per kind, in the app (bell) and by e-mail, and the optional daily digest. *@
-<QPageHeader Title="@L["PrefsTitle"]" Subtitle="@L["PrefsSubtitle"]" Back="/profile" />
+<QPageHeader Title="@L["PrefsTitle"]" Subtitle="@L["PrefsSubtitle"]" Back="/profile">
+    <Actions>
+        @if (_model is not null)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveAsync" Disabled="_saving" data-testid="preferences-save">@C["Save"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
 
-@if (_model is null)
-{
-    <QLoading />
-}
-else
-{
-    <MudPaper Class="q-card pa-0 mb-6" Elevation="0">
-        <table class="q-prefs" data-testid="preferences-table">
-            <thead>
-                <tr>
-                    <th>@L["PrefsKind"]</th>
-                    <th class="center">@L["PrefsInApp"]</th>
-                    <th class="center">@L["PrefsEmail"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in _items)
-                {
-                    <tr>
-                        <td>
-                            <div class="kind">@KindName(item.Kind)</div>
-                            @if (KindHelp(item.Kind) is { } help)
-                            {
-                                <div class="help">@help</div>
-                            }
-                        </td>
-                        <td class="center">
-                            <MudSwitch @bind-Value="item.InApp" Color="Color.Primary" aria-label="@(KindName(item.Kind) + " " + L["PrefsInApp"])" />
-                        </td>
-                        <td class="center">
-                            <MudSwitch @bind-Value="item.Email" Color="Color.Primary" aria-label="@(KindName(item.Kind) + " " + L["PrefsEmail"])" />
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </MudPaper>
-
-    <MudPaper Class="q-card pa-6 mb-6" Elevation="0">
-        <div class="d-flex align-center gap-4">
-            <MudIcon Icon="@Icons.Material.Outlined.MarkEmailUnread" Color="Color.Primary" Size="Size.Large" />
-            <div class="flex-grow-1">
-                <MudText Typo="Typo.subtitle1"><b>@L["DigestTitle"]</b></MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">@L["DigestText"]</MudText>
-            </div>
-            <MudSwitch @bind-Value="_model.DailyDigest" Color="Color.Primary" aria-label="@L["DigestTitle"]" data-testid="preferences-summary" />
+<QPageShell Width="PageWidth.Medium">
+    @if (_model is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="prefs">
+            <QSection Title="@L["PrefsSection"]" Subtitle="@L["PrefsSectionText"]" Icon="@Icons.Material.Outlined.NotificationsActive" Flush="true">
+                <QDataTable TItem="Row" Items="_items" Bare="true" data-testid="preferences-table">
+                    <Columns>
+                        <MudTh>@L["PrefsKind"]</MudTh>
+                        <MudTh Class="prefs-col">@L["PrefsInApp"]</MudTh>
+                        <MudTh Class="prefs-col">@L["PrefsEmail"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["PrefsKind"]" Class="prefs-kind-cell">
+                            <div class="prefs-kind">@KindName(context.Kind)</div>
+                            <div class="prefs-help">@KindHelp(context.Kind)</div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["PrefsInApp"]" Class="prefs-col">
+                            <MudSwitch @bind-Value="context.InApp" Color="Color.Primary" aria-label="@(KindName(context.Kind) + " " + L["PrefsInApp"])" />
+                        </MudTd>
+                        <MudTd DataLabel="@L["PrefsEmail"]" Class="prefs-col">
+                            <MudSwitch @bind-Value="context.Email" Color="Color.Primary" aria-label="@(KindName(context.Kind) + " " + L["PrefsEmail"])" />
+                        </MudTd>
+                    </Row>
+                    <Footer>
+                        <MudTd DataLabel="@L["PrefsKind"]" Class="prefs-kind-cell">
+                            <div class="prefs-kind">@L["DigestTitle"]</div>
+                            <div class="prefs-help">@L["DigestText"]</div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["PrefsInApp"]" Class="prefs-col prefs-none">-</MudTd>
+                        <MudTd DataLabel="@L["PrefsEmail"]" Class="prefs-col">
+                            <MudSwitch @bind-Value="_model.DailyDigest" Color="Color.Primary" aria-label="@L["DigestTitle"]" data-testid="preferences-summary" />
+                        </MudTd>
+                    </Footer>
+                </QDataTable>
+            </QSection>
         </div>
-    </MudPaper>
-
-    <div class="d-flex justify-end">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="preferences-save">
-            @C["Save"]
-        </MudButton>
-    </div>
-}
+    }
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
@@ -95,9 +89,10 @@ else
         _items = model.Items.Select(i => new Row { Kind = i.Kind, InApp = i.InApp, Email = i.Email }).ToList();
     }
 
-    private string KindName(string kind) => L["Kind_" + kind.Replace('.', '_')] is { ResourceNotFound: false } text ? text.Value : kind;
+    // Every kind has its text in Communication.resx (Kind_<kind with _>); one that is not there yet is shown as "Other notices" with its code.
+    private string KindName(string kind) => L["Kind_" + kind.Replace('.', '_')] is { ResourceNotFound: false } text ? text.Value : L["KindOther"];
 
-    private string? KindHelp(string kind) => L["KindHelp_" + kind.Replace('.', '_')] is { ResourceNotFound: false } text ? text.Value : null;
+    private string KindHelp(string kind) => L["KindHelp_" + kind.Replace('.', '_')] is { ResourceNotFound: false } text ? text.Value : kind;
 
     private async Task SaveAsync()
     {

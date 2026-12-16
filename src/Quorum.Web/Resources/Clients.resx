@@ -45,7 +45,7 @@
   <data name="Notes" xml:space="preserve"><value>Notas</value></data>
   <data name="PerMonthFmt" xml:space="preserve"><value>{0} / mes</value></data>
   <data name="Projects" xml:space="preserve"><value>Proyectos</value></data>
-  <data name="ProjectsWithContract" xml:space="preserve"><value>con contrato</value></data>
+  <data name="ProjectsWithContract" xml:space="preserve"><value>Proyectos con contrato</value></data>
   <data name="Rates" xml:space="preserve"><value>Tarifas</value></data>
   <data name="ReceivesServiceReport" xml:space="preserve"><value>Recibe el reporte de servicio</value></data>
   <data name="ReceivesServiceReportHelp" xml:space="preserve"><value>Se le envía el reporte mensual de servicio por correo.</value></data>
@@ -71,4 +71,8 @@
   <data name="Phone" xml:space="preserve"><value>Teléfono</value></data>
   <data name="Seniority" xml:space="preserve"><value>Seniority</value></data>
   <data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
+  <data name="EditClient" xml:space="preserve"><value>Editar cliente</value></data>
+  <data name="ClientData" xml:space="preserve"><value>Datos del cliente</value></data>
+  <data name="NoNotes" xml:space="preserve"><value>Sin notas.</value></data>
+  <data name="ServiceReport" xml:space="preserve"><value>Planilla de servicio</value></data>
 </root>

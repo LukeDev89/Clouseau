@@ -1,0 +1,27 @@
+/* Ficha de persona: pestañas sin barra blanca (línea inferior), chips de estado y equipo con su rol de líder. */
+.detail-tabs ::deep .mud-tabs-tabbar {
+    background: transparent;
+    border-bottom: 1px solid var(--q-border-header);
+}
+
+.detail-tabs ::deep .mud-tabs-panels {
+    padding-top: var(--q-page-gap);
+}
+
+.person-chips,
+.person-team {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.person-name {
+    font-weight: var(--q-fw-semibold);
+}
+
+.person-meta {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}

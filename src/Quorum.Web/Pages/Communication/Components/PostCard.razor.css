@@ -3,7 +3,7 @@
     border: 1px solid var(--q-border-header);
     border-radius: var(--q-radius-card);
     box-shadow: var(--q-shadow-card);
-    padding: 16px 20px;
+    padding: var(--q-space-4) var(--q-space-5);
     animation: q-post-in .3s ease;
     scroll-margin-top: 100px;
 }
@@ -21,6 +21,8 @@
 .q-post-meta .line2 { color: var(--q-text-3); font-size: 12px; display: flex; gap: 4px; }
 
 .q-post-badges { display: flex; align-items: center; gap: 6px; }
+.q-post-menu-space { width: 30px; flex: none; }
+.q-post-edit-actions { display: flex; justify-content: flex-end; gap: var(--q-space-2); margin-top: var(--q-space-2); }
 .q-badge-announcement {
     display: inline-flex;
     align-items: center;
@@ -34,7 +36,7 @@
 }
 
 .q-post-body { margin-top: 12px; }
-.q-post-title { font-size: 1.1rem; font-weight: 700; margin: 0 0 6px; color: var(--q-text); }
+.q-post-title { font-size: var(--q-fs-md); font-weight: var(--q-fw-semibold); line-height: 1.4; margin: 0 0 6px; color: var(--q-text); }
 .q-post-body ::deep .q-md-clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 
 .q-related {

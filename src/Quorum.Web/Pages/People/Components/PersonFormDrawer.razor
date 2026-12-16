@@ -8,7 +8,7 @@
     <ChildContent>
         <MudForm @ref="_form">
             <MudStack Spacing="3">
-                <MudText Typo="Typo.subtitle2">@L["PersonalData"]</MudText>
+                <h3 class="q-subheading">@L["PersonalData"]</h3>
                 <div class="q-form-grid">
                     <MudTextField @bind-Value="_model.FirstName" Label="@L["FirstName"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="100" InputId="person-name" />
                     <MudTextField @bind-Value="_model.LastName" Label="@L["LastName"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="100" InputId="person-last-name" />
@@ -20,7 +20,7 @@
                     <MudTextField @bind-Value="_model.Location" Label="@L["Location"]" Variant="Variant.Outlined" MaxLength="200" />
                 </div>
                 <MudDivider />
-                <MudText Typo="Typo.subtitle2">@L["WorkData"]</MudText>
+                <h3 class="q-subheading">@L["WorkData"]</h3>
                 <div class="q-form-grid">
                     <MudSelect T="Guid" @bind-Value="_model.JobRoleId" Label="@L["JobRole"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]"
                                ToStringFunc="@(id => _roles.FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty)" data-testid="person-role">
@@ -38,7 +38,7 @@
                     </MudSelect>
                     <DateField @bind-Value="_hireDate" Label="@L["HireDate"]" Required="true" RequiredError="@C["Required"]" />
                     <DateField @bind-Value="_model.TerminationDate" Label="@L["TerminationDate"]" Clearable="true" />
-                    <MudNumericField T="decimal?" @bind-Value="_model.WorkdayHours" Label="@L["WorkdayHours"]" Variant="Variant.Outlined" Min="0.5m" Max="24m" Step="0.5m"
+                    <MudNumericField T="decimal?" @bind-Value="_model.WorkdayHours" Label="@L["WorkdayHours"]" Variant="Variant.Outlined" Min="0.5m" Max="24m" Step="0.5m" Culture="CultureInfo.CurrentCulture"
                                      HelperText="@L["WorkdayHoursHelp"]" Clearable="true" />
                 </div>
                 <QPersonPicker @bind-Value="_manager" Label="@L["Manager"]" IncludeInactive="false" />

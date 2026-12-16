@@ -46,3 +46,11 @@
     align-items: center;
     justify-content: center;
 }
+
+/* Celular: los canales son una fila con desplazamiento horizontal (sin títulos de grupo). */
+@media (max-width: 800px) {
+    .q-channels { flex-direction: row; gap: var(--q-space-1); }
+    .q-channels-group { display: none; }
+    .q-channel { width: auto; flex: none; padding: 6px 12px; }
+    .q-channel .name { flex: none; max-width: 180px; }
+}

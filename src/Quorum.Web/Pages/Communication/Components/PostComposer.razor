@@ -3,13 +3,13 @@
 
 @* Box to publish: optional title, markdown text with @mentions and preview, attachments, announcement switch and channel (when it is not fixed). *@
 <div class="q-composer @(Compact ? "compact" : null)" data-testid="wall-composer">
-    <div class="d-flex gap-3">
+    <div class="q-composer-row">
         <span class="q-composer-avatar"><MudIcon Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" /></span>
-        <div class="flex-grow-1" style="min-width:0">
+        <div class="q-composer-main">
             @if (_withTitle)
             {
                 <MudTextField @bind-Value="_title" Placeholder="@L["TitlePlaceholder"]" Variant="Variant.Text" MaxLength="WallLimits.TitleMaxLength"
-                              Class="q-composer-title mb-2" InputId="wall-title" />
+                              Class="q-composer-title" InputId="wall-title" />
             }
             @if (_preview)
             {
@@ -62,23 +62,24 @@
                 <MudTooltip Text="@L["FormatHelp"]">
                     <MudIcon Icon="@Icons.Material.Outlined.HelpOutline" Size="Size.Small" Color="Color.Secondary" Class="mx-1" />
                 </MudTooltip>
-                <div class="flex-grow-1"></div>
-                @if (_canAnnounce && SelectedKind != ChannelKinds.Announcements)
-                {
-                    <MudSwitch @bind-Value="_announcement" Color="Color.Warning" Size="Size.Small" Label="@L["Announcement"]" Class="mr-2" />
-                }
-                @if (Channel is null && PostableChannels.Count > 0)
-                {
-                    <MudSelect T="string" @bind-Value="_channelKey" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Class="q-composer-channel"
-                               AnchorOrigin="Origin.BottomCenter" aria-label="@L["Channel"]">
-                        @foreach (var c in PostableChannels)
-                        {
-                            <MudSelectItem Value="@Key(c)">@ChannelLabel(c)</MudSelectItem>
-                        }
-                    </MudSelect>
-                }
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="PublishAsync" Disabled="@(!CanPublish)" data-testid="wall-publish"
-                           StartIcon="@Icons.Material.Outlined.Send" Style="min-width:120px">@L["Publish"]</MudButton>
+                <div class="q-composer-send">
+                    @if (_canAnnounce && SelectedKind != ChannelKinds.Announcements)
+                    {
+                        <MudSwitch @bind-Value="_announcement" Color="Color.Warning" Size="Size.Small" Label="@L["Announcement"]" />
+                    }
+                    @if (Channel is null && PostableChannels.Count > 0)
+                    {
+                        <MudSelect T="string" @bind-Value="_channelKey" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Class="q-composer-channel"
+                                   AnchorOrigin="Origin.BottomCenter" aria-label="@L["Channel"]">
+                            @foreach (var c in PostableChannels)
+                            {
+                                <MudSelectItem Value="@Key(c)">@ChannelLabel(c)</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="PublishAsync" Disabled="@(!CanPublish)" data-testid="wall-publish"
+                               StartIcon="@Icons.Material.Outlined.Send" Class="q-composer-publish">@L["Publish"]</MudButton>
+                </div>
             </div>
         </div>
     </div>

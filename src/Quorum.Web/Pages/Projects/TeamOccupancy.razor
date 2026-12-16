@@ -4,16 +4,21 @@
 
 @* Team occupancy (Team page): for each visible person, capacity of the month (working calendar) vs planned allocation vs hours loaded,
    with an alert when the planned allocation goes over 100 %. Name and path are used by Pages/Team: keep them. *@
-<div data-testid="TeamOccupancy">
-    <div class="d-flex align-center gap-2 mb-3 flex-wrap">
-        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => MoveAsync(-1)" aria-label="@C["Previous"]" />
-        <MudText Typo="Typo.h6" Style="min-width:160px;text-align:center;text-transform:capitalize" data-testid="occupancy-month">@_month.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</MudText>
-        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => MoveAsync(1)" aria-label="@C["Next"]" />
-        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="TodayAsync">@L["ThisMonth"]</MudButton>
-        <MudSpacer />
-        <QFilterPill Text="@C["All"]" Active="!_onlyOver" OnClick="() => _onlyOver = false" />
-        <QFilterPill Text="@L["OnlyOverallocated"]" Active="_onlyOver" Icon="@Icons.Material.Outlined.Warning" Count="@OverCount" OnClick="() => _onlyOver = true" />
-    </div>
+<div class="q-stack" data-testid="TeamOccupancy">
+    <QToolbar>
+        <ChildContent>
+            <div class="occupancy-month">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => MoveAsync(-1)" aria-label="@C["Previous"]" />
+                <span class="occupancy-month-name" data-testid="occupancy-month">@_month.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</span>
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => MoveAsync(1)" aria-label="@C["Next"]" />
+            </div>
+            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="TodayAsync">@L["ThisMonth"]</MudButton>
+        </ChildContent>
+        <Actions>
+            <QFilterPill Text="@C["All"]" Active="!_onlyOver" OnClick="() => _onlyOver = false" />
+            <QFilterPill Text="@L["OnlyOverallocated"]" Active="_onlyOver" Icon="@Icons.Material.Outlined.Warning" Count="@OverCount" OnClick="() => _onlyOver = true" />
+        </Actions>
+    </QToolbar>
 
     @if (_data is null)
     {
@@ -25,84 +30,79 @@
     }
     else
     {
-        <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
-            <QKpi Title="@L["People"]" Value="@_data.People.Count.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Groups" />
+        <QStatGrid>
+            <QKpi Title="@L["People"]" Value="@_data.People.Count.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Groups" />
             <QKpi Title="@L["Capacity"]" Value="@Hours(_data.People.Sum(p => p.CapacityHours))" Icon="@Icons.Material.Outlined.EventAvailable" />
             <QKpi Title="@L["PlannedOccupancy"]" Value="@Percent(Ratio(_data.People.Sum(p => p.PlannedHours), _data.People.Sum(p => p.CapacityHours)))" Icon="@Icons.Material.Outlined.Insights" />
             <QKpi Title="@L["LoadedOccupancy"]" Value="@Percent(Ratio(_data.People.Sum(p => p.LoadedHours), _data.People.Sum(p => p.CapacityHours)))" Icon="@Icons.Material.Outlined.Schedule" />
-        </div>
+        </QStatGrid>
 
         @if (OverCount > 0)
         {
-            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3" data-testid="occupancy-alert">@string.Format(CultureInfo.CurrentCulture, L["OverallocatedAlertFmt"].Value, OverCount)</MudAlert>
+            <MudAlert Severity="Severity.Warning" Dense="true" data-testid="occupancy-alert">
+                @string.Format(CultureInfo.CurrentCulture, L[OverCount == 1 ? "OverallocatedAlertOneFmt" : "OverallocatedAlertFmt"].Value, OverCount)
+            </MudAlert>
         }
 
-        <div class="q-table-paper">
-            <MudSimpleTable Hover="true" Elevation="0" Class="q-table" data-testid="occupancy-table">
-                <thead>
-                    <tr>
-                        <th>@C["Person"]</th>
-                        <th style="text-align:right">@L["Capacity"]</th>
-                        <th style="min-width:200px">@L["Planned"]</th>
-                        <th style="min-width:200px">@L["Loaded"]</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var person in Rows)
-                    {
-                        var expanded = _expanded.Contains(person.PersonId);
-                        <tr style="cursor:pointer" @onclick="() => Toggle(person.PersonId)" data-testid="occupancy-row">
-                            <td>
-                                <div class="d-flex align-center gap-2">
-                                    @if (person.IsOverallocated)
-                                    {
-                                        <MudTooltip Text="@L["OverallocatedHelp"]"><MudIcon Icon="@Icons.Material.Filled.Warning" Color="Color.Warning" Size="Size.Small" /></MudTooltip>
-                                    }
-                                    <div>
-                                        <div style="font-weight:600">@person.PersonName</div>
-                                        <MudText Typo="Typo.caption" Color="Color.Secondary">@person.JobRoleName</MudText>
-                                    </div>
+        @* QDataTable has no child rows yet: a MudTable with the same look (q-table-paper bare + q-table) so a person expands to its projects. *@
+        <QSection Title="@L["TeamOccupancyTitle"]" Subtitle="@L["OccupancyHelp"]" Icon="@Icons.Material.Outlined.Insights" Flush="true">
+            <div class="q-table-paper q-table-paper--bare">
+                <MudTable T="OccupancyPersonDto" Items="Rows" Hover="true" Elevation="0" Class="q-table" Breakpoint="Breakpoint.Sm" RowClass="cursor-pointer"
+                          OnRowClick="r => Toggle(r.Item!.PersonId)" data-testid="occupancy-table">
+                    <HeaderContent>
+                        <MudTh>@C["Person"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Capacity"]</MudTh>
+                        <MudTh Class="occupancy-col-bar">@L["Planned"]</MudTh>
+                        <MudTh Class="occupancy-col-bar">@L["Loaded"]</MudTh>
+                        <MudTh Class="q-col-actions" />
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="@C["Person"]">
+                            <div class="occupancy-person" data-testid="occupancy-row">
+                                @if (context.IsOverallocated)
+                                {
+                                    <MudTooltip Text="@L["OverallocatedHelp"]"><MudIcon Icon="@Icons.Material.Filled.Warning" Color="Color.Warning" Size="Size.Small" /></MudTooltip>
+                                }
+                                <div>
+                                    <div class="occupancy-name">@context.PersonName</div>
+                                    <div class="occupancy-meta">@context.JobRoleName</div>
                                 </div>
-                            </td>
-                            <td style="text-align:right">@Hours(person.CapacityHours)</td>
-                            <td>@Bar(person.PlannedPercent, person.PlannedHours, person.IsOverallocated)</td>
-                            <td>@Bar(person.LoadedPercent, person.LoadedHours, false)</td>
-                            <td style="text-align:right"><MudIcon Icon="@(expanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small" /></td>
-                        </tr>
-                        @if (expanded)
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Capacity"]" Class="q-col-num">@Hours(context.CapacityHours)</MudTd>
+                        <MudTd DataLabel="@L["Planned"]">@Bar(context.PlannedPercent, context.PlannedHours, context.IsOverallocated)</MudTd>
+                        <MudTd DataLabel="@L["Loaded"]">@Bar(context.LoadedPercent, context.LoadedHours, false)</MudTd>
+                        <MudTd Class="q-col-actions">
+                            <MudIcon Icon="@(_expanded.Contains(context.PersonId) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small" />
+                        </MudTd>
+                    </RowTemplate>
+                    <ChildRowContent>
+                        @if (_expanded.Contains(context.PersonId))
                         {
-                            <tr>
-                                <td colspan="5" style="background:#F8F9FA">
-                                    @if (person.Projects.Count == 0)
+                            <MudTr>
+                                <td colspan="5" class="occupancy-detail">
+                                    @if (context.Projects.Count == 0)
                                     {
-                                        <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NoProjectsInMonth"]</MudText>
+                                        <div class="occupancy-meta">@L["NoProjectsInMonth"]</div>
                                     }
-                                    else
+                                    @foreach (var project in context.Projects)
                                     {
-                                        <MudSimpleTable Dense="true" Elevation="0" Style="background:transparent">
-                                            <thead><tr><th>@L["Project"]</th><th style="text-align:right">@L["PlannedPercent"]</th><th style="text-align:right">@L["PlannedHours"]</th><th style="text-align:right">@L["LoadedHours"]</th></tr></thead>
-                                            <tbody>
-                                                @foreach (var project in person.Projects)
-                                                {
-                                                    <tr>
-                                                        <td><a href="/projects/@project.ProjectId" @onclick:stopPropagation="true">@project.Code</a> · @project.Name</td>
-                                                        <td style="text-align:right">@project.PlannedPercent.ToString("0.#", CultureInfo.CurrentCulture) %</td>
-                                                        <td style="text-align:right">@Hours(project.PlannedHours)</td>
-                                                        <td style="text-align:right">@Hours(project.LoadedHours)</td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </MudSimpleTable>
+                                        <div class="q-list-row">
+                                            <div class="q-list-row-main">
+                                                <div class="q-list-row-title"><a href="/projects/@project.ProjectId" @onclick:stopPropagation="true">@project.Code</a> · @project.Name</div>
+                                                <div class="q-list-row-meta">
+                                                    @L["PlannedPercent"]: @project.PlannedPercent.ToString("0.#", CultureInfo.CurrentCulture) % · @L["PlannedHours"]: @Hours(project.PlannedHours) · @L["LoadedHours"]: @Hours(project.LoadedHours)
+                                                </div>
+                                            </div>
+                                        </div>
                                     }
                                 </td>
-                            </tr>
+                            </MudTr>
                         }
-                    }
-                </tbody>
-            </MudSimpleTable>
-        </div>
-        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">@L["OccupancyHelp"]</MudText>
+                    </ChildRowContent>
+                </MudTable>
+            </div>
+        </QSection>
     }
 </div>
 
@@ -170,11 +170,9 @@
     private static RenderFragment Bar(decimal? percent, decimal hours, bool alert) => __builder =>
     {
         var value = percent ?? 0m;
-        <div class="d-flex align-center gap-2">
-            <MudProgressLinear Value="(double)Math.Min(value, 100m)" Color="BarColor(value, alert)" Rounded="true" Size="Size.Medium" Class="flex-grow-1" />
-            <MudText Typo="Typo.caption" Style="@($"width:96px;text-align:right;font-weight:{(alert || value > 100 ? 700 : 500)}")">
-                @Percent(percent) · @Hours(hours)
-            </MudText>
+        <div class="occupancy-bar">
+            <MudProgressLinear Value="(double)Math.Min(value, 100m)" Color="BarColor(value, alert)" Rounded="true" Size="Size.Medium" />
+            <span class="occupancy-bar-text @(alert || value > 100 ? "over" : null)">@Percent(percent) · @Hours(hours)</span>
         </div>
     };
 }

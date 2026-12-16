@@ -57,14 +57,18 @@
                 </ChildContent>
             </MudMenu>
         }
+        else
+        {
+            <span class="q-post-menu-space" aria-hidden="true"></span>
+        }
     </header>
 
     @if (_editing)
     {
         <div class="q-post-body">
-            <MudTextField @bind-Value="_editTitle" Placeholder="@L["TitlePlaceholder"]" Variant="Variant.Text" MaxLength="WallLimits.TitleMaxLength" Class="mb-2" />
+            <MudTextField @bind-Value="_editTitle" Placeholder="@L["TitlePlaceholder"]" Variant="Variant.Text" MaxLength="WallLimits.TitleMaxLength" />
             <MentionTextField @bind-Value="_editBody" ChannelId="Post.ChannelId" Lines="3" />
-            <div class="d-flex justify-end gap-2 mt-2">
+            <div class="q-post-edit-actions">
                 <MudButton OnClick="() => _editing = false">@C["Cancel"]</MudButton>
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(string.IsNullOrWhiteSpace(_editBody) || _saving)" OnClick="SaveEditAsync">@C["Save"]</MudButton>
             </div>
@@ -100,7 +104,7 @@
         <div class="flex-grow-1"></div>
         <button type="button" class="q-post-action @(_showComments ? "active" : null)" @onclick="() => _showComments = !_showComments" data-testid="wall-comentar">
             <MudIcon Icon="@Icons.Material.Outlined.ChatBubbleOutline" Size="Size.Small" />
-            @(Post.CommentCount == 0 ? L["Comment"] : string.Format(CultureInfo.CurrentCulture, L["CommentsFmt"].Value, Post.CommentCount))
+            @CommentsText
         </button>
     </footer>
 
@@ -127,6 +131,13 @@
 
     private bool _canPublish;
     private bool _showComments;
+
+    private string CommentsText => Post.CommentCount switch
+    {
+        0 => L["Comment"],
+        1 => string.Format(CultureInfo.CurrentCulture, L["CommentsOneFmt"].Value, 1),
+        var n => string.Format(CultureInfo.CurrentCulture, L["CommentsFmt"].Value, n),
+    };
     private bool _editing;
     private bool _saving;
     private string? _editTitle;

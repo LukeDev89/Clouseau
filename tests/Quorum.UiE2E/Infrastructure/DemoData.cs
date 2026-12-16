@@ -174,7 +174,8 @@ public static class DemoData
 		}
 		db.AddRange(workItems);
 
-		var activities = await db.Set<ActivityType>().ToListAsync();
+		// Fixed order: without it the hours of each activity type change between runs (the list comes in the order of the database).
+		var activities = await db.Set<ActivityType>().OrderBy(a => a.Name).ToListAsync();
 		// Four weeks of hours per person: old weeks approved, last week submitted, the current one in draft.
 		for (var w = 4; w >= 0; w--)
 		{
@@ -293,11 +294,11 @@ public static class DemoData
 
 		// Notifications.
 		db.AddRange(
-			new Notification { UserId = collaborator.Id, Kind = "Absences.Decided", Title = "Tu examen fue aprobado", Link = "/absences" },
-			new Notification { UserId = collaborator.Id, Kind = "Wall.Comment", Title = "Sofía Fernández comentó tu publicación", Link = "/wall" },
-			new Notification { UserId = collaborator.Id, Kind = "Hours.Rejected", Title = "La semana anterior fue rechazada", Body = "Faltan comentarios en las reuniones.", Link = "/hours", IsRead = true },
-			new Notification { UserId = admin.Id, Kind = "Absences.Requested", Title = "Martín Pérez pidió vacaciones", Link = "/team" },
-			new Notification { UserId = admin.Id, Kind = "Hours.Submitted", Title = "Hay 8 semanas para aprobar", Link = "/team" });
+			new Notification { UserId = collaborator.Id, Kind = "absences.decided", Title = "Tu examen fue aprobado", Link = "/absences" },
+			new Notification { UserId = collaborator.Id, Kind = "communication.comment", Title = "Sofía Fernández comentó tu publicación", Link = "/wall" },
+			new Notification { UserId = collaborator.Id, Kind = "hours.weekRejected", Title = "La semana anterior fue rechazada", Body = "Faltan comentarios en las reuniones.", Link = "/hours", IsRead = true },
+			new Notification { UserId = admin.Id, Kind = "absences.requested", Title = "Martín Pérez pidió vacaciones", Link = "/team" },
+			new Notification { UserId = admin.Id, Kind = "hours.weekSubmitted", Title = "Hay 8 semanas para aprobar", Link = "/team" });
 
 		await db.SaveChangesAsync();
 		return new Ids(projects[0].Id, austral.Id, martin.Id, assets[0].Id, review.Id, connection.Id);

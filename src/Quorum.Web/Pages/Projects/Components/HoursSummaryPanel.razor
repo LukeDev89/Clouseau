@@ -9,78 +9,79 @@
 }
 else
 {
-    <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
-        <QKpi Title="@L["LoadedHours"]" Value="@Hours(_summary.LoadedHours)" Detail="@string.Format(CultureInfo.CurrentCulture, L["BillableFmt"].Value, Hours(_summary.BillableHours))" Icon="@Icons.Material.Outlined.Schedule" />
-        <QKpi Title="@L["BudgetHours"]" Value="@(_summary.BudgetHours is { } b ? Hours(b) : "-")" Icon="@Icons.Material.Outlined.Flag" />
-        <QKpi Title="@L["Consumed"]" Value="@(_summary.ConsumedPercent is { } c ? c.ToString("0.#", CultureInfo.CurrentCulture) + " %" : "-")" Icon="@Icons.Material.Outlined.DonutLarge" />
-        <QKpi Title="@L["RemainingHours"]" Value="@(_summary.RemainingHours is { } r ? Hours(r) : "-")" Icon="@Icons.Material.Outlined.HourglassBottom" />
+    <div class="q-stack">
+        <QStatGrid>
+            <QKpi Title="@L["LoadedHours"]" Value="@Hours(_summary.LoadedHours)" Detail="@string.Format(CultureInfo.CurrentCulture, L["BillableFmt"].Value, Hours(_summary.BillableHours))" Icon="@Icons.Material.Outlined.Schedule" />
+            <QKpi Title="@L["BudgetHours"]" Value="@(_summary.BudgetHours is { } b ? Hours(b) : "-")" Icon="@Icons.Material.Outlined.Flag" />
+            <QKpi Title="@L["Consumed"]" Value="@(_summary.ConsumedPercent is { } c ? c.ToString("0.#", CultureInfo.CurrentCulture) + " %" : "-")" Icon="@Icons.Material.Outlined.DonutLarge" />
+            <QKpi Title="@L["RemainingHours"]" Value="@(_summary.RemainingHours is { } r ? Hours(r) : "-")" Icon="@Icons.Material.Outlined.HourglassBottom" />
+        </QStatGrid>
+
+        @if (_summary.ConsumedPercent is { } consumed)
+        {
+            <QSection Title="@L["BudgetConsumption"]" Icon="@Icons.Material.Outlined.DonutLarge">
+                <Actions>
+                    @if (consumed > 100)
+                    {
+                        <QStatusChip Text="@L["OverBudget"]" Tone="error" Point="true" />
+                    }
+                    else if (consumed > 85)
+                    {
+                        <QStatusChip Text="@L["NearBudget"]" Tone="warning" Point="true" />
+                    }
+                </Actions>
+                <ChildContent>
+                    <MudProgressLinear Value="(double)Math.Min(consumed, 100m)" Color="@(consumed > 100 ? Color.Error : Color.Primary)" Rounded="true" Size="Size.Large" />
+                </ChildContent>
+            </QSection>
+        }
+
+        @if (_summary.ByMonth.Count == 0)
+        {
+            <QSection>
+                <QEmptyState Icon="@Icons.Material.Outlined.MoreTime" Title="@L["NoHours"]" Text="@L["NoHoursText"]" Compact="true" />
+            </QSection>
+        }
+        else
+        {
+            var max = _summary.ByMonth.Max(m => m.Hours);
+            var range = string.Format(CultureInfo.CurrentCulture, L["EntriesRangeFmt"].Value, _summary.FirstEntry?.ToString("d", CultureInfo.CurrentCulture), _summary.LastEntry?.ToString("d", CultureInfo.CurrentCulture));
+            <div class="q-columns q-columns--even">
+                <QSection Title="@L["ByMonth"]" Subtitle="@range" Icon="@Icons.Material.Outlined.CalendarMonth" Flush="true">
+                    <QDataTable TItem="(HoursByMonthDto Month, decimal Accumulated)" Items="WithAccumulated(_summary.ByMonth).ToList()" Bare="true" Dense="true">
+                        <Columns>
+                            <MudTh>@L["Month"]</MudTh>
+                            <MudTh Class="hours-col-bar"></MudTh>
+                            <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Accumulated"]</MudTh>
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@L["Month"]" Class="hours-month">@(new DateOnly(context.Month.Year, context.Month.Month, 1).ToString("MMM yyyy", CultureInfo.CurrentCulture))</MudTd>
+                            <MudTd Class="hours-col-bar"><MudProgressLinear Value="(double)(max == 0 ? 0 : context.Month.Hours / max * 100m)" Color="Color.Primary" Rounded="true" Size="Size.Small" /></MudTd>
+                            <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@Hours(context.Month.Hours)</MudTd>
+                            <MudTd DataLabel="@L["Accumulated"]" Class="q-col-num">@Hours(context.Accumulated)</MudTd>
+                        </Row>
+                    </QDataTable>
+                </QSection>
+                <QSection Title="@L["ByPerson"]" Subtitle="@range" Icon="@Icons.Material.Outlined.People" Flush="true">
+                    <QDataTable TItem="HoursByPersonDto" Items="_summary.ByPerson" Bare="true" Dense="true">
+                        <Columns>
+                            <MudTh>@C["Person"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Billable"]</MudTh>
+                            <MudTh Class="q-col-num">%</MudTh>
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@C["Person"]">@context.PersonName</MudTd>
+                            <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@Hours(context.Hours)</MudTd>
+                            <MudTd DataLabel="@L["Billable"]" Class="q-col-num">@Hours(context.BillableHours)</MudTd>
+                            <MudTd DataLabel="%" Class="q-col-num">@((_summary.LoadedHours == 0 ? 0 : context.Hours / _summary.LoadedHours * 100m).ToString("0", CultureInfo.CurrentCulture)) %</MudTd>
+                        </Row>
+                    </QDataTable>
+                </QSection>
+            </div>
+        }
     </div>
-
-    @if (_summary.ConsumedPercent is { } consumed)
-    {
-        <div class="q-card pa-4 mb-4">
-            <div class="d-flex align-center mb-1">
-                <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["BudgetConsumption"]</MudText>
-                @if (consumed > 100)
-                {
-                    <QStatusChip Text="@L["OverBudget"]" Tone="error" Point="true" />
-                }
-                else if (consumed > 85)
-                {
-                    <QStatusChip Text="@L["NearBudget"]" Tone="warning" Point="true" />
-                }
-            </div>
-            <MudProgressLinear Value="(double)Math.Min(consumed, 100m)" Color="@(consumed > 100 ? Color.Error : Color.Primary)" Rounded="true" Size="Size.Large" />
-        </div>
-    }
-
-    @if (_summary.ByMonth.Count == 0)
-    {
-        <QEmptyState Icon="@Icons.Material.Outlined.MoreTime" Title="@L["NoHours"]" Text="@L["NoHoursText"]" Compact="true" />
-    }
-    else
-    {
-        <div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
-            <div class="q-card pa-4">
-                <MudText Typo="Typo.h6" Class="mb-2">@L["ByMonth"]</MudText>
-                <MudSimpleTable Dense="true" Elevation="0" Class="q-table">
-                    <thead><tr><th>@L["Month"]</th><th style="min-width:140px"></th><th style="text-align:right">@L["Hours"]</th><th style="text-align:right">@L["Accumulated"]</th></tr></thead>
-                    <tbody>
-                        @{ var max = _summary.ByMonth.Max(m => m.Hours); }
-                        @foreach (var (m, accumulated) in WithAccumulated(_summary.ByMonth))
-                        {
-                            <tr>
-                                <td>@(new DateOnly(m.Year, m.Month, 1).ToString("MMM yyyy", CultureInfo.CurrentCulture))</td>
-                                <td><MudProgressLinear Value="(double)(max == 0 ? 0 : m.Hours / max * 100m)" Color="Color.Primary" Rounded="true" Size="Size.Small" /></td>
-                                <td style="text-align:right">@Hours(m.Hours)</td>
-                                <td style="text-align:right">@Hours(accumulated)</td>
-                            </tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-            </div>
-            <div class="q-card pa-4">
-                <MudText Typo="Typo.h6" Class="mb-2">@L["ByPerson"]</MudText>
-                <MudSimpleTable Dense="true" Elevation="0" Class="q-table">
-                    <thead><tr><th>@C["Person"]</th><th style="text-align:right">@L["Hours"]</th><th style="text-align:right">@L["Billable"]</th><th style="text-align:right">%</th></tr></thead>
-                    <tbody>
-                        @foreach (var p in _summary.ByPerson)
-                        {
-                            <tr>
-                                <td>@p.PersonName</td>
-                                <td style="text-align:right">@Hours(p.Hours)</td>
-                                <td style="text-align:right">@Hours(p.BillableHours)</td>
-                                <td style="text-align:right">@((_summary.LoadedHours == 0 ? 0 : p.Hours / _summary.LoadedHours * 100m).ToString("0", CultureInfo.CurrentCulture))</td>
-                            </tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-            </div>
-        </div>
-        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">
-            @string.Format(CultureInfo.CurrentCulture, L["EntriesRangeFmt"].Value, _summary.FirstEntry?.ToString("d", CultureInfo.CurrentCulture), _summary.LastEntry?.ToString("d", CultureInfo.CurrentCulture))
-        </MudText>
-    }
 }
 
 @code {

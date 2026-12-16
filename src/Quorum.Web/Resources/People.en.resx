@@ -140,4 +140,5 @@
   <data name="Project" xml:space="preserve"><value>Project</value></data>
   <data name="Seniority" xml:space="preserve"><value>Seniority</value></data>
   <data name="Sold" xml:space="preserve"><value>Sold</value></data>
+  <data name="MembersOneFmt" xml:space="preserve"><value>{0} member</value></data>
 </root>

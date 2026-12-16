@@ -1,20 +1,51 @@
-.q-prefs { width: 100%; border-collapse: collapse; }
-
-.q-prefs th {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    color: var(--q-table-head);
-    background: var(--q-sidebar);
-    border-bottom: 2px solid var(--q-border-table);
-    padding: 12px 16px;
-    text-align: left;
+/* Preferencias de avisos: las dos columnas de interruptores del mismo ancho y centradas (el resumen diario va en el pie, alineado). */
+.prefs ::deep .prefs-col {
+    width: 140px;
+    text-align: center !important;
 }
 
-.q-prefs td { border-bottom: 1px solid var(--q-border-table); padding: 10px 16px; vertical-align: middle; }
-.q-prefs tr:last-child td { border-bottom: 0; }
-.q-prefs .center { text-align: center; width: 140px; }
-.q-prefs td.center ::deep .mud-switch { justify-content: center; margin: 0; }
-.q-prefs .kind { font-size: 14px; font-weight: 500; color: var(--q-nav-text); }
-.q-prefs .help { font-size: 13px; color: var(--q-text-2); }
+.prefs ::deep .prefs-col .mud-switch {
+    justify-content: center;
+    margin: 0;
+}
+
+.prefs-kind {
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-medium);
+    color: var(--q-nav-text);
+}
+
+.prefs-help {
+    font-size: var(--q-fs-sm);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}
+
+/* Celular: cada aviso es una tarjeta; el nombre ocupa todo el ancho (sin la etiqueta "Aviso") y los interruptores van a la derecha de su etiqueta. */
+@media (max-width: 959.98px) {
+    .prefs ::deep .prefs-col {
+        width: auto;
+        text-align: start !important;
+    }
+
+    /* MudTable oculta el pie en celular: el resumen diario tiene que seguir visible. */
+    .prefs ::deep .mud-table-foot {
+        display: table-footer-group !important;
+    }
+
+    .prefs ::deep td.prefs-none {
+        display: none !important;
+    }
+
+    .prefs ::deep td.prefs-kind-cell {
+        display: block !important;
+    }
+
+    .prefs ::deep td.prefs-kind-cell::before {
+        display: none !important;
+    }
+
+    .prefs ::deep .prefs-col .mud-switch {
+        justify-content: flex-end;
+    }
+}

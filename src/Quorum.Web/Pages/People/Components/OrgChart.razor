@@ -14,20 +14,26 @@ else if (_nodes.Count == 0)
 }
 else
 {
-    <div class="d-flex gap-2 mb-3 flex-wrap align-center">
-        <MudTextField T="string" @bind-Value="_search" Placeholder="@L["SearchInOrgChart"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                      Class="q-search" Underline="false" Immediate="true" DebounceInterval="300" Clearable="true" Style="max-width:320px" />
-        <MudSpacer />
-        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.UnfoldMore" OnClick="ExpandAll">@L["ExpandAll"]</MudButton>
-        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.UnfoldLess" OnClick="CollapseAll">@L["CollapseAll"]</MudButton>
-    </div>
-    <div class="org-scroll" data-testid="orgChart">
-        <ul class="org-tree">
-            @foreach (var root in Roots)
-            {
-                @Branch(root)
-            }
-        </ul>
+    <div class="q-stack">
+        <QToolbar>
+            <ChildContent>
+                <QSearch @bind-Value="_search" Placeholder="@L["SearchInOrgChart"]" />
+            </ChildContent>
+            <Actions>
+                <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.UnfoldMore" OnClick="ExpandAll">@L["ExpandAll"]</MudButton>
+                <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.UnfoldLess" OnClick="CollapseAll">@L["CollapseAll"]</MudButton>
+            </Actions>
+        </QToolbar>
+        <QSection>
+            <div class="org-scroll" data-testid="orgChart">
+                <ul class="org-tree">
+                    @foreach (var root in Roots)
+                    {
+                        @Branch(root)
+                    }
+                </ul>
+            </div>
+        </QSection>
     </div>
 }
 
@@ -87,16 +93,16 @@ else
         var collapsed = _collapsed.Contains(node.Id);
         <li>
             <div class="org-node @(Matches(node) ? "match" : null)" style="border-top-color:@(node.JobRoleColor ?? "#2563eb")" data-testid="org-node">
-                <div class="d-flex align-center gap-2" style="cursor:pointer" @onclick="@(() => Nav.NavigateTo($"/people/{node.Id}"))">
+                <div class="org-node-main" @onclick="@(() => Nav.NavigateTo($"/people/{node.Id}"))">
                     <PersonAvatar PersonId="node.Id" HasAvatar="node.HasAvatar" Name="@node.FullName" Size="Size.Small" />
-                    <div class="text-left" style="min-width:0">
+                    <div class="org-node-text">
                         <div class="org-name">@node.FullName</div>
                         <div class="org-role">@node.JobRoleName@(node.SeniorityName is null ? null : " · " + node.SeniorityName)</div>
                     </div>
                 </div>
                 @if (node.IsExternal)
                 {
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="mt-1">@L["External"]</MudChip>
+                    <QStatusChip Text="@L["External"]" Tone="info" />
                 }
                 @if (children.Count > 0)
                 {

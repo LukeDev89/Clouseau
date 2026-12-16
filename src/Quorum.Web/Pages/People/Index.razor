@@ -7,102 +7,112 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<QPageHeader Title="@L["PeopleTitle"]" Subtitle="@L["PeopleSubtitle"]" />
+<QPageHeader Title="@L["PeopleTitle"]" Subtitle="@L["PeopleSubtitle"]">
+    <Actions>
+        @if (_canEdit)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _form = true" data-testid="person-new">@L["NewPerson"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
 
-<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" KeepPanelsAlive="false">
-    <MudTabPanel Text="@L["DirectoryTab"]" Icon="@Icons.Material.Outlined.ContactPage">
-        <div class="d-flex gap-2 mb-3 flex-wrap align-center">
-            <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => SetActiveAsync(true)" />
-            <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => SetActiveAsync(false)" />
-            <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => SetActiveAsync(null)" />
-            <MudDivider Vertical="true" FlexItem="true" Class="mx-1" />
-            <QFilterPill Text="@L["Employees"]" Active="_external == false" OnClick="() => SetExternalAsync(false)" />
-            <QFilterPill Text="@L["Externals"]" Active="_external == true" OnClick="() => SetExternalAsync(true)" />
-            <QFilterPill Text="@L["AllPeople"]" Active="_external is null" OnClick="() => SetExternalAsync(null)" />
-            <MudSpacer />
-            <MudSelect T="Guid?" Value="_teamId" ValueChanged="SetTeamAsync" Label="@L["Team"]" Variant="Variant.Outlined" Dense="true" Clearable="true" Style="min-width:180px"
-                       ToStringFunc="@(id => _teams.FirstOrDefault(t => t.Id == id)?.Name ?? string.Empty)" data-testid="filter-team">
-                @foreach (var team in _teams)
-                {
-                    <MudSelectItem T="Guid?" Value="team.Id">@team.Name</MudSelectItem>
-                }
-            </MudSelect>
-            <MudSelect T="Guid?" Value="_roleId" ValueChanged="SetRoleAsync" Label="@L["JobRole"]" Variant="Variant.Outlined" Dense="true" Clearable="true" Style="min-width:180px"
-                       ToStringFunc="@(id => _roles.FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty)">
-                @foreach (var role in _roles)
-                {
-                    <MudSelectItem T="Guid?" Value="role.Id">@role.Name</MudSelectItem>
-                }
-            </MudSelect>
-        </div>
-        <QTable @ref="_table" TItem="PersonListItemDto" Load="LoadAsync" OnClick="OpenPerson" SearchPlaceholder="@L["SearchPeople"]">
-            <Tools>
-                @if (_canEdit)
-                {
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _form = true" data-testid="person-new">
-                        @L["NewPerson"]
-                    </MudButton>
-                }
-            </Tools>
-            <Columns>
-                <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="Name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="JobRole">@L["JobRole"]</MudTableSortLabel></MudTh>
-                <MudTh>@L["Teams"]</MudTh>
-                <MudTh>@L["Manager"]</MudTh>
-                <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="Email">@L["Contact"]</MudTableSortLabel></MudTh>
-                <MudTh>@C["Status"]</MudTh>
-            </Columns>
-            <Row>
-                <MudTd DataLabel="@L["Name"]">
-                    <div class="d-flex align-center gap-3">
-                        <PersonAvatar PersonId="context.Id" HasAvatar="context.HasAvatar" Name="@context.FullName" Size="Size.Small" />
-                        <div>
-                            <div style="font-weight:600">@context.FullName</div>
-                            @if (context.IsExternal)
-                            {
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["External"]@(context.ExternalCompany is null ? null : " · " + context.ExternalCompany)</MudText>
-                            }
-                        </div>
-                    </div>
-                </MudTd>
-                <MudTd DataLabel="@L["JobRole"]">
-                    <span class="q-dot" style="background:@(context.JobRoleColor ?? "#9ca3af")"></span> @context.JobRoleName
-                    @if (context.SeniorityName is not null)
-                    {
-                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@context.SeniorityName</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Teams"]">
-                    @foreach (var team in context.Teams)
-                    {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@team</MudChip>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Manager"]">@(context.ManagerName ?? "-")</MudTd>
-                <MudTd DataLabel="@L["Contact"]">
-                    <div>@context.Email</div>
-                    @if (context.Phone is not null)
-                    {
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Phone</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
-            </Row>
-            <EmptyState>
-                <QEmptyState Icon="@Icons.Material.Outlined.PersonSearch" Title="@L["NoPeople"]" Text="@L["NoPeopleText"]" Compact="true" />
-            </EmptyState>
-        </QTable>
-    </MudTabPanel>
-    <MudTabPanel Text="@L["OrgChartTab"]" Icon="@Icons.Material.Outlined.AccountTree">
-        <OrgChart />
-    </MudTabPanel>
-    <MudTabPanel Text="@L["TeamsTab"]" Icon="@Icons.Material.Outlined.Groups">
-        <TeamsPanel CanEdit="_canEdit" />
-    </MudTabPanel>
-    <MudTabPanel Text="@L["CatalogsTab"]" Icon="@Icons.Material.Outlined.Category">
-        <CatalogsPanel CanEdit="_canEdit" />
-    </MudTabPanel>
-</MudTabs>
+<QPageShell>
+    <div class="people-tabs">
+        <MudTabs Elevation="0" Rounded="false" ApplyEffectsToContainer="true" KeepPanelsAlive="false">
+            <MudTabPanel Text="@L["DirectoryTab"]" Icon="@Icons.Material.Outlined.ContactPage">
+                <div class="q-stack">
+                    <QToolbar>
+                        <ChildContent>
+                            <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => SetActiveAsync(true)" />
+                            <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => SetActiveAsync(false)" />
+                            <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => SetActiveAsync(null)" />
+                            <span class="q-toolbar-divider"></span>
+                            <QFilterPill Text="@L["Employees"]" Active="_external == false" OnClick="() => SetExternalAsync(false)" />
+                            <QFilterPill Text="@L["Externals"]" Active="_external == true" OnClick="() => SetExternalAsync(true)" />
+                            <QFilterPill Text="@L["AllPeople"]" Active="_external is null" OnClick="() => SetExternalAsync(null)" />
+                        </ChildContent>
+                        <Actions>
+                            <MudSelect T="Guid?" Value="_teamId" ValueChanged="SetTeamAsync" Label="@L["Team"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                                       Class="people-filter" ToStringFunc="@(id => _teams.FirstOrDefault(t => t.Id == id)?.Name ?? string.Empty)" data-testid="filter-team">
+                                @foreach (var team in _teams)
+                                {
+                                    <MudSelectItem T="Guid?" Value="team.Id">@team.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="Guid?" Value="_roleId" ValueChanged="SetRoleAsync" Label="@L["JobRole"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                                       Class="people-filter" ToStringFunc="@(id => _roles.FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty)">
+                                @foreach (var role in _roles)
+                                {
+                                    <MudSelectItem T="Guid?" Value="role.Id">@role.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </Actions>
+                    </QToolbar>
+                    <QTable @ref="_table" TItem="PersonListItemDto" Load="LoadAsync" OnClick="OpenPerson" SearchPlaceholder="@L["SearchPeople"]">
+                        <Columns>
+                            <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="Name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="JobRole">@L["JobRole"]</MudTableSortLabel></MudTh>
+                            <MudTh>@L["Teams"]</MudTh>
+                            <MudTh>@L["Manager"]</MudTh>
+                            <MudTh><MudTableSortLabel T="PersonListItemDto" SortLabel="Email">@L["Contact"]</MudTableSortLabel></MudTh>
+                            <MudTh>@C["Status"]</MudTh>
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@L["Name"]">
+                                <div class="person-cell">
+                                    <PersonAvatar PersonId="context.Id" HasAvatar="context.HasAvatar" Name="@context.FullName" Size="Size.Small" />
+                                    <div class="person-cell-text">
+                                        <div class="person-name">@context.FullName</div>
+                                        @if (context.IsExternal)
+                                        {
+                                            <div class="person-meta">@L["External"]@(context.ExternalCompany is null ? null : " · " + context.ExternalCompany)</div>
+                                        }
+                                    </div>
+                                </div>
+                            </MudTd>
+                            <MudTd DataLabel="@L["JobRole"]">
+                                <div class="person-role">
+                                    <span class="q-dot" style="background:@(context.JobRoleColor ?? "#9ca3af")"></span>
+                                    <div>
+                                        <div>@context.JobRoleName</div>
+                                        @if (context.SeniorityName is not null)
+                                        {
+                                            <div class="person-meta">@context.SeniorityName</div>
+                                        }
+                                    </div>
+                                </div>
+                            </MudTd>
+                            <MudTd DataLabel="@L["Teams"]">@(context.Teams.Count == 0 ? "-" : string.Join(", ", context.Teams))</MudTd>
+                            <MudTd DataLabel="@L["Manager"]">@(context.ManagerName ?? "-")</MudTd>
+                            <MudTd DataLabel="@L["Contact"]">
+                                <div class="person-contact">
+                                    <div>@context.Email</div>
+                                    @if (context.Phone is not null)
+                                    {
+                                        <div class="person-meta">@context.Phone</div>
+                                    }
+                                </div>
+                            </MudTd>
+                            <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
+                        </Row>
+                        <EmptyState>
+                            <QEmptyState Icon="@Icons.Material.Outlined.PersonSearch" Title="@L["NoPeople"]" Text="@L["NoPeopleText"]" Compact="true" />
+                        </EmptyState>
+                    </QTable>
+                </div>
+            </MudTabPanel>
+            <MudTabPanel Text="@L["OrgChartTab"]" Icon="@Icons.Material.Outlined.AccountTree">
+                <OrgChart />
+            </MudTabPanel>
+            <MudTabPanel Text="@L["TeamsTab"]" Icon="@Icons.Material.Outlined.Groups">
+                <TeamsPanel CanEdit="_canEdit" />
+            </MudTabPanel>
+            <MudTabPanel Text="@L["CatalogsTab"]" Icon="@Icons.Material.Outlined.Category">
+                <CatalogsPanel CanEdit="_canEdit" />
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+</QPageShell>
 
 <PersonFormDrawer @bind-Open="_form" Saved="OnSaved" />
 

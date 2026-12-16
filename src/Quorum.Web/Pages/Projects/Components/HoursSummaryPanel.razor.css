@@ -1,0 +1,8 @@
+/* Horas del proyecto: la columna de la barra mensual tiene un ancho mínimo y el mes va con mayúscula inicial. */
+::deep .hours-col-bar {
+    min-width: 140px;
+}
+
+::deep .hours-month {
+    text-transform: capitalize;
+}
