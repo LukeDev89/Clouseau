@@ -1,0 +1,10 @@
+@page "/clientes"
+@attribute [RequierePermiso(QuorumPermissions.Clientes.Ver)]
+
+@* Módulo Clientes: placeholder de la fase 0. Textos en Resources/Clientes.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["ClientesTitulo"]" Subtitulo="@L["ClientesSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Clientes> L { get; set; } = default!;
+}

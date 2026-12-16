@@ -1,0 +1,10 @@
+@page "/proyectos"
+@attribute [RequierePermiso(QuorumPermissions.Proyectos.Ver, QuorumPermissions.Proyectos.Editar, QuorumPermissions.Rag.Ver)]
+
+@* Módulo Proyectos: placeholder de la fase 0. Textos en Resources/Proyectos.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["ProyectosTitulo"]" Subtitulo="@L["ProyectosSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Proyectos> L { get; set; } = default!;
+}

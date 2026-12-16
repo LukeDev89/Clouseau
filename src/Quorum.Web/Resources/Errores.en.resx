@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="general.validacion" xml:space="preserve"><value>Some data is invalid.</value></data>
+  <data name="general.noEncontrado" xml:space="preserve"><value>Not found.</value></data>
+  <data name="general.conflicto" xml:space="preserve"><value>Someone else changed this record. Reload and try again.</value></data>
+  <data name="general.sinPermiso" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="general.noAutenticado" xml:space="preserve"><value>You need to sign in.</value></data>
+  <data name="general.inesperado" xml:space="preserve"><value>An unexpected error occurred.</value></data>
+  <data name="general.demasiadosPedidos" xml:space="preserve"><value>Too many requests. Wait a moment and try again.</value></data>
+  <data name="general.sinConexion" xml:space="preserve"><value>Cannot reach the server.</value></data>
+  <data name="general.tiempoAgotado" xml:space="preserve"><value>The server took too long to respond.</value></data>
+  <data name="auth.credencialesInvalidas" xml:space="preserve"><value>Wrong user name or password.</value></data>
+  <data name="auth.credencialesInvalidasConIntentos" xml:space="preserve"><value>Wrong user name or password. {0} attempts left.</value></data>
+  <data name="auth.bloqueado" xml:space="preserve"><value>User locked after failed attempts. Try again in {0} minutes.</value></data>
+  <data name="auth.usuarioInactivo" xml:space="preserve"><value>The user is disabled.</value></data>
+  <data name="auth.sesionInvalida" xml:space="preserve"><value>Your session ended. Sign in again.</value></data>
+  <data name="auth.sesionVencida" xml:space="preserve"><value>Your session ended. Sign in again.</value></data>
+  <data name="auth.contrasenaActualIncorrecta" xml:space="preserve"><value>The current password is wrong.</value></data>
+  <data name="auth.contrasenaDebil" xml:space="preserve"><value>The password does not meet the policy: at least {0} characters, with letters and numbers.</value></data>
+  <data name="auth.tokenRecuperacionInvalido" xml:space="preserve"><value>The link is invalid or expired. Request a new one.</value></data>
+  <data name="auth.debeCambiarContrasena" xml:space="preserve"><value>You must change your password before continuing.</value></data>
+  <data name="usuarios.nombreDuplicado" xml:space="preserve"><value>A user with that name or email already exists.</value></data>
+  <data name="usuarios.personaYaVinculada" xml:space="preserve"><value>That person already has a user.</value></data>
+  <data name="usuarios.noPuedeDesactivarseASiMismo" xml:space="preserve"><value>You cannot disable your own user.</value></data>
+  <data name="usuarios.ultimoAdministrador" xml:space="preserve"><value>At least one active administrator must remain.</value></data>
+  <data name="roles.nombreDuplicado" xml:space="preserve"><value>A role with that name already exists.</value></data>
+  <data name="roles.rolDeFabrica" xml:space="preserve"><value>Built-in roles cannot be changed or deleted.</value></data>
+  <data name="roles.enUso" xml:space="preserve"><value>The role is assigned to users: remove it first.</value></data>
+  <data name="roles.permisoInexistente" xml:space="preserve"><value>Some permissions do not exist.</value></data>
+  <data name="correo.noConfigurado" xml:space="preserve"><value>Email is not configured.</value></data>
+  <data name="correo.envioFallido" xml:space="preserve"><value>The email could not be sent.</value></data>
+  <data name="cotizaciones.monedaInvalida" xml:space="preserve"><value>Invalid currency.</value></data>
+  <data name="cotizaciones.sinCotizacion" xml:space="preserve"><value>There is no exchange rate for that date.</value></data>
+  <data name="license.serverNotActivated" xml:space="preserve"><value>The Quorum server has no activated license.</value></data>
+  <data name="license.serverExpired" xml:space="preserve"><value>The server license expired.</value></data>
+  <data name="license.serverDisabled" xml:space="preserve"><value>The server license is disabled.</value></data>
+  <data name="license.serverInvalid" xml:space="preserve"><value>The server license is not valid.</value></data>
+  <data name="license.noSeats" xml:space="preserve"><value>There are no free seats left in the license.</value></data>
+  <data name="license.deviceNotPaired" xml:space="preserve"><value>This browser is not linked to the license. Enter the key.</value></data>
+</root>

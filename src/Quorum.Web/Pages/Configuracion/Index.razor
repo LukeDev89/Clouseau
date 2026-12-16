@@ -1,0 +1,37 @@
+@page "/configuracion"
+
+<QEncabezado Titulo="@L["ConfiguracionTitulo"]" Subtitulo="@L["ConfiguracionSubtitulo"]" />
+
+@if (_items.Count == 0)
+{
+    <QEstadoVacio Icono="@Icons.Material.Outlined.Lock" Titulo="@C["NoPermisoTitulo"]" Texto="@C["NoPermisoTexto"]" />
+}
+else
+{
+    <div class="q-grid">
+        @foreach (var item in _items)
+        {
+            <a href="@item.Ruta" class="q-card pa-4 d-flex align-center gap-3" style="text-decoration:none;color:inherit">
+                <MudIcon Icon="@item.Icono" Color="Color.Primary" />
+                <MudText Typo="Typo.subtitle1"><b>@L[item.Clave]</b></MudText>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Shell> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private List<ItemMenu> _items = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is null)
+            return;
+        var user = (await AuthTask).User;
+        _items = Menu.Grupos.SelectMany(g => g).Where(i => i.Clave == "Configuracion")
+            .SelectMany(i => i.Hijos).Where(h => Menu.Visible(h, user)).ToList();
+    }
+}

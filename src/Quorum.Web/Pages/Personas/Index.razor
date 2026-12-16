@@ -1,0 +1,10 @@
+@page "/personas"
+@attribute [RequierePermiso(QuorumPermissions.Personas.Ver)]
+
+@* Módulo Personas: placeholder de la fase 0. Textos en Resources/Personas.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["PersonasTitulo"]" Subtitulo="@L["PersonasSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Personas> L { get; set; } = default!;
+}

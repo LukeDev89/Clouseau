@@ -1,0 +1,10 @@
+@page "/configuracion/rag"
+@attribute [RequierePermiso(QuorumPermissions.Rag.Configurar)]
+
+@* Módulo Reportes: placeholder de la fase 0. Textos en Resources/Reportes.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["FactoresRagTitulo"]" Subtitulo="@L["FactoresRagSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reportes> L { get; set; } = default!;
+}

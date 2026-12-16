@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="general.validacion" xml:space="preserve"><value>Hay datos inválidos.</value></data>
+  <data name="general.noEncontrado" xml:space="preserve"><value>No se encontró lo que buscabas.</value></data>
+  <data name="general.conflicto" xml:space="preserve"><value>Otro usuario modificó el registro. Recargá e intentá de nuevo.</value></data>
+  <data name="general.sinPermiso" xml:space="preserve"><value>No tenés permiso para hacer esto.</value></data>
+  <data name="general.noAutenticado" xml:space="preserve"><value>Tenés que iniciar sesión.</value></data>
+  <data name="general.inesperado" xml:space="preserve"><value>Ocurrió un error inesperado.</value></data>
+  <data name="general.demasiadosPedidos" xml:space="preserve"><value>Demasiados pedidos seguidos. Esperá un momento y probá de nuevo.</value></data>
+  <data name="general.sinConexion" xml:space="preserve"><value>No hay conexión con el servidor.</value></data>
+  <data name="general.tiempoAgotado" xml:space="preserve"><value>El servidor tardó demasiado en responder.</value></data>
+  <data name="auth.credencialesInvalidas" xml:space="preserve"><value>Usuario o contraseña incorrectos.</value></data>
+  <data name="auth.credencialesInvalidasConIntentos" xml:space="preserve"><value>Usuario o contraseña incorrectos. Te quedan {0} intentos.</value></data>
+  <data name="auth.bloqueado" xml:space="preserve"><value>Usuario bloqueado por intentos fallidos. Probá de nuevo en {0} minutos.</value></data>
+  <data name="auth.usuarioInactivo" xml:space="preserve"><value>El usuario está desactivado.</value></data>
+  <data name="auth.sesionInvalida" xml:space="preserve"><value>La sesión terminó. Ingresá de nuevo.</value></data>
+  <data name="auth.sesionVencida" xml:space="preserve"><value>La sesión terminó. Ingresá de nuevo.</value></data>
+  <data name="auth.contrasenaActualIncorrecta" xml:space="preserve"><value>La contraseña actual no es correcta.</value></data>
+  <data name="auth.contrasenaDebil" xml:space="preserve"><value>La contraseña no cumple la política: al menos {0} caracteres, con letras y números.</value></data>
+  <data name="auth.tokenRecuperacionInvalido" xml:space="preserve"><value>El enlace no es válido o venció. Pedí uno nuevo.</value></data>
+  <data name="auth.debeCambiarContrasena" xml:space="preserve"><value>Tenés que cambiar tu contraseña antes de seguir.</value></data>
+  <data name="usuarios.nombreDuplicado" xml:space="preserve"><value>Ya existe un usuario con ese nombre o correo.</value></data>
+  <data name="usuarios.personaYaVinculada" xml:space="preserve"><value>Esa persona ya tiene un usuario.</value></data>
+  <data name="usuarios.noPuedeDesactivarseASiMismo" xml:space="preserve"><value>No podés desactivar tu propio usuario.</value></data>
+  <data name="usuarios.ultimoAdministrador" xml:space="preserve"><value>Tiene que quedar al menos un administrador activo.</value></data>
+  <data name="roles.nombreDuplicado" xml:space="preserve"><value>Ya existe un rol con ese nombre.</value></data>
+  <data name="roles.rolDeFabrica" xml:space="preserve"><value>Los roles de fábrica no se pueden modificar ni eliminar.</value></data>
+  <data name="roles.enUso" xml:space="preserve"><value>El rol está asignado a usuarios: quitalo antes de eliminarlo.</value></data>
+  <data name="roles.permisoInexistente" xml:space="preserve"><value>Hay permisos que no existen.</value></data>
+  <data name="correo.noConfigurado" xml:space="preserve"><value>El correo no está configurado.</value></data>
+  <data name="correo.envioFallido" xml:space="preserve"><value>No se pudo enviar el correo.</value></data>
+  <data name="cotizaciones.monedaInvalida" xml:space="preserve"><value>Moneda inválida.</value></data>
+  <data name="cotizaciones.sinCotizacion" xml:space="preserve"><value>No hay cotización para esa fecha.</value></data>
+  <data name="license.serverNotActivated" xml:space="preserve"><value>El servidor de Quorum no tiene una licencia activada.</value></data>
+  <data name="license.serverExpired" xml:space="preserve"><value>La licencia del servidor venció.</value></data>
+  <data name="license.serverDisabled" xml:space="preserve"><value>La licencia del servidor está deshabilitada.</value></data>
+  <data name="license.serverInvalid" xml:space="preserve"><value>La licencia del servidor no es válida.</value></data>
+  <data name="license.noSeats" xml:space="preserve"><value>No quedan puestos libres en la licencia.</value></data>
+  <data name="license.deviceNotPaired" xml:space="preserve"><value>Este navegador no está vinculado a la licencia. Ingresá la clave.</value></data>
+</root>

@@ -1,0 +1,10 @@
+@page "/inventario"
+@attribute [RequierePermiso(QuorumPermissions.Inventario.Ver)]
+
+@* Módulo Inventario: placeholder de la fase 0. Textos en Resources/Inventario.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["InventarioTitulo"]" Subtitulo="@L["InventarioSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventario> L { get; set; } = default!;
+}

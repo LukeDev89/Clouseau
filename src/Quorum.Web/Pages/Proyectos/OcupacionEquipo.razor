@@ -1,0 +1,10 @@
+@* Módulo Proyectos: componente que otra pantalla del shell incluye (placeholder de la fase 0). *@
+<MudPaper Class="q-card pa-4" Elevation="0" data-testid="OcupacionEquipo">
+    <MudText Typo="Typo.h6" Class="mb-2">@L["OcupacionEquipoTitulo"]</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary">@C["EnConstruccion"]</MudText>
+</MudPaper>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Proyectos> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+}

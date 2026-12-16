@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MenuPrincipal" xml:space="preserve"><value>Main menu</value></data>
+  <data name="MenuUsuario" xml:space="preserve"><value>User menu</value></data>
+  <data name="Inicio" xml:space="preserve"><value>Home</value></data>
+  <data name="MisHoras" xml:space="preserve"><value>My time</value></data>
+  <data name="Ausencias" xml:space="preserve"><value>Time off</value></data>
+  <data name="Proyectos" xml:space="preserve"><value>Projects</value></data>
+  <data name="Equipo" xml:space="preserve"><value>Team</value></data>
+  <data name="Reportes" xml:space="preserve"><value>Reports</value></data>
+  <data name="Personas" xml:space="preserve"><value>People</value></data>
+  <data name="Clientes" xml:space="preserve"><value>Clients</value></data>
+  <data name="Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Incidencias" xml:space="preserve"><value>Incidents</value></data>
+  <data name="Inventario" xml:space="preserve"><value>Inventory</value></data>
+  <data name="Configuracion" xml:space="preserve"><value>Settings</value></data>
+  <data name="ConfigEmpresa" xml:space="preserve"><value>Company</value></data>
+  <data name="ConfigUsuarios" xml:space="preserve"><value>Users and roles</value></data>
+  <data name="ConfigTableros" xml:space="preserve"><value>Boards</value></data>
+  <data name="ConfigActividades" xml:space="preserve"><value>Activity types</value></data>
+  <data name="ConfigAusencias" xml:space="preserve"><value>Time off types</value></data>
+  <data name="ConfigFeriados" xml:space="preserve"><value>Holidays</value></data>
+  <data name="ConfigCorreo" xml:space="preserve"><value>Email</value></data>
+  <data name="ConfigRag" xml:space="preserve"><value>RAG factors</value></data>
+  <data name="ConfigCotizaciones" xml:space="preserve"><value>Exchange rates</value></data>
+  <data name="ConfigAuditoria" xml:space="preserve"><value>Audit log</value></data>
+  <data name="CerrarSesion" xml:space="preserve"><value>Sign out</value></data>
+  <data name="MiPerfil" xml:space="preserve"><value>My profile</value></data>
+  <data name="CambiarContrasena" xml:space="preserve"><value>Change password</value></data>
+  <data name="CambiarIdioma" xml:space="preserve"><value>Español</value></data>
+  <data name="Notificaciones" xml:space="preserve"><value>Notifications</value></data>
+  <data name="SinNotificaciones" xml:space="preserve"><value>You have no notifications.</value></data>
+  <data name="MarcarTodasLeidas" xml:space="preserve"><value>Mark all as read</value></data>
+  <data name="Hola" xml:space="preserve"><value>Hi, {0} 👋</value></data>
+  <data name="InicioSubtitulo" xml:space="preserve"><value>Here is what is happening on your team today</value></data>
+  <data name="MisPendientes" xml:space="preserve"><value>My to-dos</value></data>
+  <data name="SesionVencida" xml:space="preserve"><value>Your session ended. Please sign in again.</value></data>
+  <data name="EquipoTitulo" xml:space="preserve"><value>Team</value></data>
+  <data name="EquipoSubtitulo" xml:space="preserve"><value>Time and time off approvals, and utilization</value></data>
+  <data name="ConfiguracionTitulo" xml:space="preserve"><value>Settings</value></data>
+  <data name="ConfiguracionSubtitulo" xml:space="preserve"><value>Company, users, email and system parameters</value></data>
+</root>

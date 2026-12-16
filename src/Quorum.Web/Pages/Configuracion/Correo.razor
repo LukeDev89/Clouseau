@@ -1,0 +1,146 @@
+@page "/configuracion/correo"
+@attribute [RequierePermiso(QuorumPermissions.Sistema.Configuracion)]
+@using Quorum.Contracts.Sistema
+@inject ICorreoApi Api
+@inject ISnackbar Snackbar
+
+<QEncabezado Titulo="@L["CorreoTitulo"]" Subtitulo="@L["CorreoSubtitulo"]" Volver="/configuracion" />
+
+@if (_modelo is null)
+{
+    <QCargando />
+}
+else
+{
+    <MudPaper Class="q-card pa-6 mb-6" Elevation="0">
+        <div class="q-form-grid">
+            <MudSelect T="string" @bind-Value="_modelo.Provider" Label="@L["Proveedor"]" Variant="Variant.Outlined">
+                <MudSelectItem Value="@("Smtp")">SMTP</MudSelectItem>
+                <MudSelectItem Value="@("Microsoft365")">Microsoft 365 (Graph)</MudSelectItem>
+            </MudSelect>
+            <MudTextField @bind-Value="_modelo.FromAddress" Label="@L["Remitente"]" Variant="Variant.Outlined" />
+            <MudTextField @bind-Value="_modelo.FromName" Label="@L["NombreRemitente"]" Variant="Variant.Outlined" />
+        </div>
+        @if (_modelo.Provider == "Microsoft365")
+        {
+            <div class="q-form-grid mt-4">
+                <MudTextField @bind-Value="_modelo.TenantId" Label="@L["TenantId"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_modelo.ClientId" Label="@L["ClientId"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_modelo.Password" Label="@L["ClientSecret"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              HelperText="@(_modelo.HasPassword ? L["SecretoGuardado"].Value : null)" autocomplete="new-password" />
+            </div>
+        }
+        else
+        {
+            <div class="q-form-grid mt-4">
+                <MudTextField @bind-Value="_modelo.Host" Label="@L["Servidor"]" Variant="Variant.Outlined" />
+                <MudNumericField @bind-Value="_modelo.Port" Label="@L["Puerto"]" Variant="Variant.Outlined" Min="1" Max="65535" />
+                <MudTextField @bind-Value="_modelo.User" Label="@L["UsuarioSmtp"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_modelo.Password" Label="@L["ContrasenaSmtp"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              HelperText="@(_modelo.HasPassword ? L["SecretoGuardado"].Value : null)" autocomplete="new-password" />
+            </div>
+            <MudSwitch @bind-Value="_modelo.UseTls" Label="@L["UsarTls"]" Color="Color.Primary" Class="mt-2" />
+        }
+        <div class="d-flex justify-end gap-3 mt-4 flex-wrap">
+            <MudTextField @bind-Value="_destinoPrueba" Label="@L["DestinoPrueba"]" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:280px" />
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="EnviarPruebaAsync" Disabled="_probando" StartIcon="@Icons.Material.Outlined.Send">
+                @L["EnviarPrueba"]
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="GuardarAsync" Disabled="_guardando" Style="min-width:140px">@C["Guardar"]</MudButton>
+        </div>
+    </MudPaper>
+
+    <MudText Typo="Typo.h6" Class="mb-3">@L["Cola"]</MudText>
+    <QTabla @ref="_tabla" TItem="MailOutboxItemDto" Cargar="(q, ct) => Api.OutboxAsync(q, ct)" PlaceholderBusqueda="@L["BuscarCola"]">
+        <Columnas>
+            <MudTh>@L["Para"]</MudTh>
+            <MudTh>@L["Asunto"]</MudTh>
+            <MudTh>@C["Estado"]</MudTh>
+            <MudTh>@L["Intentos"]</MudTh>
+            <MudTh>@C["Fecha"]</MudTh>
+        </Columnas>
+        <Fila>
+            <MudTd>@context.To</MudTd>
+            <MudTd>@context.Subject</MudTd>
+            <MudTd>
+                <QChipEstado Texto="@context.Status" Punto="true" Tono="@(context.Status switch { "Sent" => "success", "Failed" => "error", _ => "warning" })" />
+                @if (!string.IsNullOrEmpty(context.LastError))
+                {
+                    <MudTooltip Text="@context.LastError"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Secondary" /></MudTooltip>
+                }
+            </MudTd>
+            <MudTd>@context.Attempts</MudTd>
+            <MudTd>@context.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
+        </Fila>
+    </QTabla>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Configuracion> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    private MailSettingsDto? _modelo;
+    private QTabla<MailOutboxItemDto>? _tabla;
+    private string? _destinoPrueba;
+    private bool _guardando;
+    private bool _probando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _modelo = await Api.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task GuardarAsync()
+    {
+        _guardando = true;
+        try
+        {
+            _modelo = await Api.UpdateAsync(_modelo!);
+            Snackbar.Add(C["Guardado"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
+    private async Task EnviarPruebaAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_destinoPrueba))
+        {
+            Snackbar.Add(L["DestinoPruebaRequerido"], Severity.Warning);
+            return;
+        }
+        _probando = true;
+        try
+        {
+            var r = await Api.SendTestAsync(new SendTestMailRequest { To = _destinoPrueba.Trim() });
+            if (r.Success)
+                Snackbar.Add(L["PruebaEnviada"], Severity.Success);
+            else
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["PruebaFallidaFmt"].Value, r.Error), Severity.Error);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _probando = false;
+        }
+        if (_tabla is not null)
+            await _tabla.RecargarAsync();
+    }
+}

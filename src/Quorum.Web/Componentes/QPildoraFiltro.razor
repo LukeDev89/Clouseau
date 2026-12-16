@@ -1,0 +1,20 @@
+@* Pastilla de filtro: fondo #293829, texto blanco, radio 20, 13px 600. Inactiva: gris claro. *@
+<button type="button" class="q-pill @(Activa ? null : "inactive")" @onclick="OnClick" aria-pressed="@Activa">
+    @if (Icono is not null)
+    {
+        <MudIcon Icon="@Icono" Size="Size.Small" />
+    }
+    @Texto
+    @if (Cantidad is { } n)
+    {
+        <span>(@n)</span>
+    }
+</button>
+
+@code {
+    [Parameter] public string? Texto { get; set; }
+    [Parameter] public bool Activa { get; set; } = true;
+    [Parameter] public string? Icono { get; set; }
+    [Parameter] public int? Cantidad { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+}

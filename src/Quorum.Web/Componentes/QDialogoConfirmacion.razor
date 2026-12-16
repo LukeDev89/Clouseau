@@ -1,0 +1,29 @@
+@* Confirmación (radio 20, máx. 500, centrado). Se abre con DialogService.ConfirmarAsync(...) (ver DialogosExtensions). *@
+<MudDialog Class="q-dialog q-confirm">
+    <TitleContent>
+        <div class="d-flex align-center gap-2">
+            <MudIcon Icon="@(Peligro ? Icons.Material.Outlined.WarningAmber : Icons.Material.Outlined.HelpOutline)" Color="@(Peligro ? Color.Error : Color.Primary)" />
+            <span>@Titulo</span>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        <MudText Typo="Typo.body1">@Texto</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="Cancelar" data-testid="confirmar-cancelar">@(TextoCancelar ?? C["Cancelar"])</MudButton>
+        <MudButton Variant="Variant.Filled" Color="@(Peligro ? Color.Error : Color.Primary)" OnClick="Aceptar" data-testid="confirmar-aceptar">@(TextoAceptar ?? C["Confirmar"])</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter] public string? Titulo { get; set; }
+    [Parameter] public string? Texto { get; set; }
+    [Parameter] public string? TextoAceptar { get; set; }
+    [Parameter] public string? TextoCancelar { get; set; }
+    [Parameter] public bool Peligro { get; set; }
+
+    private void Cancelar() => Dialog.Close(DialogResult.Cancel());
+    private void Aceptar() => Dialog.Close(DialogResult.Ok(true));
+}

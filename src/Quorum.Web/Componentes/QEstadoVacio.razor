@@ -1,0 +1,18 @@
+@* Estado vacío: ícono 80px gris, título 18px 600, texto 14px secundario (máx. 400px). ChildContent: acciones (por ejemplo "Nuevo"). *@
+<div class="q-empty" style="@(Compacto ? "padding:40px 24px;background:transparent" : null)" data-testid="estado-vacio">
+    <MudIcon Icon="@Icono" />
+    <div class="q-empty-title">@Titulo</div>
+    @if (!string.IsNullOrEmpty(Texto))
+    {
+        <div class="q-empty-text">@Texto</div>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public string Icono { get; set; } = Icons.Material.Outlined.Inbox;
+    [Parameter] public string? Titulo { get; set; }
+    [Parameter] public string? Texto { get; set; }
+    [Parameter] public bool Compacto { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

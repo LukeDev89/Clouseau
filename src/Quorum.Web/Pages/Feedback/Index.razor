@@ -1,0 +1,10 @@
+@page "/feedback"
+@attribute [RequierePermiso(QuorumPermissions.Feedback.Propio, QuorumPermissions.Feedback.Evaluar, QuorumPermissions.Feedback.Configurar)]
+
+@* Módulo Feedback: placeholder de la fase 0. Textos en Resources/Feedback.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["FeedbackTitulo"]" Subtitulo="@L["FeedbackSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
+}

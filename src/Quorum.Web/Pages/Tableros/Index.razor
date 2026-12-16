@@ -1,0 +1,10 @@
+@page "/configuracion/tableros"
+@attribute [RequierePermiso(QuorumPermissions.Tableros.Configurar)]
+
+@* Módulo Tableros: placeholder de la fase 0. Textos en Resources/Tableros.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["TablerosTitulo"]" Subtitulo="@L["TablerosSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Tableros> L { get; set; } = default!;
+}

@@ -1,0 +1,50 @@
+@* Chip de estado (small, outlined). Tono: success, warning, error, info o default. Rag: Green, Amber o Red (pinta el punto y el color RAG). *@
+<MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@ColorMud" Class="@ClaseRag" data-testid="chip-estado">
+    @if (Rag is not null || Punto)
+    {
+        <span class="q-dot" style="background:@ColorPunto"></span>
+    }
+    @Texto
+</MudChip>
+
+@code {
+    [Parameter] public string? Texto { get; set; }
+    [Parameter] public string Tono { get; set; } = "default";
+    [Parameter] public string? Rag { get; set; }
+    [Parameter] public bool Punto { get; set; }
+
+    private string? RagNormalizado => Rag?.Trim().ToLowerInvariant() switch
+    {
+        "green" or "verde" => "green",
+        "amber" or "ambar" or "ámbar" => "amber",
+        "red" or "rojo" => "red",
+        _ => null,
+    };
+
+    private string? ClaseRag => RagNormalizado is { } r ? "q-rag-" + r : null;
+
+    private Color ColorMud => RagNormalizado is not null ? Color.Default : Tono switch
+    {
+        "success" => Color.Success,
+        "warning" => Color.Warning,
+        "error" => Color.Error,
+        "info" => Color.Info,
+        "primary" => Color.Primary,
+        _ => Color.Default,
+    };
+
+    private string ColorPunto => RagNormalizado switch
+    {
+        "green" => "#10B981",
+        "amber" => "#F59E0B",
+        "red" => "#EF4444",
+        _ => Tono switch
+        {
+            "success" => "#10B981",
+            "warning" => "#F59E0B",
+            "error" => "#EF4444",
+            "info" => "#0288d1",
+            _ => "#9ca3af",
+        },
+    };
+}

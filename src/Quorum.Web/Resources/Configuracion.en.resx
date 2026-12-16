@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EmpresaTitulo" xml:space="preserve"><value>Company</value></data>
+  <data name="EmpresaSubtitulo" xml:space="preserve"><value>Company details, currencies and working hours</value></data>
+  <data name="DatosEmpresa" xml:space="preserve"><value>Company details</value></data>
+  <data name="Nombre" xml:space="preserve"><value>Name</value></data>
+  <data name="RazonSocial" xml:space="preserve"><value>Legal name</value></data>
+  <data name="Cuit" xml:space="preserve"><value>Tax ID</value></data>
+  <data name="Monedas" xml:space="preserve"><value>Currencies</value></data>
+  <data name="MonedaPorDefecto" xml:space="preserve"><value>Default currency</value></data>
+  <data name="MonedaReportes" xml:space="preserve"><value>Reporting currency</value></data>
+  <data name="Jornada" xml:space="preserve"><value>Working hours</value></data>
+  <data name="HorasPorDia" xml:space="preserve"><value>Hours per day</value></data>
+  <data name="SemanaEmpieza" xml:space="preserve"><value>Week starts on</value></data>
+  <data name="ZonaHoraria" xml:space="preserve"><value>Time zone</value></data>
+  <data name="DiasHabiles" xml:space="preserve"><value>Working days</value></data>
+  <data name="ReglasHoras" xml:space="preserve"><value>Time entry rules</value></data>
+  <data name="MaxHorasDia" xml:space="preserve"><value>Max hours per day</value></data>
+  <data name="PermitirFuturo" xml:space="preserve"><value>Allow logging time on future days</value></data>
+  <data name="ComentarioHorasExtra" xml:space="preserve"><value>Require a comment on overtime</value></data>
+  <data name="BloquearAprobadas" xml:space="preserve"><value>Lock approved time</value></data>
+  <data name="CorreoTitulo" xml:space="preserve"><value>Email</value></data>
+  <data name="CorreoSubtitulo" xml:space="preserve"><value>Outgoing server for notifications and password recovery</value></data>
+  <data name="Proveedor" xml:space="preserve"><value>Provider</value></data>
+  <data name="Remitente" xml:space="preserve"><value>Sender address</value></data>
+  <data name="NombreRemitente" xml:space="preserve"><value>Sender name</value></data>
+  <data name="TenantId" xml:space="preserve"><value>Tenant ID</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="SecretoGuardado" xml:space="preserve"><value>A secret is stored: leave it empty to keep it.</value></data>
+  <data name="Servidor" xml:space="preserve"><value>SMTP server</value></data>
+  <data name="Puerto" xml:space="preserve"><value>Port</value></data>
+  <data name="UsuarioSmtp" xml:space="preserve"><value>User</value></data>
+  <data name="ContrasenaSmtp" xml:space="preserve"><value>Password</value></data>
+  <data name="UsarTls" xml:space="preserve"><value>Use TLS</value></data>
+  <data name="DestinoPrueba" xml:space="preserve"><value>Send test to</value></data>
+  <data name="EnviarPrueba" xml:space="preserve"><value>Send test email</value></data>
+  <data name="DestinoPruebaRequerido" xml:space="preserve"><value>Enter the address to send the test to.</value></data>
+  <data name="PruebaEnviada" xml:space="preserve"><value>Test email sent.</value></data>
+  <data name="PruebaFallidaFmt" xml:space="preserve"><value>Could not send: {0}</value></data>
+  <data name="Cola" xml:space="preserve"><value>Outbox</value></data>
+  <data name="BuscarCola" xml:space="preserve"><value>Search by recipient or subject</value></data>
+  <data name="Para" xml:space="preserve"><value>To</value></data>
+  <data name="Asunto" xml:space="preserve"><value>Subject</value></data>
+  <data name="Intentos" xml:space="preserve"><value>Attempts</value></data>
+  <data name="CotizacionesTitulo" xml:space="preserve"><value>Exchange rates</value></data>
+  <data name="CotizacionesSubtitulo" xml:space="preserve"><value>Official dollar (sell) from DolarApi and manual entries</value></data>
+  <data name="ActualizarAhora" xml:space="preserve"><value>Update now</value></data>
+  <data name="CargaManual" xml:space="preserve"><value>Manual entry</value></data>
+  <data name="Moneda" xml:space="preserve"><value>Currency</value></data>
+  <data name="Cotizacion" xml:space="preserve"><value>Rate</value></data>
+  <data name="CotizacionEnArs" xml:space="preserve"><value>Rate in ARS</value></data>
+  <data name="Origen" xml:space="preserve"><value>Source</value></data>
+  <data name="ActualizadasFmt" xml:space="preserve"><value>Rates updated: {0}.</value></data>
+  <data name="AuditoriaTitulo" xml:space="preserve"><value>Audit log</value></data>
+  <data name="AuditoriaSubtitulo" xml:space="preserve"><value>Who did what and when</value></data>
+  <data name="BuscarAuditoria" xml:space="preserve"><value>Search by user, entity or data</value></data>
+  <data name="Accion" xml:space="preserve"><value>Action</value></data>
+  <data name="Periodo" xml:space="preserve"><value>Period</value></data>
+  <data name="Usuario" xml:space="preserve"><value>User</value></data>
+  <data name="Entidad" xml:space="preserve"><value>Entity</value></data>
+  <data name="Ip" xml:space="preserve"><value>IP</value></data>
+  <data name="VerDatos" xml:space="preserve"><value>View data</value></data>
+  <data name="UsuariosTitulo" xml:space="preserve"><value>Users and roles</value></data>
+  <data name="UsuariosSubtitulo" xml:space="preserve"><value>Access, roles and permissions</value></data>
+  <data name="TabUsuarios" xml:space="preserve"><value>Users</value></data>
+  <data name="TabRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Activos" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactivos" xml:space="preserve"><value>Inactive</value></data>
+  <data name="BuscarUsuarios" xml:space="preserve"><value>Search by user, name or email</value></data>
+  <data name="NuevoUsuario" xml:space="preserve"><value>New user</value></data>
+  <data name="EditarUsuario" xml:space="preserve"><value>Edit user</value></data>
+  <data name="Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="UltimoIngreso" xml:space="preserve"><value>Last sign-in</value></data>
+  <data name="Bloqueado" xml:space="preserve"><value>Locked</value></data>
+  <data name="Correo" xml:space="preserve"><value>Email</value></data>
+  <data name="PersonaVinculada" xml:space="preserve"><value>Linked person</value></data>
+  <data name="ContrasenaInicial" xml:space="preserve"><value>Initial password</value></data>
+  <data name="ContrasenaInicialAyuda" xml:space="preserve"><value>Empty: one is generated and emailed. It must be changed on first sign-in.</value></data>
+  <data name="Seguridad" xml:space="preserve"><value>Security</value></data>
+  <data name="BloqueadoHastaFmt" xml:space="preserve"><value>Locked until {0}.</value></data>
+  <data name="Blanquear" xml:space="preserve"><value>Reset password</value></data>
+  <data name="BlanquearConfirmar" xml:space="preserve"><value>A new password is generated and the user is signed out everywhere.</value></data>
+  <data name="ContrasenaGeneradaFmt" xml:space="preserve"><value>It could not be emailed. New password: {0}</value></data>
+  <data name="BlanqueoEnviado" xml:space="preserve"><value>The new password was emailed.</value></data>
+  <data name="Desbloquear" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Desbloqueado" xml:space="preserve"><value>User unlocked.</value></data>
+  <data name="CerrarSesiones" xml:space="preserve"><value>Sign out everywhere</value></data>
+  <data name="SesionesCerradas" xml:space="preserve"><value>Sessions closed.</value></data>
+  <data name="NuevoRol" xml:space="preserve"><value>New role</value></data>
+  <data name="DeFabrica" xml:space="preserve"><value>Built-in</value></data>
+  <data name="Descripcion" xml:space="preserve"><value>Description</value></data>
+  <data name="RolResumenFmt" xml:space="preserve"><value>{0} permissions · {1} users</value></data>
+  <data name="RolDeFabricaAyuda" xml:space="preserve"><value>Built-in roles cannot be edited: create a new role to combine permissions.</value></data>
+</root>

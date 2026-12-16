@@ -1,0 +1,10 @@
+@page "/horas"
+@attribute [RequierePermiso(QuorumPermissions.Horas.Cargar)]
+
+@* Módulo Horas: placeholder de la fase 0. Textos en Resources/Horas.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["MisHorasTitulo"]" Subtitulo="@L["MisHorasSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Horas> L { get; set; } = default!;
+}

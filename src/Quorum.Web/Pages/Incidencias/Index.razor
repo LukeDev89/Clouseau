@@ -1,0 +1,10 @@
+@page "/incidencias"
+@attribute [RequierePermiso(QuorumPermissions.Incidencias.Reportar, QuorumPermissions.Incidencias.Gestionar)]
+
+@* Módulo Incidencias: placeholder de la fase 0. Textos en Resources/Incidencias.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["IncidenciasTitulo"]" Subtitulo="@L["IncidenciasSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Incidencias> L { get; set; } = default!;
+}

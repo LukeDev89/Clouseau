@@ -1,0 +1,78 @@
+@implements IDisposable
+@using Bassline.Components.Auth
+@using Bassline.AuthSDK.Models
+@inject LocalizationState LocalizationState
+@inject BasslineAppOptions BasslineApp
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="QuorumTheme.Theme" />
+<MudPopoverProvider />
+<MudDialogProvider CloseButton="true" BackdropClick="false" />
+<MudSnackbarProvider />
+
+@if (_visible)
+{
+    @* Arranque con el shell de Bassline: validación de la licencia (cliente delegado de Quorum.Api), pantalla de la clave si este navegador
+       todavía no es un puesto, aviso de actualización. Después, la app. *@
+    <BasslineAppShell>
+        <CascadingAuthenticationState>
+            <Router AppAssembly="@typeof(App).Assembly" AdditionalAssemblies="new[] { typeof(BasslineLicenseRoute).Assembly }" NotFoundPage="typeof(Pages.NoEncontrada)">
+                <Found Context="routeData">
+                    <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                        <Authorizing>
+                            <QCargando />
+                        </Authorizing>
+                        <NotAuthorized>
+                            @if (context.User.Identity?.IsAuthenticated != true)
+                            {
+                                <RedirectToLogin />
+                            }
+                            else
+                            {
+                                <QEstadoVacio Icono="@Icons.Material.Outlined.Lock" Titulo="@L["NoPermisoTitulo"]" Texto="@L["NoPermisoTexto"]">
+                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" Class="mt-4">@L["IrAlInicio"]</MudButton>
+                                </QEstadoVacio>
+                            }
+                        </NotAuthorized>
+                    </AuthorizeRouteView>
+                    <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+                </Found>
+            </Router>
+        </CascadingAuthenticationState>
+    </BasslineAppShell>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Common> L { get; set; } = default!;
+
+    private bool _visible = true;
+
+    protected override void OnInitialized()
+    {
+        // Tras "licencia válida" el shell navega a la ruta validada (por defecto /login): se vuelve a la URL con la que se abrió la app (un
+        // link de un correo, una página con sesión activa) para no perder el destino.
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var initialPath = Menu.RutaActual(relative);
+        if (initialPath.Length > 1 && !string.Equals(initialPath, BasslineApp.LicenseRoute, StringComparison.OrdinalIgnoreCase))
+            BasslineApp.AnnexLicenseValidatedRoute = Navigation.Uri;
+        else if (initialPath.Length <= 1)
+            BasslineApp.AnnexLicenseValidatedRoute = Navigation.BaseUri;
+
+        LocalizationState.SyncThreadCulture();
+        LocalizationState.OnCultureChanged += HandleCultureChanged;
+    }
+
+    protected override void OnParametersSet() => LocalizationState.SyncThreadCulture();
+
+    private async void HandleCultureChanged()
+    {
+        LocalizationState.SyncThreadCulture();
+        _visible = false;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(1);
+        _visible = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => LocalizationState.OnCultureChanged -= HandleCultureChanged;
+}

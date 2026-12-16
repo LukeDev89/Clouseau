@@ -1,0 +1,60 @@
+@page "/olvide-contrasena"
+@inject IAuthApi AuthApi
+
+<PageTitle>@L["OlvideTitulo"] · Quorum</PageTitle>
+
+<h1 class="q-login-title" style="font-size:2.5rem">@L["OlvideTitulo"]</h1>
+<p class="q-login-subtitle">@L["OlvideSubtitulo"]</p>
+
+@if (_enviado)
+{
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-4">@L["OlvideEnviado"]</MudAlert>
+}
+else
+{
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">@_error</MudAlert>
+    }
+    <EditForm Model="_model" OnValidSubmit="EnviarAsync">
+        <MudStack Spacing="3">
+            <MudTextField @bind-Value="_model.UserNameOrEmail" Label="@L["UsuarioOCorreo"]" Variant="Variant.Outlined" Required="true"
+                          RequiredError="@L["Requerido"]" autocomplete="username" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="q-login-btn" Disabled="_enviando">
+                @L["OlvideEnviar"]
+            </MudButton>
+        </MudStack>
+    </EditForm>
+}
+<div class="mt-6">
+    <MudLink Href="/login" Typo="Typo.body2">@L["VolverAlLogin"]</MudLink>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Acceso> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    private readonly ForgotPasswordRequest _model = new();
+    private bool _enviando;
+    private bool _enviado;
+    private string? _error;
+
+    private async Task EnviarAsync()
+    {
+        _enviando = true;
+        _error = null;
+        try
+        {
+            await AuthApi.ForgotPasswordAsync(_model);
+            _enviado = true;
+        }
+        catch (Exception ex)
+        {
+            _error = ApiErrors.From(ex, E).Message;
+        }
+        finally
+        {
+            _enviando = false;
+        }
+    }
+}

@@ -1,0 +1,10 @@
+@page "/configuracion/feriados"
+@attribute [RequierePermiso(QuorumPermissions.Ausencias.Configurar)]
+
+@* Módulo Ausencias: placeholder de la fase 0. Textos en Resources/Ausencias.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["FeriadosTitulo"]" Subtitulo="@L["FeriadosSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Ausencias> L { get; set; } = default!;
+}

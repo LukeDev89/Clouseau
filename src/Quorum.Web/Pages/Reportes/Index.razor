@@ -1,0 +1,10 @@
+@page "/reportes"
+@attribute [RequierePermiso(QuorumPermissions.Reportes.Horas, QuorumPermissions.Reportes.Costos, QuorumPermissions.Reportes.Rentabilidad, QuorumPermissions.Rag.Ver)]
+
+@* Módulo Reportes: placeholder de la fase 0. Textos en Resources/Reportes.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["ReportesTitulo"]" Subtitulo="@L["ReportesSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reportes> L { get; set; } = default!;
+}

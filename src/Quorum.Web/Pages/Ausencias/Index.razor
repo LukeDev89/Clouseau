@@ -1,0 +1,10 @@
+@page "/ausencias"
+@attribute [RequierePermiso(QuorumPermissions.Ausencias.Solicitar, QuorumPermissions.Ausencias.Aprobar)]
+
+@* Módulo Ausencias: placeholder de la fase 0. Textos en Resources/Ausencias.resx (+ .en.resx). *@
+<QEncabezado Titulo="@L["AusenciasTitulo"]" Subtitulo="@L["AusenciasSubtitulo"]" />
+<QEnConstruccion />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Ausencias> L { get; set; } = default!;
+}

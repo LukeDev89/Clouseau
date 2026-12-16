@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Titulo" xml:space="preserve"><value>Comenzar ahora</value></data>
+  <data name="Subtitulo" xml:space="preserve"><value>Ingresá con tu usuario de Quorum</value></data>
+  <data name="Usuario" xml:space="preserve"><value>Usuario</value></data>
+  <data name="Contrasena" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="MostrarContrasena" xml:space="preserve"><value>Mostrar contraseña</value></data>
+  <data name="Recordarme" xml:space="preserve"><value>Recordarme</value></data>
+  <data name="Ingresar" xml:space="preserve"><value>Ingresar</value></data>
+  <data name="OlvideContrasena" xml:space="preserve"><value>¿Olvidaste tu contraseña?</value></data>
+  <data name="Requerido" xml:space="preserve"><value>Campo obligatorio</value></data>
+  <data name="PanelTexto" xml:space="preserve"><value>Horas, proyectos y equipo en un solo lugar.</value></data>
+  <data name="OlvideTitulo" xml:space="preserve"><value>Recuperar contraseña</value></data>
+  <data name="OlvideSubtitulo" xml:space="preserve"><value>Te mandamos un enlace a tu correo para elegir una nueva.</value></data>
+  <data name="UsuarioOCorreo" xml:space="preserve"><value>Usuario o correo</value></data>
+  <data name="OlvideEnviar" xml:space="preserve"><value>Enviar enlace</value></data>
+  <data name="OlvideEnviado" xml:space="preserve"><value>Si el usuario existe y tiene correo, te enviamos un enlace. Revisá tu bandeja de entrada.</value></data>
+  <data name="VolverAlLogin" xml:space="preserve"><value>Volver a ingresar</value></data>
+  <data name="RestablecerTitulo" xml:space="preserve"><value>Nueva contraseña</value></data>
+  <data name="RestablecerSubtitulo" xml:space="preserve"><value>Elegí tu nueva contraseña.</value></data>
+  <data name="NuevaContrasena" xml:space="preserve"><value>Nueva contraseña</value></data>
+  <data name="RepetirContrasena" xml:space="preserve"><value>Repetir contraseña</value></data>
+  <data name="PoliticaContrasena" xml:space="preserve"><value>Al menos 8 caracteres, con letras y números.</value></data>
+  <data name="NoCoinciden" xml:space="preserve"><value>Las contraseñas no coinciden.</value></data>
+  <data name="Restablecida" xml:space="preserve"><value>Listo: ya podés ingresar con tu nueva contraseña.</value></data>
+  <data name="Guardar" xml:space="preserve"><value>Guardar</value></data>
+  <data name="CambiarTitulo" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="CambiarSubtitulo" xml:space="preserve"><value>Al cambiarla se cierran tus otras sesiones</value></data>
+  <data name="DebeCambiarTexto" xml:space="preserve"><value>Por seguridad, elegí una contraseña nueva antes de seguir</value></data>
+  <data name="ContrasenaActual" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="Cambiada" xml:space="preserve"><value>Contraseña cambiada.</value></data>
+</root>

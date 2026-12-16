@@ -1,0 +1,125 @@
+@page "/configuracion/empresa"
+@attribute [RequierePermiso(QuorumPermissions.Sistema.Configuracion)]
+@using Quorum.Contracts.Sistema
+@inject IEmpresaApi Api
+@inject ISnackbar Snackbar
+
+<QEncabezado Titulo="@L["EmpresaTitulo"]" Subtitulo="@L["EmpresaSubtitulo"]" Volver="/configuracion" />
+
+@if (_modelo is null)
+{
+    <QCargando />
+}
+else
+{
+    <MudPaper Class="q-card pa-6" Elevation="0">
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["DatosEmpresa"]</MudText>
+            <div class="q-form-grid">
+                <MudTextField @bind-Value="_modelo.Name" Label="@L["Nombre"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Requerido"]" />
+                <MudTextField @bind-Value="_modelo.LegalName" Label="@L["RazonSocial"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_modelo.TaxId" Label="@L["Cuit"]" Variant="Variant.Outlined" />
+            </div>
+        </div>
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["Monedas"]</MudText>
+            <div class="q-form-grid">
+                <MudSelect T="string" @bind-Value="_modelo.DefaultCurrency" Label="@L["MonedaPorDefecto"]" Variant="Variant.Outlined">
+                    @foreach (var m in Monedas)
+                    {
+                        <MudSelectItem Value="m">@m</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="string" @bind-Value="_modelo.ReportingCurrency" Label="@L["MonedaReportes"]" Variant="Variant.Outlined">
+                    @foreach (var m in Monedas)
+                    {
+                        <MudSelectItem Value="m">@m</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+        </div>
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["Jornada"]</MudText>
+            <div class="q-form-grid">
+                <MudNumericField @bind-Value="_modelo.WorkdayHours" Label="@L["HorasPorDia"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" />
+                <MudSelect T="DayOfWeek" @bind-Value="_modelo.WeekStartsOn" Label="@L["SemanaEmpieza"]" Variant="Variant.Outlined">
+                    <MudSelectItem Value="DayOfWeek.Monday">@Dia(DayOfWeek.Monday)</MudSelectItem>
+                    <MudSelectItem Value="DayOfWeek.Sunday">@Dia(DayOfWeek.Sunday)</MudSelectItem>
+                </MudSelect>
+                <MudTextField @bind-Value="_modelo.Timezone" Label="@L["ZonaHoraria"]" Variant="Variant.Outlined" />
+            </div>
+            <MudText Typo="Typo.body2" Class="mt-4 mb-1">@L["DiasHabiles"]</MudText>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var d in Semana)
+                {
+                    <MudCheckBox T="bool" Value="_modelo.WorkWeek.Contains(d)" ValueChanged="v => AlternarDia(d, v)" Label="@Dia(d)" Color="Color.Primary" Dense="true" />
+                }
+            </div>
+        </div>
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["ReglasHoras"]</MudText>
+            <div class="q-form-grid">
+                <MudNumericField @bind-Value="_modelo.MaxHoursPerDay" Label="@L["MaxHorasDia"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" />
+            </div>
+            <MudStack Class="mt-2" Spacing="0">
+                <MudSwitch @bind-Value="_modelo.AllowFutureDays" Label="@L["PermitirFuturo"]" Color="Color.Primary" />
+                <MudSwitch @bind-Value="_modelo.RequireCommentOnOvertime" Label="@L["ComentarioHorasExtra"]" Color="Color.Primary" />
+                <MudSwitch @bind-Value="_modelo.LockAfterApproval" Label="@L["BloquearAprobadas"]" Color="Color.Primary" />
+            </MudStack>
+        </div>
+        <div class="d-flex justify-end">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="GuardarAsync" Disabled="_guardando" Style="min-width:140px">@C["Guardar"]</MudButton>
+        </div>
+    </MudPaper>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Configuracion> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+
+    private static readonly string[] Monedas = ["ARS", "USD", "EUR"];
+    private static readonly DayOfWeek[] Semana = [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
+    private CompanyProfileDto? _modelo;
+    private bool _guardando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _modelo = await Api.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private static string Dia(DayOfWeek d) => CultureInfo.CurrentCulture.TextInfo.ToTitleCase(CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(d));
+
+    private void AlternarDia(DayOfWeek d, bool incluido)
+    {
+        if (incluido && !_modelo!.WorkWeek.Contains(d))
+            _modelo.WorkWeek.Add(d);
+        else if (!incluido)
+            _modelo!.WorkWeek.Remove(d);
+    }
+
+    private async Task GuardarAsync()
+    {
+        _guardando = true;
+        try
+        {
+            _modelo = await Api.UpdateAsync(_modelo!);
+            Snackbar.Add(C["Guardado"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+}

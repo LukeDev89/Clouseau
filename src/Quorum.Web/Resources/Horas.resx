@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MisHorasTitulo" xml:space="preserve"><value>Mis horas</value></data>
+  <data name="MisHorasSubtitulo" xml:space="preserve"><value>Tu semana: cargá, completá y enviá tus horas</value></data>
+  <data name="TiposActividadTitulo" xml:space="preserve"><value>Tipos de actividad</value></data>
+  <data name="TiposActividadSubtitulo" xml:space="preserve"><value>Actividades para imputar horas</value></data>
+  <data name="AprobacionesHorasTitulo" xml:space="preserve"><value>Aprobaciones de horas</value></data>
+  <data name="MiSemanaInicioTitulo" xml:space="preserve"><value>Mi semana</value></data>
+  <data name="PendientesHorasInicioTitulo" xml:space="preserve"><value>Pendientes de horas</value></data>
+</root>

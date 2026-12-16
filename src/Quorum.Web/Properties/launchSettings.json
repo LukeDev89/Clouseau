@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Quorum.Web (la sirve Quorum.Api)": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "https://localhost:47021",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

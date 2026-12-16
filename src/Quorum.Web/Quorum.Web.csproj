@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- Web de Quorum (Blazor WebAssembly + MudBlazor). La sirve Quorum.Api (mismo origen). Páginas por módulo en Pages/<Modulo>/, textos en
+       Resources/<Modulo>.resx (+ .en.resx), componentes compartidos en Componentes/. -->
+  <PropertyGroup>
+    <RootNamespace>Quorum.Web</RootNamespace>
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+    <PackageReference Include="MudBlazor" />
+    <PackageReference Include="Blazored.LocalStorage" />
+    <PackageReference Include="Refit.HttpClientFactory" />
+    <PackageReference Include="Refit.Reflection" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+    <PackageReference Include="Bassline.AuthSDK" />
+    <PackageReference Include="Bassline.Components" />
+    <PackageReference Include="SonarAnalyzer.CSharp">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Quorum.Contracts\Quorum.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Las interfaces Refit se registran por reflexión ([QuorumApi]): que el recorte de la publicación no las quite. -->
+    <TrimmerRootAssembly Include="Quorum.Contracts" />
+
+    <InternalsVisibleTo Include="Quorum.UnitTests" />
+  </ItemGroup>
+
+  <!--
+    Refit 14 compila su build net11.0 con "runtime async" (AsyncHelpers en lugar de máquinas de estado), que el intérprete de
+    WebAssembly todavía no soporta: cualquier llamada termina en InvalidProgramException. La web empaqueta los ensamblados net10.0 de
+    los paquetes Refit (misma API pública). Quitar este target cuando Mono WASM soporte runtime async o Refit lo desactive.
+  -->
+  <Target Name="QuorumRefitSinRuntimeAsync" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <_QuorumRefitNet11 Include="@(RuntimeCopyLocalItems->WithMetadataValue('NuGetPackageId', 'Refit'))" />
+      <_QuorumRefitNet11 Include="@(RuntimeCopyLocalItems->WithMetadataValue('NuGetPackageId', 'Refit.HttpClientFactory'))" />
+      <_QuorumRefitNet11 Include="@(RuntimeCopyLocalItems->WithMetadataValue('NuGetPackageId', 'Refit.Reflection'))" />
+      <RuntimeCopyLocalItems Remove="@(_QuorumRefitNet11)" />
+      <_QuorumRefitNet10 Include="@(_QuorumRefitNet11->'%(RootDir)%(Directory)..\net10.0\%(Filename)%(Extension)')" />
+      <RuntimeCopyLocalItems Include="@(_QuorumRefitNet10)" />
+    </ItemGroup>
+    <Error Condition="'@(_QuorumRefitNet10)' != '' And !Exists('%(_QuorumRefitNet10.Identity)')" Text="No se encontró el ensamblado net10.0 de Refit." />
+  </Target>
+
+</Project>
