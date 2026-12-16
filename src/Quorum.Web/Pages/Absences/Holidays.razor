@@ -1,0 +1,207 @@
+@page "/settings/holidays"
+@attribute [RequirePermission(QuorumPermissions.Absences.Configure)]
+@using Quorum.Contracts.Absences
+@using Quorum.Web.Pages.Absences.Components
+@inject IHolidaysApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Configuration > Holidays: national and provincial, by year, with import of the bundled Argentine list. *@
+<QPageHeader Title="@L["HolidaysTitle"]" Subtitle="@L["HolidaysSubtitle"]" Back="/settings" />
+
+<div class="d-flex gap-2 align-center flex-wrap mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => ChangeYearAsync(_year - 1)" aria-label="@L["PreviousYear"]" />
+    <MudText Typo="Typo.h6" data-testid="holidays-year">@_year</MudText>
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => ChangeYearAsync(_year + 1)" aria-label="@L["NextYear"]" data-testid="holidays-next" />
+    <QFilterPill Text="@C["All"]" Active="_scope == Scope.All" OnClick="() => _scope = Scope.All" Count="_holidays?.Count" />
+    <QFilterPill Text="@L["NationalHolidays"]" Active="_scope == Scope.NationalHolidays" OnClick="() => _scope = Scope.NationalHolidays" Count="@_holidays?.Count(f => f.Province is null)" />
+    <QFilterPill Text="@L["ProvincialHolidays"]" Active="_scope == Scope.ProvincialHolidays" OnClick="() => _scope = Scope.ProvincialHolidays" Count="@_holidays?.Count(f => f.Province is not null)" />
+    <MudSpacer />
+    @if (_importable.Contains(_year))
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CloudDownload" OnClick="ImportAsync" Disabled="_importing" data-testid="holidays-import">
+            @string.Format(CultureInfo.CurrentCulture, L["ImportFmt"].Value, _year)
+        </MudButton>
+    }
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Open(null)" data-testid="holiday-new">@L["NewHoliday"]</MudButton>
+</div>
+
+@if (_holidays is null)
+{
+    <QLoading />
+}
+else if (Visible().Count == 0)
+{
+    <QEmptyState Icon="@Icons.Material.Outlined.Celebration" Title="@L["NoHolidays"]" Text="@(_importable.Contains(_year) ? L["NoHolidaysImport"] : L["NoHolidaysText"])" />
+}
+else
+{
+    <div class="q-table-paper">
+        <MudTable T="HolidayDto" Items="Visible()" Hover="true" Elevation="0" Class="q-table" Breakpoint="Breakpoint.Sm" OnRowClick="a => Open(a.Item)" RowClass="cursor-pointer">
+            <HeaderContent>
+                <MudTh>@C["Date"]</MudTh>
+                <MudTh>@L["Day"]</MudTh>
+                <MudTh>@L["Name"]</MudTh>
+                <MudTh>@L["Scope"]</MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@AbsenceUi.Date(context.Date)</MudTd>
+                <MudTd Style="text-transform:capitalize">@context.Date.ToString("dddd", CultureInfo.CurrentCulture)</MudTd>
+                <MudTd>@context.Name</MudTd>
+                <MudTd><QStatusChip Text="@(context.Province ?? L["National"])" Tone="@(context.Province is null ? "info" : "default")" /></MudTd>
+                <MudTd Style="text-align:right">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Delete"]" OnClick="() => DeleteAsync(context)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </div>
+}
+
+<QDrawer @bind-Open="_drawer" Title="@(_model.Id == Guid.Empty ? L["NewHoliday"] : L["EditHoliday"])" Icon="@Icons.Material.Outlined.Celebration">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudDatePicker Date="_date" DateChanged="d => _date = d" Label="@C["Date"]" Variant="Variant.Outlined" Required="true" Editable="true" InputId="holiday-date" />
+            <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="200" InputId="holiday-name" />
+            <MudSelect T="string" @bind-Value="_model.Province" Label="@L["Scope"]" Variant="Variant.Outlined" Clearable="true" HelperText="@L["ScopeHelp"]"
+                       ToStringFunc="@(p => p ?? L["National"])">
+                <MudSelectItem T="string" Value="@((string?)null)">@L["National"]</MudSelectItem>
+                @foreach (var p in ArgentineProvinces.All)
+                {
+                    <MudSelectItem T="string" Value="p">@p</MudSelectItem>
+                }
+            </MudSelect>
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="holiday-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private enum Scope { All, NationalHolidays, ProvincialHolidays }
+
+    private int _year = DateTime.Today.Year;
+    private Scope _scope;
+    private List<HolidayDto>? _holidays;
+    private IReadOnlyList<int> _importable = [];
+    private bool _importing;
+    private bool _drawer;
+    private HolidayDto _model = new();
+    private DateTime? _date;
+
+    private IStringLocalizer Errors => E;
+
+    private List<HolidayDto> Visible() => (_holidays ?? []).Where(f => _scope switch
+    {
+        Scope.NationalHolidays => f.Province is null,
+        Scope.ProvincialHolidays => f.Province is not null,
+        _ => true,
+    }).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _importable = await Api.ImportableYearsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _holidays = (await Api.ListAsync(_year)).ToList();
+        }
+        catch (Exception ex)
+        {
+            _holidays = [];
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private Task ChangeYearAsync(int year)
+    {
+        _year = year;
+        _holidays = null;
+        return LoadAsync();
+    }
+
+    private async Task ImportAsync()
+    {
+        _importing = true;
+        try
+        {
+            var r = await Api.ImportAsync(_year);
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["ImportadosFmt"].Value, r.Added, r.Skipped), Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        finally
+        {
+            _importing = false;
+        }
+    }
+
+    private void Open(HolidayDto? holiday)
+    {
+        _model = holiday is null ? new HolidayDto() : new HolidayDto { Id = holiday.Id, Date = holiday.Date, Name = holiday.Name, Province = holiday.Province };
+        _date = holiday?.Date.ToDateTime(TimeOnly.MinValue);
+        _drawer = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_date is null || string.IsNullOrWhiteSpace(_model.Name))
+        {
+            Snackbar.Add(C["Required"], Severity.Warning);
+            return;
+        }
+        _model.Date = DateOnly.FromDateTime(_date.Value);
+        try
+        {
+            if (_model.Id == Guid.Empty)
+                await Api.CreateAsync(_model);
+            else
+                await Api.UpdateAsync(_model.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            if (_model.Date.Year != _year)
+                _year = _model.Date.Year;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private async Task DeleteAsync(HolidayDto holiday)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], string.Format(CultureInfo.CurrentCulture, L["DeleteHolidayFmt"].Value, holiday.Name, AbsenceUi.Date(holiday.Date)), C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteAsync(holiday.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+}

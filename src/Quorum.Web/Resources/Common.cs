@@ -1,4 +1,4 @@
 namespace Quorum.Web.Resources;
 
-/// <summary>Textos comunes (botones, tablas, estados).</summary>
+/// <summary>Textos comunes (botones, tablas, statuses).</summary>
 public sealed class Common;

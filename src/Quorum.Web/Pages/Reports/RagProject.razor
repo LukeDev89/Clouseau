@@ -1,0 +1,290 @@
+@page "/reports/rag/{ProjectId:guid}"
+@attribute [RequirePermission(QuorumPermissions.Rag.View)]
+@inject IRagApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+
+<QPageHeader Title="@(_report is null ? L["RagTitle"] : $"{_report.ProjectCode} · {_report.ProjectName}")"
+             Subtitle="@(_report is null ? null : string.Join(" · ", new[] { _report.ClientName, _report.ManagerName }.Where(s => s is not null)))" Back="/reports/rag" />
+
+@if (_report is null)
+{
+    <QLoading />
+}
+else
+{
+    <MudPaper Class="q-card pa-4 mb-4" Elevation="0">
+        <div class="d-flex flex-wrap align-center gap-3 mb-3">
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => GoToWeekAsync(_week.AddDays(-7))" aria-label="@L["PreviousWeek"]" />
+            <MudText Typo="Typo.h6" data-testid="rag-week">@L["WeekOf"] @ReportFormat.Date(_week)</MudText>
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => GoToWeekAsync(_week.AddDays(7))" aria-label="@L["NextWeek"]" />
+            <MudDatePicker Date="_week.ToDateTime(TimeOnly.MinValue)" DateChanged="d => GoToWeekAsync(d is null ? _week : DateOnly.FromDateTime(d.Value))"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:170px" Label="@L["GoToWeek"]" />
+            <MudSpacer />
+            @if (_report.PublishedAt is { } published)
+            {
+                <QStatusChip Text="@($"{L["Published"]} {published.ToLocalTime():g}")" Tone="success" Point="true" />
+            }
+            else if (_report.IsSaved)
+            {
+                <QStatusChip Text="@L["Draft"]" Tone="info" Point="true" />
+            }
+            else
+            {
+                <QStatusChip Text="@L["Unsaved"]" />
+            }
+        </div>
+        <RagTimeline Points="_history" Selected="_week" OnChoose="GoToWeekAsync" />
+    </MudPaper>
+
+    <div class="q-grid mb-4">
+        <div class="q-kpi">
+            <div class="q-kpi-title">@L["OverallStatus"]</div>
+            <div class="q-kpi-value" data-testid="rag-general"><QStatusChip Text="@L["Rag_" + _report.OverallStatus]" Rag="@_report.OverallStatus" /></div>
+            @if (_report.IsOverridden)
+            {
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["AdjustedByManager"]</MudText>
+            }
+        </div>
+        <div class="q-kpi">
+            <div class="q-kpi-title">@L["CalculatedStatus"]</div>
+            <div class="q-kpi-value"><QStatusChip Text="@L["Rag_" + _report.ComputedStatus]" Rag="@_report.ComputedStatus" /></div>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">@L["DataAsOf"] @ReportFormat.Date(_report.ReferenceDate)</MudText>
+        </div>
+    </div>
+
+    <MudPaper Class="q-card pa-0 mb-4" Elevation="0">
+        <MudSimpleTable Elevation="0" Class="q-table" Dense="false">
+            <thead>
+                <tr>
+                    <th>@L["Factor"]</th>
+                    <th>@L["Value"]</th>
+                    <th>@L["Thresholds"]</th>
+                    <th>@L["Status"]</th>
+                    <th style="min-width:240px">@L["Comment"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in _report.Items)
+                {
+                    var editable = Editable && item.Kind == "Manual";
+                    <tr data-testid="rag-factor">
+                        <td>
+                            <b>@item.FactorName</b>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">
+                                @(item.Kind == "Manual" ? L["Manual"] : L["Metric_" + item.MetricCode])@(item.Weight != 1 ? $" · {L["Weight"]} {item.Weight:0.##}" : string.Empty)
+                            </MudText>
+                        </td>
+                        <td>@ValueText(item)</td>
+                        <td>@ThresholdsText(item)</td>
+                        <td>
+                            @if (editable)
+                            {
+                                <MudSelect T="string" @bind-Value="_statuses[item.FactorId]" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:130px"
+                                           data-testid="rag-manual">
+                                    @foreach (var s in RagStatusCodes.All)
+                                    {
+                                        <MudSelectItem T="string" Value="s">@L["Rag_" + s]</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            }
+                            else if (!item.HasData)
+                            {
+                                <QStatusChip Text="@L["NoData"]" />
+                            }
+                            else
+                            {
+                                <QStatusChip Text="@L["Rag_" + item.Status]" Rag="@item.Status" />
+                            }
+                        </td>
+                        <td>
+                            @if (Editable)
+                            {
+                                <MudTextField @bind-Value="_comments[item.FactorId]" Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="@L["Comment"]" />
+                            }
+                            else
+                            {
+                                @(item.Comment ?? "-")
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </MudPaper>
+
+    <MudPaper Class="q-card pa-6 mb-4" Elevation="0">
+        <div class="q-form-grid">
+            <MudTextField @bind-Value="_request.Summary" Label="@L["Summary"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" data-testid="rag-summary" />
+            <MudTextField @bind-Value="_request.Achievements" Label="@L["Achievements"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+            <MudTextField @bind-Value="_request.Risks" Label="@L["Risks"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+            <MudTextField @bind-Value="_request.NextSteps" Label="@L["NextSteps"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+        </div>
+        @if (Editable)
+        {
+            <div class="q-section mt-4">
+                <MudSwitch T="bool" Value="_adjust" ValueChanged="v => _adjust = v" Label="@L["AdjustStatus"]" Color="Color.Primary" data-testid="rag-adjust" />
+                @if (_adjust)
+                {
+                    <div class="q-form-grid mt-2">
+                        <MudSelect T="string" @bind-Value="_adjustment" Label="@L["OverallStatus"]" Variant="Variant.Outlined">
+                            @foreach (var s in RagStatusCodes.All)
+                            {
+                                <MudSelectItem T="string" Value="s">@L["Rag_" + s]</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudTextField @bind-Value="_request.OverrideReason" Label="@L["AdjustmentReason"]" Variant="Variant.Outlined" Required="true"
+                                      RequiredError="@L["ReasonRequired"]" HelperText="@L["AdjustmentReasonHelp"]" data-testid="rag-reason" />
+                    </div>
+                }
+            </div>
+            <div class="d-flex justify-end gap-2 mt-4">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveAsync" Disabled="_busy" Style="min-width:140px" data-testid="rag-save">
+                    @L["SaveDraft"]
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Campaign" OnClick="PublishAsync" Disabled="_busy"
+                           Style="min-width:140px" data-testid="rag-publish">
+                    @L["Publish"]
+                </MudButton>
+            </div>
+        }
+        else if (_report.OverrideReason is not null)
+        {
+            <MudAlert Severity="Severity.Info" Class="mt-4" Dense="true">@L["AdjustmentReason"]: @_report.OverrideReason</MudAlert>
+        }
+    </MudPaper>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter] public Guid ProjectId { get; set; }
+    [SupplyParameterFromQuery(Name = "week")] public string? Week { get; set; }
+
+    private RagReportDto? _report;
+    private IReadOnlyList<RagHistoryPointDto> _history = [];
+    private DateOnly _week = ReportFormat.WeekStart(ReportFormat.Today);
+    private SaveRagReportRequest _request = new();
+    private Dictionary<Guid, string> _statuses = [];
+    private Dictionary<Guid, string?> _comments = [];
+    private bool _adjust;
+    private string _adjustment = RagStatusCodes.Green;
+    private bool _busy;
+
+    private bool Editable => _report?.CanEdit == true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (DateOnly.TryParse(Week, CultureInfo.InvariantCulture, out var week))
+            _week = ReportFormat.WeekStart(week);
+        await LoadAsync();
+    }
+
+    // Changing the query string sets the parameters again and OnParametersSetAsync loads the week.
+    private Task GoToWeekAsync(DateOnly date)
+    {
+        var week = ReportFormat.WeekStart(date);
+        if (week != _week)
+            Nav.NavigateTo($"/reports/rag/{ProjectId}?week={ReportFormat.Iso(week)}", replace: true);
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _report = await Api.GetAsync(ProjectId, ReportFormat.Iso(_week));
+            _history = await Api.HistoryAsync(ProjectId, 26);
+            Prepare();
+        }
+        catch (Exception ex)
+        {
+            var error = Snackbar.Show(ex, E);
+            if (error.IsForbidden || error.IsNotFound)
+                Nav.NavigateTo("/reports/rag");
+        }
+    }
+
+    private void Prepare()
+    {
+        var r = _report!;
+        _request = new SaveRagReportRequest { Summary = r.Summary, Achievements = r.Achievements, Risks = r.Risks, NextSteps = r.NextSteps, OverrideReason = r.OverrideReason };
+        _statuses = r.Items.ToDictionary(i => i.FactorId, i => i.Status);
+        _comments = r.Items.ToDictionary(i => i.FactorId, i => i.Comment);
+        _adjust = r.IsOverridden;
+        _adjustment = r.OverallStatus;
+    }
+
+    private SaveRagReportRequest Request()
+    {
+        _request.OverrideStatus = _adjust ? _adjustment : null;
+        if (!_adjust)
+            _request.OverrideReason = null;
+        _request.Items = _report!.Items.Select(i => new SaveRagItemRequest
+        {
+            FactorId = i.FactorId,
+            Status = i.Kind == "Manual" ? _statuses[i.FactorId] : null,
+            Comment = _comments[i.FactorId],
+        }).ToList();
+        return _request;
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            _report = await Api.SaveAsync(ProjectId, ReportFormat.Iso(_week), Request());
+            _history = await Api.HistoryAsync(ProjectId, 26);
+            Prepare();
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        if (!await Dialogs.ConfirmAsync(L["PublishTitle"], L["PublishText"], L["Publish"]))
+            return;
+        _busy = true;
+        try
+        {
+            await Api.SaveAsync(ProjectId, ReportFormat.Iso(_week), Request());
+            var result = await Api.PublishAsync(ProjectId, ReportFormat.Iso(_week));
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["PublishedFmt"].Value, result.NotifiedUsers), Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private string ValueText(RagReportItemDto item)
+    {
+        if (item.Kind == "Manual")
+            return "-";
+        if (!item.HasData || item.Value is null)
+            return L["NoData"];
+        return item.MetricCode == "OverdueItems" ? item.Value.Value.ToString("0", CultureInfo.CurrentCulture) : ReportFormat.Points(item.Value);
+    }
+
+    private string ThresholdsText(RagReportItemDto item) =>
+        item.Kind == "Manual" || item.AmberThreshold is null
+            ? "-"
+            : $"{L["Rag_Amber"]} {item.AmberThreshold:0.##} · {L["Rag_Red"]} {item.RedThreshold:0.##}";
+}

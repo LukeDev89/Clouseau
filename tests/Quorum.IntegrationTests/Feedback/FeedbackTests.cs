@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
-using Quorum.Contracts.Comun;
-using Quorum.Contracts.Errores;
+using Quorum.Contracts.Common;
+using Quorum.Contracts.Errors;
 using Quorum.Contracts.Feedback;
-using Quorum.Contracts.Seguridad;
-using Quorum.IntegrationTests.Infraestructura;
-using Quorum.Model.Comunicacion;
+using Quorum.Contracts.Security;
+using Quorum.IntegrationTests.Infrastructure;
+using Quorum.Model.Communication;
 using Quorum.Testing;
 
 namespace Quorum.IntegrationTests.Feedback;
@@ -41,7 +41,7 @@ public class FeedbackTests(ApiFixture fixture)
 	[Fact]
 	public async Task Review_flow_respects_visibility_from_draft_to_acknowledgement()
 	{
-		var (manager, managerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.GestorDeProyectos));
+		var (manager, managerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));
 		var (person, personUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, managerId: manager.Id));
 		var (_, otherUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db));
 		var admin = await _api.AdminAsync();
@@ -69,7 +69,7 @@ public class FeedbackTests(ApiFixture fixture)
 		var partial = await managerClient.PutOkAsync<FeedbackReviewDto>($"/api/feedback/reviews/{item.Id}",
 			new SaveFeedbackReviewRequest { Scores = scores.Skip(1).ToList(), Strengths = "Compromiso" });
 		Assert.Equal(FeedbackReviewState.InProgress, partial.State);
-		await Problemas.AssertProblemaAsync(await managerClient.PostAsJsonAsync($"/api/feedback/reviews/{item.Id}/share", new { }), HttpStatusCode.Conflict, ErrorCodes.Feedback.IncompleteReview);
+		await Problems.AssertProblemAsync(await managerClient.PostAsJsonAsync($"/api/feedback/reviews/{item.Id}/share", new { }), HttpStatusCode.Conflict, ErrorCodes.Feedback.IncompleteReview);
 
 		var full = await managerClient.PutOkAsync<FeedbackReviewDto>($"/api/feedback/reviews/{item.Id}",
 			new SaveFeedbackReviewRequest { Scores = scores, Strengths = "Compromiso", Improvements = "Documentar", Goals = "Liderar un módulo" });
@@ -79,7 +79,7 @@ public class FeedbackTests(ApiFixture fixture)
 		Assert.NotEmpty(await NotificationsAsync(personUser.Id, "feedback.reviewShared"));
 
 		// Once shared it can no longer be edited.
-		await Problemas.AssertProblemaAsync(
+		await Problems.AssertProblemAsync(
 			await managerClient.PutAsJsonAsync($"/api/feedback/reviews/{item.Id}", new SaveFeedbackReviewRequest { Scores = scores }),
 			HttpStatusCode.Conflict, ErrorCodes.Feedback.ReviewNotEditable);
 
@@ -108,10 +108,10 @@ public class FeedbackTests(ApiFixture fixture)
 	[Fact]
 	public async Task Hr_reassigns_the_reviewer_of_a_draft()
 	{
-		var (manager, _) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.GestorDeProyectos));
+		var (manager, _) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));
 		var person = await _api.WithDbAsync(db => TestData.PersonAsync(db, managerId: manager.Id));
-		var (newReviewer, newReviewerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.GestorDeProyectos));
-		var (_, hrUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.Rrhh));
+		var (newReviewer, newReviewerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));
+		var (_, hrUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.HumanResources));
 		var admin = await _api.AdminAsync();
 		var cycle = await OpenCycleAsync(admin);
 
@@ -119,7 +119,7 @@ public class FeedbackTests(ApiFixture fixture)
 		var all = await hr.GetOkAsync<PagedResult<FeedbackReviewListItemDto>>($"/api/feedback/reviews?cycleId={cycle.Id}&personId={person.Id}");
 		var review = Assert.Single(all.Items);
 
-		await Problemas.AssertProblemaAsync(
+		await Problems.AssertProblemAsync(
 			await hr.PutAsJsonAsync($"/api/feedback/reviews/{review.Id}/reviewer", new ReassignFeedbackReviewRequest { ReviewerPersonId = person.Id }),
 			HttpStatusCode.BadRequest, ErrorCodes.Feedback.SelfReview);
 		var moved = await hr.PutOkAsync<FeedbackReviewDto>($"/api/feedback/reviews/{review.Id}/reviewer", new ReassignFeedbackReviewRequest { ReviewerPersonId = newReviewer.Id });
@@ -146,11 +146,11 @@ public class FeedbackTests(ApiFixture fixture)
 
 		var admin = await _api.AdminAsync();
 		var draft = await admin.PostOkAsync<FeedbackCycleDto>("/api/feedback/cycles", request);
-		await Problemas.AssertProblemaAsync(await admin.PostAsJsonAsync($"/api/feedback/cycles/{draft.Id}/close", new { }), HttpStatusCode.Conflict, ErrorCodes.Feedback.InvalidCycleState);
+		await Problems.AssertProblemAsync(await admin.PostAsJsonAsync($"/api/feedback/cycles/{draft.Id}/close", new { }), HttpStatusCode.Conflict, ErrorCodes.Feedback.InvalidCycleState);
 		Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/feedback/cycles/{draft.Id}")).StatusCode);
 
 		var category = await admin.PostOkAsync<FeedbackCategoryDto>("/api/feedback/categories", new SaveFeedbackCategoryRequest { Name = TestData.Unique("Categoria") });
-		await Problemas.AssertProblemaAsync(
+		await Problems.AssertProblemAsync(
 			await admin.PostAsJsonAsync("/api/feedback/categories", new SaveFeedbackCategoryRequest { Name = category.Name.ToUpperInvariant() }),
 			HttpStatusCode.Conflict, ErrorCodes.Feedback.DuplicateName);
 		Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/feedback/categories/{category.Id}")).StatusCode);

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Quorum.Model.Feedback;
-using Quorum.Model.Personas;
+using Quorum.Model.People;
 
 namespace Quorum.Persistence.Configurations.Feedback;
 

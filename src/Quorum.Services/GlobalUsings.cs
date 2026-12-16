@@ -1,4 +1,4 @@
 global using Microsoft.EntityFrameworkCore;
-global using Quorum.Model.Comun;
+global using Quorum.Model.Common;
 global using Quorum.Persistence.Context;
-global using Quorum.Services.Comun;
+global using Quorum.Services.Common;

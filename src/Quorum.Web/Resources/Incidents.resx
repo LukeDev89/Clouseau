@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="IncidentsTitle" xml:space="preserve"><value>Incidencias</value></data>
+  <data name="IncidentsSubtitle" xml:space="preserve"><value>Hechos reportados a RRHH y su seguimiento</value></data>
+  <data name="KpiOpen" xml:space="preserve"><value>Abiertas</value></data>
+  <data name="KpiInReview" xml:space="preserve"><value>En revisión</value></data>
+  <data name="KpiHigh" xml:space="preserve"><value>Severidad alta</value></data>
+  <data name="KpiHighDetail" xml:space="preserve"><value>Sin resolver</value></data>
+  <data name="KpiResolved" xml:space="preserve"><value>Resueltas</value></data>
+  <data name="KpiResolvedDetail" xml:space="preserve"><value>Últimos 30 días</value></data>
+  <data name="OnlyMine" xml:space="preserve"><value>Solo las que reporté</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar por título, persona o categoría</value></data>
+  <data name="Severity" xml:space="preserve"><value>Severidad</value></data>
+  <data name="Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Title" xml:space="preserve"><value>Título</value></data>
+  <data name="OccurredOn" xml:space="preserve"><value>Fecha del hecho</value></data>
+  <data name="Reporter" xml:space="preserve"><value>Reportó</value></data>
+  <data name="Subject" xml:space="preserve"><value>Persona involucrada</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="DescriptionHelp" xml:space="preserve"><value>Contá qué pasó, cuándo y quiénes estaban. Evitá opiniones: hechos.</value></data>
+  <data name="Confidential" xml:space="preserve"><value>Confidencial</value></data>
+  <data name="ConfidentialHelp" xml:space="preserve"><value>Una incidencia confidencial solo la ven RRHH y quien la reportó; los responsables de la persona no.</value></data>
+  <data name="NotesFmt" xml:space="preserve"><value>{0} nota(s) de seguimiento</value></data>
+  <data name="Report" xml:space="preserve"><value>Reportar incidencia</value></data>
+  <data name="ReportHelp" xml:space="preserve"><value>RRHH recibe un aviso y te informa los cambios de estado. La persona involucrada no ve el reporte.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar incidencia</value></data>
+  <data name="Send" xml:space="preserve"><value>Enviar a RRHH</value></data>
+  <data name="Reported" xml:space="preserve"><value>Incidencia enviada a RRHH.</value></data>
+  <data name="Empty" xml:space="preserve"><value>Sin incidencias</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>No hay incidencias para mostrar con estos filtros.</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>Seguimiento</value></data>
+  <data name="NoNotes" xml:space="preserve"><value>Todavía no hay notas.</value></data>
+  <data name="NewNote" xml:space="preserve"><value>Nueva nota</value></data>
+  <data name="AddNote" xml:space="preserve"><value>Agregar nota</value></data>
+  <data name="ResolutionNote" xml:space="preserve"><value>Nota de cierre (obligatoria para resolver)</value></data>
+  <data name="ResolutionNoteNeeded" xml:space="preserve"><value>Escribí la nota de cierre y volvé a tocar Resolver.</value></data>
+  <data name="ResolvedAt" xml:space="preserve"><value>Resuelta</value></data>
+  <data name="StartReview" xml:space="preserve"><value>Pasar a revisión</value></data>
+  <data name="Resolve" xml:space="preserve"><value>Resolver</value></data>
+  <data name="ResolveConfirm" xml:space="preserve"><value>La incidencia queda resuelta con la nota de cierre. Quien la reportó recibe un aviso.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Reabrir</value></data>
+  <data name="SeverityLow" xml:space="preserve"><value>Baja</value></data>
+  <data name="SeverityMedium" xml:space="preserve"><value>Media</value></data>
+  <data name="SeverityHigh" xml:space="preserve"><value>Alta</value></data>
+  <data name="StateOpen" xml:space="preserve"><value>Abierta</value></data>
+  <data name="StateInReview" xml:space="preserve"><value>En revisión</value></data>
+  <data name="StateResolved" xml:space="preserve"><value>Resuelta</value></data>
+</root>

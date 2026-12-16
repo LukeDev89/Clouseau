@@ -1,53 +1,53 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Navigation
-@inject EncabezadoPagina Encabezado
-@inject SesionVencida SesionVencida
+@inject PageHeaderState PageHeader
+@inject SessionExpired SessionExpired
 @inject JwtAuthStateProvider AuthState
 @inject IAuthApi AuthApi
 @inject AuthSession Session
 @inject ISnackbar Snackbar
 @inject LocalizationState Localization
 
-@if (!_autenticado)
+@if (!_authenticated)
 {
-    @* Sin sesión (o mientras se resuelve) no se arma el shell: el contenido es la redirección al login y nada llama a la API. *@
+    @* Sin sesión (o mientras se resuelve) no se arma el shell: el content es la redirección al login y nada llama a la API. *@
     @Body
     return;
 }
 
 <div class="q-shell">
-    <div class="q-sidebar-backdrop @(_menuAbierto ? "open" : null)" @onclick="() => _menuAbierto = false"></div>
-    <aside class="q-sidebar @(_menuAbierto ? "open" : null)" aria-label="@L["MenuPrincipal"]">
+    <div class="q-sidebar-backdrop @(_menuOpen ? "open" : null)" @onclick="() => _menuOpen = false"></div>
+    <aside class="q-sidebar @(_menuOpen ? "open" : null)" aria-label="@L["MenuPrincipal"]">
         <a href="/"><img class="q-sidebar-logo" src="img/quorum-logo.svg" alt="Quorum" /></a>
         <nav class="q-nav">
-            @for (var g = 0; g < Menu.Grupos.Count; g++)
+            @for (var g = 0; g < Menu.Groups.Count; g++)
             {
-                var visibles = Menu.Grupos[g].Where(i => Menu.Visible(i, _user)).ToList();
-                if (visibles.Count == 0)
+                var visible = Menu.Groups[g].Where(i => Menu.Visible(i, _user)).ToList();
+                if (visible.Count == 0)
                     continue;
                 if (g > 0)
                 {
                     <div class="q-nav-sep"></div>
                 }
-                foreach (var item in visibles)
+                foreach (var item in visible)
                 {
-                    if (item.Hijos.Count > 0)
+                    if (item.Children.Count > 0)
                     {
-                        var abierto = _gruposAbiertos.Contains(item.Clave) || EstaActivo(item);
-                        <button type="button" class="q-nav-item" @onclick="() => Alternar(item.Clave)" aria-expanded="@abierto">
-                            <MudIcon Icon="@item.Icono" />
-                            <span>@L[item.Clave]</span>
-                            <MudIcon Icon="@Icons.Material.Filled.ExpandMore" Size="Size.Small" Class="@($"q-nav-chevron {(abierto ? "open" : null)}")" />
+                        var open = _groupsOpen.Contains(item.Key) || IsActive(item);
+                        <button type="button" class="q-nav-item" @onclick="() => Toggle(item.Key)" aria-expanded="@open">
+                            <MudIcon Icon="@item.Icon" />
+                            <span>@L[item.Key]</span>
+                            <MudIcon Icon="@Icons.Material.Filled.ExpandMore" Size="Size.Small" Class="@($"q-nav-chevron {(open ? "open" : null)}")" />
                         </button>
-                        @if (abierto)
+                        @if (open)
                         {
                             <div class="q-nav-sub">
-                                @foreach (var hijo in item.Hijos.Where(h => Menu.Visible(h, _user)))
+                                @foreach (var child in item.Children.Where(h => Menu.Visible(h, _user)))
                                 {
-                                    <NavLink class="q-nav-item" href="@hijo.Ruta" Match="NavLinkMatch.Prefix" @onclick="() => _menuAbierto = false">
-                                        <MudIcon Icon="@hijo.Icono" Size="Size.Small" />
-                                        <span>@L[hijo.Clave]</span>
+                                    <NavLink class="q-nav-item" href="@child.Route" Match="NavLinkMatch.Prefix" @onclick="() => _menuOpen = false">
+                                        <MudIcon Icon="@child.Icon" Size="Size.Small" />
+                                        <span>@L[child.Key]</span>
                                     </NavLink>
                                 }
                             </div>
@@ -55,55 +55,55 @@
                     }
                     else
                     {
-                        <NavLink class="q-nav-item" href="@item.Ruta" Match="@(item.Exacto ? NavLinkMatch.All : NavLinkMatch.Prefix)" @onclick="() => _menuAbierto = false">
-                            <MudIcon Icon="@item.Icono" />
-                            <span>@L[item.Clave]</span>
+                        <NavLink class="q-nav-item" href="@item.Route" Match="@(item.Exact ? NavLinkMatch.All : NavLinkMatch.Prefix)" @onclick="() => _menuOpen = false">
+                            <MudIcon Icon="@item.Icon" />
+                            <span>@L[item.Key]</span>
                         </NavLink>
                     }
                 }
             }
         </nav>
         <div class="q-nav-sep"></div>
-        <button type="button" class="q-nav-item q-nav-logout" @onclick="CerrarSesionAsync">
+        <button type="button" class="q-nav-item q-nav-logout" @onclick="LogoutAsync">
             <MudIcon Icon="@Icons.Material.Outlined.Logout" />
-            <span>@L["CerrarSesion"]</span>
+            <span>@L["Logout"]</span>
         </button>
     </aside>
 
     <div class="q-main">
         <header class="q-topbar">
-            <MudIconButton Class="q-menu-mobile" Icon="@Icons.Material.Filled.Menu" OnClick="() => _menuAbierto = !_menuAbierto" aria-label="@L["MenuPrincipal"]" />
-            @if (!string.IsNullOrEmpty(Encabezado.Volver))
+            <MudIconButton Class="q-menu-mobile" Icon="@Icons.Material.Filled.Menu" OnClick="() => _menuOpen = !_menuOpen" aria-label="@L["MenuPrincipal"]" />
+            @if (!string.IsNullOrEmpty(PageHeader.Back))
             {
-                <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="@Encabezado.Volver" aria-label="@C["Volver"]" />
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="@PageHeader.Back" aria-label="@C["Back"]" />
             }
             <div class="q-topbar-title">
-                <h1 tabindex="-1">@(Encabezado.Titulo ?? "Quorum")</h1>
-                @if (!string.IsNullOrEmpty(Encabezado.Subtitulo))
+                <h1 tabindex="-1">@(PageHeader.Title ?? "Quorum")</h1>
+                @if (!string.IsNullOrEmpty(PageHeader.Subtitle))
                 {
-                    <p>@Encabezado.Subtitulo</p>
+                    <p>@PageHeader.Subtitle</p>
                 }
             </div>
             <div class="q-topbar-actions">
-                <Campana />
-                <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" LockScroll="true" aria-label="@L["MenuUsuario"]">
+                <NotificationBell />
+                <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" LockScroll="true" aria-label="@L["UserMenu"]">
                     <ActivatorContent Context="menu">
-                        <button type="button" class="q-avatar-btn" aria-label="@L["MenuUsuario"]" @onclick="e => menu.ToggleAsync(e)">
-                            <MudAvatar Color="Color.Primary" Class="q-avatar" data-testid="avatar">@_user.Iniciales()</MudAvatar>
+                        <button type="button" class="q-avatar-btn" aria-label="@L["UserMenu"]" @onclick="e => menu.ToggleAsync(e)">
+                            <MudAvatar Color="Color.Primary" Class="q-avatar" data-testid="avatar">@_user.Initials()</MudAvatar>
                         </button>
                     </ActivatorContent>
                     <ChildContent>
                         <div class="px-4 py-2">
-                            <MudText Typo="Typo.subtitle2">@_user.Nombre()</MudText>
+                            <MudText Typo="Typo.subtitle2">@_user.Name()</MudText>
                             <MudText Typo="Typo.caption" Color="Color.Secondary">@_user.FindFirst("username")?.Value</MudText>
                         </div>
                         <MudDivider />
-                        <MudMenuItem Icon="@Icons.Material.Outlined.Person" Href="/perfil">@L["MiPerfil"]</MudMenuItem>
-                        <MudMenuItem Icon="@Icons.Material.Outlined.NotificationsActive" Href="/perfil/notificaciones">@L["PreferenciasNotificaciones"]</MudMenuItem>
-                        <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="/cambiar-contrasena">@L["CambiarContrasena"]</MudMenuItem>
-                        <MudMenuItem Icon="@Icons.Material.Outlined.Translate" OnClick="CambiarIdiomaAsync">@L["CambiarIdioma"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Person" Href="/profile">@L["MyProfile"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.NotificationsActive" Href="/profile/notifications">@L["NotificationPreferences"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="/change-password">@L["ChangePassword"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Translate" OnClick="ChangeLanguageAsync">@L["ChangeLanguage"]</MudMenuItem>
                         <MudDivider />
-                        <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="CerrarSesionAsync">@L["CerrarSesion"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="LogoutAsync">@L["Logout"]</MudMenuItem>
                     </ChildContent>
                 </MudMenu>
             </div>
@@ -120,14 +120,14 @@
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     private System.Security.Claims.ClaimsPrincipal _user = new();
-    private bool _autenticado;
-    private bool _menuAbierto;
-    private readonly HashSet<string> _gruposAbiertos = [];
+    private bool _authenticated;
+    private bool _menuOpen;
+    private readonly HashSet<string> _groupsOpen = [];
 
     protected override void OnInitialized()
     {
-        Encabezado.Cambio += Refrescar;
-        SesionVencida.Vencio += OnSesionVencida;
+        PageHeader.Change += Refrescar;
+        SessionExpired.Expired += OnSessionExpired;
         Navigation.LocationChanged += OnLocationChanged;
     }
 
@@ -135,22 +135,22 @@
     {
         if (AuthTask is not null)
             _user = (await AuthTask).User;
-        _autenticado = _user.Identity?.IsAuthenticated == true;
-        // Contraseña inicial o blanqueada: hasta cambiarla solo se puede usar la pantalla de cambio (la API devuelve 403 al resto).
-        if (_user.DebeCambiarContrasena() && !Navigation.Uri.Contains("/cambiar-contrasena", StringComparison.OrdinalIgnoreCase))
-            Navigation.NavigateTo("/cambiar-contrasena");
+        _authenticated = _user.Identity?.IsAuthenticated == true;
+        // Contraseña initial o reset: to cambiarla only se can use la screen de change (la API devuelve 403 al resto).
+        if (_user.MustChangePassword() && !Navigation.Uri.Contains("/change-password", StringComparison.OrdinalIgnoreCase))
+            Navigation.NavigateTo("/change-password");
     }
 
-    private bool EstaActivo(ItemMenu item)
+    private bool IsActive(ItemMenu item)
     {
-        var path = Menu.RutaActual(Navigation.ToBaseRelativePath(Navigation.Uri));
-        return item.Hijos.Any(h => path.StartsWith(h.Ruta, StringComparison.OrdinalIgnoreCase));
+        var path = Menu.CurrentRoute(Navigation.ToBaseRelativePath(Navigation.Uri));
+        return item.Children.Any(h => path.StartsWith(h.Route, StringComparison.OrdinalIgnoreCase));
     }
 
-    private void Alternar(string clave)
+    private void Toggle(string key)
     {
-        if (!_gruposAbiertos.Remove(clave))
-            _gruposAbiertos.Add(clave);
+        if (!_groupsOpen.Remove(key))
+            _groupsOpen.Add(key);
     }
 
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
@@ -158,16 +158,16 @@
 
     private void Refrescar() => _ = InvokeAsync(StateHasChanged);
 
-    private void OnSesionVencida() => _ = InvokeAsync(async () =>
+    private void OnSessionExpired() => _ = InvokeAsync(async () =>
     {
         await AuthState.LogoutAsync();
-        Snackbar.Add(L["SesionVencida"], Severity.Warning);
+        Snackbar.Add(L["SessionExpired"], Severity.Warning);
         Navigation.NavigateTo("/login");
     });
 
-    private async Task CambiarIdiomaAsync() => await Localization.SetAsync(Localization.IsEnglish ? "es" : "en");
+    private async Task ChangeLanguageAsync() => await Localization.SetAsync(Localization.IsEnglish ? "es" : "en");
 
-    private async Task CerrarSesionAsync()
+    private async Task LogoutAsync()
     {
         try
         {
@@ -183,8 +183,8 @@
 
     public void Dispose()
     {
-        Encabezado.Cambio -= Refrescar;
-        SesionVencida.Vencio -= OnSesionVencida;
+        PageHeader.Change -= Refrescar;
+        SessionExpired.Expired -= OnSessionExpired;
         Navigation.LocationChanged -= OnLocationChanged;
     }
 }

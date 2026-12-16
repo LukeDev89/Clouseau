@@ -3,14 +3,14 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
-using Quorum.Model.Comun;
+using Quorum.Model.Common;
 using Quorum.Persistence.Context;
 
 namespace Quorum.Persistence;
 
 public static class PersistenceServiceCollectionExtensions
 {
-	/// <summary>Registra <see cref="QuorumDbContext"/> sobre PostgreSQL con el interceptor de auditoría.</summary>
+	/// <summary>Registra <see cref="QuorumDbContext"/> sobre PostgreSQL with el interceptor de auditoría.</summary>
 	public static IServiceCollection AddQuorumPersistence(this IServiceCollection services, string connectionString)
 	{
 		services.TryAddSingleton(TimeProvider.System);

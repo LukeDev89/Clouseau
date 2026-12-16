@@ -1,0 +1,31 @@
+@page "/"
+
+@* Home: wall (Comunicación), mi week (TimeTracking) y mis pending (TimeTracking y Absences). Each bloque es un componente del módulo dueño. *@
+<QPageHeader Title="@string.Format(CultureInfo.CurrentCulture, L["Hello"].Value, _name)" Subtitle="@L["HomeSubtitle"]" />
+
+<MudGrid Spacing="4">
+    <MudItem xs="12" md="8">
+        <Quorum.Web.Pages.Communication.WallHome />
+    </MudItem>
+    <MudItem xs="12" md="4">
+        <MudStack Spacing="4">
+            <Quorum.Web.Pages.TimeTracking.MyWeekHome />
+            <MudText Typo="Typo.h6">@L["MyPending"]</MudText>
+            <Quorum.Web.Pages.TimeTracking.PendingHoursHome />
+            <Quorum.Web.Pages.Absences.PendingAbsencesHome />
+        </MudStack>
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IStringLocalizer<Shell> L { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private string _name = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _name = (await AuthTask).User.Name().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+    }
+}

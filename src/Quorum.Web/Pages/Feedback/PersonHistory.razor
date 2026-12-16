@@ -1,26 +1,26 @@
 @page "/feedback/people/{PersonId:guid}"
-@attribute [RequierePermiso(QuorumPermissions.Feedback.Propio, QuorumPermissions.Feedback.Evaluar, QuorumPermissions.Feedback.Configurar)]
+@attribute [RequirePermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
 @inject IFeedbackApi Api
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 
-<QEncabezado Titulo="@(_history is null ? L["History"] : string.Format(CultureInfo.CurrentCulture, L["HistoryOfFmt"].Value, _history.PersonName))"
-             Subtitulo="@L["HistorySubtitle"]" Volver="/feedback" />
+<QPageHeader Title="@(_history is null ? L["History"] : string.Format(CultureInfo.CurrentCulture, L["HistoryOfFmt"].Value, _history.PersonName))"
+             Subtitle="@L["HistorySubtitle"]" Back="/feedback" />
 
 @if (_history is null)
 {
     @if (_forbidden)
     {
-        <QEstadoVacio Icono="@Icons.Material.Outlined.Lock" Titulo="@C["NoPermisoTitulo"]" Texto="@L["HistoryForbidden"]" />
+        <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@C["NoPermissionTitle"]" Text="@L["HistoryForbidden"]" />
     }
     else
     {
-        <QCargando />
+        <QLoading />
     }
 }
 else if (_history.Items.Count == 0)
 {
-    <QEstadoVacio Icono="@Icons.Material.Outlined.Timeline" Titulo="@L["NoHistory"]" Texto="@L["NoHistoryText"]" />
+    <QEmptyState Icon="@Icons.Material.Outlined.Timeline" Title="@L["NoHistory"]" Text="@L["NoHistoryText"]" />
 }
 else
 {
@@ -71,7 +71,7 @@ else
             <div class="q-card pa-4" style="cursor:pointer" @onclick="@(() => Navigation.NavigateTo($"/feedback/reviews/{item.ReviewId}"))">
                 <div class="d-flex align-center gap-2">
                     <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@item.CycleName</b></MudText>
-                    <QChipEstado Texto="@FeedbackTexts.State(L, item.State)" Tono="@FeedbackTexts.Tone(item.State)" Punto="true" />
+                    <QStatusChip Text="@FeedbackTexts.State(L, item.State)" Tone="@FeedbackTexts.Tone(item.State)" Point="true" />
                 </div>
                 <MudText Typo="Typo.caption" Color="Color.Secondary">@item.StartDate.ToString("d", CultureInfo.CurrentCulture) - @item.EndDate.ToString("d", CultureInfo.CurrentCulture) · @item.ReviewerName</MudText>
                 <MudText Typo="Typo.h5" Class="mt-2"><b>@FeedbackTexts.Average(item.Average)</b></MudText>
@@ -84,7 +84,7 @@ else
     [Parameter] public Guid PersonId { get; set; }
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
 
     private FeedbackHistoryDto? _history;
     private bool _forbidden;

@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Quorum.Contracts.Comun;
+using Quorum.Contracts.Common;
 
 namespace Quorum.Contracts.Feedback;
 
@@ -32,12 +32,12 @@ public enum FeedbackReviewScope
 /// <summary>Rating scale (1 to 4).</summary>
 public static class FeedbackRatings
 {
-	public const int Deficiente = 1;
+	public const int Poor = 1;
 	public const int Regular = 2;
-	public const int Bueno = 3;
-	public const int Excelente = 4;
-	public const int Min = Deficiente;
-	public const int Max = Excelente;
+	public const int Good = 3;
+	public const int Excellent = 4;
+	public const int Min = Poor;
+	public const int Max = Excellent;
 }
 
 public sealed record FeedbackCriterionDto(Guid Id, Guid CategoryId, string Name, string? Description, int Order, bool IsActive);

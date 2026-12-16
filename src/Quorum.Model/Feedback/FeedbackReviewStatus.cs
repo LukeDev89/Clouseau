@@ -1,6 +1,6 @@
 namespace Quorum.Model.Feedback;
 
-/// <summary>Estado de una evaluación.</summary>
+/// <summary>Status de una evaluación.</summary>
 public enum FeedbackReviewStatus
 {
 	Pending,

@@ -1,15 +1,15 @@
-using Quorum.Services.Sistema;
+using Quorum.Services.Settings;
 
 namespace Quorum.Api.Workers;
 
-/// <summary>Envía la cola de correo (MailOutbox) cada <c>Correo:IntervalSeconds</c> segundos. <c>Correo:WorkerEnabled=false</c> lo apaga (pruebas).</summary>
+/// <summary>Envía la queue de mail (MailOutbox) each <c>Mail:IntervalSeconds</c> segundos. <c>Mail:WorkerEnabled=false</c> lo apaga (pruebas).</summary>
 public sealed class MailOutboxWorker(IServiceScopeFactory scopes, IConfiguration configuration, ILogger<MailOutboxWorker> logger) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
-		if (!configuration.GetValue("Correo:WorkerEnabled", true))
+		if (!configuration.GetValue("Mail:WorkerEnabled", true))
 			return;
-		var interval = TimeSpan.FromSeconds(Math.Max(5, configuration.GetValue("Correo:IntervalSeconds", 30)));
+		var interval = TimeSpan.FromSeconds(Math.Max(5, configuration.GetValue("Mail:IntervalSeconds", 30)));
 		using var timer = new PeriodicTimer(interval);
 		do
 		{
@@ -30,8 +30,8 @@ public sealed class MailOutboxWorker(IServiceScopeFactory scopes, IConfiguration
 }
 
 /// <summary>
-/// Actualiza las cotizaciones desde DolarApi (oficial, venta) al arrancar y cada <c>ExchangeRate:IntervalHours</c> horas, igual que el
-/// CurrencyRateUpdaterService de Tecton. La carga manual del día tiene prioridad. <c>ExchangeRate:Enabled=false</c> lo apaga.
+/// Updates las exchangeRates from DolarApi (oficial, sell) al arrancar y each <c>ExchangeRate:IntervalHours</c> hours, igual que el
+/// CurrencyRateUpdaterService de Tecton. La load manual del día has prioridad. <c>ExchangeRate:Enabled=false</c> lo apaga.
 /// </summary>
 public sealed class CurrencyRateUpdaterService(IServiceScopeFactory scopes, IConfiguration configuration, ILogger<CurrencyRateUpdaterService> logger) : BackgroundService
 {

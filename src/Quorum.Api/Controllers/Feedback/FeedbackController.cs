@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
-using Quorum.Contracts.Comun;
+using Quorum.Contracts.Common;
 using Quorum.Contracts.Feedback;
 using Quorum.Services.Feedback;
 
@@ -11,7 +11,7 @@ namespace Quorum.Api.Controllers.Feedback;
 /// </summary>
 [Route("api/feedback")]
 [Authorize]
-[HasAnyPermission(QuorumPermissions.Feedback.Propio, QuorumPermissions.Feedback.Evaluar, QuorumPermissions.Feedback.Configurar)]
+[HasAnyPermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
 public sealed class FeedbackController(IFeedbackCatalogService catalog, IFeedbackCycleService cycles, IFeedbackReviewService reviews) : QuorumControllerBase
 {
 	[HttpGet("summary")]
@@ -24,22 +24,22 @@ public sealed class FeedbackController(IFeedbackCatalogService catalog, IFeedbac
 		Ok(await catalog.ListAsync(includeInactive, cancellationToken));
 
 	[HttpPost("categories")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCategoryDto>> CreateCategory([FromBody] SaveFeedbackCategoryRequest request, CancellationToken cancellationToken) =>
 		Ok(await catalog.CreateCategoryAsync(request, cancellationToken));
 
 	[HttpPost("categories/defaults")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<IReadOnlyList<FeedbackCategoryDto>>> LoadDefaults(CancellationToken cancellationToken) =>
 		Ok(await catalog.LoadDefaultsAsync(cancellationToken));
 
 	[HttpPut("categories/{id:guid}")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCategoryDto>> UpdateCategory(Guid id, [FromBody] SaveFeedbackCategoryRequest request, CancellationToken cancellationToken) =>
 		Ok(await catalog.UpdateCategoryAsync(id, request, cancellationToken));
 
 	[HttpDelete("categories/{id:guid}")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<IActionResult> DeleteCategory(Guid id, CancellationToken cancellationToken)
 	{
 		await catalog.DeleteCategoryAsync(id, cancellationToken);
@@ -47,17 +47,17 @@ public sealed class FeedbackController(IFeedbackCatalogService catalog, IFeedbac
 	}
 
 	[HttpPost("categories/{categoryId:guid}/criteria")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCriterionDto>> CreateCriterion(Guid categoryId, [FromBody] SaveFeedbackCriterionRequest request, CancellationToken cancellationToken) =>
 		Ok(await catalog.CreateCriterionAsync(categoryId, request, cancellationToken));
 
 	[HttpPut("criteria/{id:guid}")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCriterionDto>> UpdateCriterion(Guid id, [FromBody] SaveFeedbackCriterionRequest request, CancellationToken cancellationToken) =>
 		Ok(await catalog.UpdateCriterionAsync(id, request, cancellationToken));
 
 	[HttpDelete("criteria/{id:guid}")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<IActionResult> DeleteCriterion(Guid id, CancellationToken cancellationToken)
 	{
 		await catalog.DeleteCriterionAsync(id, cancellationToken);
@@ -74,17 +74,17 @@ public sealed class FeedbackController(IFeedbackCatalogService catalog, IFeedbac
 	public async Task<ActionResult<FeedbackCycleDto>> Cycle(Guid id, CancellationToken cancellationToken) => Ok(await cycles.GetAsync(id, cancellationToken));
 
 	[HttpPost("cycles")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCycleDto>> CreateCycle([FromBody] SaveFeedbackCycleRequest request, CancellationToken cancellationToken) =>
 		Ok(await cycles.CreateAsync(request, cancellationToken));
 
 	[HttpPut("cycles/{id:guid}")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCycleDto>> UpdateCycle(Guid id, [FromBody] SaveFeedbackCycleRequest request, CancellationToken cancellationToken) =>
 		Ok(await cycles.UpdateAsync(id, request, cancellationToken));
 
 	[HttpDelete("cycles/{id:guid}")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<IActionResult> DeleteCycle(Guid id, CancellationToken cancellationToken)
 	{
 		await cycles.DeleteAsync(id, cancellationToken);
@@ -92,19 +92,19 @@ public sealed class FeedbackController(IFeedbackCatalogService catalog, IFeedbac
 	}
 
 	[HttpPost("cycles/{id:guid}/open")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<OpenFeedbackCycleResult>> OpenCycle(Guid id, CancellationToken cancellationToken) => Ok(await cycles.OpenAsync(id, cancellationToken));
 
 	[HttpPost("cycles/{id:guid}/close")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCycleDto>> CloseCycle(Guid id, CancellationToken cancellationToken) => Ok(await cycles.CloseAsync(id, cancellationToken));
 
 	[HttpPost("cycles/{id:guid}/reopen")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackCycleDto>> ReopenCycle(Guid id, CancellationToken cancellationToken) => Ok(await cycles.ReopenAsync(id, cancellationToken));
 
 	[HttpPost("cycles/{id:guid}/reviews")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackReviewListItemDto>> AddReview(Guid id, [FromBody] AddFeedbackReviewRequest request, CancellationToken cancellationToken) =>
 		Ok(await cycles.AddReviewAsync(id, request, cancellationToken));
 
@@ -132,12 +132,12 @@ public sealed class FeedbackController(IFeedbackCatalogService catalog, IFeedbac
 		Ok(await reviews.AddCommentAsync(id, request, cancellationToken));
 
 	[HttpPut("reviews/{id:guid}/reviewer")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<ActionResult<FeedbackReviewDto>> Reassign(Guid id, [FromBody] ReassignFeedbackReviewRequest request, CancellationToken cancellationToken) =>
 		Ok(await reviews.ReassignAsync(id, request, cancellationToken));
 
 	[HttpDelete("reviews/{id:guid}")]
-	[HasPermission(QuorumPermissions.Feedback.Configurar)]
+	[HasPermission(QuorumPermissions.Feedback.Configure)]
 	public async Task<IActionResult> DeleteReview(Guid id, CancellationToken cancellationToken)
 	{
 		await reviews.DeleteAsync(id, cancellationToken);

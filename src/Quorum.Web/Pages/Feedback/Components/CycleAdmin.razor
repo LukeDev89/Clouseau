@@ -1,0 +1,255 @@
+@inject IFeedbackApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Cycles (Feedback.Configure): create, open (generates the reviews), close, reopen, delete and add reviews by hand. *@
+<QTable @ref="_table" TItem="FeedbackCycleDto" Load="LoadAsync" OnClick="Edit" SearchPlaceholder="@L["SearchCycles"]">
+    <Tools>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="cycle-new">@L["NewCycle"]</MudButton>
+    </Tools>
+    <Columns>
+        <MudTh><MudTableSortLabel T="FeedbackCycleDto" SortLabel="name">@L["Name"]</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel T="FeedbackCycleDto" SortLabel="startDate" InitialDirection="SortDirection.Descending">@L["Period"]</MudTableSortLabel></MudTh>
+        <MudTh>@C["Status"]</MudTh>
+        <MudTh>@L["Progress"]</MudTh>
+    </Columns>
+    <Row>
+        <MudTd DataLabel="@L["Name"]"><b>@context.Name</b></MudTd>
+        <MudTd DataLabel="@L["Period"]">@Period(context)</MudTd>
+        <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@FeedbackTexts.Cycle(L, context.State)" Tone="@FeedbackTexts.Tone(context.State)" Point="true" /></MudTd>
+        <MudTd DataLabel="@L["Progress"]" Style="min-width:180px">
+            @if (context.Reviews > 0)
+            {
+                <MudProgressLinear Color="Color.Primary" Value="@(context.Shared * 100.0 / context.Reviews)" Rounded="true" Size="Size.Small" />
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, context.Shared, context.Reviews, context.Acknowledged)</MudText>
+            }
+            else
+            {
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["NoReviewsYet"]</MudText>
+            }
+        </MudTd>
+    </Row>
+    <EmptyState>
+        <QEmptyState Icon="@Icons.Material.Outlined.EventRepeat" Title="@L["NoCycles"]" Text="@L["NoCyclesText"]" Compact="true" />
+    </EmptyState>
+</QTable>
+
+<QDrawer @bind-Open="_open" Title="@(_edited?.Name ?? L["NewCycle"])" Icon="@Icons.Material.Outlined.EventRepeat">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                @if (_edited is not null)
+                {
+                    <div class="d-flex align-center gap-2">
+                        <QStatusChip Text="@FeedbackTexts.Cycle(L, _edited.State)" Tone="@FeedbackTexts.Tone(_edited.State)" Point="true" />
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, _edited.Shared, _edited.Reviews, _edited.Acknowledged)</MudText>
+                    </div>
+                }
+                <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]"
+                              ReadOnly="ReadOnly" InputId="cycle-name" />
+                <div class="q-form-grid">
+                    <DateOnlyPicker Value="_start" ValueChanged="v => _start = v" Label="@L["StartDate"]" Required="true" RequiredError="@C["Required"]" Disabled="ReadOnly" />
+                    <DateOnlyPicker Value="_end" ValueChanged="v => _end = v" Label="@L["EndDate"]" Required="true" RequiredError="@C["Required"]" Disabled="ReadOnly" />
+                </div>
+                @if (_edited is { State: FeedbackCycleState.Draft })
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">@L["OpenCycleHelp"]</MudAlert>
+                }
+                @if (_lastOpen is { PeopleWithoutReviewer.Count: > 0 })
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true">
+                        @L["WithoutReviewer"]: @string.Join(", ", _lastOpen.PeopleWithoutReviewer.Select(p => p.Text))
+                    </MudAlert>
+                }
+                @if (_edited is { State: not FeedbackCycleState.Closed })
+                {
+                    <MudDivider />
+                    <MudText Typo="Typo.subtitle2">@L["AddReview"]</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@L["AddReviewHelp"]</MudText>
+                    <div class="q-form-grid">
+                        <QPersonPicker @bind-Value="_person" Label="@L["Evaluated"]" />
+                        <QPersonPicker @bind-Value="_reviewer" Label="@L["Reviewer"]" />
+                    </div>
+                    <div>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="AddReviewAsync"
+                                   Disabled="@(_person is null || _reviewer is null)">@L["AddReview"]</MudButton>
+                    </div>
+                }
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        @if (_edited is { State: FeedbackCycleState.Draft })
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteAsync" Class="mr-auto">@C["Delete"]</MudButton>
+        }
+        @if (_edited is not null)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.List" OnClick="ShowReviewsAsync">@L["SeeReviews"]</MudButton>
+        }
+        @switch (_edited?.State)
+        {
+            case FeedbackCycleState.Draft:
+                <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.PlayArrow" OnClick="OpenCycleAsync" data-testid="cycle-open">@L["OpenCycle"]</MudButton>
+                break;
+            case FeedbackCycleState.Open:
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Lock" OnClick="CloseCycleAsync">@L["CloseCycle"]</MudButton>
+                break;
+            case FeedbackCycleState.Closed:
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.LockOpen" OnClick="ReopenAsync">@L["ReopenCycle"]</MudButton>
+                break;
+        }
+        @if (!ReadOnly)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="cycle-save">@C["Save"]</MudButton>
+        }
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    /// <summary>Asks the page to show the reviews of a cycle.</summary>
+    [Parameter] public EventCallback<Guid> OnShowReviews { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private IStringLocalizer Errs => E;
+    private QTable<FeedbackCycleDto>? _table;
+    private MudForm? _form;
+    private bool _open;
+    private bool _saving;
+    private FeedbackCycleDto? _edited;
+    private SaveFeedbackCycleRequest _model = new();
+    private DateOnly? _start;
+    private DateOnly? _end;
+    private LookupItem? _person;
+    private LookupItem? _reviewer;
+    private OpenFeedbackCycleResult? _lastOpen;
+
+    private bool ReadOnly => _edited?.State == FeedbackCycleState.Closed;
+
+    private Task<PagedResult<FeedbackCycleDto>> LoadAsync(PageQuery q, CancellationToken ct) => Api.CyclesAsync(new FeedbackCycleQuery().With(q), ct);
+
+    private static string Period(FeedbackCycleDto c) =>
+        c.StartDate.ToString("d", CultureInfo.CurrentCulture) + " - " + c.EndDate.ToString("d", CultureInfo.CurrentCulture);
+
+    private void New()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        _edited = null;
+        _lastOpen = null;
+        _model = new SaveFeedbackCycleRequest();
+        _start = today;
+        _end = today.AddMonths(1);
+        _open = true;
+    }
+
+    private void Edit(FeedbackCycleDto cycle)
+    {
+        _edited = cycle;
+        _lastOpen = null;
+        _model = new SaveFeedbackCycleRequest { Name = cycle.Name };
+        _start = cycle.StartDate;
+        _end = cycle.EndDate;
+        _person = null;
+        _reviewer = null;
+        _open = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid || _start is null || _end is null)
+            return;
+        _saving = true;
+        try
+        {
+            _model.StartDate = _start.Value;
+            _model.EndDate = _end.Value;
+            _edited = _edited is null ? await Api.CreateCycleAsync(_model) : await Api.UpdateCycleAsync(_edited.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task OpenCycleAsync()
+    {
+        if (_edited is null || !await Dialogs.ConfirmAsync(L["OpenCycle"], L["OpenCycleConfirm"], L["OpenCycle"]))
+            return;
+        await RunAsync(async () =>
+        {
+            _lastOpen = await Api.OpenCycleAsync(_edited.Id);
+            _edited = _lastOpen.Cycle;
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["CycleOpenedFmt"].Value, _lastOpen.Created), Severity.Success);
+        });
+    }
+
+    private async Task CloseCycleAsync()
+    {
+        if (_edited is null || !await Dialogs.ConfirmAsync(L["CloseCycle"], L["CloseCycleConfirm"], L["CloseCycle"]))
+            return;
+        await RunAsync(async () => _edited = await Api.CloseCycleAsync(_edited.Id));
+    }
+
+    private Task ReopenAsync() => _edited is null ? Task.CompletedTask : RunAsync(async () => _edited = await Api.ReopenCycleAsync(_edited.Id));
+
+    private async Task DeleteAsync()
+    {
+        if (_edited is null || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.DeleteCycleAsync(_edited.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            _open = false;
+            _edited = null;
+        });
+    }
+
+    private Task AddReviewAsync() => _edited is null || _person is null || _reviewer is null ? Task.CompletedTask : RunAsync(async () =>
+    {
+        await Api.AddReviewAsync(_edited.Id, new AddFeedbackReviewRequest { PersonId = _person.Id, ReviewerPersonId = _reviewer.Id });
+        Snackbar.Add(L["ReviewAdded"], Severity.Success);
+        _person = null;
+        _reviewer = null;
+        _edited = await Api.CycleAsync(_edited.Id);
+    });
+
+    private async Task ShowReviewsAsync()
+    {
+        if (_edited is null)
+            return;
+        _open = false;
+        await OnShowReviews.InvokeAsync(_edited.Id);
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (_table is not null)
+            await _table.ReloadAsync();
+        await OnChanged.InvokeAsync();
+    }
+}

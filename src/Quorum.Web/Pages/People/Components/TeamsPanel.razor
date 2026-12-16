@@ -1,0 +1,274 @@
+@using Quorum.Contracts.People
+@inject IOrganizationCatalogsApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Teams: cards with lead and current members; drawer with data and member periods. *@
+<div class="d-flex gap-2 mb-3 flex-wrap align-center">
+    <QFilterPill Text="@L["ActiveTeams"]" Active="!_includeInactive" OnClick="() => FilterAsync(false)" />
+    <QFilterPill Text="@C["All"]" Active="_includeInactive" OnClick="() => FilterAsync(true)" />
+    <MudSpacer />
+    @if (CanEdit)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenAsync(null)" data-testid="team-new">@L["NewTeam"]</MudButton>
+    }
+</div>
+
+@if (_teams is null)
+{
+    <QLoading />
+}
+else if (_teams.Count == 0)
+{
+    <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoTeams"]" Text="@L["NoTeamsText"]" />
+}
+else
+{
+    <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+        @foreach (var team in _teams)
+        {
+            <div class="q-card pa-4" style="cursor:pointer" @onclick="() => OpenAsync(team)" data-testid="team-card">
+                <div class="d-flex align-center gap-2">
+                    <MudIcon Icon="@Icons.Material.Outlined.Groups" Color="Color.Primary" />
+                    <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@team.Name</b></MudText>
+                    @if (!team.IsActive)
+                    {
+                        <QStatusChip Text="@C["Inactive"]" />
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(team.Description))
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">@team.Description</MudText>
+                }
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-2">
+                    @L["Lead"]: @(team.LeadName ?? "-") · @string.Format(CultureInfo.CurrentCulture, L["MembersFmt"].Value, team.CurrentMembers)
+                </MudText>
+            </div>
+        }
+    </div>
+}
+
+<QDrawer @bind-Open="_drawer" Title="@(_editing?.Name ?? L["NewTeam"])" Icon="@Icons.Material.Outlined.Groups">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" ReadOnly="!CanEdit" MaxLength="150" InputId="team-name" />
+            <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" ReadOnly="!CanEdit" MaxLength="1000" />
+            <QPersonPicker @bind-Value="_lead" Label="@L["Lead"]" Disabled="!CanEdit" />
+            <MudSwitch @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" ReadOnly="!CanEdit" />
+            @if (_editing is not null && _detail is not null)
+            {
+                <MudDivider />
+                <div class="d-flex align-center">
+                    <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["Members"]</MudText>
+                </div>
+                @if (CanEdit)
+                {
+                    <div class="d-flex gap-2 flex-wrap align-end">
+                        <div style="flex:2;min-width:200px"><QPersonPicker @bind-Value="_newMember" Label="@C["Person"]" Dense="true" /></div>
+                        <div style="flex:1;min-width:140px"><DateField @bind-Value="_memberFrom" Label="@C["From"]" /></div>
+                        <div style="flex:1;min-width:140px"><DateField @bind-Value="_memberTo" Label="@C["To"]" Clearable="true" /></div>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="AddMemberAsync" StartIcon="@Icons.Material.Filled.Add" data-testid="member-add">@L["Add"]</MudButton>
+                    </div>
+                }
+                @if (_detail.Members.Count == 0)
+                {
+                    <QEmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L["NoMembers"]" Compact="true" />
+                }
+                else
+                {
+                    <MudSimpleTable Dense="true" Hover="true" Class="q-table" Elevation="0">
+                        <thead><tr><th>@C["Person"]</th><th>@C["From"]</th><th>@C["To"]</th><th>@C["Status"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var m in _detail.Members)
+                            {
+                                <tr>
+                                    <td>@m.PersonName<div class="mud-typography-caption" style="color:#6b7280">@m.JobRoleName</div></td>
+                                    <td>@m.From.ToString("d", CultureInfo.CurrentCulture)</td>
+                                    <td>
+                                        @if (CanEdit)
+                                        {
+                                            <DateField Value="m.To" ValueChanged="v => ChangeEndAsync(m, v)" Clearable="true" />
+                                        }
+                                        else
+                                        {
+                                            @(m.To?.ToString("d", CultureInfo.CurrentCulture) ?? "-")
+                                        }
+                                    </td>
+                                    <td><QStatusChip Text="@(m.IsCurrent ? L["Current"] : L["Past"])" Tone="@(m.IsCurrent ? "success" : "default")" Point="true" /></td>
+                                    <td style="text-align:right">
+                                        @if (CanEdit)
+                                        {
+                                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => RemoveMemberAsync(m)" aria-label="@C["Delete"]" />
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            }
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        @if (CanEdit && _editing is not null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteAsync" Class="mr-auto">@C["Delete"]</MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Close"]</MudButton>
+        @if (CanEdit)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="team-save">@C["Save"]</MudButton>
+        }
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.People> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    private IReadOnlyList<TeamListItemDto>? _teams;
+    private bool _includeInactive;
+    private bool _drawer;
+    private TeamListItemDto? _editing;
+    private TeamDto? _detail;
+    private SaveTeamRequest _model = new();
+    private LookupItem? _lead;
+    private LookupItem? _newMember;
+    private DateOnly? _memberFrom = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly? _memberTo;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _teams = await Api.TeamsAsync(_includeInactive);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _teams = [];
+        }
+    }
+
+    private Task FilterAsync(bool includeInactive)
+    {
+        _includeInactive = includeInactive;
+        return LoadAsync();
+    }
+
+    private async Task OpenAsync(TeamListItemDto? team)
+    {
+        _editing = team;
+        _detail = null;
+        _newMember = null;
+        _lead = team?.LeadPersonId is { } lead ? new LookupItem(lead, team.LeadName ?? string.Empty) : null;
+        _model = team is null ? new SaveTeamRequest() : new SaveTeamRequest { Name = team.Name, Description = team.Description, IsActive = team.IsActive };
+        if (team is not null)
+            await LoadDetailAsync(team.Id);
+        _drawer = true;
+    }
+
+    private async Task LoadDetailAsync(Guid id)
+    {
+        try
+        {
+            _detail = await Api.GetTeamAsync(id);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            _model.LeadPersonId = _lead?.Id;
+            var saved = _editing is null ? await Api.CreateTeamAsync(_model) : await Api.UpdateTeamAsync(_editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            await LoadAsync();
+            // A new team stays open to add its members.
+            _editing = _teams?.FirstOrDefault(t => t.Id == saved.Id);
+            _detail = saved;
+            _drawer = _editing is not null;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_editing is null || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteTeamText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteTeamAsync(_editing.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            _drawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task AddMemberAsync()
+    {
+        if (_editing is null || _newMember is null || _memberFrom is null)
+        {
+            Snackbar.Add(L["ChoosePersonAndDate"], Severity.Warning);
+            return;
+        }
+        try
+        {
+            await Api.AddMemberAsync(_editing.Id, new SaveTeamMemberRequest { PersonId = _newMember.Id, From = _memberFrom.Value, To = _memberTo });
+            _newMember = null;
+            _memberTo = null;
+            await LoadDetailAsync(_editing.Id);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ChangeEndAsync(TeamMemberDto member, DateOnly? to)
+    {
+        try
+        {
+            await Api.UpdateMemberAsync(_editing!.Id, member.Id, new SaveTeamMemberRequest { PersonId = member.PersonId, From = member.From, To = to });
+            await LoadDetailAsync(_editing.Id);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task RemoveMemberAsync(TeamMemberDto member)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["RemoveMemberText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteMemberAsync(_editing!.Id, member.Id);
+            await LoadDetailAsync(_editing.Id);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

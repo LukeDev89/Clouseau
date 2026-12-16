@@ -1,0 +1,120 @@
+@page "/profile/notifications"
+@inject ICommunicationApi Api
+@inject ISnackbar Snackbar
+
+@* My notification preferences: per kind, in the app (bell) and by e-mail, and the optional daily digest. *@
+<QPageHeader Title="@L["PrefsTitle"]" Subtitle="@L["PrefsSubtitle"]" Back="/profile" />
+
+@if (_model is null)
+{
+    <QLoading />
+}
+else
+{
+    <MudPaper Class="q-card pa-0 mb-6" Elevation="0">
+        <table class="q-prefs" data-testid="preferences-table">
+            <thead>
+                <tr>
+                    <th>@L["PrefsKind"]</th>
+                    <th class="center">@L["PrefsInApp"]</th>
+                    <th class="center">@L["PrefsEmail"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in _items)
+                {
+                    <tr>
+                        <td>
+                            <div class="kind">@KindName(item.Kind)</div>
+                            @if (KindHelp(item.Kind) is { } help)
+                            {
+                                <div class="help">@help</div>
+                            }
+                        </td>
+                        <td class="center">
+                            <MudSwitch @bind-Value="item.InApp" Color="Color.Primary" aria-label="@(KindName(item.Kind) + " " + L["PrefsInApp"])" />
+                        </td>
+                        <td class="center">
+                            <MudSwitch @bind-Value="item.Email" Color="Color.Primary" aria-label="@(KindName(item.Kind) + " " + L["PrefsEmail"])" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </MudPaper>
+
+    <MudPaper Class="q-card pa-6 mb-6" Elevation="0">
+        <div class="d-flex align-center gap-4">
+            <MudIcon Icon="@Icons.Material.Outlined.MarkEmailUnread" Color="Color.Primary" Size="Size.Large" />
+            <div class="flex-grow-1">
+                <MudText Typo="Typo.subtitle1"><b>@L["DigestTitle"]</b></MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@L["DigestText"]</MudText>
+            </div>
+            <MudSwitch @bind-Value="_model.DailyDigest" Color="Color.Primary" aria-label="@L["DigestTitle"]" data-testid="preferences-summary" />
+        </div>
+    </MudPaper>
+
+    <div class="d-flex justify-end">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="preferences-save">
+            @C["Save"]
+        </MudButton>
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private sealed class Row
+    {
+        public string Kind { get; init; } = string.Empty;
+        public bool InApp { get; set; }
+        public bool Email { get; set; }
+    }
+
+    private NotificationPreferencesDto? _model;
+    private List<Row> _items = [];
+    private bool _saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Load(await Api.PreferencesAsync());
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private void Load(NotificationPreferencesDto model)
+    {
+        _model = model;
+        _items = model.Items.Select(i => new Row { Kind = i.Kind, InApp = i.InApp, Email = i.Email }).ToList();
+    }
+
+    private string KindName(string kind) => L["Kind_" + kind.Replace('.', '_')] is { ResourceNotFound: false } text ? text.Value : kind;
+
+    private string? KindHelp(string kind) => L["KindHelp_" + kind.Replace('.', '_')] is { ResourceNotFound: false } text ? text.Value : null;
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            _model!.Items = _items.Select(i => new NotificationPreferenceDto(i.Kind, i.InApp, i.Email)).ToList();
+            Load(await Api.UpdatePreferencesAsync(_model));
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

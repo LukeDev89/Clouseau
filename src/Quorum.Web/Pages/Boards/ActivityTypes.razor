@@ -1,0 +1,184 @@
+@page "/settings/activity-types"
+@attribute [RequirePermission(QuorumPermissions.System.Settings)]
+@using Quorum.Contracts.Boards
+@inject IBoardsApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Configuración > Types de activity: catalog used when loading hours (development, meeting, support...). *@
+<QPageHeader Title="@L["ActivityTypesTitle"]" Subtitle="@L["ActivityTypesSubtitle"]" Back="/settings" />
+
+@if (_types is null)
+{
+    <QLoading />
+}
+else
+{
+    <div class="d-flex gap-2 mb-4 flex-wrap align-center">
+        <MudSwitch T="bool" Value="_includeInactive" ValueChanged="ToggleInactiveAsync" Label="@L["ShowInactive"]" Color="Color.Primary" Class="flex-grow-1" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="activity-new">@L["NewActivityType"]</MudButton>
+    </div>
+
+    @if (_types.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Category" Title="@L["NoActivityTypes"]" Text="@L["NoActivityTypesText"]">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" OnClick="New">@L["NewActivityType"]</MudButton>
+        </QEmptyState>
+    }
+    else
+    {
+        <div class="q-table-paper">
+            <MudTable T="ActivityTypeDto" Items="_types" Hover="true" Elevation="0" Class="q-table" Breakpoint="Breakpoint.Sm" OnRowClick="r => Edit(r.Item!)"
+                      RowClass="cursor-pointer">
+                <HeaderContent>
+                    <MudTh>@L["Name"]</MudTh>
+                    <MudTh>@L["RequiresComment"]</MudTh>
+                    <MudTh>@L["BillableDefault"]</MudTh>
+                    <MudTh>@L["EntryCount"]</MudTh>
+                    <MudTh>@C["Status"]</MudTh>
+                    <MudTh Style="width:60px"></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Name"]">
+                        <span class="q-dot" style="background:@(context.Color ?? "#9ca3af")"></span>
+                        <span data-testid="activity-name">@context.Name</span>
+                    </MudTd>
+                    <MudTd DataLabel="@L["RequiresComment"]">@(context.RequiresComment ? C["Si"] : C["No"])</MudTd>
+                    <MudTd DataLabel="@L["BillableDefault"]">@(context.IsBillableDefault ? C["Si"] : C["No"])</MudTd>
+                    <MudTd DataLabel="@L["EntryCount"]">@context.EntryCount.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@C["Status"]">
+                        <QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" />
+                    </MudTd>
+                    <MudTd>
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Delete"]" OnClick="() => DeleteAsync(context)"
+                                       Disabled="@(context.EntryCount > 0)" title="@(context.EntryCount > 0 ? L["ActivityInUseHint"].Value : null)" />
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </div>
+    }
+}
+
+<QDrawer @bind-Open="_drawerOpen" Title="@(_editing is null ? L["NewActivityType"] : _editing.Name)" Icon="@Icons.Material.Outlined.Category">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="100"
+                              InputId="activity-name-input" />
+                <MudColorPicker @bind-Text="_model.Color" Label="@L["Color"]" Variant="Variant.Outlined" ColorPickerView="ColorPickerView.Palette" Clearable="true" />
+                <MudSwitch @bind-Value="_model.RequiresComment" Label="@L["RequiresComment"]" Color="Color.Primary" />
+                <MudSwitch @bind-Value="_model.IsBillableDefault" Label="@L["BillableDefault"]" Color="Color.Primary" />
+                <MudSwitch @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" />
+                @if (_editing is { EntryCount: > 0 })
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">@string.Format(CultureInfo.CurrentCulture, L["ActivityInUseFmt"].Value, _editing.EntryCount)</MudAlert>
+                }
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawerOpen = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="activity-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Boards> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private IReadOnlyList<ActivityTypeDto>? _types;
+    private bool _includeInactive;
+    private bool _drawerOpen;
+    private MudForm? _form;
+    private ActivityTypeDto? _editing;
+    private SaveActivityTypeRequest _model = new();
+    private bool _saving;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _types = await Api.ListActivityTypesAsync(_includeInactive);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _types ??= [];
+        }
+    }
+
+    private async Task ToggleInactiveAsync(bool value)
+    {
+        _includeInactive = value;
+        await LoadAsync();
+    }
+
+    private void New()
+    {
+        _editing = null;
+        _model = new SaveActivityTypeRequest();
+        _drawerOpen = true;
+    }
+
+    private void Edit(ActivityTypeDto type)
+    {
+        _editing = type;
+        _model = new SaveActivityTypeRequest
+        {
+            Name = type.Name,
+            RequiresComment = type.RequiresComment,
+            IsBillableDefault = type.IsBillableDefault,
+            IsActive = type.IsActive,
+            Color = type.Color,
+        };
+        _drawerOpen = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid)
+            return;
+        _saving = true;
+        try
+        {
+            // The picker returns #rrggbbaa: the API stores #rrggbb.
+            if (_model.Color is { Length: 9 })
+                _model.Color = _model.Color[..7];
+            if (_editing is null)
+                await Api.CreateActivityTypeAsync(_model);
+            else
+                await Api.UpdateActivityTypeAsync(_editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawerOpen = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(ActivityTypeDto type)
+    {
+        if (!await Dialogs.ConfirmAsync(L["DeleteActivityTitle"], string.Format(CultureInfo.CurrentCulture, L["DeleteActivityFmt"].Value, type.Name), C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteActivityTypeAsync(type.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

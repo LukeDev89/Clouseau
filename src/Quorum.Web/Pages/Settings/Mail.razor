@@ -1,0 +1,146 @@
+@page "/settings/mail"
+@attribute [RequirePermission(QuorumPermissions.System.Settings)]
+@using Quorum.Contracts.Settings
+@inject IMailApi Api
+@inject ISnackbar Snackbar
+
+<QPageHeader Title="@L["MailTitle"]" Subtitle="@L["MailSubtitle"]" Back="/settings" />
+
+@if (_model is null)
+{
+    <QLoading />
+}
+else
+{
+    <MudPaper Class="q-card pa-6 mb-6" Elevation="0">
+        <div class="q-form-grid">
+            <MudSelect T="string" @bind-Value="_model.Provider" Label="@L["Provider"]" Variant="Variant.Outlined">
+                <MudSelectItem Value="@("Smtp")">SMTP</MudSelectItem>
+                <MudSelectItem Value="@("Microsoft365")">Microsoft 365 (Graph)</MudSelectItem>
+            </MudSelect>
+            <MudTextField @bind-Value="_model.FromAddress" Label="@L["Sender"]" Variant="Variant.Outlined" />
+            <MudTextField @bind-Value="_model.FromName" Label="@L["SenderName"]" Variant="Variant.Outlined" />
+        </div>
+        @if (_model.Provider == "Microsoft365")
+        {
+            <div class="q-form-grid mt-4">
+                <MudTextField @bind-Value="_model.TenantId" Label="@L["TenantId"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_model.ClientId" Label="@L["ClientId"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_model.Password" Label="@L["ClientSecret"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              HelperText="@(_model.HasPassword ? L["SecretSaved"].Value : null)" autocomplete="new-password" />
+            </div>
+        }
+        else
+        {
+            <div class="q-form-grid mt-4">
+                <MudTextField @bind-Value="_model.Host" Label="@L["Server"]" Variant="Variant.Outlined" />
+                <MudNumericField @bind-Value="_model.Port" Label="@L["Port"]" Variant="Variant.Outlined" Min="1" Max="65535" />
+                <MudTextField @bind-Value="_model.User" Label="@L["SmtpUser"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_model.Password" Label="@L["SmtpPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              HelperText="@(_model.HasPassword ? L["SecretSaved"].Value : null)" autocomplete="new-password" />
+            </div>
+            <MudSwitch @bind-Value="_model.UseTls" Label="@L["UseTls"]" Color="Color.Primary" Class="mt-2" />
+        }
+        <div class="d-flex justify-end gap-3 mt-4 flex-wrap">
+            <MudTextField @bind-Value="_testRecipient" Label="@L["TestRecipient"]" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:280px" />
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="SendTestAsync" Disabled="_testing" StartIcon="@Icons.Material.Outlined.Send">
+                @L["SendTest"]
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px">@C["Save"]</MudButton>
+        </div>
+    </MudPaper>
+
+    <MudText Typo="Typo.h6" Class="mb-3">@L["Queue"]</MudText>
+    <QTable @ref="_table" TItem="MailOutboxItemDto" Load="(q, ct) => Api.OutboxAsync(q, ct)" SearchPlaceholder="@L["SearchQueue"]">
+        <Columns>
+            <MudTh>@L["Para"]</MudTh>
+            <MudTh>@L["Asunto"]</MudTh>
+            <MudTh>@C["Status"]</MudTh>
+            <MudTh>@L["Attempts"]</MudTh>
+            <MudTh>@C["Date"]</MudTh>
+        </Columns>
+        <Row>
+            <MudTd>@context.To</MudTd>
+            <MudTd>@context.Subject</MudTd>
+            <MudTd>
+                <QStatusChip Text="@context.Status" Point="true" Tone="@(context.Status switch { "Sent" => "success", "Failed" => "error", _ => "warning" })" />
+                @if (!string.IsNullOrEmpty(context.LastError))
+                {
+                    <MudTooltip Text="@context.LastError"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Secondary" /></MudTooltip>
+                }
+            </MudTd>
+            <MudTd>@context.Attempts</MudTd>
+            <MudTd>@context.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
+        </Row>
+    </QTable>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private MailSettingsDto? _model;
+    private QTable<MailOutboxItemDto>? _table;
+    private string? _testRecipient;
+    private bool _saving;
+    private bool _testing;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _model = await Api.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            _model = await Api.UpdateAsync(_model!);
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task SendTestAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_testRecipient))
+        {
+            Snackbar.Add(L["TestRecipientRequired"], Severity.Warning);
+            return;
+        }
+        _testing = true;
+        try
+        {
+            var r = await Api.SendTestAsync(new SendTestMailRequest { To = _testRecipient.Trim() });
+            if (r.Success)
+                Snackbar.Add(L["TestSent"], Severity.Success);
+            else
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["TestFailedFmt"].Value, r.Error), Severity.Error);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _testing = false;
+        }
+        if (_table is not null)
+            await _table.ReloadAsync();
+    }
+}

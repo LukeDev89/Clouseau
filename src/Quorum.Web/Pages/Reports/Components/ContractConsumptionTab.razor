@@ -1,0 +1,135 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* Contract consumption: billable hours of the month against the contracted hours and the part of the month elapsed. *@
+<div class="q-table-paper">
+    <div class="q-table-toolbar flex-wrap gap-2">
+        <MudDatePicker Date="_query.From.ToDateTime(TimeOnly.MinValue)" DateChanged="d => ChangeMonthAsync(d)" Label="@L["Month"]" OpenTo="OpenTo.Month" FixDay="1"
+                       DateFormat="MM/yyyy" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:160px" />
+        <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => ChangeAsync(() => _query.ClientId = v)" Label="@L["Client"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:200px">
+            @foreach (var c in Filters.Clients)
+            {
+                <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+    </div>
+    @if (_data is null)
+    {
+        <QLoading />
+    }
+    else if (_data.Rows.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Handshake" Title="@L["NoContracts"]" Text="@L["NoContractsText"]" Compact="true" />
+    }
+    else
+    {
+        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+            <thead>
+                <tr>
+                    <th>@L["Contract"]</th>
+                    <th style="text-align:right">@L["Contracted"]</th>
+                    <th style="text-align:right">@L["MonthHours"]</th>
+                    <th style="width:28%">@L["Consumed"]</th>
+                    <th style="text-align:right">@L["Desvio"]</th>
+                    <th>@L["Status"]</th>
+                    <th style="text-align:right">@L["Acumuladas"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in _data.Rows)
+                {
+                    <tr>
+                        <td><b>@r.ContractName</b><MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@r.ClientName · @L["Mode_" + r.BillingMode]</MudText></td>
+                        <td style="text-align:right">@(r.ContractedHours is { } h ? ReportFormat.Hours(h) : "-")</td>
+                        <td style="text-align:right">@ReportFormat.Hours(r.Hours)</td>
+                        <td>
+                            @if (r.ConsumedPercent is { } consumed)
+                            {
+                                <MudTooltip Text="@($"{L["ElapsedMonth"]}: {ReportFormat.Percent(r.MonthElapsedPercent)}")">
+                                    <div class="d-flex align-center gap-2">
+                                        <MudProgressLinear Value="(double)Math.Min(consumed, 100)" BufferValue="(double)r.MonthElapsedPercent" Buffer="true"
+                                                           Color="@(consumed > 100 ? Color.Error : Color.Primary)" Rounded="true" Size="Size.Medium" Class="flex-grow-1" />
+                                        <span style="min-width:56px;text-align:right">@ReportFormat.Percent(consumed)</span>
+                                    </div>
+                                </MudTooltip>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td>
+                        <td style="text-align:right">@ReportFormat.Points(r.DeviationPoints)</td>
+                        <td>
+                            @if (r.Status is not null)
+                            {
+                                <QStatusChip Text="@L["Rag_" + r.Status]" Rag="@r.Status" />
+                            }
+                        </td>
+                        <td style="text-align:right">
+                            @ReportFormat.Hours(r.AccumulatedHours)@(r.TotalHours is { } t ? $" / {ReportFormat.Hours(t)}" : string.Empty)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+    };
+    private ContractConsumptionReportDto? _data;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task ChangeMonthAsync(DateTime? date)
+    {
+        if (date is null)
+            return Task.CompletedTask;
+        var month = ReportFormat.MonthStart(DateOnly.FromDateTime(date.Value));
+        return ChangeAsync(() => { _query.From = month; _query.To = ReportFormat.MonthEnd(month); });
+    }
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.ContractConsumptionAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _data = new ContractConsumptionReportDto(_query.From, []);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.ContractConsumptionExcelAsync(_query), "consumo-contratos.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

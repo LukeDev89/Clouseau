@@ -1,21 +1,21 @@
 @page "/feedback/reviews/{Id:guid}"
-@attribute [RequierePermiso(QuorumPermissions.Feedback.Propio, QuorumPermissions.Feedback.Evaluar, QuorumPermissions.Feedback.Configurar)]
+@attribute [RequirePermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
 @inject IFeedbackApi Api
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 
-<QEncabezado Titulo="@(_review is null ? L["Review"] : string.Format(CultureInfo.CurrentCulture, L["ReviewOfFmt"].Value, _review.PersonName))"
-             Subtitulo="@_review?.CycleName" Volver="/feedback" />
+<QPageHeader Title="@(_review is null ? L["Review"] : string.Format(CultureInfo.CurrentCulture, L["ReviewOfFmt"].Value, _review.PersonName))"
+             Subtitle="@_review?.CycleName" Back="/feedback" />
 
 @if (_review is null)
 {
     @if (_notFound)
     {
-        <QEstadoVacio Icono="@Icons.Material.Outlined.SearchOff" Titulo="@L["ReviewNotFound"]" Texto="@L["ReviewNotFoundText"]" />
+        <QEmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L["ReviewNotFound"]" Text="@L["ReviewNotFoundText"]" />
     }
     else
     {
-        <QCargando />
+        <QLoading />
     }
 }
 else
@@ -35,7 +35,7 @@ else
                 <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Average"]</MudText>
                 <MudText Typo="Typo.h5" data-testid="review-average"><b>@FeedbackTexts.Average(r.Average)</b></MudText>
             </div>
-            <div data-testid="review-state"><QChipEstado Texto="@FeedbackTexts.State(L, r.State)" Tono="@FeedbackTexts.Tone(r.State)" Punto="true" /></div>
+            <div data-testid="review-state"><QStatusChip Text="@FeedbackTexts.State(L, r.State)" Tone="@FeedbackTexts.Tone(r.State)" Point="true" /></div>
         </div>
         @if (r.SharedAt is { } shared)
         {
@@ -152,21 +152,21 @@ else
     </div>
 }
 
-<QDrawer @bind-Abierto="_reassignOpen" Titulo="@L["ChangeReviewer"]" Icono="@Icons.Material.Outlined.SwapHoriz">
+<QDrawer @bind-Open="_reassignOpen" Title="@L["ChangeReviewer"]" Icon="@Icons.Material.Outlined.SwapHoriz">
     <ChildContent>
-        <QSelectorPersona @bind-Value="_newReviewer" Label="@L["Reviewer"]" />
+        <QPersonPicker @bind-Value="_newReviewer" Label="@L["Reviewer"]" />
     </ChildContent>
-    <Acciones>
-        <MudButton Variant="Variant.Outlined" OnClick="() => _reassignOpen = false">@C["Cancelar"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ReassignAsync" Disabled="_newReviewer is null" Style="min-width:140px">@C["Guardar"]</MudButton>
-    </Acciones>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _reassignOpen = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ReassignAsync" Disabled="_newReviewer is null" Style="min-width:140px">@C["Save"]</MudButton>
+    </Actions>
 </QDrawer>
 
 @code {
     [Parameter] public Guid Id { get; set; }
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
 
     private IStringLocalizer Errs => E;
     private FeedbackReviewDto? _review;
@@ -237,7 +237,7 @@ else
 
     private async Task ShareAsync()
     {
-        if (!await Dialogs.ConfirmarAsync(L["Share"], L["ShareConfirm"], L["Share"]))
+        if (!await Dialogs.ConfirmAsync(L["Share"], L["ShareConfirm"], L["Share"]))
             return;
         await RunAsync(async () =>
         {
@@ -266,7 +266,7 @@ else
         Set(await Api.ReassignReviewAsync(Id, new ReassignFeedbackReviewRequest { ReviewerPersonId = _newReviewer.Id }));
         _reassignOpen = false;
         _newReviewer = null;
-        Snackbar.Add(C["Guardado"], Severity.Success);
+        Snackbar.Add(C["Saved"], Severity.Success);
     });
 
     private async Task RunAsync(Func<Task> action)

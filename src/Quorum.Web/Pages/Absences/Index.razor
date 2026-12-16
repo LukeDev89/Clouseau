@@ -1,0 +1,51 @@
+@page "/absences"
+@attribute [RequirePermission(QuorumPermissions.Absences.Request, QuorumPermissions.Absences.Approve)]
+@using Quorum.Web.Pages.Absences.Components
+
+@* Absences: my requests and balances, team calendar and (with Absences.Approve) approvals. ?tab=calendar | approvals opens that tab. *@
+<QPageHeader Title="@L["AbsencesTitle"]" Subtitle="@L["AbsencesSubtitle"]" />
+
+<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4" @bind-ActivePanelIndex="_tab">
+    @if (_canRequest)
+    {
+        <MudTabPanel Text="@L["TabMyAbsences"]" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="tab-my-absences">
+            <MyAbsences />
+        </MudTabPanel>
+    }
+    <MudTabPanel Text="@L["TabCalendar"]" Icon="@Icons.Material.Outlined.CalendarMonth" data-testid="tab-calendar">
+        <TeamCalendar />
+    </MudTabPanel>
+    @if (_canApprove)
+    {
+        <MudTabPanel Text="@L["AbsenceApprovalsTitle"]" Icon="@Icons.Material.Outlined.FactCheck" data-testid="tab-approvals">
+            <AbsenceApprovals />
+        </MudTabPanel>
+    }
+</MudTabs>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    private bool _canRequest;
+    private bool _canApprove;
+    private int _tab;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            _canRequest = user.Has(QuorumPermissions.Absences.Request);
+            _canApprove = user.Has(QuorumPermissions.Absences.Approve);
+        }
+        var offset = _canRequest ? 1 : 0;
+        _tab = Tab?.ToLowerInvariant() switch
+        {
+            "calendar" => offset,
+            "approvals" when _canApprove => offset + 1,
+            _ => 0,
+        };
+    }
+}

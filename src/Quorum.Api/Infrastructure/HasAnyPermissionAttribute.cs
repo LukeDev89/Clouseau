@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Filters;
-using Quorum.Contracts.Errores;
+using Quorum.Contracts.Errors;
 
 namespace Quorum.Api.Infrastructure;
 
@@ -18,6 +18,6 @@ public sealed class HasAnyPermissionAttribute(params string[] permissions) : Att
 		if (user.Identity?.IsAuthenticated != true)
 			return;
 		if (!Permissions.Any(p => user.HasClaim(QuorumPermissions.ClaimType, p)))
-			context.Result = ApiProblems.Result(403, ErrorCodes.SinPermiso, "No tenés permiso para esta acción.");
+			context.Result = ApiProblems.Result(403, ErrorCodes.NoPermission, "No tenés permiso para esta acción.");
 	}
 }

@@ -1,6 +1,6 @@
 namespace Quorum.Model.Feedback;
 
-/// <summary>Estado de un ciclo de feedback.</summary>
+/// <summary>Status de un cycle de feedback.</summary>
 public enum FeedbackCycleStatus
 {
 	Draft,

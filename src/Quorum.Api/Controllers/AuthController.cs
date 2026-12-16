@@ -1,15 +1,15 @@
 using Bassline.AspNetCore.Licensing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
-using Quorum.Contracts.Errores;
-using Quorum.Services.Seguridad;
+using Quorum.Contracts.Errors;
+using Quorum.Services.Security;
 
 namespace Quorum.Api.Controllers;
 
 /// <summary>
-/// Login propio, refresh y cierre de sesión, cambio y recuperación de contraseña. Licencia delegada: solo inician sesión (y renuevan) los
-/// navegadores con asiento en la licencia del servidor; el pedido va firmado por el SDK de la web (AddBasslineDeviceSigning) y Bassline renueva
-/// el asiento (no ocupa puestos nuevos: eso es api/License/activate del SDK). El rechazo es la respuesta estándar del SDK.
+/// Login own, refresh y closing de sesión, change y recuperación de contraseña. Licencia delegada: only inician sesión (y renuevan) los
+/// navegadores with asiento en la licencia del server; el request va firmado por el SDK de la web (AddBasslineDeviceSigning) y Bassline renueva
+/// el asiento (no ocupa puestos nuevos: eso es api/License/activate del SDK). El rejection es la response estándar del SDK.
 /// </summary>
 [Route("api/auth")]
 public sealed class AuthController(IAuthService auth) : QuorumControllerBase
@@ -55,7 +55,7 @@ public sealed class AuthController(IAuthService auth) : QuorumControllerBase
 	public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken)
 	{
 		await auth.ForgotPasswordAsync(request.UserNameOrEmail, Client(), cancellationToken);
-		// Siempre 204: no se revela si el usuario existe.
+		// Siempre 204: no se revela si el user existe.
 		return NoContent();
 	}
 

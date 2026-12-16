@@ -1,0 +1,9 @@
+@page "/inventory/my-equipment"
+
+@* Any signed-in user: what the company assigned to them. *@
+<QPageHeader Title="@L["MyEquipment"]" Subtitle="@L["MyEquipmentSubtitle"]" />
+<MyEquipment />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventory> L { get; set; } = default!;
+}

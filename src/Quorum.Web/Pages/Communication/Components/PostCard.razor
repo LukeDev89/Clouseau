@@ -1,0 +1,256 @@
+@inject ICommunicationApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Navigation
+
+@* A post of the wall: author, channel, title, markdown, card of the system post, attachments, reactions, comments and the actions menu. *@
+<article class="q-post @(Post.IsAnnouncement ? "announcement" : null) @(Highlight ? "highlight" : null)" data-testid="wall-post" id="@("post-" + Post.Id)">
+    <header class="q-post-head">
+        <UserAvatar UserId="Post.Author.UserId" Initials="@Post.Author.Initials" Name="@Post.Author.DisplayName" />
+        <div class="q-post-meta">
+            <div class="line1">
+                <span class="author">@Post.Author.DisplayName</span>
+                @if (ShowChannel)
+                {
+                    <span class="sep">›</span>
+                    <a class="channel" href="@WallRoutes.Channel(Post.ChannelId)">@ChannelName</a>
+                }
+            </div>
+            <div class="line2">
+                <span title="@Post.CreatedAt.ToLocalTime().ToString("f", CultureInfo.CurrentCulture)">@TimeAgo.Format(Post.CreatedAt, L)</span>
+                @if (Post.EditedAt is not null)
+                {
+                    <span>· @L["Edited"]</span>
+                }
+            </div>
+        </div>
+        <div class="q-post-badges">
+            @if (Post.IsPinned)
+            {
+                <MudTooltip Text="@L["Pinned"]"><MudIcon Icon="@Icons.Material.Filled.PushPin" Size="Size.Small" Color="Color.Primary" /></MudTooltip>
+            }
+            @if (Post.IsAnnouncement)
+            {
+                <span class="q-badge-announcement"><MudIcon Icon="@Icons.Material.Outlined.Campaign" Size="Size.Small" />@L["Announcement"]</span>
+            }
+        </div>
+        @if (Post.CanEdit || Post.CanDelete || Post.CanPin)
+        {
+            <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" aria-label="@C["Actions"]">
+                <ActivatorContent Context="menu">
+                    <MudIconButton Icon="@Icons.Material.Outlined.MoreVert" Size="Size.Small" aria-label="@C["Actions"]" data-testid="wall-post-menu"
+                                   OnClick="e => menu.ToggleAsync(e)" />
+                </ActivatorContent>
+                <ChildContent>
+                    @if (Post.CanEdit)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="StartEdit">@C["Edit"]</MudMenuItem>
+                    }
+                    @if (Post.CanPin)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.PushPin" OnClick="TogglePinAsync">@(Post.IsPinned ? L["Unpin"] : L["Pin"])</MudMenuItem>
+                    }
+                    @if (Post.CanDelete)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Delete" OnClick="DeleteAsync" data-testid="wall-post-borrar">@C["Delete"]</MudMenuItem>
+                    }
+                </ChildContent>
+            </MudMenu>
+        }
+    </header>
+
+    @if (_editing)
+    {
+        <div class="q-post-body">
+            <MudTextField @bind-Value="_editTitle" Placeholder="@L["TitlePlaceholder"]" Variant="Variant.Text" MaxLength="WallLimits.TitleMaxLength" Class="mb-2" />
+            <MentionTextField @bind-Value="_editBody" ChannelId="Post.ChannelId" Lines="3" />
+            <div class="d-flex justify-end gap-2 mt-2">
+                <MudButton OnClick="() => _editing = false">@C["Cancel"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(string.IsNullOrWhiteSpace(_editBody) || _saving)" OnClick="SaveEditAsync">@C["Save"]</MudButton>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="q-post-body">
+            @if (!string.IsNullOrEmpty(Post.Title))
+            {
+                <h3 class="q-post-title">@Post.Title</h3>
+            }
+            <MarkdownView Text="@Post.Body" Class="@(Compact ? "q-md-clamp" : null)" />
+        </div>
+    }
+
+    @if (Post.Related is { } related)
+    {
+        @if (related.Link is not null)
+        {
+            <a class="q-related" href="@related.Link" data-testid="wall-card-system">@RelatedContent(related)</a>
+        }
+        else
+        {
+            <div class="q-related disabled" data-testid="wall-card-system">@RelatedContent(related)</div>
+        }
+    }
+
+    <AttachmentList Attachments="Post.Attachments" />
+
+    <footer class="q-post-foot">
+        <ReactionBar Reactions="Post.Reactions" CanReact="_canPublish" OnToggle="ToggleReactionAsync" />
+        <div class="flex-grow-1"></div>
+        <button type="button" class="q-post-action @(_showComments ? "active" : null)" @onclick="() => _showComments = !_showComments" data-testid="wall-comentar">
+            <MudIcon Icon="@Icons.Material.Outlined.ChatBubbleOutline" Size="Size.Small" />
+            @(Post.CommentCount == 0 ? L["Comment"] : string.Format(CultureInfo.CurrentCulture, L["CommentsFmt"].Value, Post.CommentCount))
+        </button>
+    </footer>
+
+    @if (_showComments)
+    {
+        <CommentThread PostId="Post.Id" ChannelId="Post.ChannelId" CanComment="_canPublish" Version="CommentsVersion" OnCountChanged="CountChangedAsync" />
+    }
+</article>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    [Parameter, EditorRequired] public PostDto Post { get; set; } = default!;
+    [Parameter] public bool ShowChannel { get; set; }
+    [Parameter] public bool Highlight { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public bool OpenComments { get; set; }
+    [Parameter] public int CommentsVersion { get; set; }
+    [Parameter] public EventCallback<PostDto> OnChanged { get; set; }
+    [Parameter] public EventCallback<Guid> OnDeleted { get; set; }
+
+    private bool _canPublish;
+    private bool _showComments;
+    private bool _editing;
+    private bool _saving;
+    private string? _editTitle;
+    private string? _editBody;
+
+    private string ChannelName => Post.ChannelKind switch
+    {
+        ChannelKinds.General => L["ChannelGeneral"],
+        ChannelKinds.Announcements => L["ChannelAnnouncements"],
+        _ => Post.ChannelName,
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _showComments = OpenComments;
+        if (AuthTask is not null)
+            _canPublish = (await AuthTask).User.Has(QuorumPermissions.Wall.Post);
+    }
+
+    private void StartEdit()
+    {
+        _editTitle = Post.Title;
+        _editBody = Post.Body;
+        _editing = true;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        _saving = true;
+        try
+        {
+            var updated = await Api.UpdatePostAsync(Post.Id, new UpdatePostRequest { Title = _editTitle, Body = _editBody! });
+            _editing = false;
+            await OnChanged.InvokeAsync(updated);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task TogglePinAsync()
+    {
+        try
+        {
+            await OnChanged.InvokeAsync(await Api.PinPostAsync(Post.Id, new PinPostRequest { IsPinned = !Post.IsPinned }));
+            Snackbar.Add(Post.IsPinned ? L["PinnedDone"] : L["UnpinnedDone"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!await Dialogs.ConfirmAsync(L["DeletePostTitle"], L["DeletePostText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeletePostAsync(Post.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await OnDeleted.InvokeAsync(Post.Id);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ToggleReactionAsync(string emoji)
+    {
+        try
+        {
+            var reactions = await Api.TogglePostReactionAsync(Post.Id, new ToggleReactionRequest { Emoji = emoji });
+            await OnChanged.InvokeAsync(Post with { Reactions = reactions });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private Task CountChangedAsync(int count) => OnChanged.InvokeAsync(Post with { CommentCount = count });
+
+    private RenderFragment RelatedContent(RelatedCardDto related) => __builder =>
+    {
+        <span class="icon"><MudIcon Icon="@RelatedIcon(related)" /></span>
+        <span class="text">
+            <span class="kind">@RelatedKind(related)</span>
+            <span class="title">@related.Title</span>
+            @if (related.Subtitle is not null)
+            {
+                <span class="sub">@RelatedSubtitle(related)</span>
+            }
+        </span>
+        @if (related.Status is not null)
+        {
+            <QStatusChip Rag="@related.Status" Text="@RagText(related.Status)" />
+        }
+        @if (related.Link is not null)
+        {
+            <MudIcon Icon="@Icons.Material.Outlined.ChevronRight" Color="Color.Secondary" />
+        }
+    };
+
+    private string RelatedKind(RelatedCardDto related) => related.Type == "RagReport" ? L["RelatedRag"] : related.Type;
+
+    private static string RelatedIcon(RelatedCardDto related) => related.Type == "RagReport" ? Icons.Material.Outlined.Traffic : Icons.Material.Outlined.Link;
+
+    private string RelatedSubtitle(RelatedCardDto related) =>
+        related.Type == "RagReport" && DateOnly.TryParse(related.Subtitle, CultureInfo.InvariantCulture, out var week)
+            ? string.Format(CultureInfo.CurrentCulture, L["RagWeekFmt"].Value, week.ToString("d", CultureInfo.CurrentCulture))
+            : related.Subtitle ?? string.Empty;
+
+    private string RagText(string status) => status switch
+    {
+        "Green" => L["RagGreen"],
+        "Amber" => L["RagAmber"],
+        "Red" => L["RagRed"],
+        _ => status,
+    };
+}

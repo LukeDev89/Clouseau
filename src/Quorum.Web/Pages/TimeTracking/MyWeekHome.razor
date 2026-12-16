@@ -1,0 +1,76 @@
+@inject IHoursApi Api
+
+@* Home > Mi week: progress of the current week, missing days and pending sends. *@
+<MudPaper Class="q-card pa-4" Elevation="0" data-testid="MyWeekHome">
+    <div class="d-flex align-center mb-2">
+        <MudText Typo="Typo.h6" Class="flex-grow-1">@L["MyWeekHomeTitle"]</MudText>
+        @if (_data is not null)
+        {
+            <QStatusChip Text="@L["Status" + _data.Status]" Tone="@HoursUi.StatusTone(_data.Status)" />
+        }
+    </div>
+    @if (_error)
+    {
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NotAvailable"]</MudText>
+    }
+    else if (_data is null)
+    {
+        <MudSkeleton Height="24px" />
+        <MudSkeleton Height="12px" />
+    }
+    else
+    {
+        var percent = _data.ExpectedHours <= 0 ? 100 : Math.Min(100, (double)(_data.LoggedHours * 100 / _data.ExpectedHours));
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@HoursUi.WeekRange(_data.WeekStart, L)</MudText>
+        <div class="d-flex align-baseline gap-1 mt-1">
+            <MudText Typo="Typo.h4" Style="font-weight:700" data-testid="my-week-hours">@HoursUi.Hours(_data.LoggedHours)</MudText>
+            <MudText Typo="Typo.body1" Color="Color.Secondary">/ @HoursUi.Hours(_data.ExpectedHours) h</MudText>
+        </div>
+        <MudProgressLinear Value="percent" Color="@(percent >= 100 ? Color.Success : Color.Primary)" Rounded="true" Size="Size.Medium" Class="my-2" />
+        @if (_data.RejectionReason is { Length: > 0 } reason && _data.Status == TimesheetStates.Rejected)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2">@L["WeekRejected"] @reason</MudAlert>
+        }
+        @if (_data.IncompleteDates.Count > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2" data-testid="notice-no-load">
+                @string.Format(CultureInfo.CurrentCulture, L["HoursNotLoggedFmt"].Value, HoursUi.Hours(_data.MissingHours),
+                    string.Join(", ", _data.IncompleteDates.Select(d => HoursUi.DayShort(d) + " " + d.Day)))
+            </MudAlert>
+        }
+        @if (_data.PendingPreviousWeek is { } previous)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">
+                @string.Format(CultureInfo.CurrentCulture, L["PreviousWeekNotSubmittedFmt"].Value, HoursUi.WeekRange(previous, L))
+                <MudLink Href="@($"/hours?week={previous:yyyy-MM-dd}")" Class="ml-1">@L["Revisar"]</MudLink>
+            </MudAlert>
+        }
+        <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/hours" EndIcon="@Icons.Material.Filled.ArrowForward" Class="px-0">@L["GoToMyHours"]</MudButton>
+    }
+</MudPaper>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private MyWeekSummaryDto? _data;
+    private bool _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null && !(await AuthTask).User.Has(QuorumPermissions.TimeTracking.Log))
+        {
+            _error = true;
+            return;
+        }
+        try
+        {
+            _data = await Api.GetMyWeekSummaryAsync();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // A user without a person has no week: the card says so instead of failing Home.
+            _error = true;
+        }
+    }
+}

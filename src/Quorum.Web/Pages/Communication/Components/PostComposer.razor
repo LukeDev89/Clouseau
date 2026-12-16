@@ -1,0 +1,224 @@
+@inject ICommunicationApi Api
+@inject ISnackbar Snackbar
+
+@* Box to publish: optional title, markdown text with @mentions and preview, attachments, announcement switch and channel (when it is not fixed). *@
+<div class="q-composer @(Compact ? "compact" : null)" data-testid="wall-composer">
+    <div class="d-flex gap-3">
+        <span class="q-composer-avatar"><MudIcon Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" /></span>
+        <div class="flex-grow-1" style="min-width:0">
+            @if (_withTitle)
+            {
+                <MudTextField @bind-Value="_title" Placeholder="@L["TitlePlaceholder"]" Variant="Variant.Text" MaxLength="WallLimits.TitleMaxLength"
+                              Class="q-composer-title mb-2" InputId="wall-title" />
+            }
+            @if (_preview)
+            {
+                <div class="q-composer-preview">
+                    @if (string.IsNullOrWhiteSpace(_body))
+                    {
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@L["PreviewEmpty"]</MudText>
+                    }
+                    else
+                    {
+                        <MarkdownView Text="@_body" />
+                    }
+                </div>
+            }
+            else
+            {
+                <MentionTextField @bind-Value="_body" ChannelId="SelectedChannelId" Placeholder="@(Placeholder ?? L["ComposerPlaceholder"])"
+                                  InputId="@InputId" Lines="@(Compact ? 2 : 3)" />
+            }
+
+            @if (_attachments.Count > 0 || _uploading > 0)
+            {
+                <div class="q-composer-files">
+                    @foreach (var a in _attachments)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Icon="@(a.IsImage ? Icons.Material.Outlined.Image : Icons.Material.Outlined.AttachFile)"
+                                 OnClose="() => RemoveAttachment(a)">@a.Name (@AttachmentList.SizeText(a.Size))</MudChip>
+                    }
+                    @if (_uploading > 0)
+                    {
+                        <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Primary" />
+                    }
+                </div>
+            }
+
+            <div class="q-composer-actions">
+                <label class="q-composer-attach" title="@L["Attach"]">
+                    <MudIcon Icon="@Icons.Material.Outlined.AttachFile" Size="Size.Small" />
+                    <span class="d-none d-sm-inline">@L["Attach"]</span>
+                    <InputFile OnChange="UploadAsync" multiple class="q-hidden-input" data-testid="wall-attach" />
+                </label>
+                <MudTooltip Text="@L["AddTitle"]">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Title" Size="Size.Small" Color="@(_withTitle ? Color.Primary : Color.Default)"
+                                   OnClick="() => _withTitle = !_withTitle" aria-label="@L["AddTitle"]" />
+                </MudTooltip>
+                <MudTooltip Text="@(_preview ? L["Write"] : L["Preview"])">
+                    <MudIconButton Icon="@(_preview ? Icons.Material.Outlined.EditNote : Icons.Material.Outlined.Visibility)" Size="Size.Small"
+                                   OnClick="() => _preview = !_preview" aria-label="@(_preview ? L["Write"] : L["Preview"])" />
+                </MudTooltip>
+                <MudTooltip Text="@L["FormatHelp"]">
+                    <MudIcon Icon="@Icons.Material.Outlined.HelpOutline" Size="Size.Small" Color="Color.Secondary" Class="mx-1" />
+                </MudTooltip>
+                <div class="flex-grow-1"></div>
+                @if (_canAnnounce && SelectedKind != ChannelKinds.Announcements)
+                {
+                    <MudSwitch @bind-Value="_announcement" Color="Color.Warning" Size="Size.Small" Label="@L["Announcement"]" Class="mr-2" />
+                }
+                @if (Channel is null && PostableChannels.Count > 0)
+                {
+                    <MudSelect T="string" @bind-Value="_channelKey" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Class="q-composer-channel"
+                               AnchorOrigin="Origin.BottomCenter" aria-label="@L["Channel"]">
+                        @foreach (var c in PostableChannels)
+                        {
+                            <MudSelectItem Value="@Key(c)">@ChannelLabel(c)</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="PublishAsync" Disabled="@(!CanPublish)" data-testid="wall-publish"
+                           StartIcon="@Icons.Material.Outlined.Send" Style="min-width:120px">@L["Publish"]</MudButton>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    /// <summary>Fixed channel (wall page with a channel open). Null: the user picks among <see cref="Channels"/>.</summary>
+    [Parameter] public ChannelDto? Channel { get; set; }
+    [Parameter] public IReadOnlyList<ChannelDto> Channels { get; set; } = [];
+    [Parameter] public EventCallback<PostDto> OnPublished { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string InputId { get; set; } = "wall-body";
+
+    private string? _title;
+    private string? _body;
+    private bool _withTitle;
+    private bool _preview;
+    private bool _announcement;
+    private bool _canAnnounce;
+    private bool _publishing;
+    private int _uploading;
+    private string? _channelKey;
+    private readonly List<AttachmentDto> _attachments = [];
+
+    private IReadOnlyList<ChannelDto> PostableChannels { get; set; } = [];
+
+    private ChannelDto? Selected => Channel ?? PostableChannels.FirstOrDefault(c => Key(c) == _channelKey);
+
+    private Guid? SelectedChannelId => Selected?.Id is { } id && id != Guid.Empty ? id : null;
+
+    private string? SelectedKind => Selected?.Kind;
+
+    private bool CanPublish => !_publishing && _uploading == 0 && !string.IsNullOrWhiteSpace(_body) && Selected is { CanPost: true };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _canAnnounce = (await AuthTask).User.Has(QuorumPermissions.Wall.Announce);
+    }
+
+    protected override void OnParametersSet()
+    {
+        PostableChannels = Channels.Where(c => c.CanPost && !c.IsArchived).ToList();
+        if (Channel is null && (_channelKey is null || PostableChannels.All(c => Key(c) != _channelKey)))
+            _channelKey = PostableChannels.FirstOrDefault(c => c.Kind == ChannelKinds.General) is { } general ? Key(general) : PostableChannels.Select(Key).FirstOrDefault();
+    }
+
+    private static string Key(ChannelDto c)
+    {
+        if (c.Id != Guid.Empty)
+            return c.Id.ToString();
+        return c.TeamId is { } t ? "team:" + t : "project:" + c.ProjectId;
+    }
+
+    private string ChannelLabel(ChannelDto c) => c.Kind switch
+    {
+        ChannelKinds.General => L["ChannelGeneral"],
+        ChannelKinds.Announcements => L["ChannelAnnouncements"],
+        _ => c.Name,
+    };
+
+    private void RemoveAttachment(AttachmentDto attachment) => _attachments.Remove(attachment);
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "S5693", Justification = "The limit is WallLimits.MaxAttachmentBytes, the same the API enforces.")]
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        var files = e.GetMultipleFiles(WallLimits.MaxAttachmentsPerPost);
+        foreach (var file in files)
+        {
+            if (_attachments.Count + _uploading >= WallLimits.MaxAttachmentsPerPost)
+            {
+                Snackbar.Add(L["TooManyAttachments"], Severity.Warning);
+                break;
+            }
+            if (file.Size > WallLimits.MaxAttachmentBytes)
+            {
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["AttachmentTooLargeFmt"].Value, file.Name), Severity.Warning);
+                continue;
+            }
+            _uploading++;
+            try
+            {
+                await using var stream = file.OpenReadStream(WallLimits.MaxAttachmentBytes);
+                var part = new Refit.StreamPart(stream, file.Name, string.IsNullOrEmpty(file.ContentType) ? "application/octet-stream" : file.ContentType);
+                _attachments.Add(await Api.UploadAttachmentAsync(part));
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Show(ex, E);
+            }
+            finally
+            {
+                _uploading--;
+            }
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        if (!CanPublish || Selected is not { } channel)
+            return;
+        _publishing = true;
+        try
+        {
+            var channelId = channel.Id;
+            if (channelId == Guid.Empty)
+            {
+                // Team or project channel never opened: created now (get or create).
+                var opened = channel.TeamId is { } teamId ? await Api.TeamChannelAsync(teamId) : await Api.ProjectChannelAsync(channel.ProjectId!.Value);
+                channelId = opened.Id;
+            }
+            var post = await Api.CreatePostAsync(new CreatePostRequest
+            {
+                ChannelId = channelId,
+                Title = _withTitle ? _title : null,
+                Body = _body!,
+                IsAnnouncement = _announcement,
+                AttachmentFileIds = _attachments.Select(a => a.FileId).ToList(),
+            });
+            _title = null;
+            _body = null;
+            _withTitle = false;
+            _preview = false;
+            _announcement = false;
+            _attachments.Clear();
+            Snackbar.Add(L["Published"], Severity.Success);
+            await OnPublished.InvokeAsync(post);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _publishing = false;
+        }
+    }
+}

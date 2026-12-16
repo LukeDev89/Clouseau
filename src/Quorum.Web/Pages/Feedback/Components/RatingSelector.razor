@@ -1,0 +1,48 @@
+@* Rating 1..4 (Poor, Regular, Good, Excellent). ReadOnly shows the chosen value as a chip. *@
+@if (ReadOnly)
+{
+    @if (Value is { } v)
+    {
+        <QStatusChip Text="@Text(v)" Tone="@Tone(v)" Point="true" />
+    }
+    else
+    {
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@L["NotRated"]</MudText>
+    }
+}
+else
+{
+    <div class="d-flex flex-wrap gap-1" role="radiogroup" aria-label="@AriaLabel">
+        @for (var i = FeedbackRatings.Min; i <= FeedbackRatings.Max; i++)
+        {
+            var rating = i;
+            <MudButton Size="Size.Small" Variant="@(Value == rating ? Variant.Filled : Variant.Outlined)" Color="@RatingColor(rating)"
+                       OnClick="() => SetAsync(rating)" role="radio" aria-checked="@(Value == rating ? "true" : "false")"
+                       data-testid="@($"rating-{TestId}-{rating}")">@Text(rating)</MudButton>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? TestId { get; set; }
+
+    private string Text(int rating) => L["Rating" + rating];
+
+    private static string Tone(int rating) => rating switch { 1 => "error", 2 => "warning", 3 => "info", _ => "success" };
+
+    private static MudBlazor.Color RatingColor(int rating) => rating switch
+    {
+        1 => MudBlazor.Color.Error,
+        2 => MudBlazor.Color.Warning,
+        3 => MudBlazor.Color.Info,
+        _ => MudBlazor.Color.Success,
+    };
+
+    // Clicking the selected value clears it.
+    private Task SetAsync(int rating) => ValueChanged.InvokeAsync(Value == rating ? null : rating);
+}

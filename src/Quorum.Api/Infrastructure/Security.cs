@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Quorum.Contracts.Errores;
-using Quorum.Model.Seguridad;
-using Quorum.Services.Seguridad;
+using Quorum.Contracts.Errors;
+using Quorum.Model.Security;
+using Quorum.Services.Security;
 
 namespace Quorum.Api.Infrastructure;
 
@@ -22,12 +22,12 @@ public static class QuorumClaims
 	public const string SessionId = "sid";
 	public const string PersonId = "pid";
 	public const string Role = "role";
-	public const string DebeCambiarClave = "mcp";
+	public const string MustChangeKey = "mcp";
 }
 
 /// <summary>
-/// Exige un permiso (claim <c>permission</c> del JWT, ver <see cref="QuorumPermissions"/>). Sin el permiso la API responde 403 aunque la web
-/// esconda el botón: la regla vive en el servidor. Se puede repetir (todas deben cumplirse).
+/// Exige un permission (claim <c>permission</c> del JWT, view <see cref="QuorumPermissions"/>). Sin el permission la API responde 403 aunque la web
+/// esconda el botón: la rule vive en el server. Se can repeat (all deben cumplirse).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public sealed class HasPermissionAttribute(string permission) : AuthorizeAttribute(PolicyPrefix + permission)
@@ -37,7 +37,7 @@ public sealed class HasPermissionAttribute(string permission) : AuthorizeAttribu
 	public string Permission { get; } = permission;
 }
 
-/// <summary>Arma al vuelo la política de cada permiso (<c>perm:Horas.Aprobar</c>): usuario autenticado con ese claim.</summary>
+/// <summary>Arma al vuelo la política de each permission (<c>perm:TimeTracking.Approve</c>): user authenticated with ese claim.</summary>
 public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : DefaultAuthorizationPolicyProvider(options)
 {
 	public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
@@ -49,7 +49,7 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
 	}
 }
 
-/// <summary>Usuario del pedido a partir de los claims del JWT.</summary>
+/// <summary>User del request a partir de los claims del JWT.</summary>
 public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
 	private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
@@ -67,7 +67,7 @@ public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUse
 	private Guid? GuidClaim(string type) => Guid.TryParse(Principal?.FindFirst(type)?.Value, out var id) ? id : null;
 }
 
-/// <summary>Firma el JWT con la clave de Jwt:SecretKey (autogenerada en la primera ejecución, ver <see cref="StartupConfiguration"/>).</summary>
+/// <summary>Firma el JWT with la key de Jwt:SecretKey (autogenerada en la primera ejecución, view <see cref="StartupConfiguration"/>).</summary>
 public sealed class JwtAccessTokenFactory(IOptions<BasslineJwtOptions> jwt, IOptions<SecurityOptions> security, TimeProvider clock) : IAccessTokenFactory
 {
 	public (string Token, DateTimeOffset ExpiresAt) Create(User user, Guid sessionId, IReadOnlyCollection<string> roles, IReadOnlyCollection<string> permissions)
@@ -86,7 +86,7 @@ public sealed class JwtAccessTokenFactory(IOptions<BasslineJwtOptions> jwt, IOpt
 		if (user.PersonId is { } personId)
 			claims.Add(new Claim(QuorumClaims.PersonId, personId.ToString()));
 		if (user.MustChangePassword)
-			claims.Add(new Claim(QuorumClaims.DebeCambiarClave, "1"));
+			claims.Add(new Claim(QuorumClaims.MustChangeKey, "1"));
 		claims.AddRange(roles.Select(r => new Claim(QuorumClaims.Role, r)));
 		claims.AddRange(permissions.Select(p => new Claim(QuorumPermissions.ClaimType, p)));
 
@@ -96,7 +96,7 @@ public sealed class JwtAccessTokenFactory(IOptions<BasslineJwtOptions> jwt, IOpt
 	}
 }
 
-/// <summary>Cada pedido autenticado verifica que su sesión (claim sid) siga abierta: cerrar sesión o revocarla corta el JWT al instante.</summary>
+/// <summary>Each request authenticated verifica que su sesión (claim sid) siga abierta: close sesión o revocarla corta el JWT al instante.</summary>
 public sealed class QuorumSessionValidator(IAuthService auth) : IPortalSessionValidator
 {
 	public async Task<bool> IsSessionValidAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) =>
@@ -104,26 +104,26 @@ public sealed class QuorumSessionValidator(IAuthService auth) : IPortalSessionVa
 }
 
 /// <summary>
-/// Con la contraseña inicial (o blanqueada) pendiente de cambio, el usuario solo puede usar api/auth/* hasta cambiarla (403
-/// <see cref="ErrorCodes.Auth.DebeCambiarContrasena"/>).
+/// With la contraseña initial (o reset) pending de change, el user only can use api/auth/* to cambiarla (403
+/// <see cref="ErrorCodes.Auth.MustChangePassword"/>).
 /// </summary>
 public sealed class MustChangePasswordFilter : IAsyncAuthorizationFilter
 {
 	public Task OnAuthorizationAsync(AuthorizationFilterContext context)
 	{
 		var user = context.HttpContext.User;
-		if (user.HasClaim(QuorumClaims.DebeCambiarClave, "1")
+		if (user.HasClaim(QuorumClaims.MustChangeKey, "1")
 			&& !context.HttpContext.Request.Path.StartsWithSegments("/api/auth", StringComparison.OrdinalIgnoreCase)
 			&& !context.ActionDescriptor.EndpointMetadata.OfType<IAllowAnonymous>().Any())
 		{
-			context.Result = ApiProblems.Result(StatusCodes.Status403Forbidden, ErrorCodes.Auth.DebeCambiarContrasena, "Tenés que cambiar tu contraseña antes de seguir.");
+			context.Result = ApiProblems.Result(StatusCodes.Status403Forbidden, ErrorCodes.Auth.MustChangePassword, "Tenés que cambiar tu contraseña antes de seguir.");
 		}
 		return Task.CompletedTask;
 	}
 }
 
 /// <summary>
-/// Identificador de puesto que manda la web: el MachineId del navegador es base64 de 32 bytes (con + / =); las pruebas usan texto con guiones.
+/// Identificador de puesto que manda la web: el MachineId del navegador es base64 de 32 bytes (with + / =); las pruebas usan text with guiones.
 /// </summary>
 public static class DeviceIds
 {

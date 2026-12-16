@@ -1,11 +1,11 @@
 using FluentValidation;
-using Quorum.Contracts.Errores;
+using Quorum.Contracts.Errors;
 using Quorum.Contracts.Feedback;
 using Quorum.Model.Feedback;
 
 namespace Quorum.Services.Feedback;
 
-/// <summary>Catalog of categories and criteria evaluated in the reviews (Feedback.Configurar edits it; everybody with feedback reads it).</summary>
+/// <summary>Catalog of categories and criteria evaluated in the reviews (Feedback.Configure edits it; everybody with feedback reads it).</summary>
 public interface IFeedbackCatalogService
 {
 	Task<IReadOnlyList<FeedbackCategoryDto>> ListAsync(bool includeInactive, CancellationToken cancellationToken = default);

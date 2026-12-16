@@ -1,10 +1,10 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
-using Quorum.Contracts.Errores;
+using Quorum.Contracts.Errors;
 
 namespace Quorum.Api.Infrastructure;
 
-/// <summary>Límites de pedidos (rate limiting nativo de ASP.NET Core, sección <c>RateLimiting</c>).</summary>
+/// <summary>Límites de requests (rate limiting nativo de ASP.NET Core, sección <c>RateLimiting</c>).</summary>
 public static class QuorumRateLimiting
 {
 	/// <summary>Política de login, refresh y recuperación de contraseña: por IP.</summary>
@@ -24,7 +24,7 @@ public static class QuorumRateLimiting
 				if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
 					context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
 				await context.HttpContext.Response.WriteAsJsonAsync(
-					ApiProblems.Create(429, ErrorCodes.DemasiadosPedidos, "Demasiados pedidos seguidos. Esperá un momento y probá de nuevo."), cancellationToken);
+					ApiProblems.Create(429, ErrorCodes.TooManyRequests, "Demasiados pedidos seguidos. Esperá un momento y probá de nuevo."), cancellationToken);
 			};
 			if (!enabled)
 			{
@@ -51,7 +51,7 @@ public static class QuorumRateLimiting
 }
 
 /// <summary>
-/// Cabeceras de seguridad. La CSP permite lo que necesita la web Blazor WebAssembly servida por la misma API: scripts propios con
+/// Cabeceras de security. La CSP allows lo que necesita la web Blazor WebAssembly servida por la misma API: scripts propios with
 /// 'wasm-unsafe-eval', estilos en línea (MudBlazor) y la fuente Inter de Google Fonts.
 /// </summary>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnvironment environment)
@@ -69,9 +69,9 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnviron
 			headers.XFrameOptions = "DENY";
 			headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
 			headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
-			// Swagger (solo en Development) necesita sus propios scripts.
+			// Swagger (only en Development) necesita sus propios scripts.
 			if (!(environment.IsDevelopment() && context.Request.Path.StartsWithSegments("/swagger")))
-#pragma warning disable S7039 // 'unsafe-inline' solo en estilos (MudBlazor); los scripts no admiten inline.
+#pragma warning disable S7039 // 'unsafe-inline' only en estilos (MudBlazor); los scripts no admiten inline.
 				headers.ContentSecurityPolicy = Csp;
 #pragma warning restore S7039
 			return Task.CompletedTask;
@@ -80,12 +80,12 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnviron
 	}
 }
 
-/// <summary>Base de los controladores de Quorum: ruta bajo /api y acceso al usuario actual.</summary>
+/// <summary>Base de los controladores de Quorum: route bajo /api y access al user actual.</summary>
 [ApiController]
 [Produces("application/json")]
 public abstract class QuorumControllerBase : ControllerBase
 {
-	/// <summary>Id del usuario autenticado (el atributo [Authorize] garantiza que existe).</summary>
+	/// <summary>Id del user authenticated (el atributo [Authorize] garantiza que existe).</summary>
 	protected Guid CurrentUserId => Guid.TryParse(User.FindFirst(QuorumClaims.UserId)?.Value, out var id)
 		? id
 		: throw new UnauthorizedAccessException("Pedido sin usuario.");

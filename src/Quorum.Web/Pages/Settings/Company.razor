@@ -1,0 +1,125 @@
+@page "/settings/company"
+@attribute [RequirePermission(QuorumPermissions.System.Settings)]
+@using Quorum.Contracts.Settings
+@inject ICompanyApi Api
+@inject ISnackbar Snackbar
+
+<QPageHeader Title="@L["CompanyTitle"]" Subtitle="@L["CompanySubtitle"]" Back="/settings" />
+
+@if (_model is null)
+{
+    <QLoading />
+}
+else
+{
+    <MudPaper Class="q-card pa-6" Elevation="0">
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["CompanyData"]</MudText>
+            <div class="q-form-grid">
+                <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" />
+                <MudTextField @bind-Value="_model.LegalName" Label="@L["LegalName"]" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="_model.TaxId" Label="@L["TaxId"]" Variant="Variant.Outlined" />
+            </div>
+        </div>
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["Currencies"]</MudText>
+            <div class="q-form-grid">
+                <MudSelect T="string" @bind-Value="_model.DefaultCurrency" Label="@L["DefaultCurrency"]" Variant="Variant.Outlined">
+                    @foreach (var m in Currencies)
+                    {
+                        <MudSelectItem Value="m">@m</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="string" @bind-Value="_model.ReportingCurrency" Label="@L["ReportsCurrency"]" Variant="Variant.Outlined">
+                    @foreach (var m in Currencies)
+                    {
+                        <MudSelectItem Value="m">@m</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+        </div>
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["Workday"]</MudText>
+            <div class="q-form-grid">
+                <MudNumericField @bind-Value="_model.WorkdayHours" Label="@L["HoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" />
+                <MudSelect T="DayOfWeek" @bind-Value="_model.WeekStartsOn" Label="@L["WeekStarts"]" Variant="Variant.Outlined">
+                    <MudSelectItem Value="DayOfWeek.Monday">@Day(DayOfWeek.Monday)</MudSelectItem>
+                    <MudSelectItem Value="DayOfWeek.Sunday">@Day(DayOfWeek.Sunday)</MudSelectItem>
+                </MudSelect>
+                <MudTextField @bind-Value="_model.Timezone" Label="@L["TimeZone"]" Variant="Variant.Outlined" />
+            </div>
+            <MudText Typo="Typo.body2" Class="mt-4 mb-1">@L["WorkingDays"]</MudText>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var d in Week)
+                {
+                    <MudCheckBox T="bool" Value="_model.WorkWeek.Contains(d)" ValueChanged="v => ToggleDay(d, v)" Label="@Day(d)" Color="Color.Primary" Dense="true" />
+                }
+            </div>
+        </div>
+        <div class="q-section">
+            <MudText Typo="Typo.h6" Class="mb-3">@L["RulesHours"]</MudText>
+            <div class="q-form-grid">
+                <MudNumericField @bind-Value="_model.MaxHoursPerDay" Label="@L["MaxHoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" />
+            </div>
+            <MudStack Class="mt-2" Spacing="0">
+                <MudSwitch @bind-Value="_model.AllowFutureDays" Label="@L["AllowFuture"]" Color="Color.Primary" />
+                <MudSwitch @bind-Value="_model.RequireCommentOnOvertime" Label="@L["OvertimeComment"]" Color="Color.Primary" />
+                <MudSwitch @bind-Value="_model.LockAfterApproval" Label="@L["LockApproved"]" Color="Color.Primary" />
+            </MudStack>
+        </div>
+        <div class="d-flex justify-end">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px">@C["Save"]</MudButton>
+        </div>
+    </MudPaper>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private static readonly string[] Currencies = ["ARS", "USD", "EUR"];
+    private static readonly DayOfWeek[] Week = [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
+    private CompanyProfileDto? _model;
+    private bool _saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _model = await Api.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private static string Day(DayOfWeek d) => CultureInfo.CurrentCulture.TextInfo.ToTitleCase(CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(d));
+
+    private void ToggleDay(DayOfWeek d, bool included)
+    {
+        if (included && !_model!.WorkWeek.Contains(d))
+            _model.WorkWeek.Add(d);
+        else if (!included)
+            _model!.WorkWeek.Remove(d);
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            _model = await Api.UpdateAsync(_model!);
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

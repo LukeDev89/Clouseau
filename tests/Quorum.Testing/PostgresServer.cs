@@ -4,8 +4,8 @@ using Testcontainers.PostgreSql;
 namespace Quorum.Testing;
 
 /// <summary>
-/// Un PostgreSQL por proceso de pruebas (Testcontainers, puerto dinámico) del que se crean bases aisladas por fixture. Con la variable
-/// <c>QUORUM_TEST_POSTGRES</c> (cadena de conexión a un servidor ya levantado) no se usa Docker.
+/// Un PostgreSQL por proceso de pruebas (Testcontainers, port dinámico) del que se crean bases aisladas por fixture. With la variable
+/// <c>QUORUM_TEST_POSTGRES</c> (chain de conexión a un server ya levantado) no se usa Docker.
 /// </summary>
 public static class PostgresServer
 {
@@ -15,7 +15,7 @@ public static class PostgresServer
 	private static PostgreSqlContainer? _container;
 	private static string? _adminConnectionString;
 
-	/// <summary>Crea una base nueva y vacía y devuelve su cadena de conexión.</summary>
+	/// <summary>Crea una base new y vacía y devuelve su chain de conexión.</summary>
 	public static async Task<string> CreateDatabaseAsync(string prefix)
 	{
 		var admin = await AdminConnectionStringAsync();
@@ -30,7 +30,7 @@ public static class PostgresServer
 		return new NpgsqlConnectionStringBuilder(admin) { Database = name, Pooling = true }.ConnectionString;
 	}
 
-	/// <summary>Borra una base creada con <see cref="CreateDatabaseAsync"/>.</summary>
+	/// <summary>Borra una base created with <see cref="CreateDatabaseAsync"/>.</summary>
 	public static async Task DropDatabaseAsync(string connectionString)
 	{
 		var name = new NpgsqlConnectionStringBuilder(connectionString).Database;

@@ -1,6 +1,6 @@
 @inherits LayoutComponentBase
 
-@* Pantalla partida (login, recuperar y restablecer contraseña): formulario a la izquierda, panel ilustrado a la derecha. *@
+@* Screen partida (login, recuperar y reset contraseña): form a la izquierda, panel ilustrado a la derecha. *@
 <div class="q-login">
     <div class="q-login-form">
         <div class="q-login-form-inner">
@@ -9,10 +9,10 @@
     </div>
     <div class="q-login-panel" aria-hidden="true">
         <img src="img/quorum-logo-blanco.svg" alt="" />
-        <p>@L["PanelTexto"]</p>
+        <p>@L["PanelText"]</p>
     </div>
 </div>
 
 @code {
-    [Inject] private IStringLocalizer<Acceso> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Access> L { get; set; } = default!;
 }

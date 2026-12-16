@@ -1,0 +1,161 @@
+@using Quorum.Contracts.Absences
+@inject IAbsencesApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject IJSRuntime Js
+
+@* My absences: balances per type, my requests (with cancel) and the new request drawer. *@
+@if (_balances is null)
+{
+    <QLoading />
+}
+else
+{
+    @if (_balances.Count > 0)
+    {
+        <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))" data-testid="absences-balances">
+            @foreach (var s in _balances)
+            {
+                <QKpi Title="@s.TypeName" Value="@(s.Available == 1 ? L["OneDay"] : string.Format(CultureInfo.CurrentCulture, L["DaysFmt"].Value, AbsenceUi.Days(s.Available)))"
+                      Detail="@Detail(s)" Icon="@Icons.Material.Outlined.EventAvailable" />
+            }
+        </div>
+    }
+}
+
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <QFilterPill Text="@C["All"]" Active="_status is null" OnClick="() => FilterAsync(null)" />
+    <QFilterPill Text="@L["StatusPending"]" Active="@(_status == AbsenceStatuses.Pending)" OnClick="() => FilterAsync(AbsenceStatuses.Pending)" />
+    <QFilterPill Text="@L["StatusApproved"]" Active="@(_status == AbsenceStatuses.Approved)" OnClick="() => FilterAsync(AbsenceStatuses.Approved)" />
+    <QFilterPill Text="@L["StatusRejected"]" Active="@(_status == AbsenceStatuses.Rejected)" OnClick="() => FilterAsync(AbsenceStatuses.Rejected)" />
+    <QFilterPill Text="@L["StatusCancelled"]" Active="@(_status == AbsenceStatuses.Cancelled)" OnClick="() => FilterAsync(AbsenceStatuses.Cancelled)" />
+</div>
+
+<QTable @ref="_table" TItem="AbsenceRequestDto" Load="(q, ct) => Api.MyRequestsAsync(new AbsenceRequestQuery { Status = _status }.With(q), ct)" Searchable="false">
+    <Tools>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _drawer = true" data-testid="absence-new">
+            @L["NewRequest"]
+        </MudButton>
+    </Tools>
+    <Columns>
+        <MudTh>@L["Type"]</MudTh>
+        <MudTh>@L["Dates"]</MudTh>
+        <MudTh Style="text-align:right">@L["Days"]</MudTh>
+        <MudTh>@C["Status"]</MudTh>
+        <MudTh>@L["Decision"]</MudTh>
+        <MudTh></MudTh>
+    </Columns>
+    <Row>
+        <MudTd><span class="q-dot" style="background:@AbsenceUi.Color(context.TypeColor)"></span> @context.TypeName</MudTd>
+        <MudTd>@AbsenceUi.Range(context.StartDate, context.EndDate, context.HalfDay, L)</MudTd>
+        <MudTd Style="text-align:right">@AbsenceUi.Days(context.Days)</MudTd>
+        <MudTd><QStatusChip Text="@AbsenceUi.StatusText(context.Status, L)" Tone="@AbsenceUi.StatusTone(context.Status)" Point="true" /></MudTd>
+        <MudTd>
+            @if (context.DecidedByName is not null)
+            {
+                <div>@context.DecidedByName</div>
+            }
+            @if (!string.IsNullOrEmpty(context.DecisionComment))
+            {
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@context.DecisionComment</MudText>
+            }
+        </MudTd>
+        <MudTd Style="text-align:right;white-space:nowrap">
+            @if (context.AttachmentFileId is not null)
+            {
+                <MudTooltip Text="@context.AttachmentName">
+                    <MudIconButton Icon="@Icons.Material.Outlined.AttachFile" Size="Size.Small" aria-label="@L["DownloadAttachment"]"
+                                   OnClick="() => AttachmentDownload.RunAsync(Api, Js, Snackbar, Errors, context.Id, context.AttachmentName)" />
+                </MudTooltip>
+            }
+            @if (context.CanCancel)
+            {
+                <MudTooltip Text="@L["Cancel"]">
+                    <MudIconButton Icon="@Icons.Material.Outlined.EventBusy" Size="Size.Small" aria-label="@L["Cancel"]" OnClick="() => CancelAsync(context)" data-testid="absence-cancel" />
+                </MudTooltip>
+            }
+        </MudTd>
+    </Row>
+    <EmptyState>
+        <QEmptyState Icon="@Icons.Material.Outlined.BeachAccess" Title="@L["NoRequests"]" Text="@L["NoRequestsText"]" Compact="true" />
+    </EmptyState>
+</QTable>
+
+<AbsenceRequestDrawer @bind-Open="_drawer" Types="_types" OnCreate="CreatedAsync" />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private QTable<AbsenceRequestDto>? _table;
+    private IReadOnlyList<AbsenceBalanceSummaryDto>? _balances;
+    private IReadOnlyList<AbsenceTypeDto> _types = [];
+    private string? _status;
+    private bool _drawer;
+
+    private IStringLocalizer Errors => E;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _types = await Api.TypesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        await LoadBalancesAsync();
+    }
+
+    private async Task LoadBalancesAsync()
+    {
+        try
+        {
+            _balances = await Api.MyBalancesAsync();
+        }
+        catch (Exception ex)
+        {
+            _balances = [];
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private string Detail(AbsenceBalanceSummaryDto s)
+    {
+        var detail = string.Format(CultureInfo.CurrentCulture, L["BalanceDetailFmt"].Value,
+            AbsenceUi.Days(s.AllowanceDays + s.CarriedOverDays + s.AdjustmentDays), AbsenceUi.Days(s.ApprovedDays), AbsenceUi.Days(s.PendingDays));
+        return s.PeriodStart.Month == 1 ? detail : detail + " · " + string.Format(CultureInfo.CurrentCulture, L["PeriodFmt"].Value, AbsenceUi.Date(s.PeriodStart), AbsenceUi.Date(s.PeriodEnd));
+    }
+
+    private async Task FilterAsync(string? status)
+    {
+        _status = status;
+        await _table!.ReloadAsync();
+    }
+
+    private async Task CreatedAsync(AbsenceRequestDto _)
+    {
+        await LoadBalancesAsync();
+        await _table!.ReloadAsync();
+    }
+
+    private async Task CancelAsync(AbsenceRequestDto r)
+    {
+        var text = r.Status == AbsenceStatuses.Approved ? L["CancelApprovedText"] : L["CancelPendingText"];
+        if (!await Dialogs.ConfirmAsync(L["CancelTitle"], text, L["CancelRequest"], danger: true))
+            return;
+        try
+        {
+            await Api.CancelAsync(r.Id);
+            Snackbar.Add(L["RequestCancelled"], Severity.Success);
+            await LoadBalancesAsync();
+            await _table!.ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+}

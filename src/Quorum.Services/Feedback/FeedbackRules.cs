@@ -14,8 +14,8 @@ public static class FeedbackRules
 	public static bool IsDraft(FeedbackReviewStatus status) => status is FeedbackReviewStatus.Pending or FeedbackReviewStatus.InProgress;
 
 	/// <summary>
-	/// The person evaluated sees only shared reviews; the reviewer sees the ones assigned to them; a manager with Feedback.Evaluar sees the
-	/// ones of their people; HR (Feedback.Configurar) and the administrator see everything.
+	/// The person evaluated sees only shared reviews; the reviewer sees the ones assigned to them; a manager with Feedback.Evaluate sees the
+	/// ones of their people; HR (Feedback.Configure) and the administrator see everything.
 	/// </summary>
 	public static bool CanSee(FeedbackReviewAccess access, FeedbackReviewStatus status) =>
 		access.IsAdministrator || access.CanConfigure || access.IsReviewer || access.IsTeamManager || (access.IsSubject && IsShared(status));

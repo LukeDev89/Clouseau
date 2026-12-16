@@ -1,0 +1,17 @@
+@using Quorum.Contracts.Projects
+
+@* Project status chip (Planned, Active, OnHold, Closed). *@
+<QStatusChip Text="@L["Status_" + Status]" Tone="@Tone" Point="true" />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Projects> L { get; set; } = default!;
+    [Parameter] public string Status { get; set; } = ProjectStatuses.Planned;
+
+    private string Tone => Status switch
+    {
+        ProjectStatuses.Active => "success",
+        ProjectStatuses.Planned => "info",
+        ProjectStatuses.OnHold => "warning",
+        _ => "default",
+    };
+}

@@ -1,0 +1,183 @@
+@page "/hours/closing"
+@attribute [RequirePermission(QuorumPermissions.TimeTracking.ClosePeriod)]
+@inject IHoursApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<QPageHeader Title="@L["ClosingTitle"]" Subtitle="@L["ClosingSubtitle"]" Back="/hours" />
+
+<div class="d-flex align-center gap-2 mb-4">
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => ChangeYearAsync(-1)" aria-label="@L["PreviousYear"]" />
+    <MudText Typo="Typo.h5" Style="font-weight:700;min-width:70px;text-align:center" data-testid="closing-year">@_year</MudText>
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => ChangeYearAsync(1)" aria-label="@L["NextYear"]" />
+</div>
+
+@if (_periods is null)
+{
+    <QLoading />
+}
+else
+{
+    <div class="q-grid">
+        @foreach (var p in _periods)
+        {
+            var period = p;
+            var pending = period.DraftWeeks + period.SubmittedWeeks + period.MissingWeeks;
+            <MudPaper Class="q-card pa-4" Elevation="0" data-testid="@($"closing-month-{period.Month}")">
+                <div class="d-flex align-center mb-2">
+                    <MudText Typo="Typo.h6" Class="flex-grow-1">@HoursUi.MonthName(period.Year, period.Month)</MudText>
+                    <QStatusChip Text="@(period.IsClosed ? L["Closed"] : L["Open"])" Tone="@(period.IsClosed ? "warning" : "success")" Point="true" />
+                </div>
+                <MudText Typo="Typo.h4" Style="font-weight:700">@HoursUi.Hours(period.LoggedHours) <span style="font-size:1rem;font-weight:500;color:#6b7280">h</span></MudText>
+                <div class="d-flex flex-wrap gap-1 my-2">
+                    <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["ApprovedFmt"].Value, period.ApprovedWeeks)" Tone="success" />
+                    @if (period.SubmittedWeeks > 0)
+                    {
+                        <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotApprovedFmt"].Value, period.SubmittedWeeks)" Tone="info" />
+                    }
+                    @if (period.DraftWeeks > 0)
+                    {
+                        <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotSubmittedFmt"].Value, period.DraftWeeks)" Tone="warning" />
+                    }
+                    @if (period.MissingWeeks > 0)
+                    {
+                        <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["NotLoggedFmt"].Value, period.MissingWeeks)" Tone="error" />
+                    }
+                </div>
+                @if (period.IsClosed)
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @string.Format(CultureInfo.CurrentCulture, L["ClosedByFmt"].Value, period.ClosedByName, period.ClosedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+                    </MudText>
+                }
+                <div class="d-flex gap-2 mt-2">
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => ViewAsync(period)" Disabled="@(pending == 0)">@L["ViewPending"]</MudButton>
+                    <MudSpacer />
+                    @if (period.IsClosed)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.LockOpen"
+                                   OnClick="() => ReopenAsync(period)">@L["Reopen"]</MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Lock"
+                                   OnClick="() => CloseAsync(period)" data-testid="@($"close-month-{period.Month}")">@L["Close"]</MudButton>
+                    }
+                </div>
+            </MudPaper>
+        }
+    </div>
+}
+
+<QDrawer @bind-Open="_drawer" Title="@(_detail is null ? L["Pending"] : HoursUi.MonthName(_detail.Period.Year, _detail.Period.Month))" Icon="@Icons.Material.Outlined.PendingActions">
+    <ChildContent>
+        @if (_detail is null)
+        {
+            <QLoading />
+        }
+        else if (_detail.Pending.Count == 0)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.DoneAll" Title="@L["NoPendingClosing"]" Compact="true" />
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Hover="true" Class="q-table" Elevation="0">
+                <thead>
+                    <tr><th>@C["Person"]</th><th>@L["Week"]</th><th>@C["Status"]</th><th style="text-align:right">@L["Hours"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _detail.Pending)
+                    {
+                        <tr>
+                            <td>@item.PersonName</td>
+                            <td>@HoursUi.WeekRange(item.WeekStart, L)</td>
+                            <td><QStatusChip Text="@L["Status" + item.Status]" Tone="@HoursUi.StatusTone(item.Status)" /></td>
+                            <td style="text-align:right">@HoursUi.Hours(item.Hours)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </ChildContent>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private int _year = DateTime.Today.Year;
+    private IReadOnlyList<PeriodDto>? _periods;
+    private bool _drawer;
+    private PeriodSummaryDto? _detail;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _periods = await Api.ListPeriodsAsync(_year);
+        }
+        catch (Exception ex)
+        {
+            _periods = [];
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ChangeYearAsync(int delta)
+    {
+        _year += delta;
+        _periods = null;
+        await LoadAsync();
+    }
+
+    private async Task ViewAsync(PeriodDto period)
+    {
+        _detail = null;
+        _drawer = true;
+        try
+        {
+            _detail = await Api.GetPeriodAsync(period.Year, period.Month);
+        }
+        catch (Exception ex)
+        {
+            _drawer = false;
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task CloseAsync(PeriodDto period)
+    {
+        var pending = period.DraftWeeks + period.SubmittedWeeks + period.MissingWeeks;
+        var text = pending == 0
+            ? string.Format(CultureInfo.CurrentCulture, L["CloseMonthTextFmt"].Value, HoursUi.MonthName(period.Year, period.Month))
+            : string.Format(CultureInfo.CurrentCulture, L["CloseMonthPendingFmt"].Value, HoursUi.MonthName(period.Year, period.Month),
+                period.MissingWeeks + period.DraftWeeks, period.SubmittedWeeks);
+        if (!await Dialogs.ConfirmAsync(L["CloseMonthTitle"], text, L["Close"], danger: pending > 0))
+            return;
+        await RunAsync(() => Api.ClosePeriodAsync(period.Year, period.Month), L["MonthClosedOk"]);
+    }
+
+    private async Task ReopenAsync(PeriodDto period)
+    {
+        if (!await Dialogs.ConfirmAsync(L["ReopenMonthTitle"], string.Format(CultureInfo.CurrentCulture, L["ReopenMonthTextFmt"].Value, HoursUi.MonthName(period.Year, period.Month)), L["Reopen"]))
+            return;
+        await RunAsync(() => Api.ReopenPeriodAsync(period.Year, period.Month), L["MonthReopenedOk"]);
+    }
+
+    private async Task RunAsync(Func<Task<PeriodDto>> action, string ok)
+    {
+        try
+        {
+            await action();
+            Snackbar.Add(ok, Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

@@ -1,0 +1,37 @@
+@* Drawer lateral derecho de 750px para detail o edición. <QDrawer @bind-Open="_open" Title="..." Icon="..."> body <Actions>...</Actions></QDrawer> *@
+<MudDrawer Open="Open" OpenChanged="OpenChanged" Anchor="Anchor.End" Variant="DrawerVariant.Temporary" Elevation="2" Class="q-drawer"
+           Overlay="true" OverlayAutoClose="CloseOnClickOutside">
+    <div class="d-flex flex-column" style="height:100%">
+        <div class="q-drawer-header">
+            @if (Icon is not null)
+            {
+                <MudIcon Icon="@Icon" Color="Color.Primary" />
+            }
+            <MudText Typo="Typo.h5" Style="font-weight:700" Class="flex-grow-1">@Title</MudText>
+            <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="CloseAsync" aria-label="@C["Close"]" />
+        </div>
+        <div class="q-drawer-body q-slide-in">
+            @if (Open)
+            {
+                @ChildContent
+            }
+        </div>
+        @if (Actions is not null)
+        {
+            <div class="q-drawer-actions">@Actions</div>
+        }
+    </div>
+</MudDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool CloseOnClickOutside { get; set; } = true;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    private Task CloseAsync() => OpenChanged.InvokeAsync(false);
+}

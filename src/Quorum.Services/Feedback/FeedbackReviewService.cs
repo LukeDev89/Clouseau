@@ -1,13 +1,13 @@
 using FluentValidation;
-using Quorum.Contracts.Comun;
-using Quorum.Contracts.Errores;
+using Quorum.Contracts.Common;
+using Quorum.Contracts.Errors;
 using Quorum.Contracts.Feedback;
-using Quorum.Contracts.Seguridad;
+using Quorum.Contracts.Security;
 using Quorum.Model.Feedback;
-using Quorum.Model.Personas;
-using Quorum.Model.Seguridad;
-using Quorum.Services.Notificaciones;
-using Quorum.Services.Seguridad;
+using Quorum.Model.People;
+using Quorum.Model.Security;
+using Quorum.Services.Notifications;
+using Quorum.Services.Security;
 
 namespace Quorum.Services.Feedback;
 
@@ -56,7 +56,7 @@ public sealed class FeedbackReviewService(
 	IAuditLogger audit,
 	TimeProvider clock) : IFeedbackReviewService
 {
-	private bool SeesAll => currentUser.IsAdministrator || currentUser.HasPermission(QuorumPermissions.Feedback.Configurar);
+	private bool SeesAll => currentUser.IsAdministrator || currentUser.HasPermission(QuorumPermissions.Feedback.Configure);
 
 	public async Task<FeedbackSummaryDto> SummaryAsync(CancellationToken cancellationToken = default)
 	{
@@ -302,7 +302,7 @@ public sealed class FeedbackReviewService(
 		}
 		if (SeesAll)
 			return reviews;
-		var team = currentUser.HasPermission(QuorumPermissions.Feedback.Evaluar)
+		var team = currentUser.HasPermission(QuorumPermissions.Feedback.Evaluate)
 			? (await visibility.GetScopeAsync(cancellationToken)).Team.ToList()
 			: [];
 		return reviews.Where(r => r.ReviewerPersonId == me
@@ -314,11 +314,11 @@ public sealed class FeedbackReviewService(
 	{
 		var me = currentUser.PersonId;
 		var isTeam = false;
-		if (currentUser.HasPermission(QuorumPermissions.Feedback.Evaluar) && me is not null && review.PersonId != me)
+		if (currentUser.HasPermission(QuorumPermissions.Feedback.Evaluate) && me is not null && review.PersonId != me)
 			isTeam = (await visibility.GetScopeAsync(cancellationToken)).IncludesInTeam(review.PersonId);
 		return new FeedbackReviewAccess(
 			currentUser.IsAdministrator,
-			currentUser.HasPermission(QuorumPermissions.Feedback.Configurar),
+			currentUser.HasPermission(QuorumPermissions.Feedback.Configure),
 			me is not null && review.ReviewerPersonId == me,
 			me is not null && review.PersonId == me,
 			isTeam);

@@ -1,0 +1,56 @@
+@inject IHoursApi Api
+
+@* Home > Mis pending: weeks waiting for my approval (only for whoever approves). *@
+@if (_data is { Count: > 0 })
+{
+    <MudPaper Class="q-card pa-4" Elevation="0" data-testid="PendingHoursHome">
+        <div class="d-flex align-center mb-2">
+            <MudIcon Icon="@Icons.Material.Outlined.PendingActions" Color="Color.Warning" Class="mr-2" />
+            <MudText Typo="Typo.h6" Class="flex-grow-1">@L["PendingHoursHomeTitle"]</MudText>
+            <MudChip T="string" Size="Size.Small" Color="Color.Warning" data-testid="pending-hours-count">@_data.Count</MudChip>
+        </div>
+        @foreach (var item in _data.Latest)
+        {
+            <div class="d-flex align-center py-1">
+                <div class="flex-grow-1">
+                    <MudText Typo="Typo.body2"><b>@item.PersonName</b></MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@HoursUi.WeekRange(item.WeekStart, L) · @HoursUi.Hours(item.TotalHours) h</MudText>
+                </div>
+            </div>
+        }
+        <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/team" EndIcon="@Icons.Material.Filled.ArrowForward" Class="px-0 mt-1">@L["GoToApprove"]</MudButton>
+    </MudPaper>
+}
+else if (_data is not null && _approves)
+{
+    <MudPaper Class="q-card pa-4" Elevation="0" data-testid="PendingHoursHome">
+        <div class="d-flex align-center">
+            <MudIcon Icon="@Icons.Material.Outlined.DoneAll" Color="Color.Success" Class="mr-2" />
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NoPendingHours"]</MudText>
+        </div>
+    </MudPaper>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private PendingApprovalsDto? _data;
+    private bool _approves;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _approves = (await AuthTask).User.Has(QuorumPermissions.TimeTracking.Approve);
+        if (!_approves)
+            return;
+        try
+        {
+            _data = await Api.GetPendingApprovalsAsync(5);
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            _data = null;
+        }
+    }
+}

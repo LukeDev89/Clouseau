@@ -1,0 +1,229 @@
+@inject ICommunicationApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Comments of a post: threads with one level of replies, reactions, edit and delete, and the boxes to comment and reply. *@
+<div class="q-comments" data-testid="wall-comments">
+    @if (_comments is null)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Size="Size.Small" />
+    }
+    else
+    {
+        @foreach (var root in _comments)
+        {
+            @Item(root, false)
+            @if (root.Replies.Count > 0 || _replyTo == root.Id)
+            {
+                <div class="q-replies">
+                    @foreach (var reply in root.Replies)
+                    {
+                        @Item(reply, true)
+                    }
+                    @if (_replyTo == root.Id)
+                    {
+                        <div class="q-comment-box">
+                            <MentionTextField @bind-Value="_replyText" ChannelId="ChannelId" Lines="1" MaxLength="WallLimits.CommentMaxLength"
+                                              Placeholder="@string.Format(CultureInfo.CurrentCulture, L["ReplyToFmt"].Value, root.Author.DisplayName)" InputId="@("wall-response-" + root.Id)" />
+                            <div class="d-flex justify-end gap-2 mt-1">
+                                <MudButton Size="Size.Small" OnClick="() => _replyTo = null">@C["Cancel"]</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" Disabled="@(string.IsNullOrWhiteSpace(_replyText) || _sending)"
+                                           OnClick="() => SendAsync(root.Id)" data-testid="wall-response-send">@L["Reply"]</MudButton>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+        @if (CanComment)
+        {
+            <div class="q-comment-box">
+                <MentionTextField @bind-Value="_text" ChannelId="ChannelId" Lines="1" MaxLength="WallLimits.CommentMaxLength" Placeholder="@L["CommentPlaceholder"]"
+                                  InputId="@("wall-comment-" + PostId)" />
+                <div class="d-flex justify-end mt-1">
+                    <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" Disabled="@(string.IsNullOrWhiteSpace(_text) || _sending)"
+                               OnClick="() => SendAsync(null)" data-testid="wall-comment-send">@L["Comment"]</MudButton>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Guid PostId { get; set; }
+    [Parameter] public Guid ChannelId { get; set; }
+    [Parameter] public bool CanComment { get; set; }
+    /// <summary>Changes when the comments changed elsewhere (real time): the thread reloads.</summary>
+    [Parameter] public int Version { get; set; }
+    [Parameter] public EventCallback<int> OnCountChanged { get; set; }
+
+    private IReadOnlyList<CommentDto>? _comments;
+    private int _loadedVersion = -1;
+    private string? _text;
+    private string? _replyText;
+    private Guid? _replyTo;
+    private Guid? _editing;
+    private string? _editText;
+    private bool _sending;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedVersion != Version)
+        {
+            _loadedVersion = Version;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _comments = await Api.CommentsAsync(PostId);
+        }
+        catch (Exception ex)
+        {
+            _comments ??= [];
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SendAsync(Guid? parentId)
+    {
+        _sending = true;
+        try
+        {
+            var body = parentId is null ? _text : _replyText;
+            await Api.CreateCommentAsync(PostId, new CreateCommentRequest { Body = body!, ParentCommentId = parentId });
+            if (parentId is null)
+                _text = null;
+            else
+            {
+                _replyText = null;
+                _replyTo = null;
+            }
+            await ReloadAndCountAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+
+    private async Task ReloadAndCountAsync()
+    {
+        await LoadAsync();
+        var count = _comments?.Sum(c => (c.IsDeleted ? 0 : 1) + c.Replies.Count) ?? 0;
+        await OnCountChanged.InvokeAsync(count);
+    }
+
+    private void StartReply(CommentDto comment)
+    {
+        _replyTo = comment.ParentCommentId ?? comment.Id;
+        _replyText = comment.ParentCommentId is null ? null : "@" + comment.Author.UserName + " ";
+    }
+
+    private async Task SaveEditAsync(CommentDto comment)
+    {
+        try
+        {
+            await Api.UpdateCommentAsync(comment.Id, new UpdateCommentRequest { Body = _editText! });
+            _editing = null;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync(CommentDto comment)
+    {
+        if (!await Dialogs.ConfirmAsync(L["DeleteCommentTitle"], L["DeleteCommentText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteCommentAsync(comment.Id);
+            await ReloadAndCountAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ToggleReactionAsync(CommentDto comment, string emoji)
+    {
+        try
+        {
+            await Api.ToggleCommentReactionAsync(comment.Id, new ToggleReactionRequest { Emoji = emoji });
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private RenderFragment Item(CommentDto comment, bool isReply) => __builder =>
+    {
+        <div class="q-comment @(isReply ? "reply" : null)" data-testid="wall-comment">
+            <UserAvatar UserId="comment.Author.UserId" Initials="@comment.Author.Initials" Name="@comment.Author.DisplayName" Size="@(isReply ? 28 : 32)" />
+            <div class="q-comment-main">
+                @if (comment.IsDeleted)
+                {
+                    <div class="q-comment-bubble deleted">@L["CommentDeleted"]</div>
+                }
+                else
+                {
+                    <div class="q-comment-bubble">
+                        <div class="q-comment-head">
+                            <span class="author">@comment.Author.DisplayName</span>
+                            <span class="time" title="@comment.CreatedAt.ToLocalTime().ToString("f", CultureInfo.CurrentCulture)">@TimeAgo.Format(comment.CreatedAt, L)</span>
+                            @if (comment.EditedAt is not null)
+                            {
+                                <span class="time">· @L["Edited"]</span>
+                            }
+                        </div>
+                        @if (_editing == comment.Id)
+                        {
+                            <MentionTextField @bind-Value="_editText" ChannelId="ChannelId" Lines="1" MaxLength="WallLimits.CommentMaxLength" />
+                            <div class="d-flex justify-end gap-2 mt-1">
+                                <MudButton Size="Size.Small" OnClick="() => _editing = null">@C["Cancel"]</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_editText)"
+                                           OnClick="() => SaveEditAsync(comment)">@C["Save"]</MudButton>
+                            </div>
+                        }
+                        else
+                        {
+                            <MarkdownView Text="@comment.Body" Class="q-md-small" />
+                        }
+                    </div>
+                    <div class="q-comment-actions">
+                        <ReactionBar Reactions="comment.Reactions" CanReact="CanComment" OnToggle="e => ToggleReactionAsync(comment, e)" />
+                        @if (CanComment)
+                        {
+                            <button type="button" class="q-link-btn" @onclick="() => StartReply(comment)" data-testid="wall-reply">@L["Reply"]</button>
+                        }
+                        @if (comment.CanEdit && _editing != comment.Id)
+                        {
+                            <button type="button" class="q-link-btn" @onclick="() => { _editing = comment.Id; _editText = comment.Body; }">@C["Edit"]</button>
+                        }
+                        @if (comment.CanDelete)
+                        {
+                            <button type="button" class="q-link-btn danger" @onclick="() => DeleteAsync(comment)">@C["Delete"]</button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    };
+}

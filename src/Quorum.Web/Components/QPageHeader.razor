@@ -1,0 +1,12 @@
+@inject PageHeaderState PageHeader
+
+@* Fija el título y el subtítulo de la barra superior (y el título de la pestaña). Back: route del botón de back (optional). *@
+<PageTitle>@(Title is null ? "Quorum" : Title + " · Quorum")</PageTitle>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Back { get; set; }
+
+    protected override void OnParametersSet() => PageHeader.Pin(Title, Subtitle, Back);
+}

@@ -1,0 +1,103 @@
+@inject ICommunicationApi Api
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+
+@* Attachments of a post: images with preview (click to enlarge) and the other files as chips that download. *@
+@if (Attachments.Count > 0)
+{
+    var images = Attachments.Where(a => a.IsImage).ToList();
+    var files = Attachments.Where(a => !a.IsImage).ToList();
+    @if (images.Count > 0)
+    {
+        <div class="q-att-images @(images.Count == 1 ? "single" : null)">
+            @foreach (var image in images)
+            {
+                <button type="button" class="q-att-image" title="@image.Name" @onclick="() => _open = image" aria-label="@image.Name">
+                    @if (_urls.TryGetValue(image.FileId, out var url) && url is not null)
+                    {
+                        <img src="@url" alt="@image.Name" loading="lazy" />
+                    }
+                    else
+                    {
+                        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Width="100%" Height="100%" Animation="Animation.Wave" />
+                    }
+                </button>
+            }
+        </div>
+    }
+    @if (files.Count > 0)
+    {
+        <div class="q-att-files">
+            @foreach (var file in files)
+            {
+                <button type="button" class="q-att-file" @onclick="() => DownloadAsync(file)" title="@L["Download"]">
+                    <MudIcon Icon="@Icon(file)" Size="Size.Small" />
+                    <span class="name">@file.Name</span>
+                    <span class="size">@SizeText(file.Size)</span>
+                </button>
+            }
+        </div>
+    }
+}
+
+@if (_open is { } shown && _urls.GetValueOrDefault(shown.FileId) is { } big)
+{
+    <div class="q-lightbox" @onclick="() => _open = null" role="dialog" aria-label="@shown.Name">
+        <img src="@big" alt="@shown.Name" />
+        <div class="caption">
+            @shown.Name
+            <MudIconButton Icon="@Icons.Material.Outlined.Download" Size="Size.Small" Style="color:#fff" aria-label="@L["Download"]"
+                           OnClick="() => DownloadAsync(shown)" />
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<AttachmentDto> Attachments { get; set; } = [];
+
+    private readonly Dictionary<Guid, string?> _urls = [];
+    private AttachmentDto? _open;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        foreach (var image in Attachments.Where(a => a.IsImage && !_urls.ContainsKey(a.FileId)))
+        {
+            _urls[image.FileId] = null;
+            _urls[image.FileId] = await AttachmentCache.ImageAsync(Api, image);
+        }
+    }
+
+    private async Task DownloadAsync(AttachmentDto file)
+    {
+        try
+        {
+            using var response = await Api.DownloadAttachmentAsync(file.FileId);
+            response.EnsureSuccessStatusCode();
+            var bytes = await response.Content.ReadAsByteArrayAsync();
+            await JS.InvokeVoidAsync("quorum.download", file.Name, response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream", Convert.ToBase64String(bytes));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private static string Icon(AttachmentDto file) => file.ContentType switch
+    {
+        "application/pdf" => Icons.Material.Outlined.PictureAsPdf,
+        var t when t.StartsWith("text/", StringComparison.Ordinal) => Icons.Material.Outlined.Description,
+        var t when t.Contains("sheet", StringComparison.Ordinal) || t.Contains("excel", StringComparison.Ordinal) => Icons.Material.Outlined.TableChart,
+        var t when t.Contains("zip", StringComparison.Ordinal) => Icons.Material.Outlined.FolderZip,
+        _ => Icons.Material.Outlined.AttachFile,
+    };
+
+    internal static string SizeText(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => string.Format(CultureInfo.CurrentCulture, "{0:0.#} KB", bytes / 1024d),
+        _ => string.Format(CultureInfo.CurrentCulture, "{0:0.#} MB", bytes / 1024d / 1024d),
+    };
+}

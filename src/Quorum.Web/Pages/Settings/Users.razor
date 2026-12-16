@@ -1,0 +1,400 @@
+@page "/settings/users"
+@attribute [RequirePermission(QuorumPermissions.System.Users, QuorumPermissions.System.Roles)]
+@inject IUsersApi UsersApi
+@inject IRolesApi RolesApi
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<QPageHeader Title="@L["UsersTitle"]" Subtitle="@L["UsersSubtitle"]" Back="/settings" />
+
+<MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4">
+    @if (_canUsers)
+    {
+        <MudTabPanel Text="@L["TabUsers"]" Icon="@Icons.Material.Outlined.Person">
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => FilterAsync(null)" />
+                <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => FilterAsync(true)" />
+                <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => FilterAsync(false)" />
+            </div>
+            <QTable @ref="_table" TItem="UserListItemDto" Load="LoadAsync" OnClick="EditAsync" SearchPlaceholder="@L["SearchUsers"]">
+                <Tools>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="user-new">
+                        @L["NewUser"]
+                    </MudButton>
+                </Tools>
+                <Columns>
+                    <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="UserName" InitialDirection="SortDirection.Ascending">@L["User"]</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="DisplayName">@L["Name"]</MudTableSortLabel></MudTh>
+                    <MudTh>@L["Roles"]</MudTh>
+                    <MudTh>@C["Status"]</MudTh>
+                    <MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="LastLoginAt">@L["LastLogin"]</MudTableSortLabel></MudTh>
+                </Columns>
+                <Row>
+                    <MudTd>@context.UserName</MudTd>
+                    <MudTd>
+                        <div>@context.DisplayName</div>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Email</MudText>
+                    </MudTd>
+                    <MudTd>@string.Join(", ", context.Roles.Select(RoleLabel))</MudTd>
+                    <MudTd>
+                        @if (context.IsLocked)
+                        {
+                            <QStatusChip Text="@L["Locked"]" Tone="error" Point="true" />
+                        }
+                        else
+                        {
+                            <QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" />
+                        }
+                    </MudTd>
+                    <MudTd>@(context.LastLoginAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</MudTd>
+                </Row>
+            </QTable>
+        </MudTabPanel>
+    }
+    <MudTabPanel Text="@L["TabRoles"]" Icon="@Icons.Material.Outlined.AdminPanelSettings">
+        @if (_roles is null)
+        {
+            <QLoading />
+        }
+        else
+        {
+            @if (_canRoles)
+            {
+                <div class="d-flex justify-end mb-3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenRole(null)">@L["NewRole"]</MudButton>
+                </div>
+            }
+            <div class="q-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+                @foreach (var role in _roles)
+                {
+                    <div class="q-card pa-4" style="cursor:pointer" @onclick="() => OpenRole(role)">
+                        <div class="d-flex align-center gap-2">
+                            <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@RoleLabel(role.Name)</b></MudText>
+                            @if (role.IsSystem)
+                            {
+                                <QStatusChip Text="@L["Factory"]" Tone="info" />
+                            }
+                        </div>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="my-2">@role.Description</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @string.Format(CultureInfo.CurrentCulture, L["RoleSummaryFmt"].Value, role.Permissions.Count, role.UserCount)
+                        </MudText>
+                    </div>
+                }
+            </div>
+        }
+    </MudTabPanel>
+</MudTabs>
+
+@* Drawer de user *@
+<QDrawer @bind-Open="_drawerUser" Title="@(_editId is null ? L["NewUser"] : L["EditUser"])" Icon="@Icons.Material.Outlined.ManageAccounts">
+    <ChildContent>
+        <MudForm @ref="_formUser">
+            <MudStack Spacing="3">
+                <div class="q-form-grid">
+                    <MudTextField @bind-Value="_user.UserName" Label="@L["User"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" InputId="user-name" />
+                    <MudTextField @bind-Value="_user.DisplayName" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" InputId="user-display" />
+                    <MudTextField @bind-Value="_user.Email" Label="@L["Mail"]" Variant="Variant.Outlined" InputType="InputType.Email" InputId="user-mail" />
+                </div>
+                <QPersonPicker @bind-Value="_person" Label="@L["LinkedPerson"]" />
+                <MudSelect T="Guid" Label="@L["Roles"]" Variant="Variant.Outlined" MultiSelection="true" SelectedValues="_user.RoleIds"
+                           SelectedValuesChanged="v => _user.RoleIds = v.ToList()" ToStringFunc="RoleName">
+                    @foreach (var role in _roles ?? [])
+                    {
+                        <MudSelectItem Value="role.Id">@RoleLabel(role.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (_editId is null)
+                {
+                    <MudTextField @bind-Value="_user.InitialPassword" Label="@L["InitialPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                                  HelperText="@L["InitialPasswordHelp"]" autocomplete="new-password" InputId="user-password" />
+                }
+                <MudSwitch @bind-Value="_user.IsActive" Label="@C["Active"]" Color="Color.Primary" />
+                @if (_edited is not null)
+                {
+                    <MudDivider />
+                    <MudText Typo="Typo.subtitle2">@L["Security"]</MudText>
+                    @if (_edited.LockoutEnd is { } lockout && lockout > DateTimeOffset.UtcNow)
+                    {
+                        <MudAlert Severity="Severity.Warning" Dense="true">@string.Format(CultureInfo.CurrentCulture, L["LockedUntilFmt"].Value, lockout.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</MudAlert>
+                    }
+                    <div class="d-flex gap-2 flex-wrap">
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Key" OnClick="ResetAsync">@L["Reset"]</MudButton>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.LockOpen" OnClick="UnlockAsync">@L["Unlock"]</MudButton>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Logout" OnClick="RevokeAsync">@L["CloseSessions"]</MudButton>
+                    </div>
+                }
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawerUser = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveUserAsync" Disabled="_saving" Style="min-width:140px" data-testid="user-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@* Drawer de role *@
+<QDrawer @bind-Open="_drawerRole" Title="@(_roleEdited is null ? L["NewRole"] : RoleLabel(_roleEdited.Name))" Icon="@Icons.Material.Outlined.AdminPanelSettings">
+    <ChildContent>
+        @if (_roleEdited?.IsSystem == true)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@L["FactoryRoleHelp"]</MudAlert>
+        }
+        <MudStack Spacing="3">
+            <MudTextField @bind-Value="_role.Name" Label="@L["Name"]" Variant="Variant.Outlined" ReadOnly="ReadOnlyRole" />
+            <MudTextField @bind-Value="_role.Description" Label="@L["Description"]" Variant="Variant.Outlined" ReadOnly="ReadOnlyRole" Lines="2" />
+            @foreach (var group in _groups)
+            {
+                <div>
+                    <MudText Typo="Typo.subtitle2" Class="mb-1">@group.Module</MudText>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var permission in group.Permissions)
+                        {
+                            <MudCheckBox T="bool" Value="_role.Permissions.Contains(permission)" ValueChanged="v => TogglePermission(permission, v)" Label="@permission"
+                                         Dense="true" Color="Color.Primary" ReadOnly="ReadOnlyRole" />
+                        }
+                    </div>
+                </div>
+            }
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        @if (!ReadOnlyRole && _roleEdited is not null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteRoleAsync" Class="mr-auto">@C["Delete"]</MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawerRole = false">@C["Close"]</MudButton>
+        @if (!ReadOnlyRole)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveRoleAsync" Style="min-width:140px">@C["Save"]</MudButton>
+        }
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private bool _canUsers;
+    private bool _canRoles;
+    private bool? _active = true;
+    private QTable<UserListItemDto>? _table;
+    private IReadOnlyList<RoleDto>? _roles;
+    private IReadOnlyList<PermissionGroupDto> _groups = [];
+
+    private bool _drawerUser;
+    private bool _saving;
+    private MudForm? _formUser;
+    private Guid? _editId;
+    private UserDto? _edited;
+    private SaveUserRequest _user = new();
+    private LookupItem? _person;
+
+    private bool _drawerRole;
+    private RoleDto? _roleEdited;
+    private SaveRoleRequest _role = new();
+    private bool ReadOnlyRole => !_canRoles || _roleEdited?.IsSystem == true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            _canUsers = user.Has(QuorumPermissions.System.Users);
+            _canRoles = user.Has(QuorumPermissions.System.Roles);
+        }
+        await LoadRolesAsync();
+    }
+
+    private async Task LoadRolesAsync()
+    {
+        try
+        {
+            _roles = await RolesApi.ListAsync();
+            if (_canRoles && _groups.Count == 0)
+                _groups = await RolesApi.PermissionsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _roles ??= [];
+        }
+    }
+
+    private Task<PagedResult<UserListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
+        UsersApi.ListAsync(new UserQuery { Active = _active }.With(q), ct);
+
+    private async Task FilterAsync(bool? active)
+    {
+        _active = active;
+        if (_table is not null)
+            await _table.ReloadAsync();
+    }
+
+    private string RoleName(Guid id) => _roles?.FirstOrDefault(r => r.Id == id) is { } role ? RoleLabel(role.Name) : string.Empty;
+
+    /// <summary>Factory roles are stored by key and shown translated (Role_&lt;key&gt;); custom roles keep their own name.</summary>
+    private string RoleLabel(string name) => L["Role_" + name] is { ResourceNotFound: false } text ? text.Value : name;
+
+    private void New()
+    {
+        _editId = null;
+        _edited = null;
+        _person = null;
+        _user = new SaveUserRequest();
+        _drawerUser = true;
+    }
+
+    private async Task EditAsync(UserListItemDto item)
+    {
+        try
+        {
+            _edited = await UsersApi.GetAsync(item.Id);
+            _editId = item.Id;
+            _user = new SaveUserRequest
+            {
+                UserName = _edited.UserName,
+                DisplayName = _edited.DisplayName,
+                Email = _edited.Email,
+                IsActive = _edited.IsActive,
+                PersonId = _edited.PersonId,
+                RoleIds = _edited.RoleIds.ToList(),
+            };
+            _person = _edited.PersonId is { } pid ? new LookupItem(pid, _edited.PersonName ?? string.Empty, null) : null;
+            _drawerUser = true;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SaveUserAsync()
+    {
+        await _formUser!.ValidateAsync();
+        if (!_formUser.IsValid)
+            return;
+        _saving = true;
+        try
+        {
+            _user.PersonId = _person?.Id;
+            if (_editId is { } id)
+                await UsersApi.UpdateAsync(id, _user);
+            else
+                await UsersApi.CreateAsync(_user);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawerUser = false;
+            await _table!.ReloadAsync();
+            await LoadRolesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task ResetAsync()
+    {
+        if (_editId is not { } id || !await Dialogs.ConfirmAsync(L["Reset"], L["ResetConfirm"]))
+            return;
+        try
+        {
+            var r = await UsersApi.ResetPasswordAsync(id, new ResetUserPasswordRequest());
+            if (r.GeneratedPassword is { } generated)
+                await Dialogs.ShowMessageBoxAsync(L["Reset"], string.Format(CultureInfo.CurrentCulture, L["GeneratedPasswordFmt"].Value, generated));
+            else
+                Snackbar.Add(L["ResetSent"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task UnlockAsync()
+    {
+        try
+        {
+            await UsersApi.UnlockAsync(_editId!.Value);
+            Snackbar.Add(L["Unlocked"], Severity.Success);
+            await _table!.ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task RevokeAsync()
+    {
+        try
+        {
+            await UsersApi.RevokeSessionsAsync(_editId!.Value);
+            Snackbar.Add(L["SessionsClosed"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private void OpenRole(RoleDto? role)
+    {
+        _roleEdited = role;
+        _role = role is null
+            ? new SaveRoleRequest()
+            : new SaveRoleRequest { Name = role.Name, Description = role.Description, Permissions = role.Permissions.ToList() };
+        if (_groups.Count == 0 && role is not null)
+            _groups = role.Permissions.GroupBy(p => p.Split('.')[0]).Select(g => new PermissionGroupDto(g.Key, g.ToList())).ToList();
+        _drawerRole = true;
+    }
+
+    private void TogglePermission(string permission, bool included)
+    {
+        if (included && !_role.Permissions.Contains(permission))
+            _role.Permissions.Add(permission);
+        else if (!included)
+            _role.Permissions.Remove(permission);
+    }
+
+    private async Task SaveRoleAsync()
+    {
+        try
+        {
+            if (_roleEdited is null)
+                await RolesApi.CreateAsync(_role);
+            else
+                await RolesApi.UpdateAsync(_roleEdited.Id, _role);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawerRole = false;
+            await LoadRolesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteRoleAsync()
+    {
+        if (_roleEdited is null || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await RolesApi.DeleteAsync(_roleEdited.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            _drawerRole = false;
+            await LoadRolesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

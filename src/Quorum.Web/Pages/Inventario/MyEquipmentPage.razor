@@ -1,9 +1,0 @@
-@page "/inventario/my-equipment"
-
-@* Any signed-in user: what the company assigned to them. *@
-<QEncabezado Titulo="@L["MyEquipment"]" Subtitulo="@L["MyEquipmentSubtitle"]" />
-<MyEquipment />
-
-@code {
-    [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventario> L { get; set; } = default!;
-}

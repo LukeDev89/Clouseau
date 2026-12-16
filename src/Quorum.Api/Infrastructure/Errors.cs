@@ -2,12 +2,12 @@ using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Quorum.Contracts.Errores;
-using Quorum.Services.Comun;
+using Quorum.Contracts.Errors;
+using Quorum.Services.Common;
 
 namespace Quorum.Api.Infrastructure;
 
-/// <summary>ProblemDetails con <c>code</c> estable (y <c>args</c>, <c>errors</c> si corresponde): el formato de error de toda la API.</summary>
+/// <summary>ProblemDetails with <c>code</c> estable (y <c>args</c>, <c>errors</c> si corresponde): el format de error de toda la API.</summary>
 public static class ApiProblems
 {
 	public static ProblemDetails Create(int status, string code, string detail, IReadOnlyList<object>? args = null, IDictionary<string, string[]>? errors = null)
@@ -26,7 +26,7 @@ public static class ApiProblems
 		new(Create(status, code, detail, args)) { StatusCode = status, ContentTypes = { "application/problem+json" } };
 }
 
-/// <summary>Excepciones de negocio y de validación a ProblemDetails; lo inesperado, 500 sin detalles internos.</summary>
+/// <summary>Excepciones de negocio y de validación a ProblemDetails; lo unexpected, 500 sin detalles internos.</summary>
 public sealed class QuorumExceptionHandler(ILogger<QuorumExceptionHandler> logger) : IExceptionHandler
 {
 	public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -38,16 +38,16 @@ public sealed class QuorumExceptionHandler(ILogger<QuorumExceptionHandler> logge
 				problem = ApiProblems.Create(q.StatusCode, q.Code, q.Message, q.Args);
 				break;
 			case ValidationException v:
-				problem = ApiProblems.Create(400, ErrorCodes.Validacion, "Hay datos inválidos.", errors: Group(v.Errors));
+				problem = ApiProblems.Create(400, ErrorCodes.Validation, "Hay datos inválidos.", errors: Group(v.Errors));
 				break;
 			case DbUpdateConcurrencyException:
-				problem = ApiProblems.Create(409, ErrorCodes.Conflicto, "Otro usuario modificó el registro. Recargá e intentá de nuevo.");
+				problem = ApiProblems.Create(409, ErrorCodes.Conflict, "Otro usuario modificó el registro. Recargá e intentá de nuevo.");
 				break;
 			case OperationCanceledException when httpContext.RequestAborted.IsCancellationRequested:
 				return true;
 			default:
 				logger.LogError(exception, "Error no controlado en {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
-				problem = ApiProblems.Create(500, ErrorCodes.Inesperado, "Ocurrió un error inesperado.");
+				problem = ApiProblems.Create(500, ErrorCodes.Unexpected, "Ocurrió un error inesperado.");
 				break;
 		}
 		httpContext.Response.StatusCode = problem.Status ?? 500;
@@ -60,8 +60,8 @@ public sealed class QuorumExceptionHandler(ILogger<QuorumExceptionHandler> logge
 }
 
 /// <summary>
-/// Valida con FluentValidation cada argumento de la acción que tenga un IValidator registrado (los de todos los módulos se registran solos).
-/// Error: 400 ProblemDetails con code <see cref="ErrorCodes.Validacion"/> y los errores por campo.
+/// Valid with FluentValidation each argumento de la acción que tenga un IValidator registrado (los de all los módulos se registran solos).
+/// Error: 400 ProblemDetails with code <see cref="ErrorCodes.Validation"/> y los errors por field.
 /// </summary>
 public sealed class ValidationFilter(IServiceProvider services) : IAsyncActionFilter
 {
@@ -77,7 +77,7 @@ public sealed class ValidationFilter(IServiceProvider services) : IAsyncActionFi
 			var result = await validator.ValidateAsync(new ValidationContext<object>(argument), context.HttpContext.RequestAborted);
 			if (!result.IsValid)
 			{
-				var problem = ApiProblems.Create(400, ErrorCodes.Validacion, "Hay datos inválidos.", errors: QuorumExceptionHandler.Group(result.Errors));
+				var problem = ApiProblems.Create(400, ErrorCodes.Validation, "Hay datos inválidos.", errors: QuorumExceptionHandler.Group(result.Errors));
 				context.Result = new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
 				return;
 			}

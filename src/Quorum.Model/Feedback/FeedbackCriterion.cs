@@ -1,4 +1,4 @@
-using Quorum.Model.Comun;
+using Quorum.Model.Common;
 
 namespace Quorum.Model.Feedback;
 

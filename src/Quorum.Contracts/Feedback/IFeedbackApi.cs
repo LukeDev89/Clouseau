@@ -1,4 +1,4 @@
-using Quorum.Contracts.Comun;
+using Quorum.Contracts.Common;
 using Refit;
 
 namespace Quorum.Contracts.Feedback;

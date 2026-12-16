@@ -2,17 +2,17 @@ using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Quorum.Services.Notificaciones;
-using Quorum.Services.Seguridad;
-using Quorum.Services.Sistema;
+using Quorum.Services.Notifications;
+using Quorum.Services.Security;
+using Quorum.Services.Settings;
 
 namespace Quorum.Services;
 
 public static class QuorumCoreServiceCollectionExtensions
 {
 	/// <summary>
-	/// Núcleo de Quorum: helpers compartidos (Comun), seguridad, sistema y notificaciones. Registra además todos los validadores de FluentValidation
-	/// del ensamblado (también los de los módulos). Los módulos se registran aparte con AddQuorum&lt;Modulo&gt;().
+	/// Núcleo de Quorum: helpers compartidos (Common), security, system y notifications. Registra además all los validadores de FluentValidation
+	/// del ensamblado (también los de los módulos). Los módulos se registran aparte with AddQuorum&lt;Modulo&gt;().
 	/// </summary>
 	public static IServiceCollection AddQuorumCore(this IServiceCollection services, IConfiguration configuration)
 	{
@@ -21,20 +21,20 @@ public static class QuorumCoreServiceCollectionExtensions
 		services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
 		services.AddValidatorsFromAssembly(typeof(QuorumCoreServiceCollectionExtensions).Assembly, includeInternalTypes: true);
 
-		// Comun
-		services.AddScoped<ICalendarioLaboral, CalendarioLaboral>();
-		services.AddScoped<ICostoHora, CostoHora>();
-		services.AddScoped<IConversorMoneda, ConversorMoneda>();
+		// Common
+		services.AddScoped<IWorkCalendar, WorkCalendar>();
+		services.AddScoped<IHourlyCost, HourlyCost>();
+		services.AddScoped<ICurrencyConverter, CurrencyConverter>();
 		services.AddScoped<ILookupService, LookupService>();
 
-		// Seguridad
+		// Security
 		services.AddScoped<IVisibilityService, VisibilityService>();
 		services.AddScoped<IAuditLogger, AuditLogger>();
 		services.AddScoped<IAuthService, AuthService>();
 		services.AddScoped<IUserAdminService, UserAdminService>();
 		services.AddScoped<IRoleService, RoleService>();
 
-		// Sistema
+		// Settings
 		services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 		services.AddScoped<ICompanyService, CompanyService>();
 		services.AddScoped<IAuditQueryService, AuditQueryService>();
@@ -52,7 +52,7 @@ public static class QuorumCoreServiceCollectionExtensions
 			c.Timeout = TimeSpan.FromSeconds(8);
 		});
 
-		// Notificaciones
+		// Notifications
 		services.AddScoped<NotificationService>();
 		services.AddScoped<INotifier>(sp => sp.GetRequiredService<NotificationService>());
 		services.AddScoped<INotificationService>(sp => sp.GetRequiredService<NotificationService>());

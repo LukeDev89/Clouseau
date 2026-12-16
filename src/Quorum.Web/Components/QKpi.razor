@@ -1,0 +1,33 @@
+@* Indicador: fondo #eeeeee, título body2 600, value h4 700 y variación verde/roja. *@
+<div class="q-kpi" data-testid="kpi">
+    <div class="d-flex align-center">
+        <div class="q-kpi-title flex-grow-1">@Title</div>
+        @if (Icon is not null)
+        {
+            <MudIcon Icon="@Icon" Color="Color.Secondary" />
+        }
+    </div>
+    <div class="q-kpi-value">@Value</div>
+    @if (Variation is { } v)
+    {
+        <div class="q-kpi-delta @(v >= 0 == !LessIsBetter ? "up" : "down")">
+            @(v >= 0 ? "+" : string.Empty)@v.ToString("0.#", CultureInfo.CurrentCulture)% @VariationText
+        </div>
+    }
+    else if (Detail is not null)
+    {
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@Detail</MudText>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public decimal? Variation { get; set; }
+    [Parameter] public string? VariationText { get; set; }
+    [Parameter] public string? Detail { get; set; }
+    [Parameter] public string? Icon { get; set; }
+
+    /// <summary>Si es true, una variación negativa se pinta en verde (por ejemplo, costs).</summary>
+    [Parameter] public bool LessIsBetter { get; set; }
+}

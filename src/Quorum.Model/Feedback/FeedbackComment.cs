@@ -1,9 +1,9 @@
-using Quorum.Model.Comun;
-using Quorum.Model.Seguridad;
+using Quorum.Model.Common;
+using Quorum.Model.Security;
 
 namespace Quorum.Model.Feedback;
 
-/// <summary>Comentario en una evaluación.</summary>
+/// <summary>Comment en una evaluación.</summary>
 public class FeedbackComment : AuditableEntity
 {
 	public Guid ReviewId { get; set; }

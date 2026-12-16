@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using Bassline.Mail;
-using Quorum.Services.Sistema;
+using Quorum.Services.Settings;
 
 namespace Quorum.Testing;
 
-/// <summary>Reloj controlado por la prueba (bloqueos, vencimientos de sesiones y tokens).</summary>
+/// <summary>Reloj controlado por la test (bloqueos, vencimientos de sessions y tokens).</summary>
 public sealed class ManualTimeProvider(DateTimeOffset? start = null) : TimeProvider
 {
 	private readonly Lock _lock = new();
@@ -29,12 +29,12 @@ public sealed class ManualTimeProvider(DateTimeOffset? start = null) : TimeProvi
 	}
 }
 
-/// <summary>Transporte de correo falso: guarda los mensajes en memoria (nunca sale a la red).</summary>
+/// <summary>Transporte de mail falso: guarda los mensajes en memoria (nunca sale a la red).</summary>
 public sealed class FakeMailTransport : IQuorumMailTransport
 {
 	public ConcurrentQueue<BasslineMailMessage> Sent { get; } = new();
 
-	/// <summary>Si se fija, el próximo envío falla con este error (transitorio).</summary>
+	/// <summary>Si se fija, el próximo envío falla with this error (transitorio).</summary>
 	public string? FailNextWith { get; set; }
 
 	public Task<BasslineMailResult> SendAsync(BasslineMailMessage message, CancellationToken cancellationToken = default)
@@ -49,7 +49,7 @@ public sealed class FakeMailTransport : IQuorumMailTransport
 	}
 }
 
-/// <summary>Proveedor de cotizaciones falso (DolarApi): devuelve <see cref="Rates"/>.</summary>
+/// <summary>Provider de exchangeRates falso (DolarApi): devuelve <see cref="Rates"/>.</summary>
 public sealed class FakeExchangeRateProvider : IExchangeRateProvider
 {
 	public ConcurrentDictionary<string, decimal> Rates { get; } = new(StringComparer.OrdinalIgnoreCase) { ["USD"] = 1200m };

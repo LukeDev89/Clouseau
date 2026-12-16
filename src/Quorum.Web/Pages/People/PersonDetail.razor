@@ -1,0 +1,363 @@
+@page "/people/{Id:guid}"
+@attribute [RequirePermission(QuorumPermissions.People.View)]
+@using Quorum.Contracts.People
+@using Quorum.Web.Pages.People.Components
+@inject IPeopleApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+
+<QPageHeader Title="@(_person?.FullName ?? L["PeopleTitle"])" Subtitle="@L["PersonCardSubtitle"]" Back="/people" />
+
+@if (_error)
+{
+    <QEmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L["PersonUnavailable"]" Text="@L["PersonUnavailableText"]">
+        <MudButton Variant="Variant.Outlined" Href="/people" Class="mt-4">@C["Back"]</MudButton>
+    </QEmptyState>
+}
+else if (_person is null)
+{
+    <QLoading />
+}
+else
+{
+    <div class="q-card pa-4 mb-4 d-flex align-center gap-4 flex-wrap" data-testid="person-pageHeader">
+        <PersonAvatar PersonId="_person.Id" HasAvatar="_person.HasAvatar" Name="@_person.FullName" Size="Size.Large" Version="_avatarVersion" Style="width:72px;height:72px;font-size:1.5rem" />
+        <div class="flex-grow-1" style="min-width:220px">
+            <MudText Typo="Typo.h5" Style="font-weight:700">@_person.FullName</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                @_person.JobRoleName@(_person.SeniorityName is null ? null : " · " + _person.SeniorityName)@(_person.ManagerName is null ? null : " · " + L["ReportsTo"] + " " + _person.ManagerName)
+            </MudText>
+            <div class="d-flex gap-2 mt-2 flex-wrap">
+                <QStatusChip Text="@(_person.IsActive ? C["Active"] : C["Inactive"])" Tone="@(_person.IsActive ? "success" : "default")" Point="true" />
+                @if (_person.IsExternal)
+                {
+                    <QStatusChip Text="@(L["External"] + (_person.ExternalCompany is null ? null : " · " + _person.ExternalCompany))" Tone="info" />
+                }
+                @if (_person.DirectReports > 0)
+                {
+                    <QStatusChip Text="@string.Format(CultureInfo.CurrentCulture, L["DirectReportsFmt"].Value, _person.DirectReports)" />
+                }
+            </div>
+        </div>
+        @if (_person.CanEdit)
+        {
+            <div class="d-flex flex-column gap-2 align-end">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => _form = true" data-testid="person-edit">@C["Edit"]</MudButton>
+                <AvatarPicker CanRemove="_person.HasAvatar" Selected="SetAvatarAsync" Removed="RemoveAvatarAsync" />
+            </div>
+        }
+    </div>
+
+    <MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4">
+        <MudTabPanel Text="@L["DataTab"]" Icon="@Icons.Material.Outlined.Info">
+            <div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
+                <div class="q-card pa-4">
+                    <MudText Typo="Typo.h6" Class="mb-3">@L["PersonalData"]</MudText>
+                    @Field(L["Email"], _person.Email)
+                    @Field(L["Phone"], _person.Phone)
+                    @Field(L["DocumentNumber"], _person.DocumentNumber)
+                    @Field(L["BirthDate"], _person.BirthDate?.ToString("d", CultureInfo.CurrentCulture))
+                    @Field(L["Province"], _person.Province)
+                    @Field(L["Location"], _person.Location)
+                </div>
+                <div class="q-card pa-4">
+                    <MudText Typo="Typo.h6" Class="mb-3">@L["WorkData"]</MudText>
+                    @Field(L["JobRole"], _person.JobRoleName)
+                    @Field(L["Seniority"], _person.SeniorityName)
+                    @Field(L["Manager"], _person.ManagerName)
+                    @Field(L["HireDate"], _person.HireDate.ToString("d", CultureInfo.CurrentCulture))
+                    @Field(L["TerminationDate"], _person.TerminationDate?.ToString("d", CultureInfo.CurrentCulture))
+                    @Field(L["WorkdayHours"], _person.WorkdayHours?.ToString("0.##", CultureInfo.CurrentCulture) ?? L["CompanyWorkday"])
+                </div>
+            </div>
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["TeamsTab"]" Icon="@Icons.Material.Outlined.Groups" BadgeData="@CurrentTeamsBadge()" BadgeColor="Color.Primary">
+            @if (_person.Teams.Count == 0)
+            {
+                <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoTeamsForPerson"]" Compact="true" />
+            }
+            else
+            {
+                <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+                    <thead><tr><th>@L["Team"]</th><th>@C["From"]</th><th>@C["To"]</th><th>@C["Status"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in _person.Teams)
+                        {
+                            <tr>
+                                <td>@t.TeamName @if (t.IsLead) { <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">@L["Lead"]</MudChip> }</td>
+                                <td>@t.From.ToString("d", CultureInfo.CurrentCulture)</td>
+                                <td>@(t.To?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</td>
+                                <td><QStatusChip Text="@(IsCurrent(t.From, t.To) ? L["Current"] : L["Past"])" Tone="@(IsCurrent(t.From, t.To) ? "success" : "default")" Point="true" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["ProjectsTab"]" Icon="@Icons.Material.Outlined.FolderOpen">
+            @if (_assignments is null)
+            {
+                <QLoading />
+            }
+            else if (_assignments.Count == 0)
+            {
+                <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoAssignments"]" Compact="true" />
+            }
+            else
+            {
+                <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+                    <thead><tr><th>@L["Project"]</th><th>@L["JobRole"]</th><th>@C["From"]</th><th>@C["To"]</th><th style="text-align:right">@L["Sold"]</th><th style="text-align:right">@L["Planned"]</th><th>@C["Status"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var a in _assignments)
+                        {
+                            <tr style="cursor:pointer" @onclick="@(() => Nav.NavigateTo($"/projects/{a.ProjectId}"))">
+                                <td><b>@a.ProjectCode</b> · @a.ProjectName<div class="mud-typography-caption" style="color:#6b7280">@a.ClientName</div></td>
+                                <td>@a.JobRoleName</td>
+                                <td>@a.From.ToString("d", CultureInfo.CurrentCulture)</td>
+                                <td>@(a.To?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</td>
+                                <td style="text-align:right">@a.SoldAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</td>
+                                <td style="text-align:right">@a.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</td>
+                                <td><QStatusChip Text="@(a.IsCurrent ? L["Current"] : L["Past"])" Tone="@(a.IsCurrent ? "success" : "default")" Point="true" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+        </MudTabPanel>
+
+        @if (_person.CanSeeCosts)
+        {
+            <MudTabPanel Text="@L["CostsTab"]" Icon="@Icons.Material.Outlined.Payments">
+                <PersonCosts PersonId="_person.Id" CanEdit="_person.CanEditCosts" />
+            </MudTabPanel>
+        }
+
+        <MudTabPanel Text="@L["ExternalAccountsTab"]" Icon="@Icons.Material.Outlined.Link">
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@L["ExternalAccountsHelp"]</MudAlert>
+            @if (_person.CanEdit)
+            {
+                <div class="d-flex justify-end mb-3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenAccount(null)" data-testid="account-new">@L["NewExternalAccount"]</MudButton>
+                </div>
+            }
+            @if (_person.ExternalAccounts.Count == 0)
+            {
+                <QEmptyState Icon="@Icons.Material.Outlined.LinkOff" Title="@L["NoExternalAccounts"]" Compact="true" />
+            }
+            else
+            {
+                <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+                    <thead><tr><th>@L["Provider"]</th><th>@L["ExternalId"]</th><th>@L["DisplayName"]</th><th>@L["Email"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var account in _person.ExternalAccounts)
+                        {
+                            <tr>
+                                <td><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L["Provider_" + account.Provider]</MudChip></td>
+                                <td>@account.ExternalId</td>
+                                <td>@(account.DisplayName ?? "-")</td>
+                                <td>@(account.Email ?? "-")</td>
+                                <td style="text-align:right">
+                                    @if (_person.CanEdit)
+                                    {
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenAccount(account)" aria-label="@C["Edit"]" />
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAccountAsync(account)" aria-label="@C["Delete"]" />
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["UserTab"]" Icon="@Icons.Material.Outlined.ManageAccounts">
+            @if (_person.LinkedUser is { } user)
+            {
+                <div class="q-card pa-4" style="max-width:520px">
+                    @Field(L["UserName"], user.UserName)
+                    @Field(C["Status"], user.IsActive ? C["Active"] : C["Inactive"])
+                    @Field(L["LastLogin"], user.LastLoginAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? L["Never"])
+                    @if (_canManageUsers)
+                    {
+                        <MudButton Variant="Variant.Outlined" Href="/settings/users" StartIcon="@Icons.Material.Outlined.OpenInNew" Class="mt-2">@L["ManageUsers"]</MudButton>
+                    }
+                </div>
+            }
+            else
+            {
+                <QEmptyState Icon="@Icons.Material.Outlined.NoAccounts" Title="@L["NoLinkedUser"]" Text="@L["NoLinkedUserText"]" Compact="true">
+                    @if (_canManageUsers)
+                    {
+                        <MudButton Variant="Variant.Outlined" Href="/settings/users" Class="mt-3">@L["ManageUsers"]</MudButton>
+                    }
+                </QEmptyState>
+            }
+        </MudTabPanel>
+    </MudTabs>
+
+    <PersonFormDrawer @bind-Open="_form" Person="_person" Saved="OnSaved" />
+
+    <QDrawer @bind-Open="_accountDrawer" Title="@(_account is null ? L["NewExternalAccount"] : L["EditExternalAccount"])" Icon="@Icons.Material.Outlined.Link">
+        <ChildContent>
+            <MudStack Spacing="3">
+                <MudSelect T="string" @bind-Value="_accountModel.Provider" Label="@L["Provider"]" Variant="Variant.Outlined">
+                    @foreach (var provider in ExternalProviders.All)
+                    {
+                        <MudSelectItem Value="provider">@L["Provider_" + provider]</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudTextField @bind-Value="_accountModel.ExternalId" Label="@L["ExternalId"]" Variant="Variant.Outlined" Required="true" HelperText="@L["ExternalIdHelp"]" MaxLength="200" InputId="account-id" />
+                <MudTextField @bind-Value="_accountModel.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" MaxLength="200" />
+                <MudTextField @bind-Value="_accountModel.Email" Label="@L["Email"]" Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="200" />
+            </MudStack>
+        </ChildContent>
+        <Actions>
+            <MudButton Variant="Variant.Outlined" OnClick="() => _accountDrawer = false">@C["Cancel"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAccountAsync" Style="min-width:140px" data-testid="account-save">@C["Save"]</MudButton>
+        </Actions>
+    </QDrawer>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.People> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    [Parameter] public Guid Id { get; set; }
+
+    private PersonDto? _person;
+    private IReadOnlyList<PersonAssignmentDto>? _assignments;
+    private bool _error;
+    private bool _form;
+    private bool _canManageUsers;
+    private int _avatarVersion;
+    private bool _accountDrawer;
+    private ExternalAccountDto? _account;
+    private SaveExternalAccountRequest _accountModel = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AuthTask is not null)
+            _canManageUsers = (await AuthTask).User.Has(QuorumPermissions.System.Users);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _error = false;
+            _person = await Api.GetAsync(Id);
+            _assignments = await Api.AssignmentsAsync(Id);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _error = _person is null;
+        }
+    }
+
+    private object? CurrentTeamsBadge()
+    {
+        var count = _person?.Teams.Count(t => IsCurrent(t.From, t.To)) ?? 0;
+        return count > 0 ? count : null;
+    }
+
+    private static bool IsCurrent(DateOnly from, DateOnly? to)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return from <= today && (to is null || to >= today);
+    }
+
+    private static RenderFragment Field(string label, string? value) => __builder =>
+    {
+        <div class="d-flex py-1" style="border-bottom:1px solid #f1f3f7">
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Style="width:45%">@label</MudText>
+            <MudText Typo="Typo.body2" Style="font-weight:500">@(string.IsNullOrWhiteSpace(value) ? "-" : value)</MudText>
+        </div>
+    };
+
+    private async Task OnSaved(PersonDto saved)
+    {
+        _person = saved;
+        await LoadAsync();
+    }
+
+    private async Task SetAvatarAsync(AvatarDto avatar)
+    {
+        try
+        {
+            await Api.SetAvatarAsync(Id, avatar);
+            PersonAvatar.Forget(Id);
+            _avatarVersion++;
+            await LoadAsync();
+            Snackbar.Add(L["PhotoUpdated"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task RemoveAvatarAsync()
+    {
+        try
+        {
+            await Api.DeleteAvatarAsync(Id);
+            PersonAvatar.Forget(Id);
+            _avatarVersion++;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private void OpenAccount(ExternalAccountDto? account)
+    {
+        _account = account;
+        _accountModel = account is null
+            ? new SaveExternalAccountRequest { Email = _person?.Email }
+            : new SaveExternalAccountRequest { Provider = account.Provider, ExternalId = account.ExternalId, DisplayName = account.DisplayName, Email = account.Email };
+        _accountDrawer = true;
+    }
+
+    private async Task SaveAccountAsync()
+    {
+        try
+        {
+            if (_account is null)
+                await Api.AddExternalAccountAsync(Id, _accountModel);
+            else
+                await Api.UpdateExternalAccountAsync(Id, _account.Id, _accountModel);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _accountDrawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAccountAsync(ExternalAccountDto account)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteExternalAccountAsync(Id, account.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

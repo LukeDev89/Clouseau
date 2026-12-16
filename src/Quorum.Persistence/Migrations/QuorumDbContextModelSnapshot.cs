@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216014647_InitialCreate";
+    public override string LastMigrationId => "20261216025627_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,7 +28,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalance", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.AbsenceBalance", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -80,7 +80,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AbsenceBalances");
             });
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalanceAdjustment", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.AbsenceBalanceAdjustment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -116,7 +116,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AbsenceBalanceAdjustments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceRequest", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.AbsenceRequest", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -192,7 +192,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AbsenceRequests");
             });
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceType", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.AbsenceType", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -261,7 +261,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AbsenceTypes");
             });
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.Holiday", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.Holiday", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -300,7 +300,375 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Holidays");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.Client", b =>
+        modelBuilder.Entity("Quorum.Model.Boards.ActivityType", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Color")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsBillableDefault")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<bool>("RequiresComment")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("ActivityTypes");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Boards.BoardConnection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("BaseUrl")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("EncryptedToken")
+                    .HasColumnType("text");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset?>("LastSyncAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastSyncError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("LastSyncErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("LastSyncStatus")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<string>("Provider")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<bool>("PushHoursBack")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("SprintField")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("StoryPointsField")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("UserEmail")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("BoardConnections");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Boards.PublishedWorklog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ConnectionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ExternalWorklogId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<decimal>("Hours")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Provider")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<DateTimeOffset?>("PublishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("RemainingSubtracted")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<Guid>("TimeEntryId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkItemId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TimeEntryId")
+                    .IsUnique();
+
+                b.HasIndex("WorkItemId");
+
+                b.ToTable("PublishedWorklogs");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Boards.SyncRun", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ConnectionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("ErrorCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("FinishedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("ItemsDeactivated")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ItemsUpserted")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Trigger")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConnectionId", "StartedAt");
+
+                b.ToTable("SyncRuns");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Boards.WorkItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("AssigneeName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<Guid?>("AssigneePersonId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("BoardConnectionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ClosedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal?>("CompletedHours")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<DateTimeOffset?>("ExternalChangedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ExternalId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("ExternalKey")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<decimal?>("OriginalEstimateHours")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<string>("ParentExternalId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Priority")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<Guid?>("ProjectBoardLinkId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<decimal?>("RemainingHours")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<DateOnly?>("SprintEnd")
+                    .HasColumnType("date");
+
+                b.Property<string>("SprintName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateOnly?>("SprintStart")
+                    .HasColumnType("date");
+
+                b.Property<string>("State")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("StateCategory")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<decimal?>("StoryPoints")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("numeric(8,2)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Type")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Url")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BoardConnectionId");
+
+                b.HasIndex("ProjectBoardLinkId");
+
+                b.HasIndex("AssigneePersonId", "IsActive");
+
+                b.HasIndex("ProjectId", "BoardConnectionId", "ExternalId")
+                    .IsUnique()
+                    .HasFilter("\"ExternalId\" IS NOT NULL");
+
+                b.ToTable("WorkItems");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Clients.Client", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -344,7 +712,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Clients");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.ClientContact", b =>
+        modelBuilder.Entity("Quorum.Model.Clients.ClientContact", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -391,7 +759,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ClientContacts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.Contract", b =>
+        modelBuilder.Entity("Quorum.Model.Clients.Contract", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -464,7 +832,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Contracts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.ContractRate", b =>
+        modelBuilder.Entity("Quorum.Model.Clients.ContractRate", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -505,7 +873,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ContractRates");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Channel", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Channel", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -554,7 +922,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Channels");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.ChannelReadState", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.ChannelReadState", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -590,7 +958,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ChannelReadStates");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Comment", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Comment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -637,7 +1005,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Comments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Mention", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Mention", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -674,7 +1042,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Mentions");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Notification", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Notification", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -725,7 +1093,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Notifications");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationDigestState", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.NotificationDigestState", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -756,7 +1124,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("NotificationDigestStates");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationPreference", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.NotificationPreference", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -795,7 +1163,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("NotificationPreferences");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Post", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Post", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -858,7 +1226,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Posts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.PostAttachment", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.PostAttachment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -890,7 +1258,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PostAttachments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Reaction", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Reaction", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1182,346 +1550,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("FeedbackScores");
             });
 
-        modelBuilder.Entity("Quorum.Model.Horas.HoursReminderLog", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("Kind")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)");
-
-                b.Property<Guid>("PersonId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateOnly>("ReferenceDate")
-                    .HasColumnType("date");
-
-                b.Property<DateTimeOffset>("SentAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.HasKey("Id");
-
-                b.HasIndex("PersonId", "Kind", "ReferenceDate")
-                    .IsUnique();
-
-                b.ToTable("HoursReminderLogs");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.PeriodClose", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("ClosedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("ClosedById")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<int>("Month")
-                    .HasColumnType("integer");
-
-                b.Property<DateTimeOffset?>("ReopenedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<int>("Year")
-                    .HasColumnType("integer");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ClosedById");
-
-                b.HasIndex("Year", "Month")
-                    .IsUnique();
-
-                b.ToTable("PeriodCloses", t =>
-                    {
-                        t.HasCheckConstraint("CK_PeriodCloses_Month", "\"Month\" BETWEEN 1 AND 12");
-                    });
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.PinnedTimeRow", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("ActivityTypeId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("PersonId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("ProjectId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("WorkItemId")
-                    .HasColumnType("uuid");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ActivityTypeId");
-
-                b.HasIndex("PersonId");
-
-                b.HasIndex("ProjectId");
-
-                b.HasIndex("WorkItemId");
-
-                b.ToTable("PinnedTimeRows");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.RunningTimer", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<long>("AccumulatedSeconds")
-                    .HasColumnType("bigint");
-
-                b.Property<Guid?>("ActivityTypeId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("Comment")
-                    .HasMaxLength(2000)
-                    .HasColumnType("character varying(2000)");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("PausedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid>("PersonId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("ProjectId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("StartedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("WorkItemId")
-                    .HasColumnType("uuid");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ActivityTypeId");
-
-                b.HasIndex("PersonId")
-                    .IsUnique();
-
-                b.HasIndex("ProjectId");
-
-                b.HasIndex("WorkItemId");
-
-                b.ToTable("RunningTimers");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.TimeEntry", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("ActivityTypeId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("Comment")
-                    .HasMaxLength(2000)
-                    .HasColumnType("character varying(2000)");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<DateOnly>("Date")
-                    .HasColumnType("date");
-
-                b.Property<DateTimeOffset?>("ExternalSyncedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("ExternalWorklogId")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<decimal>("Hours")
-                    .HasPrecision(5, 2)
-                    .HasColumnType("numeric(5,2)");
-
-                b.Property<bool>("IsBillable")
-                    .HasColumnType("boolean");
-
-                b.Property<Guid>("PersonId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("ProjectId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("TimesheetId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("WorkItemId")
-                    .HasColumnType("uuid");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ActivityTypeId");
-
-                b.HasIndex("TimesheetId");
-
-                b.HasIndex("WorkItemId");
-
-                b.HasIndex("PersonId", "Date");
-
-                b.HasIndex("ProjectId", "Date");
-
-                b.ToTable("TimeEntries", t =>
-                    {
-                        t.HasCheckConstraint("CK_TimeEntries_Hours", "\"Hours\" > 0");
-                    });
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.Timesheet", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("DecidedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("DecidedById")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("PersonId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("RejectionReason")
-                    .HasMaxLength(1000)
-                    .HasColumnType("character varying(1000)");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)");
-
-                b.Property<DateTimeOffset?>("SubmittedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<DateOnly>("WeekStart")
-                    .HasColumnType("date");
-
-                b.HasKey("Id");
-
-                b.HasIndex("DecidedById");
-
-                b.HasIndex("Status");
-
-                b.HasIndex("PersonId", "WeekStart")
-                    .IsUnique();
-
-                b.ToTable("Timesheets");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.TimesheetRow", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("ActivityTypeId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<int>("Order")
-                    .HasColumnType("integer");
-
-                b.Property<Guid>("ProjectId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("TimesheetId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("WorkItemId")
-                    .HasColumnType("uuid");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ActivityTypeId");
-
-                b.HasIndex("ProjectId");
-
-                b.HasIndex("TimesheetId");
-
-                b.HasIndex("WorkItemId");
-
-                b.ToTable("TimesheetRows");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Incidencias.HrIncident", b =>
+        modelBuilder.Entity("Quorum.Model.Incidents.HrIncident", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1588,7 +1617,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("HrIncidents");
             });
 
-        modelBuilder.Entity("Quorum.Model.Incidencias.HrIncidentNote", b =>
+        modelBuilder.Entity("Quorum.Model.Incidents.HrIncidentNote", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1624,7 +1653,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("HrIncidentNotes");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.Asset", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.Asset", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1700,7 +1729,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Assets");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.AssetAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.AssetAssignment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1742,7 +1771,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AssetAssignments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.AssetEvent", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.AssetEvent", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1785,7 +1814,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AssetEvents");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscription", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.SoftwareSubscription", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1851,7 +1880,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SoftwareSubscriptions");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscriptionAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.SoftwareSubscriptionAssignment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1889,7 +1918,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SoftwareSubscriptionAssignments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.JobRole", b =>
+        modelBuilder.Entity("Quorum.Model.People.JobRole", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -1926,7 +1955,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("JobRoles");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.Person", b =>
+        modelBuilder.Entity("Quorum.Model.People.Person", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2026,7 +2055,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Persons");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.PersonCostRate", b =>
+        modelBuilder.Entity("Quorum.Model.People.PersonCostRate", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2074,7 +2103,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PersonCostRates");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.PersonExternalAccount", b =>
+        modelBuilder.Entity("Quorum.Model.People.PersonExternalAccount", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2122,7 +2151,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PersonExternalAccounts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.Seniority", b =>
+        modelBuilder.Entity("Quorum.Model.People.Seniority", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2155,7 +2184,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Seniorities");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.Team", b =>
+        modelBuilder.Entity("Quorum.Model.People.Team", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2197,7 +2226,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Teams");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.TeamMember", b =>
+        modelBuilder.Entity("Quorum.Model.People.TeamMember", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2235,7 +2264,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("TeamMembers");
             });
 
-        modelBuilder.Entity("Quorum.Model.Proyectos.Project", b =>
+        modelBuilder.Entity("Quorum.Model.Projects.Project", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2324,7 +2353,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Projects");
             });
 
-        modelBuilder.Entity("Quorum.Model.Proyectos.ProjectAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Projects.ProjectAssignment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2379,7 +2408,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ProjectAssignments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Proyectos.ProjectBoardLink", b =>
+        modelBuilder.Entity("Quorum.Model.Projects.ProjectBoardLink", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2427,7 +2456,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ProjectBoardLinks");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.OverheadCost", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.OverheadCost", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2477,7 +2506,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("OverheadCosts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.RagFactor", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.RagFactor", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2538,7 +2567,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("RagFactors");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.RagReport", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.RagReport", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2608,7 +2637,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("RagReports");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.RagReportItem", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.RagReportItem", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2654,7 +2683,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("RagReportItems");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.AuditLog", b =>
+        modelBuilder.Entity("Quorum.Model.Security.AuditLog", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2702,7 +2731,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AuditLogs");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.PasswordResetToken", b =>
+        modelBuilder.Entity("Quorum.Model.Security.PasswordResetToken", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2743,7 +2772,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PasswordResetTokens");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.Role", b =>
+        modelBuilder.Entity("Quorum.Model.Security.Role", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2780,7 +2809,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Roles");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.RolePermission", b =>
+        modelBuilder.Entity("Quorum.Model.Security.RolePermission", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2813,7 +2842,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("RolePermissions");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.User", b =>
+        modelBuilder.Entity("Quorum.Model.Security.User", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2884,7 +2913,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Users");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.UserRole", b =>
+        modelBuilder.Entity("Quorum.Model.Security.UserRole", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2917,7 +2946,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserRoles");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.UserSession", b =>
+        modelBuilder.Entity("Quorum.Model.Security.UserSession", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -2982,7 +3011,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserSessions");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.CompanyProfile", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.CompanyProfile", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -3043,7 +3072,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(4, 2)
                     .HasColumnType("numeric(4,2)");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeEntryRules", "Quorum.Model.Sistema.CompanyProfile.TimeEntryRules#TimeEntryRules", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeEntryRules", "Quorum.Model.Settings.CompanyProfile.TimeEntryRules#TimeEntryRules", b1 =>
                     {
                         b1.IsRequired();
 
@@ -3068,7 +3097,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CompanyProfiles");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.CurrencyRate", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.CurrencyRate", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -3115,7 +3144,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CurrencyRates");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.MailOutbox", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.MailOutbox", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -3175,7 +3204,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("MailOutboxes");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.MailOutboxAttachment", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.MailOutboxAttachment", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -3216,7 +3245,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("MailOutboxAttachments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.MailSettings", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.MailSettings", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -3276,7 +3305,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("MailSettings");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.StoredFile", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.StoredFile", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -3325,7 +3354,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("StoredFiles");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.SystemSetting", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.SystemSetting", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -3363,14 +3392,43 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SystemSettings");
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.ActivityType", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.HoursReminderLog", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
 
-                b.Property<string>("Color")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)");
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly>("ReferenceDate")
+                    .HasColumnType("date");
+
+                b.Property<DateTimeOffset>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PersonId", "Kind", "ReferenceDate")
+                    .IsUnique();
+
+                b.ToTable("HoursReminderLogs");
+            });
+
+        modelBuilder.Entity("Quorum.Model.TimeTracking.PeriodClose", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ClosedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ClosedById")
+                    .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3378,19 +3436,11 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
 
-                b.Property<bool>("IsActive")
-                    .HasColumnType("boolean");
+                b.Property<int>("Month")
+                    .HasColumnType("integer");
 
-                b.Property<bool>("IsBillableDefault")
-                    .HasColumnType("boolean");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<bool>("RequiresComment")
-                    .HasColumnType("boolean");
+                b.Property<DateTimeOffset?>("ReopenedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3398,23 +3448,29 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
+                b.Property<int>("Year")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
 
-                b.HasIndex("Name")
+                b.HasIndex("ClosedById");
+
+                b.HasIndex("Year", "Month")
                     .IsUnique();
 
-                b.ToTable("ActivityTypes");
+                b.ToTable("PeriodCloses", t =>
+                    {
+                        t.HasCheckConstraint("CK_PeriodCloses_Month", "\"Month\" BETWEEN 1 AND 12");
+                    });
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.BoardConnection", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.PinnedTimeRow", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
 
-                b.Property<string>("BaseUrl")
-                    .IsRequired()
-                    .HasMaxLength(500)
-                    .HasColumnType("character varying(500)");
+                b.Property<Guid?>("ActivityTypeId")
+                    .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3422,47 +3478,66 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
 
-                b.Property<string>("EncryptedToken")
-                    .HasColumnType("text");
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uuid");
 
-                b.Property<bool>("IsActive")
-                    .HasColumnType("boolean");
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
 
-                b.Property<DateTimeOffset?>("LastSyncAt")
+                b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<string>("LastSyncError")
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("WorkItemId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ActivityTypeId");
+
+                b.HasIndex("PersonId");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("WorkItemId");
+
+                b.ToTable("PinnedTimeRows");
+            });
+
+        modelBuilder.Entity("Quorum.Model.TimeTracking.RunningTimer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<long>("AccumulatedSeconds")
+                    .HasColumnType("bigint");
+
+                b.Property<Guid?>("ActivityTypeId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Comment")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
-                b.Property<string>("LastSyncErrorCode")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                b.Property<string>("LastSyncStatus")
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)");
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(150)
-                    .HasColumnType("character varying(150)");
+                b.Property<DateTimeOffset?>("PausedAt")
+                    .HasColumnType("timestamp with time zone");
 
-                b.Property<string>("Provider")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)");
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uuid");
 
-                b.Property<bool>("PushHoursBack")
-                    .HasColumnType("boolean");
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
 
-                b.Property<string>("SprintField")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<string>("StoryPointsField")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3470,60 +3545,65 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
-                b.Property<string>("UserEmail")
-                    .HasMaxLength(200)
-                    .HasColumnType("character varying(200)");
+                b.Property<Guid?>("WorkItemId")
+                    .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
-                b.HasIndex("Name")
+                b.HasIndex("ActivityTypeId");
+
+                b.HasIndex("PersonId")
                     .IsUnique();
 
-                b.ToTable("BoardConnections");
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("WorkItemId");
+
+                b.ToTable("RunningTimers");
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.PublishedWorklog", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.TimeEntry", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
 
-                b.Property<int>("Attempts")
-                    .HasColumnType("integer");
-
-                b.Property<Guid>("ConnectionId")
+                b.Property<Guid?>("ActivityTypeId")
                     .HasColumnType("uuid");
+
+                b.Property<string>("Comment")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<DateTimeOffset?>("ExternalSyncedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("ExternalWorklogId")
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
                 b.Property<decimal>("Hours")
-                    .HasPrecision(8, 2)
-                    .HasColumnType("numeric(8,2)");
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
 
-                b.Property<string>("LastError")
-                    .HasMaxLength(2000)
-                    .HasColumnType("character varying(2000)");
+                b.Property<bool>("IsBillable")
+                    .HasColumnType("boolean");
 
-                b.Property<string>("Provider")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)");
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uuid");
 
-                b.Property<DateTimeOffset?>("PublishedAt")
-                    .HasColumnType("timestamp with time zone");
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid");
 
-                b.Property<decimal>("RemainingSubtracted")
-                    .HasPrecision(8, 2)
-                    .HasColumnType("numeric(8,2)");
-
-                b.Property<Guid>("TimeEntryId")
+                b.Property<Guid>("TimesheetId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
@@ -3532,25 +3612,30 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
-                b.Property<Guid>("WorkItemId")
+                b.Property<Guid?>("WorkItemId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
-                b.HasIndex("TimeEntryId")
-                    .IsUnique();
+                b.HasIndex("ActivityTypeId");
+
+                b.HasIndex("TimesheetId");
 
                 b.HasIndex("WorkItemId");
 
-                b.ToTable("PublishedWorklogs");
+                b.HasIndex("PersonId", "Date");
+
+                b.HasIndex("ProjectId", "Date");
+
+                b.ToTable("TimeEntries", t =>
+                    {
+                        t.HasCheckConstraint("CK_TimeEntries_Hours", "\"Hours\" > 0");
+                    });
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.SyncRun", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.Timesheet", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("ConnectionId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset>("CreatedAt")
@@ -3559,34 +3644,26 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
 
-                b.Property<string>("Error")
-                    .HasMaxLength(4000)
-                    .HasColumnType("character varying(4000)");
-
-                b.Property<string>("ErrorCode")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<DateTimeOffset?>("FinishedAt")
+                b.Property<DateTimeOffset?>("DecidedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<int>("ItemsDeactivated")
-                    .HasColumnType("integer");
+                b.Property<Guid?>("DecidedById")
+                    .HasColumnType("uuid");
 
-                b.Property<int>("ItemsUpserted")
-                    .HasColumnType("integer");
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uuid");
 
-                b.Property<DateTimeOffset>("StartedAt")
-                    .HasColumnType("timestamp with time zone");
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
 
                 b.Property<string>("Status")
                     .IsRequired()
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
 
-                b.Property<string>("Trigger")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
+                b.Property<DateTimeOffset?>("SubmittedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3594,34 +3671,28 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
+                b.Property<DateOnly>("WeekStart")
+                    .HasColumnType("date");
+
                 b.HasKey("Id");
 
-                b.HasIndex("ConnectionId", "StartedAt");
+                b.HasIndex("DecidedById");
 
-                b.ToTable("SyncRuns");
+                b.HasIndex("Status");
+
+                b.HasIndex("PersonId", "WeekStart")
+                    .IsUnique();
+
+                b.ToTable("Timesheets");
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.WorkItem", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.TimesheetRow", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
 
-                b.Property<string>("AssigneeName")
-                    .HasMaxLength(200)
-                    .HasColumnType("character varying(200)");
-
-                b.Property<Guid?>("AssigneePersonId")
+                b.Property<Guid?>("ActivityTypeId")
                     .HasColumnType("uuid");
-
-                b.Property<Guid?>("BoardConnectionId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("ClosedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<decimal?>("CompletedHours")
-                    .HasPrecision(8, 2)
-                    .HasColumnType("numeric(8,2)");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3629,82 +3700,14 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid");
 
-                b.Property<string>("Description")
-                    .HasMaxLength(4000)
-                    .HasColumnType("character varying(4000)");
-
-                b.Property<DateTimeOffset?>("ExternalChangedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("ExternalId")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<string>("ExternalKey")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<bool>("IsActive")
-                    .HasColumnType("boolean");
-
-                b.Property<decimal?>("OriginalEstimateHours")
-                    .HasPrecision(8, 2)
-                    .HasColumnType("numeric(8,2)");
-
-                b.Property<string>("ParentExternalId")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<string>("Priority")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)");
-
-                b.Property<Guid?>("ProjectBoardLinkId")
-                    .HasColumnType("uuid");
+                b.Property<int>("Order")
+                    .HasColumnType("integer");
 
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
 
-                b.Property<decimal?>("RemainingHours")
-                    .HasPrecision(8, 2)
-                    .HasColumnType("numeric(8,2)");
-
-                b.Property<string>("Source")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)");
-
-                b.Property<DateOnly?>("SprintEnd")
-                    .HasColumnType("date");
-
-                b.Property<string>("SprintName")
-                    .HasMaxLength(200)
-                    .HasColumnType("character varying(200)");
-
-                b.Property<DateOnly?>("SprintStart")
-                    .HasColumnType("date");
-
-                b.Property<string>("State")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<string>("StateCategory")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("character varying(40)");
-
-                b.Property<decimal?>("StoryPoints")
-                    .HasPrecision(8, 2)
-                    .HasColumnType("numeric(8,2)");
-
-                b.Property<string>("Title")
-                    .IsRequired()
-                    .HasMaxLength(500)
-                    .HasColumnType("character varying(500)");
-
-                b.Property<string>("Type")
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
+                b.Property<Guid>("TimesheetId")
+                    .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3712,34 +3715,31 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
-                b.Property<string>("Url")
-                    .HasMaxLength(1000)
-                    .HasColumnType("character varying(1000)");
+                b.Property<Guid?>("WorkItemId")
+                    .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
-                b.HasIndex("BoardConnectionId");
+                b.HasIndex("ActivityTypeId");
 
-                b.HasIndex("ProjectBoardLinkId");
+                b.HasIndex("ProjectId");
 
-                b.HasIndex("AssigneePersonId", "IsActive");
+                b.HasIndex("TimesheetId");
 
-                b.HasIndex("ProjectId", "BoardConnectionId", "ExternalId")
-                    .IsUnique()
-                    .HasFilter("\"ExternalId\" IS NOT NULL");
+                b.HasIndex("WorkItemId");
 
-                b.ToTable("WorkItems");
+                b.ToTable("TimesheetRows");
             });
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalance", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.AbsenceBalance", b =>
             {
-                b.HasOne("Quorum.Model.Ausencias.AbsenceType", "AbsenceType")
+                b.HasOne("Quorum.Model.Absences.AbsenceType", "AbsenceType")
                     .WithMany()
                     .HasForeignKey("AbsenceTypeId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3750,9 +3750,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceBalanceAdjustment", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.AbsenceBalanceAdjustment", b =>
             {
-                b.HasOne("Quorum.Model.Ausencias.AbsenceBalance", "AbsenceBalance")
+                b.HasOne("Quorum.Model.Absences.AbsenceBalance", "AbsenceBalance")
                     .WithMany()
                     .HasForeignKey("AbsenceBalanceId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3761,25 +3761,25 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("AbsenceBalance");
             });
 
-        modelBuilder.Entity("Quorum.Model.Ausencias.AbsenceRequest", b =>
+        modelBuilder.Entity("Quorum.Model.Absences.AbsenceRequest", b =>
             {
-                b.HasOne("Quorum.Model.Ausencias.AbsenceType", "AbsenceType")
+                b.HasOne("Quorum.Model.Absences.AbsenceType", "AbsenceType")
                     .WithMany()
                     .HasForeignKey("AbsenceTypeId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Sistema.StoredFile", "AttachmentFile")
+                b.HasOne("Quorum.Model.Settings.StoredFile", "AttachmentFile")
                     .WithMany()
                     .HasForeignKey("AttachmentFileId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Seguridad.User", "DecidedBy")
+                b.HasOne("Quorum.Model.Security.User", "DecidedBy")
                     .WithMany()
                     .HasForeignKey("DecidedById")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -3794,9 +3794,52 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.ClientContact", b =>
+        modelBuilder.Entity("Quorum.Model.Boards.SyncRun", b =>
             {
-                b.HasOne("Quorum.Model.Clientes.Client", "Client")
+                b.HasOne("Quorum.Model.Boards.BoardConnection", "Connection")
+                    .WithMany("Runs")
+                    .HasForeignKey("ConnectionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Connection");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Boards.WorkItem", b =>
+            {
+                b.HasOne("Quorum.Model.People.Person", "AssigneePerson")
+                    .WithMany()
+                    .HasForeignKey("AssigneePersonId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Quorum.Model.Boards.BoardConnection", "BoardConnection")
+                    .WithMany()
+                    .HasForeignKey("BoardConnectionId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Quorum.Model.Projects.ProjectBoardLink", "ProjectBoardLink")
+                    .WithMany()
+                    .HasForeignKey("ProjectBoardLinkId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("AssigneePerson");
+
+                b.Navigation("BoardConnection");
+
+                b.Navigation("Project");
+
+                b.Navigation("ProjectBoardLink");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Clients.ClientContact", b =>
+            {
+                b.HasOne("Quorum.Model.Clients.Client", "Client")
                     .WithMany("Contacts")
                     .HasForeignKey("ClientId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3805,9 +3848,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Client");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.Contract", b =>
+        modelBuilder.Entity("Quorum.Model.Clients.Contract", b =>
             {
-                b.HasOne("Quorum.Model.Clientes.Client", "Client")
+                b.HasOne("Quorum.Model.Clients.Client", "Client")
                     .WithMany("Contracts")
                     .HasForeignKey("ClientId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -3816,20 +3859,20 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Client");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.ContractRate", b =>
+        modelBuilder.Entity("Quorum.Model.Clients.ContractRate", b =>
             {
-                b.HasOne("Quorum.Model.Clientes.Contract", "Contract")
+                b.HasOne("Quorum.Model.Clients.Contract", "Contract")
                     .WithMany("Rates")
                     .HasForeignKey("ContractId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.JobRole", "JobRole")
+                b.HasOne("Quorum.Model.People.JobRole", "JobRole")
                     .WithMany()
                     .HasForeignKey("JobRoleId")
                     .OnDelete(DeleteBehavior.Restrict);
 
-                b.HasOne("Quorum.Model.Personas.Seniority", "Seniority")
+                b.HasOne("Quorum.Model.People.Seniority", "Seniority")
                     .WithMany()
                     .HasForeignKey("SeniorityId")
                     .OnDelete(DeleteBehavior.Restrict);
@@ -3841,14 +3884,14 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Seniority");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Channel", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Channel", b =>
             {
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
                     .WithMany()
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Personas.Team", "Team")
+                b.HasOne("Quorum.Model.People.Team", "Team")
                     .WithMany()
                     .HasForeignKey("TeamId")
                     .OnDelete(DeleteBehavior.SetNull);
@@ -3858,15 +3901,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Team");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.ChannelReadState", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.ChannelReadState", b =>
             {
-                b.HasOne("Quorum.Model.Comunicacion.Channel", "Channel")
+                b.HasOne("Quorum.Model.Communication.Channel", "Channel")
                     .WithMany()
                     .HasForeignKey("ChannelId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3877,20 +3920,20 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Comment", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Comment", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "AuthorUser")
+                b.HasOne("Quorum.Model.Security.User", "AuthorUser")
                     .WithMany()
                     .HasForeignKey("AuthorUserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Comunicacion.Comment", "ParentComment")
+                b.HasOne("Quorum.Model.Communication.Comment", "ParentComment")
                     .WithMany()
                     .HasForeignKey("ParentCommentId")
                     .OnDelete(DeleteBehavior.Restrict);
 
-                b.HasOne("Quorum.Model.Comunicacion.Post", "Post")
+                b.HasOne("Quorum.Model.Communication.Post", "Post")
                     .WithMany("Comments")
                     .HasForeignKey("PostId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3903,9 +3946,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Post");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Mention", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Mention", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "MentionedUser")
+                b.HasOne("Quorum.Model.Security.User", "MentionedUser")
                     .WithMany()
                     .HasForeignKey("MentionedUserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3914,9 +3957,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("MentionedUser");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Notification", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Notification", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3925,9 +3968,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationDigestState", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.NotificationDigestState", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3936,9 +3979,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationPreference", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.NotificationPreference", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3947,15 +3990,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Post", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Post", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "AuthorUser")
+                b.HasOne("Quorum.Model.Security.User", "AuthorUser")
                     .WithMany()
                     .HasForeignKey("AuthorUserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Comunicacion.Channel", "Channel")
+                b.HasOne("Quorum.Model.Communication.Channel", "Channel")
                     .WithMany("Posts")
                     .HasForeignKey("ChannelId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -3966,15 +4009,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Channel");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.PostAttachment", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.PostAttachment", b =>
             {
-                b.HasOne("Quorum.Model.Sistema.StoredFile", "File")
+                b.HasOne("Quorum.Model.Settings.StoredFile", "File")
                     .WithMany()
                     .HasForeignKey("FileId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Comunicacion.Post", "Post")
+                b.HasOne("Quorum.Model.Communication.Post", "Post")
                     .WithMany("Attachments")
                     .HasForeignKey("PostId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3985,9 +4028,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Post");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Reaction", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Reaction", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3998,7 +4041,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Quorum.Model.Feedback.FeedbackComment", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "AuthorUser")
+                b.HasOne("Quorum.Model.Security.User", "AuthorUser")
                     .WithMany()
                     .HasForeignKey("AuthorUserId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -4034,13 +4077,13 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Person", "ReviewerPerson")
+                b.HasOne("Quorum.Model.People.Person", "ReviewerPerson")
                     .WithMany()
                     .HasForeignKey("ReviewerPersonId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -4072,194 +4115,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Review");
             });
 
-        modelBuilder.Entity("Quorum.Model.Horas.HoursReminderLog", b =>
+        modelBuilder.Entity("Quorum.Model.Incidents.HrIncident", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
-                    .WithMany()
-                    .HasForeignKey("PersonId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Person");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.PeriodClose", b =>
-            {
-                b.HasOne("Quorum.Model.Seguridad.User", "ClosedBy")
-                    .WithMany()
-                    .HasForeignKey("ClosedById")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.Navigation("ClosedBy");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.PinnedTimeRow", b =>
-            {
-                b.HasOne("Quorum.Model.Tableros.ActivityType", "ActivityType")
-                    .WithMany()
-                    .HasForeignKey("ActivityTypeId")
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
-                    .WithMany()
-                    .HasForeignKey("PersonId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
-                    .WithMany()
-                    .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Tableros.WorkItem", "WorkItem")
-                    .WithMany()
-                    .HasForeignKey("WorkItemId")
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                b.Navigation("ActivityType");
-
-                b.Navigation("Person");
-
-                b.Navigation("Project");
-
-                b.Navigation("WorkItem");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.RunningTimer", b =>
-            {
-                b.HasOne("Quorum.Model.Tableros.ActivityType", "ActivityType")
-                    .WithMany()
-                    .HasForeignKey("ActivityTypeId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
-                    .WithMany()
-                    .HasForeignKey("PersonId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
-                    .WithMany()
-                    .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Tableros.WorkItem", "WorkItem")
-                    .WithMany()
-                    .HasForeignKey("WorkItemId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.Navigation("ActivityType");
-
-                b.Navigation("Person");
-
-                b.Navigation("Project");
-
-                b.Navigation("WorkItem");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.TimeEntry", b =>
-            {
-                b.HasOne("Quorum.Model.Tableros.ActivityType", "ActivityType")
-                    .WithMany()
-                    .HasForeignKey("ActivityTypeId")
-                    .OnDelete(DeleteBehavior.Restrict);
-
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
-                    .WithMany()
-                    .HasForeignKey("PersonId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
-                    .WithMany()
-                    .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Horas.Timesheet", "Timesheet")
-                    .WithMany("Entries")
-                    .HasForeignKey("TimesheetId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Tableros.WorkItem", "WorkItem")
-                    .WithMany()
-                    .HasForeignKey("WorkItemId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.Navigation("ActivityType");
-
-                b.Navigation("Person");
-
-                b.Navigation("Project");
-
-                b.Navigation("Timesheet");
-
-                b.Navigation("WorkItem");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.Timesheet", b =>
-            {
-                b.HasOne("Quorum.Model.Seguridad.User", "DecidedBy")
-                    .WithMany()
-                    .HasForeignKey("DecidedById")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
-                    .WithMany()
-                    .HasForeignKey("PersonId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("DecidedBy");
-
-                b.Navigation("Person");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Horas.TimesheetRow", b =>
-            {
-                b.HasOne("Quorum.Model.Tableros.ActivityType", "ActivityType")
-                    .WithMany()
-                    .HasForeignKey("ActivityTypeId")
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
-                    .WithMany()
-                    .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Horas.Timesheet", "Timesheet")
-                    .WithMany()
-                    .HasForeignKey("TimesheetId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Quorum.Model.Tableros.WorkItem", "WorkItem")
-                    .WithMany()
-                    .HasForeignKey("WorkItemId")
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                b.Navigation("ActivityType");
-
-                b.Navigation("Project");
-
-                b.Navigation("Timesheet");
-
-                b.Navigation("WorkItem");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Incidencias.HrIncident", b =>
-            {
-                b.HasOne("Quorum.Model.Seguridad.User", "ReporterUser")
+                b.HasOne("Quorum.Model.Security.User", "ReporterUser")
                     .WithMany()
                     .HasForeignKey("ReporterUserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Person", "SubjectPerson")
+                b.HasOne("Quorum.Model.People.Person", "SubjectPerson")
                     .WithMany()
                     .HasForeignKey("SubjectPersonId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -4270,15 +4134,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SubjectPerson");
             });
 
-        modelBuilder.Entity("Quorum.Model.Incidencias.HrIncidentNote", b =>
+        modelBuilder.Entity("Quorum.Model.Incidents.HrIncidentNote", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "AuthorUser")
+                b.HasOne("Quorum.Model.Security.User", "AuthorUser")
                     .WithMany()
                     .HasForeignKey("AuthorUserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Incidencias.HrIncident", "Incident")
+                b.HasOne("Quorum.Model.Incidents.HrIncident", "Incident")
                     .WithMany("Notes")
                     .HasForeignKey("IncidentId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4289,15 +4153,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Incident");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.AssetAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.AssetAssignment", b =>
             {
-                b.HasOne("Quorum.Model.Inventario.Asset", "Asset")
+                b.HasOne("Quorum.Model.Inventory.Asset", "Asset")
                     .WithMany("Assignments")
                     .HasForeignKey("AssetId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -4308,15 +4172,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.AssetEvent", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.AssetEvent", b =>
             {
-                b.HasOne("Quorum.Model.Inventario.Asset", "Asset")
+                b.HasOne("Quorum.Model.Inventory.Asset", "Asset")
                     .WithMany("Events")
                     .HasForeignKey("AssetId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Restrict);
@@ -4326,15 +4190,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscriptionAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.SoftwareSubscriptionAssignment", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Inventario.SoftwareSubscription", "Subscription")
+                b.HasOne("Quorum.Model.Inventory.SoftwareSubscription", "Subscription")
                     .WithMany("Assignments")
                     .HasForeignKey("SubscriptionId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4345,25 +4209,25 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Subscription");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.Person", b =>
+        modelBuilder.Entity("Quorum.Model.People.Person", b =>
             {
-                b.HasOne("Quorum.Model.Sistema.StoredFile", "AvatarFile")
+                b.HasOne("Quorum.Model.Settings.StoredFile", "AvatarFile")
                     .WithMany()
                     .HasForeignKey("AvatarFileId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Personas.JobRole", "JobRole")
+                b.HasOne("Quorum.Model.People.JobRole", "JobRole")
                     .WithMany()
                     .HasForeignKey("JobRoleId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Person", "Manager")
+                b.HasOne("Quorum.Model.People.Person", "Manager")
                     .WithMany("DirectReports")
                     .HasForeignKey("ManagerId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Personas.Seniority", "Seniority")
+                b.HasOne("Quorum.Model.People.Seniority", "Seniority")
                     .WithMany()
                     .HasForeignKey("SeniorityId")
                     .OnDelete(DeleteBehavior.Restrict);
@@ -4377,9 +4241,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Seniority");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.PersonCostRate", b =>
+        modelBuilder.Entity("Quorum.Model.People.PersonCostRate", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany("CostRates")
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4388,9 +4252,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.PersonExternalAccount", b =>
+        modelBuilder.Entity("Quorum.Model.People.PersonExternalAccount", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany("ExternalAccounts")
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4399,9 +4263,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.Team", b =>
+        modelBuilder.Entity("Quorum.Model.People.Team", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "LeadPerson")
+                b.HasOne("Quorum.Model.People.Person", "LeadPerson")
                     .WithMany()
                     .HasForeignKey("LeadPersonId")
                     .OnDelete(DeleteBehavior.SetNull);
@@ -4409,15 +4273,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("LeadPerson");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.TeamMember", b =>
+        modelBuilder.Entity("Quorum.Model.People.TeamMember", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Personas.Team", "Team")
+                b.HasOne("Quorum.Model.People.Team", "Team")
                     .WithMany("Members")
                     .HasForeignKey("TeamId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4428,19 +4292,19 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Team");
             });
 
-        modelBuilder.Entity("Quorum.Model.Proyectos.Project", b =>
+        modelBuilder.Entity("Quorum.Model.Projects.Project", b =>
             {
-                b.HasOne("Quorum.Model.Clientes.Client", "Client")
+                b.HasOne("Quorum.Model.Clients.Client", "Client")
                     .WithMany()
                     .HasForeignKey("ClientId")
                     .OnDelete(DeleteBehavior.Restrict);
 
-                b.HasOne("Quorum.Model.Clientes.Contract", "Contract")
+                b.HasOne("Quorum.Model.Clients.Contract", "Contract")
                     .WithMany()
                     .HasForeignKey("ContractId")
                     .OnDelete(DeleteBehavior.Restrict);
 
-                b.HasOne("Quorum.Model.Personas.Person", "ManagerPerson")
+                b.HasOne("Quorum.Model.People.Person", "ManagerPerson")
                     .WithMany()
                     .HasForeignKey("ManagerPersonId")
                     .OnDelete(DeleteBehavior.SetNull);
@@ -4452,20 +4316,20 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ManagerPerson");
             });
 
-        modelBuilder.Entity("Quorum.Model.Proyectos.ProjectAssignment", b =>
+        modelBuilder.Entity("Quorum.Model.Projects.ProjectAssignment", b =>
             {
-                b.HasOne("Quorum.Model.Personas.JobRole", "JobRole")
+                b.HasOne("Quorum.Model.People.JobRole", "JobRole")
                     .WithMany()
                     .HasForeignKey("JobRoleId")
                     .OnDelete(DeleteBehavior.Restrict);
 
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
                     .WithMany("Assignments")
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4478,15 +4342,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Project");
             });
 
-        modelBuilder.Entity("Quorum.Model.Proyectos.ProjectBoardLink", b =>
+        modelBuilder.Entity("Quorum.Model.Projects.ProjectBoardLink", b =>
             {
-                b.HasOne("Quorum.Model.Tableros.BoardConnection", "BoardConnection")
+                b.HasOne("Quorum.Model.Boards.BoardConnection", "BoardConnection")
                     .WithMany()
                     .HasForeignKey("BoardConnectionId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
                     .WithMany("BoardLinks")
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4497,9 +4361,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Project");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.OverheadCost", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.OverheadCost", b =>
             {
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
                     .WithMany()
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Restrict);
@@ -4507,20 +4371,20 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Project");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.RagReport", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.RagReport", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "AuthorUser")
+                b.HasOne("Quorum.Model.Security.User", "AuthorUser")
                     .WithMany()
                     .HasForeignKey("AuthorUserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Comunicacion.Post", "Post")
+                b.HasOne("Quorum.Model.Communication.Post", "Post")
                     .WithMany()
                     .HasForeignKey("PostId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
                     .WithMany()
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -4533,15 +4397,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Project");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.RagReportItem", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.RagReportItem", b =>
             {
-                b.HasOne("Quorum.Model.Reportes.RagFactor", "RagFactor")
+                b.HasOne("Quorum.Model.Reports.RagFactor", "RagFactor")
                     .WithMany()
                     .HasForeignKey("RagFactorId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Reportes.RagReport", "RagReport")
+                b.HasOne("Quorum.Model.Reports.RagReport", "RagReport")
                     .WithMany("Items")
                     .HasForeignKey("RagReportId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4552,9 +4416,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("RagReport");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.AuditLog", b =>
+        modelBuilder.Entity("Quorum.Model.Security.AuditLog", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.SetNull);
@@ -4562,9 +4426,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.PasswordResetToken", b =>
+        modelBuilder.Entity("Quorum.Model.Security.PasswordResetToken", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4573,9 +4437,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.RolePermission", b =>
+        modelBuilder.Entity("Quorum.Model.Security.RolePermission", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.Role", "Role")
+                b.HasOne("Quorum.Model.Security.Role", "Role")
                     .WithMany("Permissions")
                     .HasForeignKey("RoleId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4584,9 +4448,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Role");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.User", b =>
+        modelBuilder.Entity("Quorum.Model.Security.User", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "Person")
+                b.HasOne("Quorum.Model.People.Person", "Person")
                     .WithMany()
                     .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.SetNull);
@@ -4594,15 +4458,15 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.UserRole", b =>
+        modelBuilder.Entity("Quorum.Model.Security.UserRole", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.Role", "Role")
+                b.HasOne("Quorum.Model.Security.Role", "Role")
                     .WithMany("UserRoles")
                     .HasForeignKey("RoleId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany("UserRoles")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4613,9 +4477,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.UserSession", b =>
+        modelBuilder.Entity("Quorum.Model.Security.UserSession", b =>
             {
-                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                b.HasOne("Quorum.Model.Security.User", "User")
                     .WithMany("Sessions")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -4624,9 +4488,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.CompanyProfile", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.CompanyProfile", b =>
             {
-                b.HasOne("Quorum.Model.Sistema.StoredFile", "LogoFile")
+                b.HasOne("Quorum.Model.Settings.StoredFile", "LogoFile")
                     .WithMany()
                     .HasForeignKey("LogoFileId")
                     .OnDelete(DeleteBehavior.SetNull);
@@ -4634,76 +4498,217 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("LogoFile");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.MailOutboxAttachment", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.MailOutboxAttachment", b =>
             {
-                b.HasOne("Quorum.Model.Sistema.MailOutbox", null)
+                b.HasOne("Quorum.Model.Settings.MailOutbox", null)
                     .WithMany("Attachments")
                     .HasForeignKey("MailOutboxId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.SyncRun", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.HoursReminderLog", b =>
             {
-                b.HasOne("Quorum.Model.Tableros.BoardConnection", "Connection")
-                    .WithMany("Runs")
-                    .HasForeignKey("ConnectionId")
+                b.HasOne("Quorum.Model.People.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.Navigation("Connection");
+                b.Navigation("Person");
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.WorkItem", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.PeriodClose", b =>
             {
-                b.HasOne("Quorum.Model.Personas.Person", "AssigneePerson")
+                b.HasOne("Quorum.Model.Security.User", "ClosedBy")
                     .WithMany()
-                    .HasForeignKey("AssigneePersonId")
+                    .HasForeignKey("ClosedById")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Tableros.BoardConnection", "BoardConnection")
-                    .WithMany()
-                    .HasForeignKey("BoardConnectionId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                b.Navigation("ClosedBy");
+            });
 
-                b.HasOne("Quorum.Model.Proyectos.ProjectBoardLink", "ProjectBoardLink")
+        modelBuilder.Entity("Quorum.Model.TimeTracking.PinnedTimeRow", b =>
+            {
+                b.HasOne("Quorum.Model.Boards.ActivityType", "ActivityType")
                     .WithMany()
-                    .HasForeignKey("ProjectBoardLinkId")
+                    .HasForeignKey("ActivityTypeId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Quorum.Model.People.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Boards.WorkItem", "WorkItem")
+                    .WithMany()
+                    .HasForeignKey("WorkItemId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.Navigation("ActivityType");
+
+                b.Navigation("Person");
+
+                b.Navigation("Project");
+
+                b.Navigation("WorkItem");
+            });
+
+        modelBuilder.Entity("Quorum.Model.TimeTracking.RunningTimer", b =>
+            {
+                b.HasOne("Quorum.Model.Boards.ActivityType", "ActivityType")
+                    .WithMany()
+                    .HasForeignKey("ActivityTypeId")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("Quorum.Model.Proyectos.Project", "Project")
+                b.HasOne("Quorum.Model.People.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
                     .WithMany()
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.Navigation("AssigneePerson");
+                b.HasOne("Quorum.Model.Boards.WorkItem", "WorkItem")
+                    .WithMany()
+                    .HasForeignKey("WorkItemId")
+                    .OnDelete(DeleteBehavior.SetNull);
 
-                b.Navigation("BoardConnection");
+                b.Navigation("ActivityType");
+
+                b.Navigation("Person");
 
                 b.Navigation("Project");
 
-                b.Navigation("ProjectBoardLink");
+                b.Navigation("WorkItem");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.Client", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.TimeEntry", b =>
+            {
+                b.HasOne("Quorum.Model.Boards.ActivityType", "ActivityType")
+                    .WithMany()
+                    .HasForeignKey("ActivityTypeId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Quorum.Model.People.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.TimeTracking.Timesheet", "Timesheet")
+                    .WithMany("Entries")
+                    .HasForeignKey("TimesheetId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Boards.WorkItem", "WorkItem")
+                    .WithMany()
+                    .HasForeignKey("WorkItemId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("ActivityType");
+
+                b.Navigation("Person");
+
+                b.Navigation("Project");
+
+                b.Navigation("Timesheet");
+
+                b.Navigation("WorkItem");
+            });
+
+        modelBuilder.Entity("Quorum.Model.TimeTracking.Timesheet", b =>
+            {
+                b.HasOne("Quorum.Model.Security.User", "DecidedBy")
+                    .WithMany()
+                    .HasForeignKey("DecidedById")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Quorum.Model.People.Person", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("DecidedBy");
+
+                b.Navigation("Person");
+            });
+
+        modelBuilder.Entity("Quorum.Model.TimeTracking.TimesheetRow", b =>
+            {
+                b.HasOne("Quorum.Model.Boards.ActivityType", "ActivityType")
+                    .WithMany()
+                    .HasForeignKey("ActivityTypeId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Quorum.Model.Projects.Project", "Project")
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.TimeTracking.Timesheet", "Timesheet")
+                    .WithMany()
+                    .HasForeignKey("TimesheetId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Boards.WorkItem", "WorkItem")
+                    .WithMany()
+                    .HasForeignKey("WorkItemId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.Navigation("ActivityType");
+
+                b.Navigation("Project");
+
+                b.Navigation("Timesheet");
+
+                b.Navigation("WorkItem");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Boards.BoardConnection", b =>
+            {
+                b.Navigation("Runs");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Clients.Client", b =>
             {
                 b.Navigation("Contacts");
 
                 b.Navigation("Contracts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Clientes.Contract", b =>
+        modelBuilder.Entity("Quorum.Model.Clients.Contract", b =>
             {
                 b.Navigation("Rates");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Channel", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Channel", b =>
             {
                 b.Navigation("Posts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Comunicacion.Post", b =>
+        modelBuilder.Entity("Quorum.Model.Communication.Post", b =>
             {
                 b.Navigation("Attachments");
 
@@ -4727,29 +4732,24 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Scores");
             });
 
-        modelBuilder.Entity("Quorum.Model.Horas.Timesheet", b =>
-            {
-                b.Navigation("Entries");
-            });
-
-        modelBuilder.Entity("Quorum.Model.Incidencias.HrIncident", b =>
+        modelBuilder.Entity("Quorum.Model.Incidents.HrIncident", b =>
             {
                 b.Navigation("Notes");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.Asset", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.Asset", b =>
             {
                 b.Navigation("Assignments");
 
                 b.Navigation("Events");
             });
 
-        modelBuilder.Entity("Quorum.Model.Inventario.SoftwareSubscription", b =>
+        modelBuilder.Entity("Quorum.Model.Inventory.SoftwareSubscription", b =>
             {
                 b.Navigation("Assignments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.Person", b =>
+        modelBuilder.Entity("Quorum.Model.People.Person", b =>
             {
                 b.Navigation("CostRates");
 
@@ -4758,45 +4758,45 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ExternalAccounts");
             });
 
-        modelBuilder.Entity("Quorum.Model.Personas.Team", b =>
+        modelBuilder.Entity("Quorum.Model.People.Team", b =>
             {
                 b.Navigation("Members");
             });
 
-        modelBuilder.Entity("Quorum.Model.Proyectos.Project", b =>
+        modelBuilder.Entity("Quorum.Model.Projects.Project", b =>
             {
                 b.Navigation("Assignments");
 
                 b.Navigation("BoardLinks");
             });
 
-        modelBuilder.Entity("Quorum.Model.Reportes.RagReport", b =>
+        modelBuilder.Entity("Quorum.Model.Reports.RagReport", b =>
             {
                 b.Navigation("Items");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.Role", b =>
+        modelBuilder.Entity("Quorum.Model.Security.Role", b =>
             {
                 b.Navigation("Permissions");
 
                 b.Navigation("UserRoles");
             });
 
-        modelBuilder.Entity("Quorum.Model.Seguridad.User", b =>
+        modelBuilder.Entity("Quorum.Model.Security.User", b =>
             {
                 b.Navigation("Sessions");
 
                 b.Navigation("UserRoles");
             });
 
-        modelBuilder.Entity("Quorum.Model.Sistema.MailOutbox", b =>
+        modelBuilder.Entity("Quorum.Model.Settings.MailOutbox", b =>
             {
                 b.Navigation("Attachments");
             });
 
-        modelBuilder.Entity("Quorum.Model.Tableros.BoardConnection", b =>
+        modelBuilder.Entity("Quorum.Model.TimeTracking.Timesheet", b =>
             {
-                b.Navigation("Runs");
+                b.Navigation("Entries");
             });
 #pragma warning restore 612, 618
     }

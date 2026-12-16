@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PeopleTitle" xml:space="preserve"><value>Personas</value></data>
+  <data name="PeopleSubtitle" xml:space="preserve"><value>Legajos, seniority, costos y equipos</value></data>
+  <data name="MyProfileTitle" xml:space="preserve"><value>Mi perfil</value></data>
+  <data name="MyProfileSubtitle" xml:space="preserve"><value>Tus datos, tu equipo y tus preferencias</value></data>
+  <data name="ActiveTeams" xml:space="preserve"><value>Equipos activos</value></data>
+  <data name="AllPeople" xml:space="preserve"><value>Todas</value></data>
+  <data name="BirthDate" xml:space="preserve"><value>Fecha de nacimiento</value></data>
+  <data name="CatalogsTab" xml:space="preserve"><value>Roles y seniorities</value></data>
+  <data name="ChangePhoto" xml:space="preserve"><value>Cambiar foto</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>Contraer todo</value></data>
+  <data name="CompanyWorkday" xml:space="preserve"><value>Jornada de la empresa</value></data>
+  <data name="Contact" xml:space="preserve"><value>Contacto</value></data>
+  <data name="ContactData" xml:space="preserve"><value>Datos de contacto</value></data>
+  <data name="CostsTab" xml:space="preserve"><value>Costos</value></data>
+  <data name="Current" xml:space="preserve"><value>Vigente</value></data>
+  <data name="CurrentMonthlyCost" xml:space="preserve"><value>Costo mensual vigente</value></data>
+  <data name="DeleteTeamText" xml:space="preserve"><value>Se eliminará el equipo y su historial de miembros.</value></data>
+  <data name="DirectReportsFmt" xml:space="preserve"><value>{0} a cargo</value></data>
+  <data name="DirectoryTab" xml:space="preserve"><value>Directorio</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Nombre visible</value></data>
+  <data name="DocumentNumber" xml:space="preserve"><value>Documento</value></data>
+  <data name="EditCost" xml:space="preserve"><value>Editar costo</value></data>
+  <data name="EditExternalAccount" xml:space="preserve"><value>Editar cuenta externa</value></data>
+  <data name="EditPerson" xml:space="preserve"><value>Editar persona</value></data>
+  <data name="EmailReadOnlyHelp" xml:space="preserve"><value>Lo cambia un administrador.</value></data>
+  <data name="Employees" xml:space="preserve"><value>Empleados</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>Expandir todo</value></data>
+  <data name="External" xml:space="preserve"><value>Externo</value></data>
+  <data name="ExternalAccountsHelp" xml:space="preserve"><value>Vinculá la identidad de la persona en las herramientas externas para importar horas y trabajo.</value></data>
+  <data name="ExternalAccountsTab" xml:space="preserve"><value>Cuentas externas</value></data>
+  <data name="ExternalCompany" xml:space="preserve"><value>Empresa externa</value></data>
+  <data name="ExternalId" xml:space="preserve"><value>Identificador externo</value></data>
+  <data name="ExternalIdHelp" xml:space="preserve"><value>Correo, usuario o id de la persona en la herramienta.</value></data>
+  <data name="Externals" xml:space="preserve"><value>Externos</value></data>
+  <data name="FirstName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Future" xml:space="preserve"><value>Futuro</value></data>
+  <data name="Hierarchy" xml:space="preserve"><value>Jerarquía</value></data>
+  <data name="HierarchyHelp" xml:space="preserve"><value>Ordena los roles en los listados.</value></data>
+  <data name="HireDate" xml:space="preserve"><value>Fecha de ingreso</value></data>
+  <data name="HourlyCost" xml:space="preserve"><value>Costo hora</value></data>
+  <data name="HourlyPreviewFmt" xml:space="preserve"><value>Costo hora resultante: {0}</value></data>
+  <data name="IsExternal" xml:space="preserve"><value>Es externo</value></data>
+  <data name="JobRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="LastLogin" xml:space="preserve"><value>Último ingreso</value></data>
+  <data name="LastName" xml:space="preserve"><value>Apellido</value></data>
+  <data name="Lead" xml:space="preserve"><value>Líder</value></data>
+  <data name="Location" xml:space="preserve"><value>Ubicación</value></data>
+  <data name="ManageUsers" xml:space="preserve"><value>Administrar usuarios</value></data>
+  <data name="Members" xml:space="preserve"><value>Miembros</value></data>
+  <data name="MembersFmt" xml:space="preserve"><value>{0} miembros</value></data>
+  <data name="MonthlyCost" xml:space="preserve"><value>Costo mensual</value></data>
+  <data name="MonthlyHoursFmt" xml:space="preserve"><value>Sobre {0} horas mensuales</value></data>
+  <data name="MonthlyHoursHelp" xml:space="preserve"><value>Vacío: se calcula con la jornada de la persona.</value></data>
+  <data name="MyProjects" xml:space="preserve"><value>Mis proyectos</value></data>
+  <data name="Never" xml:space="preserve"><value>Nunca</value></data>
+  <data name="NewCost" xml:space="preserve"><value>Nuevo costo</value></data>
+  <data name="NewExternalAccount" xml:space="preserve"><value>Nueva cuenta externa</value></data>
+  <data name="NewJobRole" xml:space="preserve"><value>Nuevo rol</value></data>
+  <data name="NewPerson" xml:space="preserve"><value>Nueva persona</value></data>
+  <data name="NewSeniority" xml:space="preserve"><value>Nueva seniority</value></data>
+  <data name="NewTeam" xml:space="preserve"><value>Nuevo equipo</value></data>
+  <data name="NoCosts" xml:space="preserve"><value>Sin costos cargados</value></data>
+  <data name="NoCostsText" xml:space="preserve"><value>Cargá el costo mensual y su fecha de vigencia.</value></data>
+  <data name="NoExternalAccounts" xml:space="preserve"><value>Sin cuentas externas</value></data>
+  <data name="NoJobRoles" xml:space="preserve"><value>Sin roles</value></data>
+  <data name="NoLinkedUser" xml:space="preserve"><value>Sin usuario vinculado</value></data>
+  <data name="NoLinkedUserText" xml:space="preserve"><value>Esta persona todavía no tiene un usuario para ingresar a Quorum.</value></data>
+  <data name="NoMembers" xml:space="preserve"><value>Sin miembros</value></data>
+  <data name="NoPeople" xml:space="preserve"><value>No hay personas</value></data>
+  <data name="NoPeopleText" xml:space="preserve"><value>Probá con otros filtros o cargá una persona nueva.</value></data>
+  <data name="NoProfile" xml:space="preserve"><value>Tu usuario no tiene una persona vinculada</value></data>
+  <data name="NoProfileText" xml:space="preserve"><value>Pedile a un administrador que vincule tu usuario con tu legajo.</value></data>
+  <data name="NoSeniorities" xml:space="preserve"><value>Sin seniorities</value></data>
+  <data name="NoTeams" xml:space="preserve"><value>Sin equipos</value></data>
+  <data name="NoTeamsForPerson" xml:space="preserve"><value>No integra ningún equipo.</value></data>
+  <data name="NoTeamsText" xml:space="preserve"><value>Creá equipos para agrupar a las personas.</value></data>
+  <data name="Order" xml:space="preserve"><value>Orden</value></data>
+  <data name="OrderHelp" xml:space="preserve"><value>Menor número, más junior.</value></data>
+  <data name="OrgChartEmpty" xml:space="preserve"><value>Organigrama vacío</value></data>
+  <data name="OrgChartEmptyText" xml:space="preserve"><value>Asigná responsables a las personas para armar el organigrama.</value></data>
+  <data name="OrgChartTab" xml:space="preserve"><value>Organigrama</value></data>
+  <data name="Past" xml:space="preserve"><value>Anterior</value></data>
+  <data name="PersonCardSubtitle" xml:space="preserve"><value>Ficha de la persona</value></data>
+  <data name="PersonUnavailable" xml:space="preserve"><value>Persona no disponible</value></data>
+  <data name="PersonUnavailableText" xml:space="preserve"><value>No existe o no tenés permiso para verla.</value></data>
+  <data name="PersonalData" xml:space="preserve"><value>Datos personales</value></data>
+  <data name="PhotoTooLarge" xml:space="preserve"><value>La imagen supera 1 MB.</value></data>
+  <data name="PhotoUpdated" xml:space="preserve"><value>Foto actualizada</value></data>
+  <data name="ProjectsTab" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="Provider" xml:space="preserve"><value>Herramienta</value></data>
+  <data name="Provider_AzureDevOps" xml:space="preserve"><value>Azure DevOps</value></data>
+  <data name="Provider_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Provider_GitLab" xml:space="preserve"><value>GitLab</value></data>
+  <data name="Provider_Jira" xml:space="preserve"><value>Jira</value></data>
+  <data name="Province" xml:space="preserve"><value>Provincia</value></data>
+  <data name="ProvinceHelp" xml:space="preserve"><value>Define los feriados provinciales.</value></data>
+  <data name="RemoveMemberText" xml:space="preserve"><value>Se quitará a la persona del equipo.</value></data>
+  <data name="RemovePhoto" xml:space="preserve"><value>Quitar foto</value></data>
+  <data name="ReportsTo" xml:space="preserve"><value>Reporta a</value></data>
+  <data name="SearchInOrgChart" xml:space="preserve"><value>Buscar en el organigrama</value></data>
+  <data name="SearchPeople" xml:space="preserve"><value>Buscar por nombre o correo</value></data>
+  <data name="Seniorities" xml:space="preserve"><value>Seniorities</value></data>
+  <data name="Team" xml:space="preserve"><value>Equipo</value></data>
+  <data name="Teams" xml:space="preserve"><value>Equipos</value></data>
+  <data name="TeamsTab" xml:space="preserve"><value>Equipos</value></data>
+  <data name="TerminationDate" xml:space="preserve"><value>Fecha de egreso</value></data>
+  <data name="UserName" xml:space="preserve"><value>Usuario</value></data>
+  <data name="UserTab" xml:space="preserve"><value>Usuario</value></data>
+  <data name="ValidFrom" xml:space="preserve"><value>Vigente desde</value></data>
+  <data name="ValidFromHelp" xml:space="preserve"><value>El costo anterior vence el día previo.</value></data>
+  <data name="ValidSince" xml:space="preserve"><value>Vigente desde</value></data>
+  <data name="ValidTo" xml:space="preserve"><value>Hasta</value></data>
+  <data name="WorkData" xml:space="preserve"><value>Datos laborales</value></data>
+  <data name="WorkdayHours" xml:space="preserve"><value>Horas por día</value></data>
+  <data name="WorkdayHoursHelp" xml:space="preserve"><value>Vacío: usa la jornada de la empresa.</value></data>
+  <data name="Active" xml:space="preserve"><value>Activas</value></data>
+  <data name="Add" xml:space="preserve"><value>Agregar</value></data>
+  <data name="ChoosePersonAndDate" xml:space="preserve"><value>Elegí una persona y una fecha de inicio.</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Currency" xml:space="preserve"><value>Moneda</value></data>
+  <data name="DataTab" xml:space="preserve"><value>Datos</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Email" xml:space="preserve"><value>Correo</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactivas</value></data>
+  <data name="Internal" xml:space="preserve"><value>Interno</value></data>
+  <data name="JobRole" xml:space="preserve"><value>Rol</value></data>
+  <data name="Manager" xml:space="preserve"><value>Responsable</value></data>
+  <data name="MonthlyHours" xml:space="preserve"><value>Horas mensuales</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="NoAssignments" xml:space="preserve"><value>Sin asignaciones</value></data>
+  <data name="People" xml:space="preserve"><value>Personas</value></data>
+  <data name="Phone" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="Planned" xml:space="preserve"><value>Planificado</value></data>
+  <data name="Project" xml:space="preserve"><value>Proyecto</value></data>
+  <data name="Seniority" xml:space="preserve"><value>Seniority</value></data>
+  <data name="Sold" xml:space="preserve"><value>Vendido</value></data>
+</root>

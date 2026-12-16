@@ -1,12 +1,12 @@
 using FluentValidation;
-using Quorum.Contracts.Comun;
-using Quorum.Contracts.Errores;
+using Quorum.Contracts.Common;
+using Quorum.Contracts.Errors;
 using Quorum.Contracts.Feedback;
 using Quorum.Model.Feedback;
-using Quorum.Model.Personas;
-using Quorum.Model.Seguridad;
-using Quorum.Services.Notificaciones;
-using Quorum.Services.Seguridad;
+using Quorum.Model.People;
+using Quorum.Model.Security;
+using Quorum.Services.Notifications;
+using Quorum.Services.Security;
 
 namespace Quorum.Services.Feedback;
 

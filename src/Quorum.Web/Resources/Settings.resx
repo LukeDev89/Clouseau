@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CompanyTitle" xml:space="preserve"><value>Empresa</value></data>
+  <data name="CompanySubtitle" xml:space="preserve"><value>Datos de la empresa, monedas y jornada laboral</value></data>
+  <data name="CompanyData" xml:space="preserve"><value>Datos de la empresa</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="LegalName" xml:space="preserve"><value>Razón social</value></data>
+  <data name="TaxId" xml:space="preserve"><value>CUIT</value></data>
+  <data name="Currencies" xml:space="preserve"><value>Monedas</value></data>
+  <data name="DefaultCurrency" xml:space="preserve"><value>Moneda por defecto</value></data>
+  <data name="ReportsCurrency" xml:space="preserve"><value>Moneda de los reportes</value></data>
+  <data name="Workday" xml:space="preserve"><value>Jornada laboral</value></data>
+  <data name="HoursPerDay" xml:space="preserve"><value>Horas por día</value></data>
+  <data name="WeekStarts" xml:space="preserve"><value>La semana empieza el</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Zona horaria</value></data>
+  <data name="WorkingDays" xml:space="preserve"><value>Días hábiles</value></data>
+  <data name="RulesHours" xml:space="preserve"><value>Reglas de carga de horas</value></data>
+  <data name="MaxHoursPerDay" xml:space="preserve"><value>Máximo de horas por día</value></data>
+  <data name="AllowFuture" xml:space="preserve"><value>Permitir cargar horas en días futuros</value></data>
+  <data name="OvertimeComment" xml:space="preserve"><value>Exigir comentario en horas extra</value></data>
+  <data name="LockApproved" xml:space="preserve"><value>Bloquear la edición de horas aprobadas</value></data>
+  <data name="MailTitle" xml:space="preserve"><value>Correo</value></data>
+  <data name="MailSubtitle" xml:space="preserve"><value>Servidor de salida para avisos y recuperación de contraseña</value></data>
+  <data name="Provider" xml:space="preserve"><value>Proveedor</value></data>
+  <data name="Sender" xml:space="preserve"><value>Correo del remitente</value></data>
+  <data name="SenderName" xml:space="preserve"><value>Nombre del remitente</value></data>
+  <data name="TenantId" xml:space="preserve"><value>Tenant ID</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="SecretSaved" xml:space="preserve"><value>Hay una clave guardada: dejalo vacío para conservarla.</value></data>
+  <data name="Server" xml:space="preserve"><value>Servidor SMTP</value></data>
+  <data name="Port" xml:space="preserve"><value>Puerto</value></data>
+  <data name="SmtpUser" xml:space="preserve"><value>Usuario</value></data>
+  <data name="SmtpPassword" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="UseTls" xml:space="preserve"><value>Usar TLS</value></data>
+  <data name="TestRecipient" xml:space="preserve"><value>Enviar prueba a</value></data>
+  <data name="SendTest" xml:space="preserve"><value>Enviar correo de prueba</value></data>
+  <data name="TestRecipientRequired" xml:space="preserve"><value>Indicá a qué correo mandar la prueba.</value></data>
+  <data name="TestSent" xml:space="preserve"><value>Correo de prueba enviado.</value></data>
+  <data name="TestFailedFmt" xml:space="preserve"><value>No se pudo enviar: {0}</value></data>
+  <data name="Queue" xml:space="preserve"><value>Cola de envío</value></data>
+  <data name="SearchQueue" xml:space="preserve"><value>Buscar por destinatario o asunto</value></data>
+  <data name="Para" xml:space="preserve"><value>Para</value></data>
+  <data name="Asunto" xml:space="preserve"><value>Asunto</value></data>
+  <data name="Attempts" xml:space="preserve"><value>Intentos</value></data>
+  <data name="ExchangeRatesTitle" xml:space="preserve"><value>Cotizaciones</value></data>
+  <data name="ExchangeRatesSubtitle" xml:space="preserve"><value>Dólar oficial (venta) de DolarApi y carga manual</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Actualizar ahora</value></data>
+  <data name="ManualLoad" xml:space="preserve"><value>Carga manual</value></data>
+  <data name="Currency" xml:space="preserve"><value>Moneda</value></data>
+  <data name="ExchangeRate" xml:space="preserve"><value>Cotización</value></data>
+  <data name="ExchangeRateInArs" xml:space="preserve"><value>Cotización en ARS</value></data>
+  <data name="Source" xml:space="preserve"><value>Origen</value></data>
+  <data name="ActualizadasFmt" xml:space="preserve"><value>Cotizaciones actualizadas: {0}.</value></data>
+  <data name="AuditTitle" xml:space="preserve"><value>Auditoría</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Quién hizo qué y cuándo</value></data>
+  <data name="SearchAudit" xml:space="preserve"><value>Buscar por usuario, entidad o dato</value></data>
+  <data name="Action" xml:space="preserve"><value>Acción</value></data>
+  <data name="Period" xml:space="preserve"><value>Período</value></data>
+  <data name="User" xml:space="preserve"><value>Usuario</value></data>
+  <data name="Entidad" xml:space="preserve"><value>Entidad</value></data>
+  <data name="Ip" xml:space="preserve"><value>IP</value></data>
+  <data name="ViewData" xml:space="preserve"><value>Ver datos</value></data>
+  <data name="UsersTitle" xml:space="preserve"><value>Usuarios y roles</value></data>
+  <data name="UsersSubtitle" xml:space="preserve"><value>Accesos, roles y permisos</value></data>
+  <data name="TabUsers" xml:space="preserve"><value>Usuarios</value></data>
+  <data name="TabRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Active" xml:space="preserve"><value>Activos</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactivos</value></data>
+  <data name="SearchUsers" xml:space="preserve"><value>Buscar por usuario, nombre o correo</value></data>
+  <data name="NewUser" xml:space="preserve"><value>Nuevo usuario</value></data>
+  <data name="EditUser" xml:space="preserve"><value>Editar usuario</value></data>
+  <data name="Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="LastLogin" xml:space="preserve"><value>Último ingreso</value></data>
+  <data name="Locked" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="Mail" xml:space="preserve"><value>Correo</value></data>
+  <data name="LinkedPerson" xml:space="preserve"><value>Persona vinculada</value></data>
+  <data name="InitialPassword" xml:space="preserve"><value>Contraseña inicial</value></data>
+  <data name="InitialPasswordHelp" xml:space="preserve"><value>Vacía: se genera una y se envía por correo. Se pide cambiarla en el primer ingreso.</value></data>
+  <data name="Security" xml:space="preserve"><value>Seguridad</value></data>
+  <data name="LockedUntilFmt" xml:space="preserve"><value>Bloqueado hasta {0}.</value></data>
+  <data name="Reset" xml:space="preserve"><value>Blanquear contraseña</value></data>
+  <data name="ResetConfirm" xml:space="preserve"><value>Se genera una contraseña nueva y se cierran las sesiones del usuario.</value></data>
+  <data name="GeneratedPasswordFmt" xml:space="preserve"><value>No se pudo enviar por correo. Contraseña nueva: {0}</value></data>
+  <data name="ResetSent" xml:space="preserve"><value>Le enviamos la contraseña nueva por correo.</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="Unlocked" xml:space="preserve"><value>Usuario desbloqueado.</value></data>
+  <data name="CloseSessions" xml:space="preserve"><value>Cerrar sus sesiones</value></data>
+  <data name="SessionsClosed" xml:space="preserve"><value>Sesiones cerradas.</value></data>
+  <data name="NewRole" xml:space="preserve"><value>Nuevo rol</value></data>
+  <data name="Factory" xml:space="preserve"><value>De fábrica</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="RoleSummaryFmt" xml:space="preserve"><value>{0} permisos · {1} usuarios</value></data>
+  <data name="FactoryRoleHelp" xml:space="preserve"><value>Los roles de fábrica no se editan: creá un rol nuevo para combinar permisos.</value></data>
+  <data name="Role_Administrator" xml:space="preserve"><value>Administrador</value></data>
+  <data name="Role_ProjectManager" xml:space="preserve"><value>Gestor de proyectos</value></data>
+  <data name="Role_HumanResources" xml:space="preserve"><value>RRHH</value></data>
+  <data name="Role_Finance" xml:space="preserve"><value>Finanzas</value></data>
+  <data name="Role_Collaborator" xml:space="preserve"><value>Colaborador</value></data>
+</root>

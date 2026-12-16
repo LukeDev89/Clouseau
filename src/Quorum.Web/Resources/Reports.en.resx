@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ReportsTitle" xml:space="preserve"><value>Reports</value></data>
+  <data name="ReportsSubtitle" xml:space="preserve"><value>RAG, hours, costs, profitability and service report</value></data>
+  <data name="RagFactorsTitle" xml:space="preserve"><value>RAG factors</value></data>
+  <data name="RagFactorsSubtitle" xml:space="preserve"><value>Metrics, thresholds and weights of the traffic light</value></data>
+  <data name="Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="SummaryOfMonthFmt" xml:space="preserve"><value>Summary of {0}</value></data>
+  <data name="ProjectsInRed" xml:space="preserve"><value>Projects in red</value></data>
+  <data name="RagSummaryFmt" xml:space="preserve"><value>{0} green · {1} amber · {2} without report</value></data>
+  <data name="MonthHours" xml:space="preserve"><value>Hours of the month</value></data>
+  <data name="Billable" xml:space="preserve"><value>Billable</value></data>
+  <data name="Occupancy" xml:space="preserve"><value>Occupancy</value></data>
+  <data name="OccupancyDetail" xml:space="preserve"><value>Billable hours over capacity</value></data>
+  <data name="MonthMargin" xml:space="preserve"><value>Margin of the month</value></data>
+  <data name="RagTitle" xml:space="preserve"><value>RAG status</value></data>
+  <data name="RagSubtitle" xml:space="preserve"><value>Weekly traffic light of the projects</value></data>
+  <data name="HoursTitle" xml:space="preserve"><value>Hours</value></data>
+  <data name="HoursSubtitle" xml:space="preserve"><value>Hours, occupancy, overtime and contract consumption</value></data>
+  <data name="SheetTitle" xml:space="preserve"><value>Service report</value></data>
+  <data name="SheetSubtitle" xml:space="preserve"><value>Weekly progress per contract to send to the client</value></data>
+  <data name="CostsTitle" xml:space="preserve"><value>Costs</value></data>
+  <data name="CostsSubtitle" xml:space="preserve"><value>Hour cost and operating costs</value></data>
+  <data name="ProfitabilityTitle" xml:space="preserve"><value>Profitability</value></data>
+  <data name="ProfitabilitySubtitle" xml:space="preserve"><value>Revenue, cost and margin by project and client</value></data>
+  <data name="Rag_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Rag_Amber" xml:space="preserve"><value>Amber</value></data>
+  <data name="Rag_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="NoReport" xml:space="preserve"><value>No report</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="SearchProject" xml:space="preserve"><value>Search project</value></data>
+  <data name="Client" xml:space="preserve"><value>Client</value></data>
+  <data name="Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="ProjectStatus" xml:space="preserve"><value>Project status</value></data>
+  <data name="Project_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Project_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Project_OnHold" xml:space="preserve"><value>On hold</value></data>
+  <data name="Project_Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Excel" xml:space="preserve"><value>Excel</value></data>
+  <data name="NoProjects" xml:space="preserve"><value>No projects</value></data>
+  <data name="NoProjectsText" xml:space="preserve"><value>Try other filters.</value></data>
+  <data name="Project" xml:space="preserve"><value>Project</value></data>
+  <data name="StatusRag" xml:space="preserve"><value>RAG</value></data>
+  <data name="Trend" xml:space="preserve"><value>Trend</value></data>
+  <data name="LastWeeks" xml:space="preserve"><value>Last weeks</value></data>
+  <data name="Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Trend_Improving" xml:space="preserve"><value>Improving</value></data>
+  <data name="Trend_Worsening" xml:space="preserve"><value>Worsening</value></data>
+  <data name="Trend_Stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="Trend_New" xml:space="preserve"><value>New</value></data>
+  <data name="Trend_None" xml:space="preserve"><value>No data</value></data>
+  <data name="PreviousWeek" xml:space="preserve"><value>Previous week</value></data>
+  <data name="NextWeek" xml:space="preserve"><value>Next week</value></data>
+  <data name="WeekOf" xml:space="preserve"><value>Week of</value></data>
+  <data name="GoToWeek" xml:space="preserve"><value>Go to week</value></data>
+  <data name="Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Not saved</value></data>
+  <data name="OverallStatus" xml:space="preserve"><value>Overall status</value></data>
+  <data name="AdjustedByManager" xml:space="preserve"><value>Adjusted by the manager</value></data>
+  <data name="CalculatedStatus" xml:space="preserve"><value>Computed status</value></data>
+  <data name="DataAsOf" xml:space="preserve"><value>Data as of</value></data>
+  <data name="Factor" xml:space="preserve"><value>Factor</value></data>
+  <data name="Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Thresholds" xml:space="preserve"><value>Thresholds</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Weight" xml:space="preserve"><value>Weight</value></data>
+  <data name="NoData" xml:space="preserve"><value>No data</value></data>
+  <data name="Metric_HoursDeviation" xml:space="preserve"><value>Hours deviation</value></data>
+  <data name="Metric_ContractConsumption" xml:space="preserve"><value>Contract consumption</value></data>
+  <data name="Metric_SprintProgress" xml:space="preserve"><value>Sprint progress</value></data>
+  <data name="Metric_Margin" xml:space="preserve"><value>Margin</value></data>
+  <data name="Metric_OverdueItems" xml:space="preserve"><value>Overdue items</value></data>
+  <data name="MetricHelp_HoursDeviation" xml:space="preserve"><value>Percentage points between the hours budget used and the work progress. Higher is worse.</value></data>
+  <data name="MetricHelp_ContractConsumption" xml:space="preserve"><value>Percentage points between the contracted hours used in the month and the part of the month elapsed. Higher is worse.</value></data>
+  <data name="MetricHelp_SprintProgress" xml:space="preserve"><value>Percentage points between the sprint progress and the time elapsed (negative = behind). Lower is worse.</value></data>
+  <data name="MetricHelp_Margin" xml:space="preserve"><value>Project margin % since its start. Lower is worse.</value></data>
+  <data name="MetricHelp_OverdueItems" xml:space="preserve"><value>Number of open items of finished sprints. Higher is worse.</value></data>
+  <data name="Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Achievements" xml:space="preserve"><value>Achievements</value></data>
+  <data name="Risks" xml:space="preserve"><value>Risks</value></data>
+  <data name="NextSteps" xml:space="preserve"><value>Next steps</value></data>
+  <data name="AdjustStatus" xml:space="preserve"><value>Adjust the overall status</value></data>
+  <data name="AdjustmentReason" xml:space="preserve"><value>Adjustment reason</value></data>
+  <data name="ReasonRequired" xml:space="preserve"><value>The reason is required</value></data>
+  <data name="AdjustmentReasonHelp" xml:space="preserve"><value>Required when the status differs from the computed one.</value></data>
+  <data name="SaveDraft" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="PublishTitle" xml:space="preserve"><value>Publish the RAG status</value></data>
+  <data name="PublishText" xml:space="preserve"><value>It is posted in the project channel and the assigned team is notified.</value></data>
+  <data name="PublishedFmt" xml:space="preserve"><value>Published. {0} people were notified.</value></data>
+  <data name="Adjusted" xml:space="preserve"><value>adjusted</value></data>
+  <data name="GroupBy" xml:space="preserve"><value>Group by</value></data>
+  <data name="Group_Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Group_Person" xml:space="preserve"><value>Person</value></data>
+  <data name="Group_Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Group_ProjectPerson" xml:space="preserve"><value>Project and person</value></data>
+  <data name="Group_PersonActivity" xml:space="preserve"><value>Person and activity</value></data>
+  <data name="Group_Client" xml:space="preserve"><value>Client</value></data>
+  <data name="Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Person" xml:space="preserve"><value>Person</value></data>
+  <data name="NoHours" xml:space="preserve"><value>No hours</value></data>
+  <data name="NoHoursText" xml:space="preserve"><value>There are no hours for the selected period and filters.</value></data>
+  <data name="TotalHours" xml:space="preserve"><value>Total hours</value></data>
+  <data name="Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="OfTotal" xml:space="preserve"><value>Of total</value></data>
+  <data name="TabHours" xml:space="preserve"><value>Hours</value></data>
+  <data name="TabOccupancy" xml:space="preserve"><value>Occupancy</value></data>
+  <data name="TabOvertime" xml:space="preserve"><value>Overtime</value></data>
+  <data name="TabConsumption" xml:space="preserve"><value>Contract consumption</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Period" xml:space="preserve"><value>Period</value></data>
+  <data name="ThisMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="PreviousMonth" xml:space="preserve"><value>Last month</value></data>
+  <data name="ThisYear" xml:space="preserve"><value>This year</value></data>
+  <data name="NoPeople" xml:space="preserve"><value>No people</value></data>
+  <data name="NoPeopleText" xml:space="preserve"><value>There are no people in your scope employed in the period.</value></data>
+  <data name="AverageOccupancy" xml:space="preserve"><value>Average occupancy</value></data>
+  <data name="Capacity" xml:space="preserve"><value>Capacity (h)</value></data>
+  <data name="NoHoursExtra" xml:space="preserve"><value>No overtime</value></data>
+  <data name="NoHoursExtraText" xml:space="preserve"><value>Nobody logged hours above their workday in the period.</value></data>
+  <data name="TotalOvertime" xml:space="preserve"><value>Overtime hours</value></data>
+  <data name="OvertimeDetail" xml:space="preserve"><value>Excess on working days and hours on non-working days</value></data>
+  <data name="WorkingDayExcess" xml:space="preserve"><value>Excess on working days</value></data>
+  <data name="NonWorkingDays" xml:space="preserve"><value>On non-working days</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Expected" xml:space="preserve"><value>Expected</value></data>
+  <data name="Cargadas" xml:space="preserve"><value>Logged</value></data>
+  <data name="Day_Working" xml:space="preserve"><value>Working day</value></data>
+  <data name="Day_HalfDay" xml:space="preserve"><value>Half day</value></data>
+  <data name="Day_NonWorking" xml:space="preserve"><value>Non-working day</value></data>
+  <data name="Day_Holiday" xml:space="preserve"><value>Holiday</value></data>
+  <data name="Day_Absence" xml:space="preserve"><value>Absence</value></data>
+  <data name="Day_OutOfContract" xml:space="preserve"><value>Outside employment</value></data>
+  <data name="Month" xml:space="preserve"><value>Month</value></data>
+  <data name="NoContracts" xml:space="preserve"><value>No contracts</value></data>
+  <data name="NoContractsText" xml:space="preserve"><value>There are no active contracts in the month.</value></data>
+  <data name="Contract" xml:space="preserve"><value>Contract</value></data>
+  <data name="Contracted" xml:space="preserve"><value>Contracted hours</value></data>
+  <data name="Consumed" xml:space="preserve"><value>Used</value></data>
+  <data name="Desvio" xml:space="preserve"><value>Deviation</value></data>
+  <data name="Acumuladas" xml:space="preserve"><value>Accumulated</value></data>
+  <data name="ElapsedMonth" xml:space="preserve"><value>Month elapsed</value></data>
+  <data name="Mode_TimeAndMaterials" xml:space="preserve"><value>Time and materials</value></data>
+  <data name="Mode_FixedPrice" xml:space="preserve"><value>Fixed price</value></data>
+  <data name="Mode_Retainer" xml:space="preserve"><value>Retainer</value></data>
+  <data name="TabHourCosts" xml:space="preserve"><value>Hour cost</value></data>
+  <data name="TabOperatingCosts" xml:space="preserve"><value>Operating costs</value></data>
+  <data name="HourCosts" xml:space="preserve"><value>Hour cost</value></data>
+  <data name="DirectOverhead" xml:space="preserve"><value>Direct costs</value></data>
+  <data name="OverheadGeneral" xml:space="preserve"><value>General costs</value></data>
+  <data name="GeneralOverheadDetail" xml:space="preserve"><value>Spread by hours</value></data>
+  <data name="NoCostLoaded" xml:space="preserve"><value>People without hour cost</value></data>
+  <data name="NoExchangeRate" xml:space="preserve"><value>Currencies without exchange rate</value></data>
+  <data name="AverageHourlyCost" xml:space="preserve"><value>Average hour cost</value></data>
+  <data name="Cost" xml:space="preserve"><value>Cost</value></data>
+  <data name="SearchCost" xml:space="preserve"><value>Search by category or description</value></data>
+  <data name="Scope" xml:space="preserve"><value>Scope</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="FromProject" xml:space="preserve"><value>Of a project</value></data>
+  <data name="NewCost" xml:space="preserve"><value>New cost</value></data>
+  <data name="EditCost" xml:space="preserve"><value>Edit cost</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="CategoryHelp" xml:space="preserve"><value>For example: rent, software, services</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="OptionalProject" xml:space="preserve"><value>Project (optional)</value></data>
+  <data name="ScopeHelp" xml:space="preserve"><value>Without project the cost is general and is spread among projects by their hours. With project, it is a direct cost of that project.</value></data>
+  <data name="NoCosts" xml:space="preserve"><value>No operating costs</value></data>
+  <data name="NoCostsText" xml:space="preserve"><value>Add the costs of the month so profitability includes them.</value></data>
+  <data name="Sell" xml:space="preserve"><value>Revenue</value></data>
+  <data name="TotalCost" xml:space="preserve"><value>Total cost</value></data>
+  <data name="Overhead" xml:space="preserve"><value>Operating costs</value></data>
+  <data name="Margin" xml:space="preserve"><value>Margin</value></data>
+  <data name="MarginPercent" xml:space="preserve"><value>Margin %</value></data>
+  <data name="ProfitabilityChart" xml:space="preserve"><value>Revenue, cost and margin by month</value></data>
+  <data name="NoDataPeriod" xml:space="preserve"><value>No data in the period</value></data>
+  <data name="NoDataPeriodText" xml:space="preserve"><value>There are no hours or revenue in the selected period.</value></data>
+  <data name="SendToContacts" xml:space="preserve"><value>Send to contacts</value></data>
+  <data name="ChooseContract" xml:space="preserve"><value>Choose a contract</value></data>
+  <data name="ChooseContractText" xml:space="preserve"><value>Choose the contract and the month to build the report.</value></data>
+  <data name="WorkingDays" xml:space="preserve"><value>Business days</value></data>
+  <data name="Logged" xml:space="preserve"><value>Logged hours</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Remaining hours</value></data>
+  <data name="Projection" xml:space="preserve"><value>Month projection</value></data>
+  <data name="AvanceSemanal" xml:space="preserve"><value>Weekly progress</value></data>
+  <data name="Week" xml:space="preserve"><value>Week</value></data>
+  <data name="Acumulado" xml:space="preserve"><value>Cumulative</value></data>
+  <data name="ExpectedPace" xml:space="preserve"><value>Expected pace</value></data>
+  <data name="AgainstContract" xml:space="preserve"><value>Against contract</value></data>
+  <data name="HoursPerRole" xml:space="preserve"><value>Hours by role</value></data>
+  <data name="HoursPerPerson" xml:space="preserve"><value>Hours by person</value></data>
+  <data name="Recipients" xml:space="preserve"><value>Recipients</value></data>
+  <data name="NoContacts" xml:space="preserve"><value>The client has no contacts.</value></data>
+  <data name="NoMail" xml:space="preserve"><value>no email</value></data>
+  <data name="SendTitle" xml:space="preserve"><value>Send the report</value></data>
+  <data name="SendTextFmt" xml:space="preserve"><value>It is emailed to {0} contacts who receive the service report, with a link to download the PDF.</value></data>
+  <data name="Send" xml:space="preserve"><value>Send</value></data>
+  <data name="SentFmt" xml:space="preserve"><value>Report sent to {0} contacts.</value></data>
+  <data name="FactorsHelp" xml:space="preserve"><value>The overall status takes the worst factor: a red with weight 1 or more makes it red; weight 0 does not count.</value></data>
+  <data name="NewFactor" xml:space="preserve"><value>New factor</value></data>
+  <data name="EditFactor" xml:space="preserve"><value>Edit factor</value></data>
+  <data name="Order" xml:space="preserve"><value>Order</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Metric" xml:space="preserve"><value>Metric</value></data>
+  <data name="AmberThreshold" xml:space="preserve"><value>Amber threshold</value></data>
+  <data name="RedThreshold" xml:space="preserve"><value>Red threshold</value></data>
+  <data name="WeightHelp" xml:space="preserve"><value>0 = informational only</value></data>
+  <data name="DeleteFactorText" xml:space="preserve"><value>The factor is deleted. If it was already used in reports, deactivate it instead.</value></data>
+</root>

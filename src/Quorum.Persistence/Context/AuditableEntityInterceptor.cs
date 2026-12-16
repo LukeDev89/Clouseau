@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Quorum.Model.Comun;
+using Quorum.Model.Common;
 
 namespace Quorum.Persistence.Context;
 
-/// <summary>Completa CreatedAt/By y UpdatedAt/By de las entidades <see cref="IAuditable"/> con el reloj inyectado y el usuario del pedido.</summary>
+/// <summary>Completa CreatedAt/By y UpdatedAt/By de las entidades <see cref="IAuditable"/> with el reloj inyectado y el user del request.</summary>
 public sealed class AuditableEntityInterceptor(TimeProvider clock, ICurrentUser currentUser) : SaveChangesInterceptor
 {
 	public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -37,7 +37,7 @@ public sealed class AuditableEntityInterceptor(TimeProvider clock, ICurrentUser 
 				case EntityState.Modified:
 					entry.Entity.UpdatedAt = now;
 					entry.Entity.UpdatedBy = user;
-					// Lo creado no se reescribe aunque venga en el objeto modificado.
+					// Lo created no se reescribe aunque venga en el objeto updated.
 					entry.Property(e => e.CreatedAt).IsModified = false;
 					entry.Property(e => e.CreatedBy).IsModified = false;
 					break;

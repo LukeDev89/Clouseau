@@ -1,0 +1,196 @@
+@page "/settings/rag"
+@attribute [RequirePermission(QuorumPermissions.Rag.Configure)]
+@inject IRagApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<QPageHeader Title="@L["RagFactorsTitle"]" Subtitle="@L["RagFactorsSubtitle"]" Back="/settings" />
+
+@if (_factors is null)
+{
+    <QLoading />
+}
+else
+{
+    <div class="q-table-paper">
+        <div class="q-table-toolbar">
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@L["FactorsHelp"]</MudText>
+            <MudSpacer />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="factor-new">@L["NewFactor"]</MudButton>
+        </div>
+        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+            <thead>
+                <tr>
+                    <th>@L["Order"]</th>
+                    <th>@L["Factor"]</th>
+                    <th>@L["Type"]</th>
+                    <th>@L["Thresholds"]</th>
+                    <th style="text-align:right">@L["Weight"]</th>
+                    <th>@L["Status"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in _factors)
+                {
+                    <tr class="cursor-pointer" @onclick="() => Edit(f)" data-testid="factor-row">
+                        <td>@f.Order</td>
+                        <td><b>@f.Name</b><MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@f.Description</MudText></td>
+                        <td>@(f.Kind == "Manual" ? L["Manual"] : L["Metric_" + f.MetricCode])</td>
+                        <td>@(f.Kind == "Manual" ? "-" : $"{L["Rag_Amber"]} {f.AmberThreshold:0.##} · {L["Rag_Red"]} {f.RedThreshold:0.##}")</td>
+                        <td style="text-align:right">@f.Weight.ToString("0.##", CultureInfo.CurrentCulture)</td>
+                        <td><QStatusChip Text="@(f.IsActive ? C["Active"] : C["Inactive"])" Tone="@(f.IsActive ? "success" : "default")" /></td>
+                        <td style="text-align:right" @onclick:stopPropagation="true">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(f)" aria-label="@C["Delete"]" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </div>
+}
+
+<QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewFactor"] : L["EditFactor"])" Icon="@Icons.Material.Outlined.Traffic">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" MaxLength="150" data-testid="factor-name" />
+            <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" MaxLength="1000" />
+            <MudSelect T="string" Value="_model.Kind" ValueChanged="ChangeType" Label="@L["Type"]" Variant="Variant.Outlined">
+                <MudSelectItem T="string" Value="@("Automatic")">@L["Automatic"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Manual")">@L["Manual"]</MudSelectItem>
+            </MudSelect>
+            @if (_model.Kind == "Automatic")
+            {
+                <MudSelect T="string" Value="_model.MetricCode" ValueChanged="ChangeMetric" Label="@L["Metric"]" Variant="Variant.Outlined">
+                    @foreach (var m in Metrics)
+                    {
+                        <MudSelectItem T="string" Value="m">@L["Metric_" + m]</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (_model.MetricCode is not null)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">@L["MetricHelp_" + _model.MetricCode]</MudAlert>
+                }
+                <div class="d-flex gap-2">
+                    <MudNumericField @bind-Value="_model.AmberThreshold" Label="@L["AmberThreshold"]" Variant="Variant.Outlined" Class="flex-grow-1" />
+                    <MudNumericField @bind-Value="_model.RedThreshold" Label="@L["RedThreshold"]" Variant="Variant.Outlined" Class="flex-grow-1" />
+                </div>
+            }
+            <div class="d-flex gap-2">
+                <MudNumericField @bind-Value="_model.Weight" Label="@L["Weight"]" Variant="Variant.Outlined" Min="0" Max="100" Step="0.5m" HelperText="@L["WeightHelp"]" Class="flex-grow-1" />
+                <MudNumericField @bind-Value="_model.Order" Label="@L["Order"]" Variant="Variant.Outlined" Min="0" Class="flex-grow-1" />
+            </div>
+            <MudSwitch T="bool" @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" />
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="factor-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private static readonly string[] Metrics = ["HoursDeviation", "ContractConsumption", "SprintProgress", "Margin", "OverdueItems"];
+
+    private static readonly Dictionary<string, (decimal Amber, decimal Red)> Defaults = new()
+    {
+        ["HoursDeviation"] = (10, 25),
+        ["ContractConsumption"] = (10, 25),
+        ["SprintProgress"] = (-15, -30),
+        ["Margin"] = (20, 10),
+        ["OverdueItems"] = (1, 5),
+    };
+
+    private IReadOnlyList<RagFactorDto>? _factors;
+    private bool _drawer;
+    private RagFactorDto? _editing;
+    private SaveRagFactorRequest _model = new();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _factors = await Api.FactorsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _factors = [];
+        }
+    }
+
+    private void New()
+    {
+        _editing = null;
+        _model = new SaveRagFactorRequest { Order = (_factors?.Count ?? 0) + 1 };
+        _drawer = true;
+    }
+
+    private void Edit(RagFactorDto f)
+    {
+        _editing = f;
+        _model = new SaveRagFactorRequest
+        {
+            Name = f.Name, Description = f.Description, Kind = f.Kind, MetricCode = f.MetricCode, AmberThreshold = f.AmberThreshold,
+            RedThreshold = f.RedThreshold, Weight = f.Weight, IsActive = f.IsActive, Order = f.Order,
+        };
+        _drawer = true;
+    }
+
+    private void ChangeType(string type)
+    {
+        _model.Kind = type;
+        if (type == "Manual")
+        {
+            _model.MetricCode = null;
+            _model.AmberThreshold = null;
+            _model.RedThreshold = null;
+        }
+    }
+
+    private void ChangeMetric(string metric)
+    {
+        _model.MetricCode = metric;
+        (_model.AmberThreshold, _model.RedThreshold) = Defaults[metric];
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            if (_editing is null)
+                await Api.CreateFactorAsync(_model);
+            else
+                await Api.UpdateFactorAsync(_editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync(RagFactorDto f)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteFactorText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteFactorAsync(f.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

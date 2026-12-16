@@ -1,0 +1,119 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* Occupancy person/month: billable hours over capacity (working days * workday - absences). Rows = people, columns = months. *@
+<div class="q-table-paper">
+    <div class="q-table-toolbar flex-wrap gap-2">
+        <PeriodPicker From="_query.From" To="_query.To" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+    </div>
+    @if (_data is null)
+    {
+        <QLoading />
+    }
+    else if (_data.Rows.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoPeople"]" Text="@L["NoPeopleText"]" Compact="true" />
+    }
+    else
+    {
+        <div class="q-grid px-4 pb-4">
+            <QKpi Title="@L["AverageOccupancy"]" Value="@ReportFormat.Percent(_data.OccupancyPercent)" Detail="@L["OccupancyDetail"]" />
+            <QKpi Title="@L["Capacity"]" Value="@ReportFormat.Hours(_data.CapacityHours)" />
+            <QKpi Title="@L["Billable"]" Value="@ReportFormat.Hours(_data.BillableHours)" />
+        </div>
+        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+            <thead>
+                <tr>
+                    <th>@L["Person"]</th>
+                    @foreach (var m in _data.Months)
+                    {
+                        <th style="text-align:right">@ReportFormat.Month(m)</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var person in _data.Rows.GroupBy(r => (r.PersonId, r.PersonName)))
+                {
+                    <tr data-testid="occupancy-row">
+                        <td>@person.Key.PersonName</td>
+                        @foreach (var m in _data.Months)
+                        {
+                            var cell = person.FirstOrDefault(r => r.Month == m);
+                            <td style="text-align:right">
+                                @if (cell is null)
+                                {
+                                    <span>-</span>
+                                }
+                                else
+                                {
+                                    <MudTooltip Text="@($"{ReportFormat.Hours(cell.BillableHours)} / {ReportFormat.Hours(cell.CapacityHours)} h")">
+                                        <QStatusChip Text="@ReportFormat.Percent(cell.OccupancyPercent)" Tone="@Tone(cell.OccupancyPercent)" />
+                                    </MudTooltip>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(-2),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+    };
+    private OccupancyReportDto? _data;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private static string Tone(decimal? p) => p switch
+    {
+        null => "default",
+        < 60 => "error",
+        < 80 => "warning",
+        > 110 => "info",
+        _ => "success",
+    };
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.OccupancyAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _data = new OccupancyReportDto([], [], 0, 0, null);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.OccupancyExcelAsync(_query), "ocupacion.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

@@ -1,0 +1,236 @@
+@inject IHoursApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Team > Approvals de hours: weeks of the visible people; approve or reject (one by one or in batch), with the detail of the week. *@
+<div data-testid="HourApprovals">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var (status, text) in Filters)
+        {
+            <QFilterPill Text="@text" Active="@(_status == status)" OnClick="() => FilterAsync(status)" />
+        }
+    </div>
+
+    <QTable @ref="_table" TItem="TimesheetSummaryDto" Load="LoadAsync" SearchPlaceholder="@L["SearchPerson"]" OnClick="OpenAsync">
+        <Tools>
+            @if (_canApprove && _selection.Count > 0)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.ThumbDown" OnClick="RejectSelectionAsync"
+                           data-testid="reject-selection">@string.Format(CultureInfo.CurrentCulture, L["RejectSelectionFmt"].Value, _selection.Count)</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ThumbUp" OnClick="ApproveSelectionAsync"
+                           data-testid="approve-selection">@string.Format(CultureInfo.CurrentCulture, L["ApproveSelectionFmt"].Value, _selection.Count)</MudButton>
+            }
+        </Tools>
+        <Columns>
+            @if (_canApprove)
+            {
+                <MudTh Style="width:48px"></MudTh>
+            }
+            <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="Person">@C["Person"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="WeekStart">@L["Week"]</MudTableSortLabel></MudTh>
+            <MudTh Style="text-align:right">@L["Hours"]</MudTh>
+            <MudTh>@C["Status"]</MudTh>
+            <MudTh>@L["Sent"]</MudTh>
+            <MudTh></MudTh>
+        </Columns>
+        <Row>
+            @if (_canApprove)
+            {
+                <MudTd>
+                    <div @onclick:stopPropagation="true">
+                        <MudCheckBox T="bool" Value="_selection.Contains(context.Id)" ValueChanged="v => Select(context, v)" Dense="true"
+                                     Disabled="@(context.Status != TimesheetStates.Submitted)" Color="Color.Primary" aria-label="@C["Person"]" />
+                    </div>
+                </MudTd>
+            }
+            <MudTd><b>@context.PersonName</b></MudTd>
+            <MudTd>@HoursUi.WeekRange(context.WeekStart, L)</MudTd>
+            <MudTd Style="text-align:right">@HoursUi.Hours(context.TotalHours)</MudTd>
+            <MudTd>
+                <QStatusChip Text="@L["Status" + context.Status]" Tone="@HoursUi.StatusTone(context.Status)" />
+                @if (context.RejectionReason is { Length: > 0 } reason)
+                {
+                    <MudTooltip Text="@reason"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Color="Color.Error" /></MudTooltip>
+                }
+            </MudTd>
+            <MudTd>@context.SubmittedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd Style="text-align:right">
+                @if (_canApprove && context.Status == TimesheetStates.Submitted)
+                {
+                    <div @onclick:stopPropagation="true" class="d-inline-flex">
+                        <MudIconButton Icon="@Icons.Material.Outlined.ThumbUp" Size="Size.Small" Color="Color.Success" OnClick="() => ApproveAsync(context.Id)"
+                                       aria-label="@L["Approve"]" title="@L["Approve"]" data-testid="approve-row" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.ThumbDown" Size="Size.Small" Color="Color.Error" OnClick="() => RejectAsync([context.Id])"
+                                       aria-label="@L["Reject"]" title="@L["Reject"]" />
+                    </div>
+                }
+            </MudTd>
+        </Row>
+        <EmptyState>
+            <QEmptyState Icon="@Icons.Material.Outlined.DoneAll" Title="@L["NoWeeksTitle"]" Text="@L["NoWeeksText"]" Compact="true" />
+        </EmptyState>
+    </QTable>
+</div>
+
+<QDrawer @bind-Open="_drawer" Title="@(_detail is null ? L["WeekDetail"] : _detail.PersonName + " · " + HoursUi.WeekRange(_detail.WeekStart, L))"
+         Icon="@Icons.Material.Outlined.CalendarViewWeek">
+    <ChildContent>
+        @if (_detail is null)
+        {
+            <QLoading />
+        }
+        else
+        {
+            <div class="d-flex align-center gap-2 mb-3">
+                <QStatusChip Text="@L["Status" + _detail.Status]" Tone="@HoursUi.StatusTone(_detail.Status)" />
+                <MudText Typo="Typo.body2">@string.Format(CultureInfo.CurrentCulture, L["ProgressWeekFmt"].Value, HoursUi.Hours(_detail.TotalHours), HoursUi.Hours(_detail.ExpectedHours))</MudText>
+            </div>
+            @if (_detail.RejectionReason is { Length: > 0 } reason)
+            {
+                <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@reason</MudAlert>
+            }
+            <WeekGrid Week="_detail" ReadOnly="true" />
+        }
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Close"]</MudButton>
+        @if (_canApprove && _detail is { Status: TimesheetStates.Submitted, TimesheetId: { } id })
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="() => RejectAsync([id])" Style="min-width:140px">@L["Reject"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => ApproveAsync(id)" Style="min-width:140px" data-testid="approve-detail">@L["Approve"]</MudButton>
+        }
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private QTable<TimesheetSummaryDto>? _table;
+    private string? _status = TimesheetStates.Submitted;
+    private readonly HashSet<Guid> _selection = [];
+    private bool _canApprove;
+    private bool _drawer;
+    private WeekGridDto? _detail;
+
+    private IEnumerable<(string? Status, string Text)> Filters =>
+    [
+        (TimesheetStates.Submitted, L["PendingFilter"]),
+        (TimesheetStates.Rejected, L["StatusRejected"]),
+        (TimesheetStates.Approved, L["StatusApproved"]),
+        (null, C["All"]),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _canApprove = (await AuthTask).User.Has(QuorumPermissions.TimeTracking.Approve);
+    }
+
+    private Task<PagedResult<TimesheetSummaryDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
+        Api.ListTimesheetsAsync(new TimesheetQuery { Status = _status }.With(q), ct);
+
+    private async Task FilterAsync(string? status)
+    {
+        _status = status;
+        _selection.Clear();
+        await _table!.ReloadAsync();
+    }
+
+    private void Select(TimesheetSummaryDto item, bool value)
+    {
+        if (value)
+            _selection.Add(item.Id);
+        else
+            _selection.Remove(item.Id);
+    }
+
+    private async Task OpenAsync(TimesheetSummaryDto item)
+    {
+        _detail = null;
+        _drawer = true;
+        try
+        {
+            _detail = await Api.GetTimesheetAsync(item.Id);
+        }
+        catch (Exception ex)
+        {
+            _drawer = false;
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ApproveAsync(Guid id)
+    {
+        try
+        {
+            await Api.ApproveAsync(id);
+            Snackbar.Add(L["WeekApproved"], Severity.Success);
+            await AfterDecisionAsync([id]);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ApproveSelectionAsync()
+    {
+        var ids = _selection.ToList();
+        if (!await Dialogs.ConfirmAsync(L["ApproveSelectionTitle"], string.Format(CultureInfo.CurrentCulture, L["ApproveSelectionTextFmt"].Value, ids.Count), L["Approve"]))
+            return;
+        try
+        {
+            Report(await Api.ApproveBatchAsync(new BatchDecisionRequest { Ids = ids }), L["WeeksApprovedFmt"]);
+            await AfterDecisionAsync(ids);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private Task RejectSelectionAsync() => RejectAsync(_selection.ToList());
+
+    private async Task RejectAsync(List<Guid> ids)
+    {
+        var parameters = new DialogParameters<ReasonDialog> { { x => x.Title, ids.Count == 1 ? L["RejectWeek"].Value : string.Format(CultureInfo.CurrentCulture, L["RejectSelectionFmt"].Value, ids.Count) } };
+        var dialog = await Dialogs.ShowAsync<ReasonDialog>(L["Reject"], parameters, DialogsExtensions.Form);
+        if (await dialog.Result is not { Canceled: false, Data: string reason })
+            return;
+        try
+        {
+            if (ids.Count == 1)
+            {
+                await Api.RejectAsync(ids[0], new RejectTimesheetRequest { Reason = reason });
+                Snackbar.Add(L["WeekRejectedOk"], Severity.Success);
+            }
+            else
+            {
+                Report(await Api.RejectBatchAsync(new BatchDecisionRequest { Ids = ids, Reason = reason }), L["WeeksRejectedFmt"]);
+            }
+            await AfterDecisionAsync(ids);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private void Report(BatchDecisionResult result, LocalizedString format)
+    {
+        Snackbar.Add(string.Format(CultureInfo.CurrentCulture, format.Value, result.Processed), Severity.Success);
+        if (result.Errors.Count > 0)
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["BatchWithErrorsFmt"].Value, result.Errors.Count), Severity.Warning);
+    }
+
+    private async Task AfterDecisionAsync(IEnumerable<Guid> ids)
+    {
+        foreach (var id in ids)
+            _selection.Remove(id);
+        _drawer = false;
+        await _table!.ReloadAsync();
+    }
+}

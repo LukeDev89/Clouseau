@@ -5,47 +5,47 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="MenuPrincipal" xml:space="preserve"><value>Menú principal</value></data>
-  <data name="MenuUsuario" xml:space="preserve"><value>Menú del usuario</value></data>
-  <data name="Inicio" xml:space="preserve"><value>Inicio</value></data>
-  <data name="MisHoras" xml:space="preserve"><value>Mis horas</value></data>
-  <data name="Ausencias" xml:space="preserve"><value>Ausencias</value></data>
-  <data name="Proyectos" xml:space="preserve"><value>Proyectos</value></data>
-  <data name="Equipo" xml:space="preserve"><value>Equipo</value></data>
-  <data name="Reportes" xml:space="preserve"><value>Reportes</value></data>
-  <data name="Personas" xml:space="preserve"><value>Personas</value></data>
-  <data name="Clientes" xml:space="preserve"><value>Clientes</value></data>
+  <data name="UserMenu" xml:space="preserve"><value>Menú del usuario</value></data>
+  <data name="Home" xml:space="preserve"><value>Inicio</value></data>
+  <data name="MyHours" xml:space="preserve"><value>Mis horas</value></data>
+  <data name="Absences" xml:space="preserve"><value>Ausencias</value></data>
+  <data name="Projects" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="Team" xml:space="preserve"><value>Equipo</value></data>
+  <data name="Reports" xml:space="preserve"><value>Reportes</value></data>
+  <data name="People" xml:space="preserve"><value>Personas</value></data>
+  <data name="Clients" xml:space="preserve"><value>Clientes</value></data>
   <data name="Feedback" xml:space="preserve"><value>Feedback</value></data>
-  <data name="Incidencias" xml:space="preserve"><value>Incidencias</value></data>
-  <data name="Inventario" xml:space="preserve"><value>Inventario</value></data>
-  <data name="Configuracion" xml:space="preserve"><value>Configuración</value></data>
-  <data name="ConfigEmpresa" xml:space="preserve"><value>Empresa</value></data>
-  <data name="ConfigUsuarios" xml:space="preserve"><value>Usuarios y roles</value></data>
-  <data name="ConfigTableros" xml:space="preserve"><value>Tableros</value></data>
-  <data name="ConfigActividades" xml:space="preserve"><value>Tipos de actividad</value></data>
-  <data name="ConfigAusencias" xml:space="preserve"><value>Tipos de ausencia</value></data>
-  <data name="ConfigFeriados" xml:space="preserve"><value>Feriados</value></data>
-  <data name="ConfigCorreo" xml:space="preserve"><value>Correo</value></data>
+  <data name="Incidents" xml:space="preserve"><value>Incidencias</value></data>
+  <data name="Inventory" xml:space="preserve"><value>Inventario</value></data>
+  <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
+  <data name="ConfigCompany" xml:space="preserve"><value>Empresa</value></data>
+  <data name="ConfigUsers" xml:space="preserve"><value>Usuarios y roles</value></data>
+  <data name="ConfigBoards" xml:space="preserve"><value>Tableros</value></data>
+  <data name="ConfigActivities" xml:space="preserve"><value>Tipos de actividad</value></data>
+  <data name="ConfigAbsences" xml:space="preserve"><value>Tipos de ausencia</value></data>
+  <data name="ConfigHolidays" xml:space="preserve"><value>Feriados</value></data>
+  <data name="ConfigMail" xml:space="preserve"><value>Correo</value></data>
   <data name="ConfigRag" xml:space="preserve"><value>Factores RAG</value></data>
-  <data name="ConfigCotizaciones" xml:space="preserve"><value>Cotizaciones</value></data>
-  <data name="ConfigAuditoria" xml:space="preserve"><value>Auditoría</value></data>
-  <data name="CerrarSesion" xml:space="preserve"><value>Cerrar sesión</value></data>
-  <data name="MiPerfil" xml:space="preserve"><value>Mi perfil</value></data>
-  <data name="CambiarContrasena" xml:space="preserve"><value>Cambiar contraseña</value></data>
-  <data name="CambiarIdioma" xml:space="preserve"><value>English</value></data>
-  <data name="Notificaciones" xml:space="preserve"><value>Notificaciones</value></data>
-  <data name="SinNotificaciones" xml:space="preserve"><value>No tenés notificaciones.</value></data>
-  <data name="MarcarTodasLeidas" xml:space="preserve"><value>Marcar todas como leídas</value></data>
-  <data name="Hola" xml:space="preserve"><value>Hola, {0} 👋</value></data>
-  <data name="InicioSubtitulo" xml:space="preserve"><value>Esto es lo que pasa hoy en tu equipo</value></data>
-  <data name="MisPendientes" xml:space="preserve"><value>Mis pendientes</value></data>
-  <data name="SesionVencida" xml:space="preserve"><value>Tu sesión terminó. Iniciá sesión de nuevo.</value></data>
-  <data name="EquipoTitulo" xml:space="preserve"><value>Equipo</value></data>
-  <data name="EquipoSubtitulo" xml:space="preserve"><value>Aprobaciones de horas y ausencias, y ocupación</value></data>
-  <data name="ConfiguracionTitulo" xml:space="preserve"><value>Configuración</value></data>
-  <data name="ConfiguracionSubtitulo" xml:space="preserve"><value>Empresa, usuarios, correo y parámetros del sistema</value></data>
-  <data name="Muro" xml:space="preserve"><value>Muro</value></data>
-  <data name="CierreHoras" xml:space="preserve"><value>Cierre de horas</value></data>
-  <data name="ImportarHoras" xml:space="preserve"><value>Importar horas</value></data>
-  <data name="MisEquipos" xml:space="preserve"><value>Mis equipos</value></data>
-  <data name="PreferenciasNotificaciones" xml:space="preserve"><value>Preferencias de notificación</value></data>
+  <data name="ConfigExchangeRates" xml:space="preserve"><value>Cotizaciones</value></data>
+  <data name="ConfigAudit" xml:space="preserve"><value>Auditoría</value></data>
+  <data name="Logout" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="MyProfile" xml:space="preserve"><value>Mi perfil</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="ChangeLanguage" xml:space="preserve"><value>English</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notificaciones</value></data>
+  <data name="NoNotifications" xml:space="preserve"><value>No tenés notificaciones.</value></data>
+  <data name="MarkAllRead" xml:space="preserve"><value>Marcar todas como leídas</value></data>
+  <data name="Hello" xml:space="preserve"><value>Hola, {0} 👋</value></data>
+  <data name="HomeSubtitle" xml:space="preserve"><value>Esto es lo que pasa hoy en tu equipo</value></data>
+  <data name="MyPending" xml:space="preserve"><value>Mis pendientes</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Tu sesión terminó. Iniciá sesión de nuevo.</value></data>
+  <data name="TeamTitle" xml:space="preserve"><value>Equipo</value></data>
+  <data name="TeamSubtitle" xml:space="preserve"><value>Aprobaciones de horas y ausencias, y ocupación</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Configuración</value></data>
+  <data name="SettingsSubtitle" xml:space="preserve"><value>Empresa, usuarios, correo y parámetros del sistema</value></data>
+  <data name="Wall" xml:space="preserve"><value>Muro</value></data>
+  <data name="HoursClosing" xml:space="preserve"><value>Cierre de horas</value></data>
+  <data name="ImportHours" xml:space="preserve"><value>Importar horas</value></data>
+  <data name="MyEquipment" xml:space="preserve"><value>Mis equipos</value></data>
+  <data name="NotificationPreferences" xml:space="preserve"><value>Preferencias de notificación</value></data>
 </root>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AbsencesTitle" xml:space="preserve"><value>Ausencias</value></data>
+  <data name="AbsencesSubtitle" xml:space="preserve"><value>Vacaciones, licencias y saldos</value></data>
+  <data name="AbsenceTypesTitle" xml:space="preserve"><value>Tipos de ausencia</value></data>
+  <data name="AbsenceTypesSubtitle" xml:space="preserve"><value>Reglas, saldos y adjuntos por tipo</value></data>
+  <data name="HolidaysTitle" xml:space="preserve"><value>Feriados</value></data>
+  <data name="HolidaysSubtitle" xml:space="preserve"><value>Feriados nacionales y provinciales</value></data>
+  <data name="AbsenceApprovalsTitle" xml:space="preserve"><value>Aprobaciones de ausencias</value></data>
+  <data name="PendingAbsencesHomeTitle" xml:space="preserve"><value>Ausencias</value></data>
+  <data name="TabMyAbsences" xml:space="preserve"><value>Mis ausencias</value></data>
+  <data name="TabCalendar" xml:space="preserve"><value>Calendario del equipo</value></data>
+  <data name="TabTypes" xml:space="preserve"><value>Tipos</value></data>
+  <data name="TabBalances" xml:space="preserve"><value>Saldos</value></data>
+  <data name="Attachment" xml:space="preserve"><value>Adjunto</value></data>
+  <data name="AttachmentRequired" xml:space="preserve"><value>Adjuntar (obligatorio)</value></data>
+  <data name="AttachmentHelp" xml:space="preserve"><value>PDF o imagen, hasta 5 MB.</value></data>
+  <data name="IncompleteAdjustment" xml:space="preserve"><value>Indicá la persona, los días (distintos de cero) y una nota.</value></data>
+  <data name="ManualAdjustment" xml:space="preserve"><value>Ajuste manual</value></data>
+  <data name="Ajustes" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Scope" xml:space="preserve"><value>Alcance</value></data>
+  <data name="ScopeHelp" xml:space="preserve"><value>Vacío = feriado nacional.</value></data>
+  <data name="Year" xml:space="preserve"><value>Año</value></data>
+  <data name="PreviousYear" xml:space="preserve"><value>Año anterior</value></data>
+  <data name="NextYear" xml:space="preserve"><value>Año siguiente</value></data>
+  <data name="ApprovedFmt" xml:space="preserve"><value>{0} solicitudes aprobadas.</value></data>
+  <data name="Approve" xml:space="preserve"><value>Aprobar</value></data>
+  <data name="ApproveTitle" xml:space="preserve"><value>Aprobar ausencias</value></data>
+  <data name="Carryover" xml:space="preserve"><value>Arrastre</value></data>
+  <data name="Assigned" xml:space="preserve"><value>Asignados</value></data>
+  <data name="SearchPerson" xml:space="preserve"><value>Buscar persona</value></data>
+  <data name="SearchPersonOrType" xml:space="preserve"><value>Buscar por persona o tipo</value></data>
+  <data name="EmptyCalendar" xml:space="preserve"><value>No hay personas para mostrar</value></data>
+  <data name="EmptyCalendarText" xml:space="preserve"><value>Probá con otro equipo o mes.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="CancelTitle" xml:space="preserve"><value>¿Cancelar la solicitud?</value></data>
+  <data name="CancelPendingText" xml:space="preserve"><value>La solicitud deja de estar pendiente y los días vuelven a tu saldo.</value></data>
+  <data name="CancelApprovedText" xml:space="preserve"><value>La ausencia ya estaba aprobada: se cancela en el momento, los días vuelven a tu saldo y se avisa a tus aprobadores.</value></data>
+  <data name="CancelRequest" xml:space="preserve"><value>Cancelar solicitud</value></data>
+  <data name="AnnualLoad" xml:space="preserve"><value>Carga anual</value></data>
+  <data name="AnnualLoadTextFmt" xml:space="preserve"><value>Asigna los días de {0} de {1} a todas las personas activas.</value></data>
+  <data name="Load" xml:space="preserve"><value>Cargar</value></data>
+  <data name="CloseYear" xml:space="preserve"><value>Cerrar año</value></data>
+  <data name="CloseYearTextFmt" xml:space="preserve"><value>Lo que le quede a cada persona en {0} (sin contar pendientes) pasa como arrastre a {1}.</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Comment" xml:space="preserve"><value>Comentario</value></data>
+  <data name="OptionalComment" xml:space="preserve"><value>Comentario (opcional)</value></data>
+  <data name="Paid" xml:space="preserve"><value>Con goce de sueldo</value></data>
+  <data name="CountsWorkingDays" xml:space="preserve"><value>Cuenta solo días hábiles (si no, días corridos)</value></data>
+  <data name="Decision" xml:space="preserve"><value>Decisión</value></data>
+  <data name="DecisionTextFmt" xml:space="preserve"><value>Vas a decidir {0} solicitud(es). La persona recibe un aviso.</value></data>
+  <data name="DownloadAttachment" xml:space="preserve"><value>Descargar adjunto</value></data>
+  <data name="SinceMonthFmt" xml:space="preserve"><value>Período desde {0}</value></data>
+  <data name="Day" xml:space="preserve"><value>Día</value></data>
+  <data name="Days" xml:space="preserve"><value>Días</value></data>
+  <data name="AdjustmentDays" xml:space="preserve"><value>Días</value></data>
+  <data name="AdjustmentDaysHelp" xml:space="preserve"><value>Positivo suma, negativo resta.</value></data>
+  <data name="AssignedDays" xml:space="preserve"><value>Días asignados</value></data>
+  <data name="CalendarDays" xml:space="preserve"><value>Días corridos</value></data>
+  <data name="DaysFmt" xml:space="preserve"><value>{0} días</value></data>
+  <data name="OneDay" xml:space="preserve"><value>1 día</value></data>
+  <data name="WorkingDays" xml:space="preserve"><value>Días hábiles</value></data>
+  <data name="DaysPerYear" xml:space="preserve"><value>Días por año</value></data>
+  <data name="DaysPerYearHelp" xml:space="preserve"><value>Saldo anual; vacío = sin saldo.</value></data>
+  <data name="Disponibles" xml:space="preserve"><value>Disponibles</value></data>
+  <data name="EditHoliday" xml:space="preserve"><value>Editar feriado</value></data>
+  <data name="EditType" xml:space="preserve"><value>Editar tipo</value></data>
+  <data name="ChooseType" xml:space="preserve"><value>Elegí un tipo de ausencia</value></data>
+  <data name="ChooseTypeText" xml:space="preserve"><value>Los saldos se cargan por tipo y año.</value></data>
+  <data name="DeleteHolidayFmt" xml:space="preserve"><value>Se elimina {0} ({1}).</value></data>
+  <data name="DeleteTypeText" xml:space="preserve"><value>Solo se pueden eliminar tipos sin solicitudes ni saldos; si no, desactivalo.</value></data>
+  <data name="Send" xml:space="preserve"><value>Enviar solicitud</value></data>
+  <data name="Team" xml:space="preserve"><value>Equipo</value></data>
+  <data name="StatusApproved" xml:space="preserve"><value>Aprobada</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>Cancelada</value></data>
+  <data name="StatusPending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="StatusRejected" xml:space="preserve"><value>Rechazada</value></data>
+  <data name="Dates" xml:space="preserve"><value>Fechas</value></data>
+  <data name="Holiday" xml:space="preserve"><value>Feriado</value></data>
+  <data name="History" xml:space="preserve"><value>Historial de ajustes</value></data>
+  <data name="Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="ImportadosFmt" xml:space="preserve"><value>Se agregaron {0} feriados ({1} ya estaban).</value></data>
+  <data name="ImportFmt" xml:space="preserve"><value>Importar feriados de Argentina {0}</value></data>
+  <data name="PeriodStart" xml:space="preserve"><value>Inicio del período</value></data>
+  <data name="PeriodStartHelp" xml:space="preserve"><value>Por ejemplo, vacaciones desde mayo. Vacío = enero.</value></data>
+  <data name="MaxPerYear" xml:space="preserve"><value>Máximo de días por año</value></data>
+  <data name="MaxPerYearFmt" xml:space="preserve"><value>Hasta {0} por año</value></data>
+  <data name="MaxConsecutive" xml:space="preserve"><value>Máximo de días seguidos</value></data>
+  <data name="MaxConsecutiveFmt" xml:space="preserve"><value>Hasta {0} seguidos</value></data>
+  <data name="MaxCarryover" xml:space="preserve"><value>Máximo a arrastrar por persona</value></data>
+  <data name="MaxCarryoverHelp" xml:space="preserve"><value>Vacío = todo lo que quede.</value></data>
+  <data name="HalfDay" xml:space="preserve"><value>Medio día</value></data>
+  <data name="MessageHelp" xml:space="preserve"><value>Mensaje de ayuda</value></data>
+  <data name="MessageHelpHelp" xml:space="preserve"><value>Se muestra al elegir el tipo en la solicitud.</value></data>
+  <data name="PreviousMonth" xml:space="preserve"><value>Mes anterior</value></data>
+  <data name="NextMonth" xml:space="preserve"><value>Mes siguiente</value></data>
+  <data name="MyPending" xml:space="preserve"><value>Mis solicitudes pendientes</value></data>
+  <data name="RejectionReason" xml:space="preserve"><value>Motivo del rechazo</value></data>
+  <data name="National" xml:space="preserve"><value>Nacional</value></data>
+  <data name="NationalHolidays" xml:space="preserve"><value>Nacionales</value></data>
+  <data name="NonWorking" xml:space="preserve"><value>No laborable</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="NewRequest" xml:space="preserve"><value>Nueva solicitud</value></data>
+  <data name="NewHoliday" xml:space="preserve"><value>Nuevo feriado</value></data>
+  <data name="NewType" xml:space="preserve"><value>Nuevo tipo</value></data>
+  <data name="PeriodOfFmt" xml:space="preserve"><value>Período de {0} {1} a {2}</value></data>
+  <data name="PeriodFmt" xml:space="preserve"><value>período {0} al {1}</value></data>
+  <data name="AllowsHalfDay" xml:space="preserve"><value>Permite medio día</value></data>
+  <data name="AllowsPast" xml:space="preserve"><value>Permite pedir fechas pasadas (por ejemplo, enfermedad)</value></data>
+  <data name="AllowsPastShort" xml:space="preserve"><value>Fechas pasadas</value></data>
+  <data name="ToApprove" xml:space="preserve"><value>Solicitudes por aprobar</value></data>
+  <data name="ProvincialHolidays" xml:space="preserve"><value>Provinciales</value></data>
+  <data name="NextFmt" xml:space="preserve"><value>Próxima: {0}, {1}</value></data>
+  <data name="RangeFmt" xml:space="preserve"><value>{0} al {1}</value></data>
+  <data name="RejectedFmt" xml:space="preserve"><value>{0} solicitudes rechazadas.</value></data>
+  <data name="Reject" xml:space="preserve"><value>Rechazar</value></data>
+  <data name="RejectTitle" xml:space="preserve"><value>Rechazar ausencias</value></data>
+  <data name="Rules" xml:space="preserve"><value>Reglas</value></data>
+  <data name="RequiresAttachment" xml:space="preserve"><value>Requiere adjunto (certificado o constancia)</value></data>
+  <data name="ResultFmt" xml:space="preserve"><value>Listo: {0} saldos creados y {1} actualizados.</value></data>
+  <data name="Balance" xml:space="preserve"><value>Saldo</value></data>
+  <data name="CurrentBalanceFmt" xml:space="preserve"><value>Disponible: {0} días de {1} {2}.</value></data>
+  <data name="BalanceDetailFmt" xml:space="preserve"><value>{0} asignados · {1} tomados · {2} pendientes</value></data>
+  <data name="DefaultBalance" xml:space="preserve"><value>Sin carga: usa los días del tipo</value></data>
+  <data name="SeleccionadasFmt" xml:space="preserve"><value>{0} seleccionadas</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Seleccionar todas</value></data>
+  <data name="NoHolidays" xml:space="preserve"><value>No hay feriados cargados</value></data>
+  <data name="NoHolidaysImport" xml:space="preserve"><value>Importá la lista de feriados nacionales incluida o cargalos a mano.</value></data>
+  <data name="NoHolidaysText" xml:space="preserve"><value>Cargalos a mano con Nuevo feriado.</value></data>
+  <data name="Unpaid" xml:space="preserve"><value>Sin goce</value></data>
+  <data name="NoPending" xml:space="preserve"><value>No hay solicitudes</value></data>
+  <data name="NoPendingText" xml:space="preserve"><value>Cuando tu gente pida ausencias, aparecen acá.</value></data>
+  <data name="NoRequests" xml:space="preserve"><value>Todavía no pediste ausencias</value></data>
+  <data name="NoRequestsText" xml:space="preserve"><value>Usá Nueva solicitud para pedir vacaciones, licencias o días de estudio.</value></data>
+  <data name="NoTypes" xml:space="preserve"><value>No hay tipos de ausencia</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Sobrescribir los saldos ya cargados</value></data>
+  <data name="SolapamientoFmt" xml:space="preserve"><value>{0} compañero(s) ausente(s) esos días</value></data>
+  <data name="RequestCancelled" xml:space="preserve"><value>Solicitud cancelada.</value></data>
+  <data name="RequestSent" xml:space="preserve"><value>Solicitud enviada. Te avisamos cuando la decidan.</value></data>
+  <data name="Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="AllTeams" xml:space="preserve"><value>Todos los equipos</value></data>
+  <data name="Tomados" xml:space="preserve"><value>Tomados</value></data>
+</root>

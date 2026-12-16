@@ -12,15 +12,15 @@
 
 @if (_visible)
 {
-    @* Arranque con el shell de Bassline: validación de la licencia (cliente delegado de Quorum.Api), pantalla de la clave si este navegador
+    @* Arranque with el shell de Bassline: validación de la licencia (client delegado de Quorum.Api), screen de la key si this navegador
        todavía no es un puesto, aviso de actualización. Después, la app. *@
     <BasslineAppShell>
         <CascadingAuthenticationState>
-            <Router AppAssembly="@typeof(App).Assembly" AdditionalAssemblies="new[] { typeof(BasslineLicenseRoute).Assembly }" NotFoundPage="typeof(Pages.NoEncontrada)">
+            <Router AppAssembly="@typeof(App).Assembly" AdditionalAssemblies="new[] { typeof(BasslineLicenseRoute).Assembly }" NotFoundPage="typeof(Pages.NotFoundPage)">
                 <Found Context="routeData">
                     <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
                         <Authorizing>
-                            <QCargando />
+                            <QLoading />
                         </Authorizing>
                         <NotAuthorized>
                             @if (context.User.Identity?.IsAuthenticated != true)
@@ -29,9 +29,9 @@
                             }
                             else
                             {
-                                <QEstadoVacio Icono="@Icons.Material.Outlined.Lock" Titulo="@L["NoPermisoTitulo"]" Texto="@L["NoPermisoTexto"]">
-                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" Class="mt-4">@L["IrAlInicio"]</MudButton>
-                                </QEstadoVacio>
+                                <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@L["NoPermissionTitle"]" Text="@L["NoPermissionText"]">
+                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" Class="mt-4">@L["GoHome"]</MudButton>
+                                </QEmptyState>
                             }
                         </NotAuthorized>
                     </AuthorizeRouteView>
@@ -49,11 +49,11 @@
 
     protected override void OnInitialized()
     {
-        // Tras "licencia válida" el shell navega a la ruta validada (por defecto /login): se vuelve a la ruta con la que se abrió la app (un
-        // link de un correo, una página recargada con la sesión activa) para no perder el destino. Va relativa a la base (como en Empiria):
-        // la raíz vuelve a "/" (el inicio decide si hay sesión) y /license sigue yendo al login.
+        // Tras "licencia válida" el shell navega a la route validada (por default /login): se vuelve a la route with la que se abrió la app (un
+        // link de un mail, una página recargada with la sesión active) para no perder el target. Va relativa a la base (como en Empiria):
+        // la raíz vuelve a "/" (el home decide si hay sesión) y /license sigue yendo al login.
         var relative = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
-        var initialPath = Menu.RutaActual(relative.TrimStart('/'));
+        var initialPath = Menu.CurrentRoute(relative.TrimStart('/'));
         if (!initialPath.StartsWith(BasslineApp.LicenseRoute, StringComparison.OrdinalIgnoreCase))
             BasslineApp.AnnexLicenseValidatedRoute = relative;
 

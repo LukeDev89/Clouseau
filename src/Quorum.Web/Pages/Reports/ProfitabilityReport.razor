@@ -1,0 +1,191 @@
+@page "/reports/profitability"
+@attribute [RequirePermission(QuorumPermissions.Reports.Profitability)]
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<QPageHeader Title="@L["ProfitabilityTitle"]" Subtitle="@L["ProfitabilitySubtitle"]" Back="/reports" />
+
+<div class="q-table-paper mb-4">
+    <div class="q-table-toolbar flex-wrap gap-2">
+        <PeriodPicker From="_query.From" To="_query.To" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+        <MudSelect T="string" Value="_query.GroupBy" ValueChanged="v => ChangeAsync(() => _query.GroupBy = v)" Label="@L["GroupBy"]" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:160px" data-testid="profitability-group">
+            <MudSelectItem T="string" Value="@("Project")">@L["Group_Project"]</MudSelectItem>
+            <MudSelectItem T="string" Value="@("Client")">@L["Group_Client"]</MudSelectItem>
+        </MudSelect>
+        <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => ChangeAsync(() => _query.ClientId = v)" Label="@L["Client"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:180px">
+            @foreach (var c in _filters?.Clients ?? [])
+            {
+                <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="Guid?" Value="_query.ProjectId" ValueChanged="v => ChangeAsync(() => _query.ProjectId = v)" Label="@L["Project"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:220px">
+            @foreach (var p in _filters?.Projects ?? [])
+            {
+                <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+    </div>
+    @if (_data is null)
+    {
+        <QLoading />
+    }
+    else
+    {
+        <div class="q-grid px-4 pb-4">
+            <QKpi Title="@L["Sell"]" Value="@ReportFormat.Money(_data.Total.Revenue, _data.Currency)" Icon="@Icons.Material.Outlined.Sell" />
+            <QKpi Title="@L["TotalCost"]" Value="@ReportFormat.Money(_data.Total.TotalCost, _data.Currency)" Icon="@Icons.Material.Outlined.Payments"
+                  Detail="@($"{L["HourCosts"]} {ReportFormat.Money(_data.Total.HourCost)} · {L["Overhead"]} {ReportFormat.Money(_data.Total.DirectOverhead + _data.Total.GeneralOverhead)}")" />
+            <QKpi Title="@L["Margin"]" Value="@ReportFormat.Money(_data.Total.Margin, _data.Currency)" Icon="@Icons.Material.Outlined.TrendingUp" />
+            <QKpi Title="@L["MarginPercent"]" Value="@ReportFormat.Percent(_data.Total.MarginPercent)" Icon="@Icons.Material.Outlined.Percent" />
+        </div>
+        @if (_data.PeopleWithoutCost.Count > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mx-4 mb-3">@L["NoCostLoaded"]: @string.Join(", ", _data.PeopleWithoutCost)</MudAlert>
+        }
+        @if (_data.MissingCurrencies.Count > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mx-4 mb-3">@L["NoExchangeRate"]: @string.Join(", ", _data.MissingCurrencies)</MudAlert>
+        }
+        <div class="px-4 pb-4">
+            <ProfitabilityChart Months="_data.Months" Currency="@_data.Currency" />
+        </div>
+    }
+</div>
+
+@if (_data is not null)
+{
+    <div class="q-table-paper">
+        @if (_data.Rows.Count == 0)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.TrendingUp" Title="@L["NoDataPeriod"]" Text="@L["NoDataPeriodText"]" Compact="true" />
+        }
+        else
+        {
+            <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+                <thead>
+                    <tr>
+                        <th>@L[_data.GroupBy == "Client" ? "Client" : "Project"]</th>
+                        <th style="text-align:right">@L["Hours"]</th>
+                        <th style="text-align:right">@L["Sell"]</th>
+                        <th style="text-align:right">@L["HourCosts"]</th>
+                        <th style="text-align:right">@L["Overhead"]</th>
+                        <th style="text-align:right">@L["Margin"]</th>
+                        <th style="text-align:right">@L["MarginPercent"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in _data.Rows)
+                    {
+                        <tr class="cursor-pointer" @onclick="() => Toggle(r.Id)" data-testid="profitability-row">
+                            <td><b>@r.Name</b>@if (r.Secondary is not null) { <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block">@r.Secondary</MudText> }</td>
+                            <td style="text-align:right">@ReportFormat.Hours(r.Hours)</td>
+                            <td style="text-align:right">@ReportFormat.Money(r.Revenue)</td>
+                            <td style="text-align:right">@ReportFormat.Money(r.HourCost)</td>
+                            <td style="text-align:right">@ReportFormat.Money(r.DirectOverhead + r.GeneralOverhead)</td>
+                            <td style="text-align:right;color:@(r.Margin < 0 ? "#EF4444" : "inherit")">@ReportFormat.Money(r.Margin)</td>
+                            <td style="text-align:right"><QStatusChip Text="@ReportFormat.Percent(r.MarginPercent)" Tone="@ReportFormat.MarginTone(r.MarginPercent)" /></td>
+                            <td><MudIcon Icon="@(_open.Contains(r.Id) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small" /></td>
+                        </tr>
+                        @if (_open.Contains(r.Id))
+                        {
+                            @foreach (var m in r.Months.Where(m => m.Hours != 0 || m.Revenue != 0 || m.TotalCost != 0))
+                            {
+                                <tr style="background:#f8f9fa">
+                                    <td class="pl-8">@ReportFormat.Month(m.Month)</td>
+                                    <td style="text-align:right">@ReportFormat.Hours(m.Hours)</td>
+                                    <td style="text-align:right">@ReportFormat.Money(m.Revenue)</td>
+                                    <td style="text-align:right">@ReportFormat.Money(m.HourCost)</td>
+                                    <td style="text-align:right">@ReportFormat.Money(m.DirectOverhead + m.GeneralOverhead)</td>
+                                    <td style="text-align:right">@ReportFormat.Money(m.Margin)</td>
+                                    <td style="text-align:right">@ReportFormat.Percent(m.MarginPercent)</td>
+                                    <td></td>
+                                </tr>
+                            }
+                        }
+                    }
+                    <tr>
+                        <td><b>@L["Total"]</b></td>
+                        <td style="text-align:right"><b>@ReportFormat.Hours(_data.Total.Hours)</b></td>
+                        <td style="text-align:right"><b>@ReportFormat.Money(_data.Total.Revenue)</b></td>
+                        <td style="text-align:right"><b>@ReportFormat.Money(_data.Total.HourCost)</b></td>
+                        <td style="text-align:right"><b>@ReportFormat.Money(_data.Total.DirectOverhead + _data.Total.GeneralOverhead)</b></td>
+                        <td style="text-align:right"><b>@ReportFormat.Money(_data.Total.Margin)</b></td>
+                        <td style="text-align:right"><b>@ReportFormat.Percent(_data.Total.MarginPercent)</b></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(-5),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+        GroupBy = "Project",
+    };
+    private ReportFiltersDto? _filters;
+    private ProfitabilityReportDto? _data;
+    private readonly HashSet<Guid> _open = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _filters = await Api.FiltersAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        await LoadAsync();
+    }
+
+    private void Toggle(Guid id)
+    {
+        if (!_open.Remove(id))
+            _open.Add(id);
+    }
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.ProfitabilityAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.ProfitabilityExcelAsync(_query), "rentabilidad.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

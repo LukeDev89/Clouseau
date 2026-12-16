@@ -4,8 +4,8 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="FeedbackTitulo" xml:space="preserve"><value>Feedback</value></data>
-  <data name="FeedbackSubtitulo" xml:space="preserve"><value>Evaluaciones de desempeño, objetivos y conversación</value></data>
+  <data name="FeedbackTitle" xml:space="preserve"><value>Feedback</value></data>
+  <data name="FeedbackSubtitle" xml:space="preserve"><value>Evaluaciones de desempeño, objetivos y conversación</value></data>
   <data name="KpiToReview" xml:space="preserve"><value>Evaluaciones por completar</value></data>
   <data name="KpiToReviewDetail" xml:space="preserve"><value>Asignadas a vos en el ciclo abierto</value></data>
   <data name="KpiToAcknowledge" xml:space="preserve"><value>Por confirmar recepción</value></data>

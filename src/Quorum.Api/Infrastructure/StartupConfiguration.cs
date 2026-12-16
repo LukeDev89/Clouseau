@@ -6,24 +6,24 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace Quorum.Api.Infrastructure;
 
 /// <summary>
-/// Configuración que una instalación nueva del servidor tiene que tener sin que nadie edite archivos a mano (S-4, S-5):
-/// la clave de firma de los JWT se genera sola la primera vez y la cadena de conexión es obligatoria (sin valores de ejemplo).
+/// Configuración que una instalación new del server has que tener sin que nadie edite archivos a hand (S-4, S-5):
+/// la key de firma de los JWT se genera sola la primera vez y la chain de conexión es obligatoria (sin values de ejemplo).
 /// </summary>
 public static class StartupConfiguration
 {
-	/// <summary>Bytes aleatorios de la clave de firma generada (512 bits; HS256 pide al menos 256).</summary>
+	/// <summary>Bytes aleatorios de la key de firma generated (512 bits; HS256 requires al less 256).</summary>
 	public const int GeneratedSecretBytes = 64;
 
-	/// <summary>Largo mínimo aceptado para una clave configurada a mano (mismo criterio que Bassline.Security).</summary>
+	/// <summary>Largo mínimo aceptado para una key configurada a hand (self criterio que Bassline.Security).</summary>
 	public const int MinConfiguredSecretLength = 32;
 
 	private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Quorum.Api|Jwt:SecretKey|v1");
 
 	/// <summary>
-	/// Clave de firma de los JWT. Si <c>Jwt:SecretKey</c> está configurada se usa esa (al menos 32 caracteres). Si no, se lee la
-	/// generada en la primera ejecución (<see cref="ResolveSecretFile"/>) o se genera una nueva de <see cref="GeneratedSecretBytes"/> bytes
-	/// aleatorios y se guarda protegida: en Windows con DPAPI de máquina (solo la descifra una cuenta de ese equipo), en otros
-	/// sistemas con permisos 600. Cambiarla (borrar el archivo) cierra todas las sesiones.
+	/// Key de firma de los JWT. Si <c>Jwt:SecretKey</c> está configurada se usa esa (al less 32 caracteres). Si no, se lee la
+	/// generated en la primera ejecución (<see cref="ResolveSecretFile"/>) o se genera una new de <see cref="GeneratedSecretBytes"/> bytes
+	/// aleatorios y se guarda protegida: en Windows with DPAPI de máquina (only la descifra una account de ese team), en otros
+	/// sistemas with permissions 600. Cambiarla (borrar el file) cierra all las sessions.
 	/// </summary>
 	public static string EnsureJwtSecret(IConfiguration configuration, ILogger? logger = null)
 	{
@@ -63,14 +63,14 @@ public static class StartupConfiguration
 		}
 		catch (IOException) when (File.Exists(path))
 		{
-			// Otro proceso la generó al mismo tiempo: se usa la suya.
+			// Other proceso la generó al self time: se usa la suya.
 			return Unprotect(File.ReadAllBytes(path));
 		}
 	}
 
 	/// <summary>
-	/// Carpeta de datos de Quorum.Api (clave de los JWT, claves de DataProtection, contraseña inicial del admin): <c>Quorum:DataDirectory</c> o,
-	/// por defecto, %ProgramData%\Bassline\Quorum. La licencia del servidor la guarda el SDK de Bassline en su propia carpeta.
+	/// Carpeta de data de Quorum.Api (key de los JWT, claves de DataProtection, contraseña initial del admin): <c>Quorum:DataDirectory</c> o,
+	/// por default, %ProgramData%\Bassline\Quorum. La licencia del server la guarda el SDK de Bassline en su propia carpeta.
 	/// </summary>
 	public static string ResolveDataDirectory(IConfiguration configuration)
 	{
@@ -80,7 +80,7 @@ public static class StartupConfiguration
 			: Path.GetFullPath(configured);
 	}
 
-	/// <summary><c>Jwt:SecretKeyFile</c> o, por defecto, <c>jwt-secret.key</c> en la carpeta de datos (<see cref="ResolveDataDirectory"/>).</summary>
+	/// <summary><c>Jwt:SecretKeyFile</c> o, por default, <c>jwt-secret.key</c> en la carpeta de data (<see cref="ResolveDataDirectory"/>).</summary>
 	public static string ResolveSecretFile(IConfiguration configuration)
 	{
 		var file = configuration["Jwt:SecretKeyFile"];
@@ -90,9 +90,9 @@ public static class StartupConfiguration
 	}
 
 	/// <summary>
-	/// Cadena de conexión de PostgreSQL: <c>Database:PostgreSQLConnectionString</c> o <c>ConnectionStrings:DefaultConnection</c> (la que
-	/// completa el instalador del servidor). Ya no hay valores por defecto (<c>postgres/postgres</c>): sin cadena, la API no arranca y lo
-	/// dice con un mensaje claro.
+	/// Chain de conexión de PostgreSQL: <c>Database:PostgreSQLConnectionString</c> o <c>ConnectionStrings:DefaultConnection</c> (la que
+	/// completa el instalador del server). Ya no hay values por default (<c>postgres/postgres</c>): sin chain, la API no arranca y lo
+	/// dice with un message claro.
 	/// </summary>
 	public static string RequireConnectionString(IConfiguration configuration)
 	{

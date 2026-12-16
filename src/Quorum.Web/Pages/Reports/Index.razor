@@ -1,0 +1,86 @@
+@page "/reports"
+@attribute [RequirePermission(QuorumPermissions.Reports.Hours, QuorumPermissions.Reports.Costs, QuorumPermissions.Reports.Profitability, QuorumPermissions.Rag.View)]
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+
+<QPageHeader Title="@L["ReportsTitle"]" Subtitle="@L["ReportsSubtitle"]" />
+
+@if (_summary is null)
+{
+    <QLoading />
+}
+else
+{
+    <MudText Typo="Typo.h6" Class="mb-3">@string.Format(CultureInfo.CurrentCulture, L["SummaryOfMonthFmt"].Value, ReportFormat.Month(_summary.Month))</MudText>
+    <div class="q-grid mb-6">
+        @if (_summary.RagGreen is not null)
+        {
+            <QKpi Title="@L["ProjectsInRed"]" Value="@_summary.RagRed!.Value.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Traffic"
+                  Detail="@string.Format(CultureInfo.CurrentCulture, L["RagSummaryFmt"].Value, _summary.RagGreen, _summary.RagAmber, _summary.RagWithoutReport)" />
+        }
+        @if (_summary.Hours is not null)
+        {
+            <QKpi Title="@L["MonthHours"]" Value="@ReportFormat.Hours(_summary.Hours.Value)" Icon="@Icons.Material.Outlined.Schedule"
+                  Detail="@($"{L["Billable"]}: {ReportFormat.Hours(_summary.BillableHours ?? 0)}")" />
+            <QKpi Title="@L["Occupancy"]" Value="@ReportFormat.Percent(_summary.OccupancyPercent)" Icon="@Icons.Material.Outlined.Groups"
+                  Detail="@L["OccupancyDetail"]" />
+        }
+        @if (_summary.Revenue is not null)
+        {
+            <QKpi Title="@L["MonthMargin"]" Value="@ReportFormat.Money(_summary.Margin ?? 0, _summary.ReportingCurrency)" Icon="@Icons.Material.Outlined.TrendingUp"
+                  Detail="@($"{L["MarginPercent"]}: {ReportFormat.Percent(_summary.MarginPercent)}")" />
+        }
+    </div>
+
+    <MudText Typo="Typo.h6" Class="mb-3">@L["Reports"]</MudText>
+    <div class="q-grid">
+        @foreach (var item in _items)
+        {
+            <a href="@item.Route" class="q-card pa-4 d-flex align-start gap-3" style="text-decoration:none;color:inherit" data-testid="@("report-" + item.Key)">
+                <MudIcon Icon="@item.Icon" Color="Color.Primary" />
+                <div>
+                    <MudText Typo="Typo.subtitle1"><b>@L[item.Key + "Title"]</b></MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@L[item.Key + "Subtitle"]</MudText>
+                </div>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private sealed record Card(string Key, string Icon, string Route, string[] Permissions);
+
+    private static readonly Card[] Cards =
+    [
+        new("Rag", Icons.Material.Outlined.Traffic, "/reports/rag", [QuorumPermissions.Rag.View]),
+        new("Hours", Icons.Material.Outlined.Schedule, "/reports/hours", [QuorumPermissions.Reports.Hours]),
+        new("Sheet", Icons.Material.Outlined.Description, "/reports/service-report", [QuorumPermissions.Reports.Hours]),
+        new("Costs", Icons.Material.Outlined.Payments, "/reports/costs", [QuorumPermissions.Reports.Costs]),
+        new("Profitability", Icons.Material.Outlined.TrendingUp, "/reports/profitability", [QuorumPermissions.Reports.Profitability]),
+    ];
+
+    private List<Card> _items = [];
+    private ReportsOverviewDto? _summary;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            _items = Cards.Where(t => user.HasAny(t.Permissions)).ToList();
+        }
+        try
+        {
+            _summary = await Api.OverviewAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _summary = new ReportsOverviewDto(ReportFormat.MonthStart(ReportFormat.Today), null, null, null, null, null, null, null, null, null, null, "ARS");
+        }
+    }
+}

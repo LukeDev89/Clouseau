@@ -1,0 +1,156 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* Hours by project, person or activity (and combinations) with filters. *@
+<div class="q-table-paper">
+    <div class="q-table-toolbar flex-wrap gap-2">
+        <PeriodPicker From="_query.From" To="_query.To" Months="false" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+        <MudSelect T="string" Value="_query.GroupBy" ValueChanged="v => ChangeAsync(() => _query.GroupBy = v)" Label="@L["GroupBy"]" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:200px" data-testid="hours-group">
+            @foreach (var g in new[] { "Project", "Person", "Activity", "ProjectPerson", "PersonActivity" })
+            {
+                <MudSelectItem T="string" Value="g">@L["Group_" + g]</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+    </div>
+    <div class="d-flex flex-wrap gap-2 px-4 pb-3">
+        <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => ChangeAsync(() => _query.ClientId = v)" Label="@L["Client"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:180px">
+            @foreach (var c in Filters.Clients)
+            {
+                <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="Guid?" Value="_query.ProjectId" ValueChanged="v => ChangeAsync(() => _query.ProjectId = v)" Label="@L["Project"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:220px">
+            @foreach (var p in Filters.Projects)
+            {
+                <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="Guid?" Value="_query.ActivityTypeId" ValueChanged="v => ChangeAsync(() => _query.ActivityTypeId = v)" Label="@L["Activity"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:180px">
+            @foreach (var a in Filters.ActivityTypes)
+            {
+                <MudSelectItem T="Guid?" Value="a.Id">@a.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <div style="min-width:240px"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" /></div>
+    </div>
+    @if (_data is null)
+    {
+        <QLoading />
+    }
+    else if (_data.Rows.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Schedule" Title="@L["NoHours"]" Text="@L["NoHoursText"]" Compact="true" />
+    }
+    else
+    {
+        <div class="q-grid px-4 pb-4">
+            <QKpi Title="@L["TotalHours"]" Value="@ReportFormat.Hours(_data.TotalHours)" />
+            <QKpi Title="@L["Billable"]" Value="@ReportFormat.Hours(_data.BillableHours)"
+                  Detail="@ReportFormat.Percent(_data.TotalHours == 0 ? null : Math.Round(_data.BillableHours / _data.TotalHours * 100, 1))" />
+        </div>
+        <MudSimpleTable Hover="true" Elevation="0" Class="q-table">
+            <thead>
+                <tr>
+                    <th>@L[Column1]</th>
+                    @if (Column2 is not null)
+                    {
+                        <th>@L[Column2]</th>
+                    }
+                    <th style="text-align:right">@L["Hours"]</th>
+                    <th style="text-align:right">@L["Billable"]</th>
+                    <th style="width:30%">@L["OfTotal"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in _data.Rows)
+                {
+                    <tr data-testid="hours-row">
+                        <td>@r.Label</td>
+                        @if (Column2 is not null)
+                        {
+                            <td>@r.SecondaryLabel</td>
+                        }
+                        <td style="text-align:right">@ReportFormat.Hours(r.Hours)</td>
+                        <td style="text-align:right">@ReportFormat.Hours(r.BillableHours)</td>
+                        <td>
+                            <div class="d-flex align-center gap-2">
+                                <MudProgressLinear Value="(double)r.SharePercent" Color="Color.Primary" Rounded="true" Size="Size.Medium" Class="flex-grow-1" />
+                                <span style="min-width:56px;text-align:right">@ReportFormat.Percent(r.SharePercent)</span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+        GroupBy = "Project",
+    };
+    private LookupItem? _person;
+    private HoursReportDto? _data;
+
+    private string Column1 => _data?.GroupBy switch
+    {
+        "Person" or "PersonActivity" => "Person",
+        "Activity" => "Activity",
+        _ => "Project",
+    };
+
+    private string? Column2 => _data?.GroupBy switch
+    {
+        "ProjectPerson" => "Person",
+        "PersonActivity" => "Activity",
+        _ => null,
+    };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.HoursAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _data = new HoursReportDto("Project", [], 0, 0);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.HoursExcelAsync(_query), "horas.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

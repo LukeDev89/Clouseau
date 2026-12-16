@@ -1,7 +1,0 @@
-@* Placeholder de las pantallas que todavía no están hechas (fase 0). *@
-<QEstadoVacio Icono="@Icons.Material.Outlined.Construction" Titulo="@C["EnConstruccion"]" Texto="@(Texto ?? C["EnConstruccionTexto"])" />
-
-@code {
-    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
-    [Parameter] public string? Texto { get; set; }
-}

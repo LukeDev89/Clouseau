@@ -1,0 +1,313 @@
+@page "/wall"
+@implements IAsyncDisposable
+@inject ICommunicationApi Api
+@inject NavigationManager Navigation
+@inject IServiceProvider Services
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Wall (forum): channels with unread on the left, feed of the channel (or everything mine) in the center and pinned posts and members on the right. *@
+<QPageHeader Title="@L["WallTitle"]" Subtitle="@L["WallSubtitle"]" />
+
+<div class="q-forum">
+    <aside class="q-forum-channels">
+        @if (_channels is null)
+        {
+            <MudSkeleton Height="36px" /><MudSkeleton Height="36px" /><MudSkeleton Height="36px" />
+        }
+        else
+        {
+            <ChannelList Channels="_channels" SelectedId="_selected?.Id" OnSelect="SelectAsync" />
+        }
+        <a class="q-forum-prefs" href="@WallRoutes.Preferences">
+            <MudIcon Icon="@Icons.Material.Outlined.NotificationsActive" Size="Size.Small" />@L["NotificationSettings"]
+        </a>
+    </aside>
+
+    <section class="q-forum-main">
+        <div class="q-forum-head">
+            <MudIcon Icon="@(_selected is null ? Icons.Material.Outlined.DynamicFeed : ChannelList.Icon(_selected.Kind))" Color="Color.Primary" />
+            <div class="flex-grow-1" style="min-width:0">
+                <h2 data-testid="wall-channel-title">@(_selected is null ? L["AllMine"] : Name(_selected))</h2>
+                <span class="hint">@Hint</span>
+            </div>
+            @if (_selected?.IsArchived == true)
+            {
+                <QStatusChip Text="@L["Archived"]" Tone="warning" Point="true" />
+            }
+            @if (_realtime?.IsConnected == true)
+            {
+                <MudTooltip Text="@L["LiveTooltip"]"><span class="q-live" data-testid="wall-en-vivo">@L["Live"]</span></MudTooltip>
+            }
+            @if (_selected is { CanArchive: true } archivable)
+            {
+                <MudTooltip Text="@(archivable.IsArchived ? L["Unarchive"] : L["Archive"])">
+                    <MudIconButton Icon="@(archivable.IsArchived ? Icons.Material.Outlined.Unarchive : Icons.Material.Outlined.Archive)" Size="Size.Small"
+                                   OnClick="ToggleArchiveAsync" aria-label="@(archivable.IsArchived ? L["Unarchive"] : L["Archive"])" />
+                </MudTooltip>
+            }
+        </div>
+
+        @if (_channels is not null && (_selected is null ? _channels.Any(c => c.CanPost) : _selected.CanPost))
+        {
+            <PostComposer Channel="_selected" Channels="_channels" OnPublished="PublishedAsync" />
+        }
+
+        <WallFeed @ref="_feed" ChannelId="_selected?.Id" ShowChannel="@(_selected is null)" HighlightPostId="PostId" />
+    </section>
+
+    <aside class="q-forum-side">
+        <div class="q-side-card">
+            <div class="q-side-title"><MudIcon Icon="@Icons.Material.Outlined.PushPin" Size="Size.Small" />@L["PinnedTitle"]</div>
+            @if (_pinned.Count == 0)
+            {
+                <div class="q-side-empty">@L["PinnedEmpty"]</div>
+            }
+            @foreach (var p in _pinned)
+            {
+                <a class="q-pinned @(p.IsAnnouncement ? "announcement" : null)" href="@WallRoutes.Post(p.ChannelId, p.Id)" data-testid="wall-fijado">
+                    <span class="title">@(p.Title ?? SafeMarkdown.ToPlainText(p.Body, 90))</span>
+                    <span class="meta">@p.Author.DisplayName · @TimeAgo.Format(p.CreatedAt, L)</span>
+                </a>
+            }
+        </div>
+
+        @if (_members is not null && _selected is not null)
+        {
+            <div class="q-side-card">
+                <div class="q-side-title">
+                    <MudIcon Icon="@Icons.Material.Outlined.People" Size="Size.Small" />@L["Members"]
+                    <span class="count">@_members.Total</span>
+                </div>
+                <div class="q-members">
+                    @foreach (var m in _members.Members)
+                    {
+                        <div class="q-member" title="@("@" + m.UserName)">
+                            <UserAvatar UserId="m.UserId" Initials="@m.Initials" Name="@m.DisplayName" Size="28" />
+                            <span>@m.DisplayName</span>
+                        </div>
+                    }
+                    @if (_members.Total > _members.Members.Count)
+                    {
+                        <div class="q-side-empty">@string.Format(CultureInfo.CurrentCulture, L["MoreMembersFmt"].Value, _members.Total - _members.Members.Count)</div>
+                    }
+                </div>
+            </div>
+        }
+    </aside>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "channel")] public Guid? Channel { get; set; }
+    [SupplyParameterFromQuery(Name = "post")] public Guid? PostId { get; set; }
+
+    private List<ChannelDto>? _channels;
+    private ChannelDto? _selected;
+    private IReadOnlyList<PostDto> _pinned = [];
+    private ChannelMembersDto? _members;
+    private WallFeed? _feed;
+    private RealtimeClient? _realtime;
+    private Guid? _shownChannel = Guid.NewGuid();
+    private CancellationTokenSource? _channelsDebounce;
+
+    private string Hint => _selected?.Kind switch
+    {
+        null => L["HintAll"],
+        ChannelKinds.General => L["HintGeneral"],
+        ChannelKinds.Announcements => L["HintAnnouncements"],
+        ChannelKinds.Team => L["HintTeam"],
+        _ => L["HintProject"],
+    };
+
+    private string Name(ChannelDto c) => c.Kind switch
+    {
+        ChannelKinds.General => L["ChannelGeneral"],
+        ChannelKinds.Announcements => L["ChannelAnnouncements"],
+        _ => c.Name,
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _realtime = RealtimeClient.Get(Services);
+        _realtime.WallEventReceived += OnWallEvent;
+        _realtime.ConnectionChanged += OnConnectionChanged;
+        await _realtime.EnsureStartedAsync();
+        await LoadChannelsAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_shownChannel == Channel)
+            return;
+        _shownChannel = Channel;
+        var previous = _selected;
+        _selected = null;
+        if (Channel is { } id)
+        {
+            _selected = _channels?.FirstOrDefault(c => c.Id == id);
+            if (_selected is null)
+            {
+                try
+                {
+                    _selected = await Api.ChannelAsync(id);
+                }
+                catch (Exception ex)
+                {
+                    Snackbar.Show(ex, E);
+                }
+            }
+        }
+        if (previous is not null && previous.Id != _selected?.Id && _realtime is not null)
+            await _realtime.LeaveChannelAsync(previous.Id);
+        if (_selected is not null && _realtime is not null)
+            await _realtime.JoinChannelAsync(_selected.Id);
+        await MarkReadAsync();
+        await LoadSideAsync();
+    }
+
+    private async Task LoadChannelsAsync()
+    {
+        try
+        {
+            _channels = (await Api.ChannelsAsync()).ToList();
+            if (_selected is not null && _channels.FirstOrDefault(c => c.Id == _selected.Id) is { } fresh)
+                _selected = fresh;
+        }
+        catch (Exception ex)
+        {
+            _channels ??= [];
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task LoadSideAsync()
+    {
+        try
+        {
+            _pinned = await Api.PinnedAsync(_selected?.Id);
+            _members = _selected is null ? null : await Api.MembersAsync(_selected.Id);
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
+        {
+            _pinned = [];
+            _members = null;
+        }
+    }
+
+    private async Task SelectAsync(ChannelDto? channel)
+    {
+        if (channel is null)
+        {
+            Navigation.NavigateTo(WallRoutes.Wall);
+            return;
+        }
+        if (channel.Id == Guid.Empty)
+        {
+            try
+            {
+                // First access to a team or project channel: it is created now.
+                var opened = channel.TeamId is { } teamId ? await Api.TeamChannelAsync(teamId) : await Api.ProjectChannelAsync(channel.ProjectId!.Value);
+                await LoadChannelsAsync();
+                Navigation.NavigateTo(WallRoutes.Channel(opened.Id));
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Show(ex, E);
+            }
+            return;
+        }
+        Navigation.NavigateTo(WallRoutes.Channel(channel.Id));
+    }
+
+    private async Task MarkReadAsync()
+    {
+        if (_selected is null)
+            return;
+        try
+        {
+            await Api.MarkChannelReadAsync(_selected.Id);
+            var index = _channels?.FindIndex(c => c.Id == _selected.Id) ?? -1;
+            if (index >= 0)
+                _channels![index] = _channels[index] with { UnreadCount = 0 };
+            _selected = _selected with { UnreadCount = 0 };
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
+        {
+            // The count stays; next visit retries.
+        }
+    }
+
+    private async Task PublishedAsync(PostDto post)
+    {
+        _feed?.Prepend(post);
+        await LoadChannelsAsync();
+        if (post.IsPinned || post.IsAnnouncement)
+            await LoadSideAsync();
+    }
+
+    private async Task ToggleArchiveAsync()
+    {
+        if (_selected is null)
+            return;
+        var archive = !_selected.IsArchived;
+        if (archive && !await Dialogs.ConfirmAsync(L["ArchiveTitle"], L["ArchiveText"], L["Archive"]))
+            return;
+        try
+        {
+            _selected = await Api.ArchiveChannelAsync(_selected.Id, archive);
+            Snackbar.Add(archive ? L["ArchivedDone"] : L["UnarchivedDone"], Severity.Success);
+            await LoadChannelsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private void OnConnectionChanged(bool connected) => _ = InvokeAsync(StateHasChanged);
+
+    private void OnWallEvent(string name, WallEvent wallEvent)
+    {
+        if (name is not (RealtimeHub.ChannelActivity or RealtimeHub.PostChanged or RealtimeHub.PostDeleted))
+            return;
+        _ = InvokeAsync(async () =>
+        {
+            if (_channelsDebounce is not null)
+                await _channelsDebounce.CancelAsync();
+            _channelsDebounce = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(600, _channelsDebounce.Token);
+                if (_selected?.Id == wallEvent.ChannelId)
+                    await Api.MarkChannelReadAsync(wallEvent.ChannelId);
+                await LoadChannelsAsync();
+                if (name != RealtimeHub.ChannelActivity || _selected is null || _selected.Id == wallEvent.ChannelId)
+                    await LoadSideAsync();
+                StateHasChanged();
+            }
+            catch (OperationCanceledException)
+            {
+                // A newer event refreshes.
+            }
+            catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
+            {
+                // Best effort.
+            }
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_realtime is not null)
+        {
+            _realtime.WallEventReceived -= OnWallEvent;
+            _realtime.ConnectionChanged -= OnConnectionChanged;
+            if (_selected is not null)
+                await _realtime.LeaveChannelAsync(_selected.Id);
+        }
+        _channelsDebounce?.Dispose();
+    }
+}

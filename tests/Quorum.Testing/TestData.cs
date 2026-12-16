@@ -1,15 +1,15 @@
 using Microsoft.EntityFrameworkCore;
-using Quorum.Contracts.Seguridad;
-using Quorum.Model.Personas;
-using Quorum.Model.Proyectos;
-using Quorum.Model.Seguridad;
+using Quorum.Contracts.Security;
+using Quorum.Model.People;
+using Quorum.Model.Projects;
+using Quorum.Model.Security;
 using Quorum.Persistence.Context;
-using Quorum.Services.Seguridad;
+using Quorum.Services.Security;
 
 namespace Quorum.Testing;
 
 /// <summary>
-/// Datos de prueba directo en la base (sin pasar por la API): personas, equipos, proyectos con asignaciones y usuarios con roles. Cada
+/// Data de test direct en la base (sin pasar por la API): people, teams, projects with asignaciones y users with roles. Each
 /// método guarda y devuelve la entidad. Los nombres llevan un sufijo aleatorio para no chocar entre pruebas de la misma base.
 /// </summary>
 public static class TestData
@@ -72,7 +72,7 @@ public static class TestData
 		return project;
 	}
 
-	/// <summary>Usuario activo con los roles indicados (nombres de <see cref="QuorumPermissions.Roles"/>), sin cambio de contraseña pendiente.</summary>
+	/// <summary>User active with los roles indicados (nombres de <see cref="QuorumPermissions.Roles"/>), sin change de contraseña pending.</summary>
 	public static async Task<User> UserAsync(QuorumDbContext db, string? userName = null, Guid? personId = null, string password = DefaultPassword, params string[] roles)
 	{
 		var name = userName ?? Unique("usuario");
@@ -94,15 +94,15 @@ public static class TestData
 		return user;
 	}
 
-	/// <summary>Persona con usuario (y roles): el caso típico de un colaborador o gestor.</summary>
+	/// <summary>Person with user (y roles): el caso típico de un collaborator o manager.</summary>
 	public static async Task<(Person Person, User User)> PersonWithUserAsync(QuorumDbContext db, Guid? managerId = null, params string[] roles)
 	{
 		var person = await PersonAsync(db, managerId: managerId);
-		var user = await UserAsync(db, personId: person.Id, roles: roles.Length == 0 ? [QuorumPermissions.Roles.Colaborador] : roles);
+		var user = await UserAsync(db, personId: person.Id, roles: roles.Length == 0 ? [QuorumPermissions.Roles.Collaborator] : roles);
 		return (person, user);
 	}
 
-	/// <summary>El admin del seed queda con <see cref="TestSettings.AdminPasswordChanged"/> y sin cambio obligatorio (idempotente).</summary>
+	/// <summary>El admin del seed queda with <see cref="TestSettings.AdminPasswordChanged"/> y sin change required (idempotente).</summary>
 	public static Task EnsureAdminPasswordChangedAsync(QuorumApiFactory api) => api.WithDbAsync(async db =>
 	{
 		var admin = await db.Set<User>().FirstAsync(u => u.UserName == TestSettings.AdminUserName);

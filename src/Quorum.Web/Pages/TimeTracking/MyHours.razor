@@ -1,0 +1,298 @@
+@page "/hours"
+@attribute [RequirePermission(QuorumPermissions.TimeTracking.Log)]
+@inject IHoursApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Navigation
+
+<QPageHeader Title="@L["MyHoursTitle"]" Subtitle="@L["MyHoursSubtitle"]" />
+
+<div class="q-mh-toolbar">
+    <div class="q-mh-nav">
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => IrAAsync(_weekStart.AddDays(-7))" aria-label="@L["PreviousWeek"]" data-testid="week-previous" />
+        <div class="q-mh-week" data-testid="week-title">@HoursUi.WeekRange(_weekStart, L)</div>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => IrAAsync(_weekStart.AddDays(7))" aria-label="@L["NextWeek"]" data-testid="week-next" />
+        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => IrAAsync(DateOnly.FromDateTime(DateTime.Today))" Disabled="@IsCurrentWeek">@L["Today"]</MudButton>
+        @if (_week is not null)
+        {
+            <QStatusChip Text="@L["Status" + _status]" Tone="@HoursUi.StatusTone(_status)" Point="true" />
+        }
+        <span class="q-mh-save" aria-live="polite" data-testid="status-saved">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Style="width:14px;height:14px" />
+                <span>@L["Saving"]</span>
+            }
+            else if (_savedAt is not null)
+            {
+                <MudIcon Icon="@Icons.Material.Filled.CloudDone" Size="Size.Small" Color="Color.Success" />
+                <span>@L["AutoSaved"]</span>
+            }
+        </span>
+    </div>
+    <div class="q-mh-actions">
+        <MudButtonGroup Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary">
+            <MudButton Variant="@(_view == View.Week ? Variant.Filled : Variant.Outlined)" OnClick="() => _view = View.Week" data-testid="view-week">@L["WeekView"]</MudButton>
+            <MudButton Variant="@(_view == View.Month ? Variant.Filled : Variant.Outlined)" OnClick="() => _view = View.Month" data-testid="view-month">@L["MonthView"]</MudButton>
+        </MudButtonGroup>
+        @if (_view == View.Week && _week is not null)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ContentCopy" Disabled="@(!_week.CanEdit)"
+                       OnClick="CopyPreviousWeekAsync" data-testid="copy-week">@L["CopyPreviousWeek"]</MudButton>
+            @if (_status is TimesheetStates.Draft or TimesheetStates.Rejected)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Send" OnClick="SendAsync" Disabled="_saving"
+                           data-testid="send-week">@L["SubmitWeek"]</MudButton>
+            }
+        }
+        @if (_user.HasAny(QuorumPermissions.TimeTracking.ClosePeriod, QuorumPermissions.TimeTracking.Import))
+        {
+            <MudMenu Icon="@Icons.Material.Filled.MoreVert" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" aria-label="@C["Actions"]">
+                @if (_user.Has(QuorumPermissions.TimeTracking.ClosePeriod))
+                {
+                    <MudMenuItem Icon="@Icons.Material.Outlined.EventAvailable" Href="/hours/closing">@L["ClosingTitle"]</MudMenuItem>
+                }
+                @if (_user.Has(QuorumPermissions.TimeTracking.Import))
+                {
+                    <MudMenuItem Icon="@Icons.Material.Outlined.UploadFile" Href="/hours/import">@L["ImportTitle"]</MudMenuItem>
+                }
+            </MudMenu>
+        }
+    </div>
+</div>
+
+@if (_view == View.Month)
+{
+    <MonthCalendar Initial="_weekStart" OnDayClick="OpenDayAsync" />
+}
+else if (_week is null)
+{
+    <QLoading />
+}
+else
+{
+    @switch (_status)
+    {
+        case TimesheetStates.Rejected:
+            <MudAlert Severity="Severity.Error" Class="mb-3" Variant="Variant.Outlined" data-testid="notice-rejection">
+                <b>@L["WeekRejected"]</b> @_week.RejectionReason
+                <div class="q-mh-alert-sub">@L["WeekRejectedText"]</div>
+            </MudAlert>
+            break;
+        case TimesheetStates.Submitted:
+            <MudAlert Severity="Severity.Info" Class="mb-3" Variant="Variant.Outlined">
+                @string.Format(CultureInfo.CurrentCulture, L["WeekSubmittedFmt"].Value, _week.SubmittedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+            </MudAlert>
+            break;
+        case TimesheetStates.Approved:
+            <MudAlert Severity="Severity.Success" Class="mb-3" Variant="Variant.Outlined">
+                @string.Format(CultureInfo.CurrentCulture, L["WeekApprovedFmt"].Value, _week.DecidedByName, _week.DecidedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+            </MudAlert>
+            break;
+    }
+
+    <div class="q-mh-layout">
+        <div class="q-mh-main">
+            <TimerBar @ref="_timerBar" Rows="_week.Rows" OnStopped="TimerStoppedAsync" />
+            <div class="q-mh-progress">
+                <MudProgressLinear Value="@Progress" Color="@(Progress >= 100 ? Color.Success : Color.Primary)" Rounded="true" Size="Size.Medium" />
+                <span>@string.Format(CultureInfo.CurrentCulture, L["ProgressWeekFmt"].Value, HoursUi.Hours(_total), HoursUi.Hours(_week.ExpectedHours))</span>
+            </div>
+            <WeekGrid @ref="_grid" Week="_week" OnSavingChanged="v => _saving = v" OnSaved="CellSaved"
+                      OnTogglePin="PinAsync" OnRemoveRow="RemoveRowAsync" OnStartTimer="StartTimerAsync" />
+        </div>
+        <div class="q-mh-side">
+            <MyTasksPanel @ref="_tasks" Week="_week" OnAdd="AddRowAsync" OnAddManual="AddManualRowAsync" />
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    /// <summary>Week to open (yyyy-MM-dd, any day of it).</summary>
+    [SupplyParameterFromQuery(Name = "week")] public string? Week { get; set; }
+
+    private enum View { Week, Month }
+
+    private System.Security.Claims.ClaimsPrincipal _user = new();
+    private DateOnly _weekStart = HoursUi.WeekStartOf(DateOnly.FromDateTime(DateTime.Today));
+    private WeekGridDto? _week;
+    private View _view = View.Week;
+    private bool _saving;
+    private DateTime? _savedAt;
+    private decimal _total;
+    private string _status = TimesheetStates.Draft;
+    private WeekGrid? _grid;
+    private TimerBar? _timerBar;
+    private MyTasksPanel? _tasks;
+
+    private bool IsCurrentWeek => _weekStart == HoursUi.WeekStartOf(DateOnly.FromDateTime(DateTime.Today));
+    private double Progress => _week is null || _week.ExpectedHours <= 0 ? 0 : Math.Min(100, (double)(_total * 100 / _week.ExpectedHours));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _user = (await AuthTask).User;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (DateOnly.TryParseExact(Week, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            _weekStart = HoursUi.WeekStartOf(date);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _week = await Api.GetWeekAsync(_weekStart);
+            _total = _week.TotalHours;
+            _status = _week.Status;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private Task IrAAsync(DateOnly date)
+    {
+        Navigation.NavigateTo($"/hours?week={HoursUi.WeekStartOf(date):yyyy-MM-dd}");
+        return Task.CompletedTask;
+    }
+
+    private async Task OpenDayAsync(DateOnly date)
+    {
+        _view = View.Week;
+        await IrAAsync(date);
+    }
+
+    private void CellSaved(SaveCellResponse result)
+    {
+        _savedAt = DateTime.Now;
+        _status = result.Status;
+        _total = _grid?.Total ?? _total;
+    }
+
+    private async Task AddRowAsync(TimeRowKey key)
+    {
+        try
+        {
+            await Api.AddRowAsync(new WeekRowRequest { WeekStart = _weekStart, ProjectId = key.ProjectId, WorkItemId = key.WorkItemId, ActivityTypeId = key.ActivityTypeId });
+            await LoadAsync();
+            StateHasChanged();
+            if (_grid is not null && _grid.IndexOf(key.ProjectId, key.WorkItemId, key.ActivityTypeId) is var index and >= 0)
+                await _grid.FocusCellAsync(index, FirstEditableDay());
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private int FirstEditableDay()
+    {
+        if (_week is null)
+            return 0;
+        var today = _week.Days.ToList().FindIndex(d => d.Date == _week.Today);
+        return today >= 0 ? today : 0;
+    }
+
+    private async Task AddManualRowAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<AddRowDialog>(L["AddRow"], DialogsExtensions.Form);
+        var result = await dialog.Result;
+        if (result is { Canceled: false, Data: TimeRowKey key })
+            await AddRowAsync(key);
+    }
+
+    private async Task PinAsync(WeekRowDto row)
+    {
+        try
+        {
+            await Api.PinRowAsync(new PinRowRequest { ProjectId = row.ProjectId, WorkItemId = row.WorkItemId, ActivityTypeId = row.ActivityTypeId, Pinned = !row.IsPinned });
+            Snackbar.Add(row.IsPinned ? L["RowUnpinned"] : L["RowPinned"], Severity.Success);
+            await LoadAsync();
+            if (_tasks is not null)
+                await _tasks.ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task RemoveRowAsync(WeekRowDto row)
+    {
+        if (row.Total > 0 && !await Dialogs.ConfirmAsync(L["RemoveRowTitle"],
+                string.Format(CultureInfo.CurrentCulture, L["RemoveRowTextFmt"].Value, HoursUi.Hours(row.Total)), L["RemoveRow"], danger: true))
+            return;
+        try
+        {
+            await Api.RemoveRowAsync(new WeekRowRequest { WeekStart = _weekStart, ProjectId = row.ProjectId, WorkItemId = row.WorkItemId, ActivityTypeId = row.ActivityTypeId });
+            if (row.IsPinned)
+                await Api.PinRowAsync(new PinRowRequest { ProjectId = row.ProjectId, WorkItemId = row.WorkItemId, ActivityTypeId = row.ActivityTypeId, Pinned = false });
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task StartTimerAsync(WeekRowDto row)
+    {
+        if (_timerBar is not null)
+            await _timerBar.StartAsync(row);
+    }
+
+    private async Task TimerStoppedAsync(StopTimerResponse result)
+    {
+        if (HoursUi.WeekStartOf(result.Date) == _weekStart)
+            await LoadAsync();
+    }
+
+    private async Task CopyPreviousWeekAsync()
+    {
+        try
+        {
+            var result = await Api.CopyPreviousWeekAsync(new WeekRequest { WeekStart = _weekStart });
+            Snackbar.Add(result.Affected == 0 ? L["CopyNoRows"] : string.Format(CultureInfo.CurrentCulture, L["CopiedRowsFmt"].Value, result.Affected),
+                result.Affected == 0 ? Severity.Info : Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        if (_week is null)
+            return;
+        await LoadAsync();
+        var incompletos = _week.Days.Where(d => d.IsIncomplete).ToList();
+        var text = incompletos.Count == 0
+            ? string.Format(CultureInfo.CurrentCulture, L["SubmitWeekTextFmt"].Value, HoursUi.Hours(_week.TotalHours))
+            : string.Format(CultureInfo.CurrentCulture, L["SubmitIncompleteWeekFmt"].Value, string.Join(", ", incompletos.Select(d => HoursUi.DayShort(d.Date) + " " + d.Date.Day)));
+        if (!await Dialogs.ConfirmAsync(L["SubmitWeekTitle"], text, L["SubmitWeek"], danger: incompletos.Count > 0))
+            return;
+        try
+        {
+            _week = await Api.SubmitWeekAsync(new WeekRequest { WeekStart = _weekStart });
+            _total = _week.TotalHours;
+            _status = _week.Status;
+            Snackbar.Add(L["WeekSubmitted"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

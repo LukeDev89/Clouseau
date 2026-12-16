@@ -1,24 +1,24 @@
 @page "/feedback"
-@attribute [RequierePermiso(QuorumPermissions.Feedback.Propio, QuorumPermissions.Feedback.Evaluar, QuorumPermissions.Feedback.Configurar)]
+@attribute [RequirePermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
 @inject IFeedbackApi Api
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 
-<QEncabezado Titulo="@L["FeedbackTitulo"]" Subtitulo="@L["FeedbackSubtitulo"]" />
+<QPageHeader Title="@L["FeedbackTitle"]" Subtitle="@L["FeedbackSubtitle"]" />
 
 @if (_summary is not null)
 {
     <div class="q-grid mb-4" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
-        <QKpi Titulo="@L["KpiToReview"]" Valor="@_summary.PendingToReview.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.EditNote" Detalle="@L["KpiToReviewDetail"]" />
-        <QKpi Titulo="@L["KpiToAcknowledge"]" Valor="@_summary.SharedToAcknowledge.ToString(CultureInfo.CurrentCulture)" Icono="@Icons.Material.Outlined.MarkEmailUnread" Detalle="@L["KpiToAcknowledgeDetail"]" />
+        <QKpi Title="@L["KpiToReview"]" Value="@_summary.PendingToReview.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.EditNote" Detail="@L["KpiToReviewDetail"]" />
+        <QKpi Title="@L["KpiToAcknowledge"]" Value="@_summary.SharedToAcknowledge.ToString(CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.MarkEmailUnread" Detail="@L["KpiToAcknowledgeDetail"]" />
         @if (_summary.CurrentCycle is { } cycle)
         {
-            <QKpi Titulo="@cycle.Name" Valor="@(cycle.Reviews == 0 ? "0%" : (cycle.Shared * 100 / cycle.Reviews).ToString(CultureInfo.CurrentCulture) + "%")"
-                  Icono="@Icons.Material.Outlined.EventRepeat" Detalle="@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, cycle.Shared, cycle.Reviews, cycle.Acknowledged)" />
+            <QKpi Title="@cycle.Name" Value="@(cycle.Reviews == 0 ? "0%" : (cycle.Shared * 100 / cycle.Reviews).ToString(CultureInfo.CurrentCulture) + "%")"
+                  Icon="@Icons.Material.Outlined.EventRepeat" Detail="@string.Format(CultureInfo.CurrentCulture, L["ProgressFmt"].Value, cycle.Shared, cycle.Reviews, cycle.Acknowledged)" />
         }
         else
         {
-            <QKpi Titulo="@L["KpiCycle"]" Valor="-" Icono="@Icons.Material.Outlined.EventRepeat" Detalle="@L["NoOpenCycle"]" />
+            <QKpi Title="@L["KpiCycle"]" Value="-" Icon="@Icons.Material.Outlined.EventRepeat" Detail="@L["NoOpenCycle"]" />
         }
     </div>
 }
@@ -42,8 +42,8 @@
             @if (_seesTeam)
             {
                 <div class="d-flex gap-2 mb-3">
-                    <QPildoraFiltro Texto="@L["AssignedToMe"]" Activa="_scope == FeedbackReviewScope.ToReview" OnClick="() => _scope = FeedbackReviewScope.ToReview" />
-                    <QPildoraFiltro Texto="@(_configure ? L["AllReviews"] : L["MyTeam"])" Activa="_scope == FeedbackReviewScope.Visible" OnClick="() => _scope = FeedbackReviewScope.Visible" />
+                    <QFilterPill Text="@L["AssignedToMe"]" Active="_scope == FeedbackReviewScope.ToReview" OnClick="() => _scope = FeedbackReviewScope.ToReview" />
+                    <QFilterPill Text="@(_configure ? L["AllReviews"] : L["MyTeam"])" Active="_scope == FeedbackReviewScope.Visible" OnClick="() => _scope = FeedbackReviewScope.Visible" />
                 </div>
             }
             <ReviewList @ref="_reviews" Scope="_scope" ShowReviewer="@(_scope != FeedbackReviewScope.ToReview)" EmptyTitle="@L["NoToReview"]" EmptyText="@L["NoToReviewText"]" />
@@ -62,7 +62,7 @@
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
-    [Inject] private IStringLocalizer<Errores> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     private FeedbackSummaryDto? _summary;
@@ -80,13 +80,13 @@
         if (AuthTask is not null)
         {
             var user = (await AuthTask).User;
-            _own = user.Tiene(QuorumPermissions.Feedback.Propio);
-            _configure = user.Tiene(QuorumPermissions.Feedback.Configurar);
-            _seesTeam = _configure || user.Tiene(QuorumPermissions.Feedback.Evaluar);
+            _own = user.Has(QuorumPermissions.Feedback.Own);
+            _configure = user.Has(QuorumPermissions.Feedback.Configure);
+            _seesTeam = _configure || user.Has(QuorumPermissions.Feedback.Evaluate);
             _myPersonId = Guid.TryParse(user.FindFirst("pid")?.Value, out var pid) ? pid : null;
         }
         await LoadSummaryAsync();
-        // A collaborator who is manager of somebody (without Feedback.Evaluar) still writes the reviews assigned to them.
+        // A collaborator who is manager of somebody (without Feedback.Evaluate) still writes the reviews assigned to them.
         _reviewer = _seesTeam || _summary?.PendingToReview > 0;
     }
 

@@ -1,0 +1,190 @@
+@page "/projects/{Id:guid}"
+@attribute [RequirePermission(QuorumPermissions.Projects.View, QuorumPermissions.Projects.Edit, QuorumPermissions.Rag.View)]
+@using Quorum.Contracts.Projects
+@using Quorum.Web.Pages.Projects.Components
+@inject IProjectsApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+
+<QPageHeader Title="@(_project is null ? L["ProjectsTitle"] : $"{_project.Code} · {_project.Name}")" Subtitle="@(_project?.ClientName ?? L["ProjectCardSubtitle"])" Back="/projects" />
+
+@if (_error)
+{
+    <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["ProjectUnavailable"]" Text="@L["ProjectUnavailableText"]">
+        <MudButton Variant="Variant.Outlined" Href="/projects" Class="mt-4">@C["Back"]</MudButton>
+    </QEmptyState>
+}
+else if (_project is null)
+{
+    <QLoading />
+}
+else
+{
+    <div class="q-card pa-4 mb-4 d-flex align-center gap-4 flex-wrap" style="border-left:6px solid @(_project.Color ?? "#2563eb")" data-testid="project-pageHeader">
+        <div class="flex-grow-1" style="min-width:240px">
+            <div class="d-flex align-center gap-2 flex-wrap">
+                <MudText Typo="Typo.h5" Style="font-weight:700">@_project.Name</MudText>
+                <ProjectStatusChip Status="@_project.Status" />
+                @if (_project.LatestRag is { } rag)
+                {
+                    <MudTooltip Text="@string.Format(CultureInfo.CurrentCulture, L["RagWeekFmt"].Value, _project.LatestRagWeek?.ToString("d", CultureInfo.CurrentCulture))">
+                        <QStatusChip Text="@L["Rag_" + rag]" Rag="@rag" />
+                    </MudTooltip>
+                }
+                @if (_project.IsInternal)
+                {
+                    <QStatusChip Text="@L["Internal"]" Tone="info" />
+                }
+            </div>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+                @_project.Code · @L["Manager"]: @(_project.ManagerName ?? "-") · @_project.StartDate.ToString("d", CultureInfo.CurrentCulture) - @(_project.EndDate?.ToString("d", CultureInfo.CurrentCulture) ?? L["Open"])
+            </MudText>
+        </div>
+        @if (_project.CanEdit)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => _form = true" data-testid="project-edit">@C["Edit"]</MudButton>
+        }
+    </div>
+
+    <MudTabs Elevation="0" Rounded="true" TabPanelsClass="pt-4">
+        <MudTabPanel Text="@L["DataTab"]" Icon="@Icons.Material.Outlined.Info">
+            <div class="q-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
+                <div class="q-card pa-4">
+                    <MudText Typo="Typo.h6" Class="mb-3">@L["General"]</MudText>
+                    @Field(L["Code"], _project.Code)
+                    @Field(L["Client"], _project.ClientName ?? (_project.IsInternal ? L["Internal"].Value : null))
+                    @Field(L["Contract"], _project.ContractName is null ? null : $"{_project.ContractName} ({L["BillingMode_" + _project.ContractBillingMode]})")
+                    @Field(L["Manager"], _project.ManagerName)
+                    @Field(L["StartDate"], _project.StartDate.ToString("d", CultureInfo.CurrentCulture))
+                    @Field(L["EndDate"], _project.EndDate?.ToString("d", CultureInfo.CurrentCulture))
+                    @Field(L["IsBillable"], _project.IsBillable ? C["Si"] : C["No"])
+                </div>
+                <div class="q-card pa-4">
+                    <MudText Typo="Typo.h6" Class="mb-3">@L["Description"]</MudText>
+                    <MudText Typo="Typo.body2" Style="white-space:pre-wrap">@(string.IsNullOrWhiteSpace(_project.Description) ? L["NoDescription"] : _project.Description)</MudText>
+                    @if (_project.CanEdit)
+                    {
+                        <MudDivider Class="my-4" />
+                        <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteAsync">@L["DeleteProject"]</MudButton>
+                    }
+                </div>
+            </div>
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["AssignmentsTab"]" Icon="@Icons.Material.Outlined.People">
+            <AssignmentsPanel ProjectId="_project.Id" CanAssign="_project.CanAssign" Currency="@_project.Currency" />
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["BudgetTab"]" Icon="@Icons.Material.Outlined.AccountBalanceWallet">
+            <div class="q-card pa-4" style="max-width:820px">
+                <MudText Typo="Typo.h6" Class="mb-3">@L["Budget"]</MudText>
+                <div class="q-form-grid">
+                    <MudNumericField T="decimal?" @bind-Value="_budgetHours" Label="@L["BudgetHours"]" Variant="Variant.Outlined" Min="0" ReadOnly="!_project.CanEdit" Clearable="true" />
+                    <MudNumericField T="decimal?" @bind-Value="_budgetAmount" Label="@L["BudgetAmount"]" Variant="Variant.Outlined" Min="0" Format="N2" ReadOnly="!_project.CanEdit"
+                                     Adornment="Adornment.Start" AdornmentText="@_project.Currency" Clearable="true" />
+                </div>
+                @if (_project.ContractName is not null)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">@string.Format(CultureInfo.CurrentCulture, L["ContractInfoFmt"].Value, _project.ContractName, L["BillingMode_" + _project.ContractBillingMode])</MudAlert>
+                }
+                @if (_project.CanEdit)
+                {
+                    <div class="d-flex justify-end mt-3">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveBudgetAsync" Style="min-width:140px" data-testid="budget-save">@C["Save"]</MudButton>
+                    </div>
+                }
+            </div>
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["HoursTab"]" Icon="@Icons.Material.Outlined.Schedule">
+            <HoursSummaryPanel ProjectId="_project.Id" Version="_version" />
+        </MudTabPanel>
+    </MudTabs>
+
+    <ProjectFormDrawer @bind-Open="_form" Project="_project" Saved="OnSaved" />
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Projects> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private ProjectDto? _project;
+    private bool _error;
+    private bool _form;
+    private int _version;
+    private decimal? _budgetHours;
+    private decimal? _budgetAmount;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _project = await Api.GetAsync(Id);
+            _budgetHours = _project.BudgetHours;
+            _budgetAmount = _project.BudgetAmount;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _error = _project is null;
+        }
+    }
+
+    private static RenderFragment Field(string label, string? value) => __builder =>
+    {
+        <div class="d-flex py-1" style="border-bottom:1px solid #f1f3f7">
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Style="width:40%">@label</MudText>
+            <MudText Typo="Typo.body2" Style="font-weight:500">@(string.IsNullOrWhiteSpace(value) ? "-" : value)</MudText>
+        </div>
+    };
+
+    private void OnSaved(ProjectDto project)
+    {
+        _project = project;
+        _budgetHours = project.BudgetHours;
+        _budgetAmount = project.BudgetAmount;
+        _version++;
+    }
+
+    private async Task SaveBudgetAsync()
+    {
+        var p = _project!;
+        try
+        {
+            _project = await Api.UpdateAsync(p.Id, new SaveProjectRequest
+            {
+                Code = p.Code, Name = p.Name, Description = p.Description, ClientId = p.ClientId, ContractId = p.ContractId, ManagerPersonId = p.ManagerPersonId,
+                StartDate = p.StartDate, EndDate = p.EndDate, Status = p.Status, IsInternal = p.IsInternal, IsBillable = p.IsBillable,
+                BudgetHours = _budgetHours, BudgetAmount = _budgetAmount, Currency = p.Currency, Color = p.Color,
+            });
+            _version++;
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteProjectText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteAsync(Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            Nav.NavigateTo("/projects");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

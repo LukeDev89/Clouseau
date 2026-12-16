@@ -1,0 +1,66 @@
+@page "/settings/audit"
+@attribute [RequirePermission(QuorumPermissions.System.Audit)]
+@using Quorum.Contracts.Settings
+@inject IAuditApi Api
+
+<QPageHeader Title="@L["AuditTitle"]" Subtitle="@L["AuditSubtitle"]" Back="/settings" />
+
+<QTable @ref="_table" TItem="AuditLogDto" Load="LoadAsync" SearchPlaceholder="@L["SearchAudit"]">
+    <Tools>
+        <MudTextField T="string" Value="_action" ValueChanged="v => FilterAsync(() => _action = v)" Label="@L["Action"]" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" DebounceInterval="300" Clearable="true" Style="max-width:200px" />
+        <MudDateRangePicker DateRange="_range" DateRangeChanged="r => FilterAsync(() => _range = r)" Label="@L["Period"]" Variant="Variant.Outlined"
+                            Margin="Margin.Dense" Clearable="true" Style="max-width:260px" />
+    </Tools>
+    <Columns>
+        <MudTh><MudTableSortLabel T="AuditLogDto" SortLabel="At" InitialDirection="SortDirection.Descending">@C["Date"]</MudTableSortLabel></MudTh>
+        <MudTh>@L["User"]</MudTh>
+        <MudTh><MudTableSortLabel T="AuditLogDto" SortLabel="Action">@L["Action"]</MudTableSortLabel></MudTh>
+        <MudTh>@L["Entidad"]</MudTh>
+        <MudTh>@L["Ip"]</MudTh>
+        <MudTh></MudTh>
+    </Columns>
+    <Row>
+        <MudTd>@context.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
+        <MudTd>@(context.UserName ?? "-")</MudTd>
+        <MudTd><QStatusChip Text="@context.Action" /></MudTd>
+        <MudTd>@context.EntityType @(context.EntityId is null ? null : "#" + context.EntityId[..Math.Min(8, context.EntityId.Length)])</MudTd>
+        <MudTd>@context.IpAddress</MudTd>
+        <MudTd Style="text-align:right">
+            @if (!string.IsNullOrEmpty(context.Data))
+            {
+                <MudIconButton Icon="@Icons.Material.Outlined.DataObject" Size="Size.Small" OnClick="() => _detail = context" aria-label="@L["ViewData"]" />
+            }
+        </MudTd>
+    </Row>
+</QTable>
+
+<QDrawer Open="_detail is not null" OpenChanged="a => { if (!a) _detail = null; }" Title="@_detail?.Action" Icon="@Icons.Material.Outlined.History">
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-2">@_detail?.EntityType @_detail?.EntityId</MudText>
+    <pre style="white-space:pre-wrap;font-size:13px;background:#f8f9fa;padding:16px;border-radius:8px">@_detail?.Data</pre>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    private QTable<AuditLogDto>? _table;
+    private string? _action;
+    private DateRange? _range;
+    private AuditLogDto? _detail;
+
+    private Task<PagedResult<AuditLogDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
+        Api.ListAsync(new AuditLogQuery
+        {
+            Action = string.IsNullOrWhiteSpace(_action) ? null : _action.Trim(),
+            From = _range?.Start is { } s ? DateOnly.FromDateTime(s) : null,
+            To = _range?.End is { } e ? DateOnly.FromDateTime(e) : null,
+        }.With(q), ct);
+
+    private async Task FilterAsync(Action apply)
+    {
+        apply();
+        if (_table is not null)
+            await _table.ReloadAsync();
+    }
+}

@@ -1,0 +1,58 @@
+@* Left column of the forum: "Everything mine", General, Announcements, my teams and my projects, with the unread count. *@
+<nav class="q-channels" aria-label="@L["Channels"]">
+    <button type="button" class="q-channel @(SelectedId is null ? "active" : null)" @onclick="() => OnSelect.InvokeAsync(null)" data-testid="wall-channel-todo">
+        <MudIcon Icon="@Icons.Material.Outlined.DynamicFeed" Size="Size.Small" />
+        <span class="name">@L["AllMine"]</span>
+    </button>
+
+    @Group(L["Channels"], Channels.Where(c => c.Kind is ChannelKinds.General or ChannelKinds.Announcements).ToList())
+    @Group(L["Teams"], Channels.Where(c => c.Kind == ChannelKinds.Team).ToList())
+    @Group(L["Projects"], Channels.Where(c => c.Kind == ChannelKinds.Project).ToList())
+</nav>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<ChannelDto> Channels { get; set; } = [];
+    [Parameter] public Guid? SelectedId { get; set; }
+    [Parameter] public EventCallback<ChannelDto?> OnSelect { get; set; }
+
+    public static string Icon(string kind) => kind switch
+    {
+        ChannelKinds.General => Icons.Material.Outlined.Tag,
+        ChannelKinds.Announcements => Icons.Material.Outlined.Campaign,
+        ChannelKinds.Team => Icons.Material.Outlined.Groups,
+        _ => Icons.Material.Outlined.FolderOpen,
+    };
+
+    private string Name(ChannelDto c) => c.Kind switch
+    {
+        ChannelKinds.General => L["ChannelGeneral"],
+        ChannelKinds.Announcements => L["ChannelAnnouncements"],
+        _ => c.Name,
+    };
+
+    private RenderFragment Group(string title, IReadOnlyList<ChannelDto> channels) => __builder =>
+    {
+        if (channels.Count == 0)
+            return;
+        <div class="q-channels-group">@title</div>
+        foreach (var c in channels)
+        {
+            var active = c.Id != Guid.Empty && c.Id == SelectedId;
+            <button type="button" class="q-channel @(active ? "active" : null) @(c.UnreadCount > 0 ? "unread" : null) @(c.IsArchived ? "archived" : null)"
+                    @onclick="() => OnSelect.InvokeAsync(c)" data-testid="wall-channel" title="@Name(c)">
+                <MudIcon Icon="@Icon(c.Kind)" Size="Size.Small" />
+                <span class="name">@Name(c)</span>
+                @if (c.IsArchived)
+                {
+                    <MudIcon Icon="@Icons.Material.Outlined.Archive" Size="Size.Small" Class="q-channel-archived" />
+                }
+                @if (c.UnreadCount > 0)
+                {
+                    <span class="q-unread" aria-label="@string.Format(CultureInfo.CurrentCulture, L["UnreadFmt"].Value, c.UnreadCount)">@(c.UnreadCount > 99 ? "99+" : c.UnreadCount)</span>
+                }
+            </button>
+        }
+    };
+}

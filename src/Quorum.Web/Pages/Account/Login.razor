@@ -1,0 +1,92 @@
+@page "/login"
+@inject IAuthApi AuthApi
+@inject AuthSession Session
+@inject JwtAuthStateProvider AuthState
+@inject NavigationManager Navigation
+
+<PageTitle>@L["Title"] · Quorum</PageTitle>
+
+<h1 class="q-login-title">@L["Title"]</h1>
+<p class="q-login-subtitle">@L["Subtitle"]</p>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4" data-testid="login-error">@_error</MudAlert>
+}
+
+<EditForm Model="_model" OnValidSubmit="SignInAsync">
+    <MudStack Spacing="3">
+        <MudTextField @bind-Value="_model.UserName" Label="@L["User"]" Variant="Variant.Outlined" Required="true" RequiredError="@L["Required"]"
+                      autocomplete="username" InputId="user" Immediate="true" />
+        <MudTextField @bind-Value="_model.Password" Label="@L["Password"]" Variant="Variant.Outlined" Required="true" RequiredError="@L["Required"]"
+                      InputType="@(_view ? InputType.Text : InputType.Password)" autocomplete="current-password" InputId="password" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@(_view ? Icons.Material.Outlined.VisibilityOff : Icons.Material.Outlined.Visibility)"
+                      OnAdornmentClick="() => _view = !_view" AdornmentAriaLabel="@L["ShowPassword"]" />
+        <div class="d-flex align-center justify-space-between">
+            <MudCheckBox @bind-Value="_model.RememberMe" Label="@L["RememberMe"]" Color="Color.Primary" Dense="true" />
+            <MudLink Href="/forgot-password" Typo="Typo.body2">@L["ForgotPassword"]</MudLink>
+        </div>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="q-login-btn" Disabled="_sending"
+                   data-testid="login-login">
+            @if (_sending)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            }
+            @L["Login"]
+        </MudButton>
+    </MudStack>
+</EditForm>
+
+@code {
+    [Inject] private IStringLocalizer<Access> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    private readonly LoginRequest _model = new();
+    private bool _sending;
+    private bool _view;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null && (await AuthTask).User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo(Target());
+            return;
+        }
+        if (await Session.GetRememberedLoginAsync() is { } remembered)
+        {
+            _model.UserName = remembered;
+            _model.RememberMe = true;
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        _sending = true;
+        _error = null;
+        try
+        {
+            _model.UserName = _model.UserName.Trim();
+            _model.MachineId = Session.MachineId;
+            var response = await AuthApi.LoginAsync(_model);
+            await AuthState.LoginAsync(response, _model.RememberMe, _model.UserName);
+            Navigation.NavigateTo(response.User.MustChangePassword ? "/change-password" : Target());
+        }
+        catch (Exception ex)
+        {
+            _error = ApiErrors.From(ex, E).Message;
+        }
+        finally
+        {
+            _model.Password = string.Empty;
+            _sending = false;
+        }
+    }
+
+    private string Target() =>
+        !string.IsNullOrEmpty(ReturnUrl) && ReturnUrl.StartsWith('/') && !ReturnUrl.StartsWith("//", StringComparison.Ordinal) && !ReturnUrl.StartsWith("/login", StringComparison.OrdinalIgnoreCase)
+            ? ReturnUrl
+            : "/";
+}

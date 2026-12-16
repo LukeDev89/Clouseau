@@ -1,69 +1,69 @@
 using MudBlazor;
-using Quorum.Contracts.Seguridad;
-using Quorum.Web.Servicios;
+using Quorum.Contracts.Security;
+using Quorum.Web.Services;
 
 namespace Quorum.Web.Layout;
 
-/// <summary>Ítem del menú lateral. Se muestra si el usuario tiene alguno de <see cref="Permisos"/> (vacío = cualquier usuario).</summary>
-public sealed record ItemMenu(string Clave, string Icono, string Ruta, string[] Permisos, bool Exacto = false)
+/// <summary>Ítem del menú lateral. Se muestra si el user has any de <see cref="Permissions"/> (vacío = cualquier user).</summary>
+public sealed record ItemMenu(string Key, string Icon, string Route, string[] Permissions, bool Exact = false)
 {
-	public IReadOnlyList<ItemMenu> Hijos { get; init; } = [];
+	public IReadOnlyList<ItemMenu> Children { get; init; } = [];
 }
 
 /// <summary>
-/// Menú completo de Quorum (spec: "Menú"). La clave es el texto en Resources/Shell.resx. Un módulo que necesite otra entrada agrega acá su
-/// ítem (y su texto en Layout.resx); las rutas ya existen como placeholder en Pages/&lt;Modulo&gt;/.
+/// Menú complete de Quorum (spec: "Menú"). La key es el text en Resources/Shell.resx. Un módulo que necesite otra entrada agrega acá su
+/// ítem (y su text en Layout.resx); las rutas ya existen como placeholder en Pages/&lt;Modulo&gt;/.
 /// </summary>
 public static class Menu
 {
-	public static readonly IReadOnlyList<IReadOnlyList<ItemMenu>> Grupos =
+	public static readonly IReadOnlyList<IReadOnlyList<ItemMenu>> Groups =
 	[
 		[
-			new("Inicio", Icons.Material.Outlined.Home, "/", [], Exacto: true),
-			new("Muro", Icons.Material.Outlined.Forum, "/muro", []),
-			new("MisHoras", Icons.Material.Outlined.Schedule, "/horas", [QuorumPermissions.Horas.Cargar]),
-			new("CierreHoras", Icons.Material.Outlined.LockClock, "/horas/cierre", [QuorumPermissions.Horas.CerrarPeriodo]),
-			new("ImportarHoras", Icons.Material.Outlined.UploadFile, "/horas/importar", [QuorumPermissions.Horas.Importar]),
-			new("Ausencias", Icons.Material.Outlined.BeachAccess, "/ausencias", [QuorumPermissions.Ausencias.Solicitar, QuorumPermissions.Ausencias.Aprobar]),
-			new("Proyectos", Icons.Material.Outlined.FolderOpen, "/proyectos", [QuorumPermissions.Proyectos.Ver, QuorumPermissions.Proyectos.Editar, QuorumPermissions.Rag.Ver]),
-			new("Equipo", Icons.Material.Outlined.Groups, "/equipo", [QuorumPermissions.Horas.VerEquipo, QuorumPermissions.Horas.Aprobar, QuorumPermissions.Ausencias.Aprobar]),
-			new("Reportes", Icons.Material.Outlined.Assessment, "/reportes",
-				[QuorumPermissions.Reportes.Horas, QuorumPermissions.Reportes.Costos, QuorumPermissions.Reportes.Rentabilidad, QuorumPermissions.Rag.Ver]),
+			new("Home", Icons.Material.Outlined.Home, "/", [], Exact: true),
+			new("Wall", Icons.Material.Outlined.Forum, "/wall", []),
+			new("MyHours", Icons.Material.Outlined.Schedule, "/hours", [QuorumPermissions.TimeTracking.Log]),
+			new("HoursClosing", Icons.Material.Outlined.LockClock, "/hours/closing", [QuorumPermissions.TimeTracking.ClosePeriod]),
+			new("ImportHours", Icons.Material.Outlined.UploadFile, "/hours/import", [QuorumPermissions.TimeTracking.Import]),
+			new("Absences", Icons.Material.Outlined.BeachAccess, "/absences", [QuorumPermissions.Absences.Request, QuorumPermissions.Absences.Approve]),
+			new("Projects", Icons.Material.Outlined.FolderOpen, "/projects", [QuorumPermissions.Projects.View, QuorumPermissions.Projects.Edit, QuorumPermissions.Rag.View]),
+			new("Team", Icons.Material.Outlined.Groups, "/team", [QuorumPermissions.TimeTracking.ViewTeam, QuorumPermissions.TimeTracking.Approve, QuorumPermissions.Absences.Approve]),
+			new("Reports", Icons.Material.Outlined.Assessment, "/reports",
+				[QuorumPermissions.Reports.Hours, QuorumPermissions.Reports.Costs, QuorumPermissions.Reports.Profitability, QuorumPermissions.Rag.View]),
 		],
 		[
-			new("Personas", Icons.Material.Outlined.Badge, "/personas", [QuorumPermissions.Personas.Ver]),
-			new("Clientes", Icons.Material.Outlined.Business, "/clientes", [QuorumPermissions.Clientes.Ver]),
+			new("People", Icons.Material.Outlined.Badge, "/people", [QuorumPermissions.People.View]),
+			new("Clients", Icons.Material.Outlined.Business, "/clients", [QuorumPermissions.Clients.View]),
 			new("Feedback", Icons.Material.Outlined.RateReview, "/feedback",
-				[QuorumPermissions.Feedback.Propio, QuorumPermissions.Feedback.Evaluar, QuorumPermissions.Feedback.Configurar]),
-			new("Incidencias", Icons.Material.Outlined.ReportProblem, "/incidencias", [QuorumPermissions.Incidencias.Reportar, QuorumPermissions.Incidencias.Gestionar]),
-			new("Inventario", Icons.Material.Outlined.Inventory2, "/inventario", [QuorumPermissions.Inventario.Ver]),
-			new("MisEquipos", Icons.Material.Outlined.Laptop, "/inventario/my-equipment", []),
+				[QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure]),
+			new("Incidents", Icons.Material.Outlined.ReportProblem, "/incidents", [QuorumPermissions.Incidents.Report, QuorumPermissions.Incidents.Manage]),
+			new("Inventory", Icons.Material.Outlined.Inventory2, "/inventory", [QuorumPermissions.Inventory.View]),
+			new("MyEquipment", Icons.Material.Outlined.Laptop, "/inventory/my-equipment", []),
 		],
 		[
-			new("Configuracion", Icons.Material.Outlined.Settings, "/configuracion", [])
+			new("Settings", Icons.Material.Outlined.Settings, "/settings", [])
 			{
-				Hijos =
+				Children =
 				[
-					new("ConfigEmpresa", Icons.Material.Outlined.Apartment, "/configuracion/empresa", [QuorumPermissions.Sistema.Configuracion]),
-					new("ConfigUsuarios", Icons.Material.Outlined.ManageAccounts, "/configuracion/usuarios", [QuorumPermissions.Sistema.Usuarios, QuorumPermissions.Sistema.Roles]),
-					new("ConfigTableros", Icons.Material.Outlined.ViewKanban, "/configuracion/tableros", [QuorumPermissions.Tableros.Configurar, QuorumPermissions.Tableros.Sincronizar]),
-					new("ConfigActividades", Icons.Material.Outlined.Category, "/configuracion/tipos-actividad", [QuorumPermissions.Sistema.Configuracion]),
-					new("ConfigAusencias", Icons.Material.Outlined.EventBusy, "/configuracion/tipos-ausencia", [QuorumPermissions.Ausencias.Configurar]),
-					new("ConfigFeriados", Icons.Material.Outlined.Celebration, "/configuracion/feriados", [QuorumPermissions.Ausencias.Configurar]),
-					new("ConfigCorreo", Icons.Material.Outlined.Email, "/configuracion/correo", [QuorumPermissions.Sistema.Configuracion]),
-					new("ConfigRag", Icons.Material.Outlined.Traffic, "/configuracion/rag", [QuorumPermissions.Rag.Configurar]),
-					new("ConfigCotizaciones", Icons.Material.Outlined.CurrencyExchange, "/configuracion/cotizaciones", [QuorumPermissions.Sistema.Configuracion]),
-					new("ConfigAuditoria", Icons.Material.Outlined.History, "/configuracion/auditoria", [QuorumPermissions.Sistema.Auditoria]),
+					new("ConfigCompany", Icons.Material.Outlined.Apartment, "/settings/company", [QuorumPermissions.System.Settings]),
+					new("ConfigUsers", Icons.Material.Outlined.ManageAccounts, "/settings/users", [QuorumPermissions.System.Users, QuorumPermissions.System.Roles]),
+					new("ConfigBoards", Icons.Material.Outlined.ViewKanban, "/settings/boards", [QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.Sync]),
+					new("ConfigActivities", Icons.Material.Outlined.Category, "/settings/activity-types", [QuorumPermissions.System.Settings]),
+					new("ConfigAbsences", Icons.Material.Outlined.EventBusy, "/settings/absence-types", [QuorumPermissions.Absences.Configure]),
+					new("ConfigHolidays", Icons.Material.Outlined.Celebration, "/settings/holidays", [QuorumPermissions.Absences.Configure]),
+					new("ConfigMail", Icons.Material.Outlined.Email, "/settings/mail", [QuorumPermissions.System.Settings]),
+					new("ConfigRag", Icons.Material.Outlined.Traffic, "/settings/rag", [QuorumPermissions.Rag.Configure]),
+					new("ConfigExchangeRates", Icons.Material.Outlined.CurrencyExchange, "/settings/exchange-rates", [QuorumPermissions.System.Settings]),
+					new("ConfigAudit", Icons.Material.Outlined.History, "/settings/audit", [QuorumPermissions.System.Audit]),
 				],
 			},
 		],
 	];
 
 	public static bool Visible(ItemMenu item, System.Security.Claims.ClaimsPrincipal user) =>
-		item.Hijos.Count > 0
-			? item.Hijos.Any(h => Visible(h, user))
-			: item.Permisos.Length == 0 || user.TieneAlguno(item.Permisos);
+		item.Children.Count > 0
+			? item.Children.Any(h => Visible(h, user))
+			: item.Permissions.Length == 0 || user.HasAny(item.Permissions);
 
-	/// <summary>Ruta actual sin query ni fragmento ("/configuracion/usuarios").</summary>
-	public static string RutaActual(string baseRelativePath) => "/" + baseRelativePath.Split('?', '#')[0].TrimEnd('/');
+	/// <summary>Route actual sin query ni fragmento ("/settings/users").</summary>
+	public static string CurrentRoute(string baseRelativePath) => "/" + baseRelativePath.Split('?', '#')[0].TrimEnd('/');
 }

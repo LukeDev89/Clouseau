@@ -1,9 +1,9 @@
-using Quorum.Model.Comun;
-using Quorum.Model.Personas;
+using Quorum.Model.Common;
+using Quorum.Model.People;
 
 namespace Quorum.Model.Feedback;
 
-/// <summary>Evaluación de una persona por un evaluador en un ciclo.</summary>
+/// <summary>Evaluación de una person por un evaluador en un cycle.</summary>
 public class FeedbackReview : AuditableEntity
 {
 	public Guid CycleId { get; set; }

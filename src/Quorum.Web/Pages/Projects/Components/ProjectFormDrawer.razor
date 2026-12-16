@@ -1,0 +1,182 @@
+@using Quorum.Contracts.Clients
+@using Quorum.Contracts.Projects
+@using Quorum.Web.Pages.People.Components
+@inject IProjectsApi Api
+@inject IClientsApi Clients
+@inject ISnackbar Snackbar
+
+@* Create or edit a project. Project = null creates a new one (the manager who creates it manages it unless another one is chosen). *@
+<QDrawer Open="Open" OpenChanged="OpenChanged" Title="@(Project is null ? L["NewProject"] : L["EditProject"])" Icon="@Icons.Material.Outlined.FolderOpen">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                <div class="q-form-grid">
+                    <MudTextField @bind-Value="_model.Code" Label="@L["Code"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="30"
+                                  HelperText="@L["CodeHelp"]" InputId="project-code" />
+                    <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="200" InputId="project-name" />
+                </div>
+                <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="3" MaxLength="4000" />
+                <div class="q-form-grid">
+                    <MudAutocomplete T="LookupItem" Value="_client" ValueChanged="OnClientChangedAsync" SearchFunc="SearchClientsAsync" ToStringFunc="@(c => c?.Text ?? string.Empty)"
+                                     Label="@L["Client"]" Variant="Variant.Outlined" Clearable="true" ResetValueOnEmptyText="true" DebounceInterval="300" Disabled="_model.IsInternal" />
+                    <MudSelect T="Guid?" @bind-Value="_model.ContractId" Label="@L["Contract"]" Variant="Variant.Outlined" Clearable="true" Disabled="_client is null"
+                               ToStringFunc="@(id => _contracts.FirstOrDefault(c => c.Id == id)?.Text ?? string.Empty)">
+                        @foreach (var contract in _contracts)
+                        {
+                            <MudSelectItem T="Guid?" Value="contract.Id">@contract.Text</MudSelectItem>
+                        }
+                    </MudSelect>
+                </div>
+                <QPersonPicker @bind-Value="_manager" Label="@L["Manager"]" />
+                <div class="q-form-grid">
+                    <DateField @bind-Value="_start" Label="@L["StartDate"]" Required="true" RequiredError="@C["Required"]" />
+                    <DateField @bind-Value="_model.EndDate" Label="@L["EndDate"]" Clearable="true" />
+                    <MudSelect T="string" @bind-Value="_model.Status" Label="@C["Status"]" Variant="Variant.Outlined">
+                        @foreach (var status in ProjectStatuses.All)
+                        {
+                            <MudSelectItem Value="status">@L["Status_" + status]</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudColorPicker Value="@ColorValue" ValueChanged="c => _model.Color = c.ToString(MudBlazor.Utilities.MudColorOutputFormats.Hex)" Label="@L["Color"]"
+                                    Variant="Variant.Outlined" ShowAlpha="false" ShowInputs="false" ColorPickerMode="ColorPickerMode.HEX" />
+                </div>
+                <div class="d-flex gap-4 flex-wrap">
+                    <MudSwitch T="bool" Value="_model.IsInternal" ValueChanged="OnInternalChanged" Label="@L["IsInternal"]" Color="Color.Primary" />
+                    <MudSwitch @bind-Value="_model.IsBillable" Label="@L["IsBillable"]" Color="Color.Primary" />
+                </div>
+                <MudDivider />
+                <MudText Typo="Typo.subtitle2">@L["Budget"]</MudText>
+                <div class="q-form-grid">
+                    <MudNumericField T="decimal?" @bind-Value="_model.BudgetHours" Label="@L["BudgetHours"]" Variant="Variant.Outlined" Min="0" Clearable="true" />
+                    <MudNumericField T="decimal?" @bind-Value="_model.BudgetAmount" Label="@L["BudgetAmount"]" Variant="Variant.Outlined" Min="0" Format="N2" Clearable="true" />
+                    <MudSelect T="string" @bind-Value="_model.Currency" Label="@L["Currency"]" Variant="Variant.Outlined">
+                        <MudSelectItem Value="@("ARS")">ARS</MudSelectItem>
+                        <MudSelectItem Value="@("USD")">USD</MudSelectItem>
+                        <MudSelectItem Value="@("EUR")">EUR</MudSelectItem>
+                    </MudSelect>
+                </div>
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => OpenChanged.InvokeAsync(false)">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="project-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Projects> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<Errors> E { get; set; } = default!;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public ProjectDto? Project { get; set; }
+    [Parameter] public EventCallback<ProjectDto> Saved { get; set; }
+
+    private MudForm? _form;
+    private SaveProjectRequest _model = new();
+    private LookupItem? _client;
+    private LookupItem? _manager;
+    private DateOnly? _start;
+    private IReadOnlyList<LookupItem> _contracts = [];
+    private bool _saving;
+    private bool _wasOpen;
+
+    private MudBlazor.Utilities.MudColor ColorValue => new(_model.Color ?? "#2563eb");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Open && !_wasOpen)
+            await ResetAsync();
+        _wasOpen = Open;
+    }
+
+    private async Task ResetAsync()
+    {
+        var p = Project;
+        _model = p is null
+            ? new SaveProjectRequest { Status = ProjectStatuses.Planned, Color = "#2563eb" }
+            : new SaveProjectRequest
+            {
+                Code = p.Code, Name = p.Name, Description = p.Description, ClientId = p.ClientId, ContractId = p.ContractId, ManagerPersonId = p.ManagerPersonId,
+                StartDate = p.StartDate, EndDate = p.EndDate, Status = p.Status, IsInternal = p.IsInternal, IsBillable = p.IsBillable, BudgetHours = p.BudgetHours,
+                BudgetAmount = p.BudgetAmount, Currency = p.Currency, Color = p.Color,
+            };
+        _start = p?.StartDate ?? DateOnly.FromDateTime(DateTime.Today);
+        _client = p?.ClientId is { } c ? new LookupItem(c, p.ClientName ?? string.Empty) : null;
+        _manager = p?.ManagerPersonId is { } m ? new LookupItem(m, p.ManagerName ?? string.Empty) : null;
+        await LoadContractsAsync();
+    }
+
+    private async Task<IEnumerable<LookupItem>> SearchClientsAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await Clients.LookupAsync(text, cancellationToken);
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            return [];
+        }
+    }
+
+    private async Task OnClientChangedAsync(LookupItem? client)
+    {
+        _client = client;
+        _model.ClientId = client?.Id;
+        _model.ContractId = null;
+        await LoadContractsAsync();
+    }
+
+    private async Task LoadContractsAsync()
+    {
+        _contracts = [];
+        if (_client is null)
+            return;
+        try
+        {
+            _contracts = await Clients.ContractLookupAsync(_client.Id, includeInactive: _model.ContractId is not null);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task OnInternalChanged(bool value)
+    {
+        _model.IsInternal = value;
+        if (value)
+        {
+            _model.IsBillable = false;
+            await OnClientChangedAsync(null);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid || _start is null)
+            return;
+        _saving = true;
+        try
+        {
+            _model.StartDate = _start.Value;
+            _model.ClientId = _client?.Id;
+            _model.ManagerPersonId = _manager?.Id;
+            var saved = Project is null ? await Api.CreateAsync(_model) : await Api.UpdateAsync(Project.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            await OpenChanged.InvokeAsync(false);
+            await Saved.InvokeAsync(saved);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}
