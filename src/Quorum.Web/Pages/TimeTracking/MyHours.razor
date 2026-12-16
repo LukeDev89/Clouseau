@@ -5,36 +5,8 @@
 @inject IDialogService Dialogs
 @inject NavigationManager Navigation
 
-<QPageHeader Title="@L["MyHoursTitle"]" Subtitle="@L["MyHoursSubtitle"]" />
-
-<div class="q-mh-toolbar">
-    <div class="q-mh-nav">
-        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => IrAAsync(_weekStart.AddDays(-7))" aria-label="@L["PreviousWeek"]" data-testid="week-previous" />
-        <div class="q-mh-week" data-testid="week-title">@HoursUi.WeekRange(_weekStart, L)</div>
-        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => IrAAsync(_weekStart.AddDays(7))" aria-label="@L["NextWeek"]" data-testid="week-next" />
-        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => IrAAsync(DateOnly.FromDateTime(DateTime.Today))" Disabled="@IsCurrentWeek">@L["Today"]</MudButton>
-        @if (_week is not null)
-        {
-            <QStatusChip Text="@L["Status" + _status]" Tone="@HoursUi.StatusTone(_status)" Point="true" />
-        }
-        <span class="q-mh-save" aria-live="polite" data-testid="status-saved">
-            @if (_saving)
-            {
-                <MudProgressCircular Size="Size.Small" Indeterminate="true" Style="width:14px;height:14px" />
-                <span>@L["Saving"]</span>
-            }
-            else if (_savedAt is not null)
-            {
-                <MudIcon Icon="@Icons.Material.Filled.CloudDone" Size="Size.Small" Color="Color.Success" />
-                <span>@L["AutoSaved"]</span>
-            }
-        </span>
-    </div>
-    <div class="q-mh-actions">
-        <MudButtonGroup Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary">
-            <MudButton Variant="@(_view == View.Week ? Variant.Filled : Variant.Outlined)" OnClick="() => _view = View.Week" data-testid="view-week">@L["WeekView"]</MudButton>
-            <MudButton Variant="@(_view == View.Month ? Variant.Filled : Variant.Outlined)" OnClick="() => _view = View.Month" data-testid="view-month">@L["MonthView"]</MudButton>
-        </MudButtonGroup>
+<QPageHeader Title="@L["MyHoursTitle"]" Subtitle="@L["MyHoursSubtitle"]">
+    <Actions>
         @if (_view == View.Week && _week is not null)
         {
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ContentCopy" Disabled="@(!_week.CanEdit)"
@@ -45,67 +17,110 @@
                            data-testid="send-week">@L["SubmitWeek"]</MudButton>
             }
         }
-        @if (_user.HasAny(QuorumPermissions.TimeTracking.ClosePeriod, QuorumPermissions.TimeTracking.Import))
-        {
-            <MudMenu Icon="@Icons.Material.Filled.MoreVert" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" aria-label="@C["Actions"]">
-                @if (_user.Has(QuorumPermissions.TimeTracking.ClosePeriod))
-                {
-                    <MudMenuItem Icon="@Icons.Material.Outlined.EventAvailable" Href="/hours/closing">@L["ClosingTitle"]</MudMenuItem>
-                }
-                @if (_user.Has(QuorumPermissions.TimeTracking.Import))
-                {
-                    <MudMenuItem Icon="@Icons.Material.Outlined.UploadFile" Href="/hours/import">@L["ImportTitle"]</MudMenuItem>
-                }
-            </MudMenu>
-        }
-    </div>
-</div>
+    </Actions>
+</QPageHeader>
 
-@if (_view == View.Month)
-{
-    <MonthCalendar Initial="_weekStart" OnDayClick="OpenDayAsync" />
-}
-else if (_week is null)
-{
-    <QLoading />
-}
-else
-{
-    @switch (_status)
+<QPageShell>
+    <QToolbar>
+        <ChildContent>
+            @if (_view == View.Week)
+            {
+                <div class="mh-nav">
+                    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => GoToAsync(_weekStart.AddDays(-7))" aria-label="@L["PreviousWeek"]" data-testid="week-previous" />
+                    <span class="mh-week" data-testid="week-title">@HoursUi.WeekRange(_weekStart, L)</span>
+                    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => GoToAsync(_weekStart.AddDays(7))" aria-label="@L["NextWeek"]" data-testid="week-next" />
+                </div>
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => GoToAsync(DateOnly.FromDateTime(DateTime.Today))" Disabled="@IsCurrentWeek"
+                           data-testid="week-today">@L["Today"]</MudButton>
+                @if (_week is not null)
+                {
+                    <QStatusChip Text="@L["Status" + _status]" Tone="@HoursUi.StatusTone(_status)" Point="true" />
+                }
+                <span class="mh-save" aria-live="polite" data-testid="status-saved">
+                    @if (_saving)
+                    {
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mh-save-spinner" />
+                        <span>@L["Saving"]</span>
+                    }
+                    else if (_savedAt is not null)
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.CloudDone" Size="Size.Small" Color="Color.Success" />
+                        <span>@L["AutoSaved"]</span>
+                    }
+                </span>
+            }
+        </ChildContent>
+        <Actions>
+            <MudToggleGroup T="View" Value="_view" ValueChanged="v => _view = v" Size="Size.Small" Outlined="true" Delimiters="true" Color="Color.Primary">
+                <MudToggleItem Value="View.Week" data-testid="view-week">@L["WeekView"]</MudToggleItem>
+                <MudToggleItem Value="View.Month" data-testid="view-month">@L["MonthView"]</MudToggleItem>
+            </MudToggleGroup>
+            @if (_user.HasAny(QuorumPermissions.TimeTracking.ClosePeriod, QuorumPermissions.TimeTracking.Import))
+            {
+                <MudMenu Icon="@Icons.Material.Filled.MoreVert" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" aria-label="@C["Actions"]">
+                    @if (_user.Has(QuorumPermissions.TimeTracking.ClosePeriod))
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.EventAvailable" Href="/hours/closing">@L["ClosingTitle"]</MudMenuItem>
+                    }
+                    @if (_user.Has(QuorumPermissions.TimeTracking.Import))
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.UploadFile" Href="/hours/import">@L["ImportTitle"]</MudMenuItem>
+                    }
+                </MudMenu>
+            }
+        </Actions>
+    </QToolbar>
+
+    @if (_view == View.Month)
     {
-        case TimesheetStates.Rejected:
-            <MudAlert Severity="Severity.Error" Class="mb-3" Variant="Variant.Outlined" data-testid="notice-rejection">
-                <b>@L["WeekRejected"]</b> @_week.RejectionReason
-                <div class="q-mh-alert-sub">@L["WeekRejectedText"]</div>
-            </MudAlert>
-            break;
-        case TimesheetStates.Submitted:
-            <MudAlert Severity="Severity.Info" Class="mb-3" Variant="Variant.Outlined">
-                @string.Format(CultureInfo.CurrentCulture, L["WeekSubmittedFmt"].Value, _week.SubmittedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
-            </MudAlert>
-            break;
-        case TimesheetStates.Approved:
-            <MudAlert Severity="Severity.Success" Class="mb-3" Variant="Variant.Outlined">
-                @string.Format(CultureInfo.CurrentCulture, L["WeekApprovedFmt"].Value, _week.DecidedByName, _week.DecidedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
-            </MudAlert>
-            break;
+        <MonthCalendar Initial="_weekStart" OnDayClick="OpenDayAsync" />
     }
+    else if (_week is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        @switch (_status)
+        {
+            case TimesheetStates.Rejected:
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" data-testid="notice-rejection">
+                    <b>@L["WeekRejected"]</b> @_week.RejectionReason
+                    <div class="mh-alert-sub">@L["WeekRejectedText"]</div>
+                </MudAlert>
+                break;
+            case TimesheetStates.Submitted:
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    @string.Format(CultureInfo.CurrentCulture, L["WeekSubmittedFmt"].Value, _week.SubmittedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+                </MudAlert>
+                break;
+            case TimesheetStates.Approved:
+                <MudAlert Severity="Severity.Success" Variant="Variant.Outlined">
+                    @string.Format(CultureInfo.CurrentCulture, L["WeekApprovedFmt"].Value, _week.DecidedByName, _week.DecidedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+                </MudAlert>
+                break;
+        }
 
-    <div class="q-mh-layout">
-        <div class="q-mh-main">
-            <TimerBar @ref="_timerBar" Rows="_week.Rows" OnStopped="TimerStoppedAsync" />
-            <div class="q-mh-progress">
-                <MudProgressLinear Value="@Progress" Color="@(Progress >= 100 ? Color.Success : Color.Primary)" Rounded="true" Size="Size.Medium" />
-                <span>@string.Format(CultureInfo.CurrentCulture, L["ProgressWeekFmt"].Value, HoursUi.Hours(_total), HoursUi.Hours(_week.ExpectedHours))</span>
+        <div class="mh-layout">
+            <div class="q-stack">
+                <TimerBar @ref="_timerBar" Rows="_week.Rows" OnStopped="TimerStoppedAsync" />
+                <QSection Title="@L["WeekGridTitle"]" Icon="@Icons.Material.Outlined.CalendarViewWeek" Flush="true">
+                    <Actions>
+                        <div class="mh-progress" data-testid="week-progress">
+                            <MudProgressLinear Value="@Progress" Color="@(Progress >= 100 ? Color.Success : Color.Primary)" Rounded="true" Size="Size.Medium" />
+                            <span>@string.Format(CultureInfo.CurrentCulture, L["ProgressWeekFmt"].Value, HoursUi.Hours(_total), HoursUi.Hours(_week.ExpectedHours))</span>
+                        </div>
+                    </Actions>
+                    <ChildContent>
+                        <WeekGrid @ref="_grid" Week="_week" OnSavingChanged="v => _saving = v" OnSaved="CellSaved"
+                                  OnTogglePin="PinAsync" OnRemoveRow="RemoveRowAsync" OnStartTimer="StartTimerAsync" />
+                    </ChildContent>
+                </QSection>
             </div>
-            <WeekGrid @ref="_grid" Week="_week" OnSavingChanged="v => _saving = v" OnSaved="CellSaved"
-                      OnTogglePin="PinAsync" OnRemoveRow="RemoveRowAsync" OnStartTimer="StartTimerAsync" />
-        </div>
-        <div class="q-mh-side">
             <MyTasksPanel @ref="_tasks" Week="_week" OnAdd="AddRowAsync" OnAddManual="AddManualRowAsync" />
         </div>
-    </div>
-}
+    }
+</QPageShell>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
@@ -160,7 +175,7 @@ else
         }
     }
 
-    private Task IrAAsync(DateOnly date)
+    private Task GoToAsync(DateOnly date)
     {
         Navigation.NavigateTo($"/hours?week={HoursUi.WeekStartOf(date):yyyy-MM-dd}");
         return Task.CompletedTask;
@@ -169,7 +184,7 @@ else
     private async Task OpenDayAsync(DateOnly date)
     {
         _view = View.Week;
-        await IrAAsync(date);
+        await GoToAsync(date);
     }
 
     private void CellSaved(SaveCellResponse result)

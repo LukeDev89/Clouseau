@@ -7,56 +7,67 @@
 @inject IDialogService Dialogs
 
 @* Configuration > Holidays: national and provincial, by year, with import of the bundled Argentine list. *@
-<QPageHeader Title="@L["HolidaysTitle"]" Subtitle="@L["HolidaysSubtitle"]" Back="/settings" />
+<QPageHeader Title="@L["HolidaysTitle"]" Subtitle="@L["HolidaysSubtitle"]" Back="/settings">
+    <Actions>
+        @if (_importable.Contains(_year))
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CloudDownload" OnClick="ImportAsync" Disabled="_importing" data-testid="holidays-import">
+                @string.Format(CultureInfo.CurrentCulture, L["ImportFmt"].Value, _year)
+            </MudButton>
+        }
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Open(null)" data-testid="holiday-new">@L["NewHoliday"]</MudButton>
+    </Actions>
+</QPageHeader>
 
-<div class="d-flex gap-2 align-center flex-wrap mb-3">
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => ChangeYearAsync(_year - 1)" aria-label="@L["PreviousYear"]" />
-    <MudText Typo="Typo.h6" data-testid="holidays-year">@_year</MudText>
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => ChangeYearAsync(_year + 1)" aria-label="@L["NextYear"]" data-testid="holidays-next" />
-    <QFilterPill Text="@C["All"]" Active="_scope == Scope.All" OnClick="() => _scope = Scope.All" Count="_holidays?.Count" />
-    <QFilterPill Text="@L["NationalHolidays"]" Active="_scope == Scope.NationalHolidays" OnClick="() => _scope = Scope.NationalHolidays" Count="@_holidays?.Count(f => f.Province is null)" />
-    <QFilterPill Text="@L["ProvincialHolidays"]" Active="_scope == Scope.ProvincialHolidays" OnClick="() => _scope = Scope.ProvincialHolidays" Count="@_holidays?.Count(f => f.Province is not null)" />
-    <MudSpacer />
-    @if (_importable.Contains(_year))
-    {
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CloudDownload" OnClick="ImportAsync" Disabled="_importing" data-testid="holidays-import">
-            @string.Format(CultureInfo.CurrentCulture, L["ImportFmt"].Value, _year)
-        </MudButton>
-    }
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Open(null)" data-testid="holiday-new">@L["NewHoliday"]</MudButton>
-</div>
+<QPageShell>
+    <QToolbar>
+        <ChildContent>
+            <QFilterPill Text="@C["All"]" Active="_scope == Scope.All" OnClick="() => _scope = Scope.All" Count="_holidays?.Count" />
+            <QFilterPill Text="@L["NationalHolidays"]" Active="_scope == Scope.NationalHolidays" OnClick="() => _scope = Scope.NationalHolidays" Count="@_holidays?.Count(f => f.Province is null)" />
+            <QFilterPill Text="@L["ProvincialHolidays"]" Active="_scope == Scope.ProvincialHolidays" OnClick="() => _scope = Scope.ProvincialHolidays" Count="@_holidays?.Count(f => f.Province is not null)" />
+        </ChildContent>
+        <Actions>
+            <div class="hol-year">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => ChangeYearAsync(_year - 1)" aria-label="@L["PreviousYear"]" />
+                <span class="hol-year-text" data-testid="holidays-year">@_year</span>
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => ChangeYearAsync(_year + 1)" aria-label="@L["NextYear"]" data-testid="holidays-next" />
+            </div>
+        </Actions>
+    </QToolbar>
 
-@if (_holidays is null)
-{
-    <QLoading />
-}
-else if (Visible().Count == 0)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.Celebration" Title="@L["NoHolidays"]" Text="@(_importable.Contains(_year) ? L["NoHolidaysImport"] : L["NoHolidaysText"])" />
-}
-else
-{
-    <div class="q-table-paper">
-        <MudTable T="HolidayDto" Items="Visible()" Hover="true" Elevation="0" Class="q-table" Breakpoint="Breakpoint.Sm" OnRowClick="a => Open(a.Item)" RowClass="cursor-pointer">
-            <HeaderContent>
+    <QSection Title="@string.Format(CultureInfo.CurrentCulture, L["HolidaysOfFmt"].Value, _year)" Icon="@Icons.Material.Outlined.Celebration" Flush="true">
+        <div class="hol-list">
+        <QDataTable TItem="HolidayDto" Items="@(_holidays is null ? null : Visible())" OnClick="Open" Bare="true" Dense="true">
+            <Columns>
                 <MudTh>@C["Date"]</MudTh>
-                <MudTh>@L["Day"]</MudTh>
                 <MudTh>@L["Name"]</MudTh>
                 <MudTh>@L["Scope"]</MudTh>
-                <MudTh></MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd>@AbsenceUi.Date(context.Date)</MudTd>
-                <MudTd Style="text-transform:capitalize">@context.Date.ToString("dddd", CultureInfo.CurrentCulture)</MudTd>
-                <MudTd>@context.Name</MudTd>
-                <MudTd><QStatusChip Text="@(context.Province ?? L["National"])" Tone="@(context.Province is null ? "info" : "default")" /></MudTd>
-                <MudTd Style="text-align:right">
-                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Delete"]" OnClick="() => DeleteAsync(context)" />
+                <MudTh Class="q-col-actions">@C["Actions"]</MudTh>
+            </Columns>
+            <Row>
+                <MudTd DataLabel="@C["Date"]">
+                    <span><span class="hol-date">@AbsenceUi.Date(context.Date)</span><span class="hol-dow">@context.Date.ToString("dddd", CultureInfo.CurrentCulture)</span></span>
                 </MudTd>
-            </RowTemplate>
-        </MudTable>
-    </div>
-}
+                <MudTd DataLabel="@L["Name"]">@context.Name</MudTd>
+                <MudTd DataLabel="@L["Scope"]"><QStatusChip Text="@(context.Province ?? L["National"])" Tone="@(context.Province is null ? "info" : "default")" /></MudTd>
+                <MudTd DataLabel="@C["Actions"]" Class="q-col-actions">
+                    <div @onclick:stopPropagation="true" class="hol-actions">
+                        <MudTooltip Text="@C["Edit"]">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@C["Edit"]" OnClick="() => Open(context)" />
+                        </MudTooltip>
+                        <MudTooltip Text="@C["Delete"]">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Delete"]" OnClick="() => DeleteAsync(context)" />
+                        </MudTooltip>
+                    </div>
+                </MudTd>
+            </Row>
+            <EmptyState>
+                <QEmptyState Icon="@Icons.Material.Outlined.Celebration" Title="@L["NoHolidays"]" Text="@(_importable.Contains(_year) ? L["NoHolidaysImport"] : L["NoHolidaysText"])" Compact="true" />
+            </EmptyState>
+        </QDataTable>
+        </div>
+    </QSection>
+</QPageShell>
 
 <QDrawer @bind-Open="_drawer" Title="@(_model.Id == Guid.Empty ? L["NewHoliday"] : L["EditHoliday"])" Icon="@Icons.Material.Outlined.Celebration">
     <ChildContent>

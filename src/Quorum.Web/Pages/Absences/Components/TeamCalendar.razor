@@ -3,86 +3,88 @@
 @inject ISnackbar Snackbar
 
 @* Team calendar: month grid (people in rows, days in columns) with approved and pending absences colored by type, holidays and weekends. *@
-<div class="d-flex align-center gap-2 flex-wrap mb-3">
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => MoveAsync(-1)" aria-label="@L["PreviousMonth"]" data-testid="calendar-previous" />
-    <MudText Typo="Typo.h6" Style="min-width:180px;text-align:center;text-transform:capitalize" data-testid="calendar-month">@MonthTitle</MudText>
-    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => MoveAsync(1)" aria-label="@L["NextMonth"]" data-testid="calendar-next" />
-    <MudButton Variant="Variant.Text" OnClick="TodayAsync">@L["Today"]</MudButton>
-    <MudSpacer />
-    <MudSelect T="Guid?" Value="_teamId" ValueChanged="ChangeTeamAsync" Label="@L["Team"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
-               Style="min-width:220px" ToStringFunc="@(id => id is null ? L["AllTeams"] : _data?.Teams.FirstOrDefault(t => t.Id == id)?.Text ?? string.Empty)">
-        @foreach (var t in _data?.Teams ?? [])
+<div class="tc">
+<QSection Title="@MonthTitle" Icon="@Icons.Material.Outlined.CalendarMonth" Flush="true" data-testid="calendar-section">
+    <Actions>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => MoveAsync(-1)" aria-label="@L["PreviousMonth"]" data-testid="calendar-previous" />
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => MoveAsync(1)" aria-label="@L["NextMonth"]" data-testid="calendar-next" />
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="TodayAsync">@L["Today"]</MudButton>
+        <MudSelect T="Guid?" Value="_teamId" ValueChanged="ChangeTeamAsync" Placeholder="@L["AllTeams"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                   Class="tc-team" Dense="true" aria-label="@L["Team"]"
+                   ToStringFunc="@(id => id is null ? L["AllTeams"] : _data?.Teams.FirstOrDefault(t => t.Id == id)?.Text ?? string.Empty)">
+            @foreach (var t in _data?.Teams ?? [])
+            {
+                <MudSelectItem T="Guid?" Value="t.Id">@t.Text</MudSelectItem>
+            }
+        </MudSelect>
+    </Actions>
+    <ChildContent>
+        @if (_data is null)
         {
-            <MudSelectItem T="Guid?" Value="t.Id">@t.Text</MudSelectItem>
+            <QLoading Compact="true" />
         }
-    </MudSelect>
-</div>
-
-@if (_data is null)
-{
-    <QLoading />
-}
-else if (_data.People.Count == 0)
-{
-    <QEmptyState Icon="@Icons.Material.Outlined.CalendarMonth" Title="@L["EmptyCalendar"]" Text="@L["EmptyCalendarText"]" />
-}
-else
-{
-    <div class="q-table-paper">
-        <div class="cal-scroll">
-            <table class="cal" data-testid="calendar-team">
-                <thead>
-                    <tr>
-                        <th class="cal-person">@C["Person"]</th>
-                        @foreach (var d in Days)
-                        {
-                            var holiday = NationalHoliday(d);
-                            <th class="@HeaderClass(d, holiday)" title="@holiday?.Name">
-                                <div class="cal-dow">@d.ToString("ddd", CultureInfo.CurrentCulture)[..2]</div>
-                                <div>@d.Day</div>
-                            </th>
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var p in _data.People)
-                    {
+        else if (_data.People.Count == 0)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.CalendarMonth" Title="@L["EmptyCalendar"]" Text="@L["EmptyCalendarText"]" Compact="true" />
+        }
+        else
+        {
+            <div class="cal-scroll">
+                <table class="cal" data-testid="calendar-team">
+                    <thead>
                         <tr>
-                            <td class="cal-person" title="@p.Province">@p.PersonName</td>
+                            <th class="cal-person">@C["Person"]</th>
                             @foreach (var d in Days)
                             {
-                                var absence = p.Absences.FirstOrDefault(a => a.StartDate <= d && d <= a.EndDate);
-                                var holiday = Holiday(d, p.Province);
-                                if (absence is not null && IsWorking(d) && holiday is null)
-                                {
-                                    var pending = absence.Status == AbsenceStatuses.Pending;
-                                    <td class="cal-day" title="@($"{absence.TypeName} · {AbsenceUi.StatusText(absence.Status, L)}")" data-testid="calendar-absence">
-                                        <div class="@(pending ? "cal-abs cal-pending" : "cal-abs") @(absence.HalfDay ? "cal-half" : null)"
-                                             style="--c:@AbsenceUi.Color(absence.Color)"></div>
-                                    </td>
-                                }
-                                else
-                                {
-                                    <td class="@CellClass(d, holiday)" title="@holiday?.Name"></td>
-                                }
+                                var holiday = NationalHoliday(d);
+                                <th class="@HeaderClass(d, holiday)" title="@holiday?.Name">
+                                    <div class="cal-dow">@d.ToString("ddd", CultureInfo.CurrentCulture)[..2]</div>
+                                    <div>@d.Day</div>
+                                </th>
                             }
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in _data.People)
+                        {
+                            <tr>
+                                <td class="cal-person" title="@p.Province">@p.PersonName</td>
+                                @foreach (var d in Days)
+                                {
+                                    var absence = p.Absences.FirstOrDefault(a => a.StartDate <= d && d <= a.EndDate);
+                                    var holiday = Holiday(d, p.Province);
+                                    if (absence is not null && IsWorking(d) && holiday is null)
+                                    {
+                                        var pending = absence.Status == AbsenceStatuses.Pending;
+                                        <td class="cal-day" title="@($"{absence.TypeName} · {AbsenceUi.StatusText(absence.Status, L)}")" data-testid="calendar-absence">
+                                            <div class="@(pending ? "cal-abs cal-pending" : "cal-abs") @(absence.HalfDay ? "cal-half" : null)"
+                                                 style="--c:@AbsenceUi.Color(absence.Color)"></div>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td class="@CellClass(d, holiday)" title="@holiday?.Name"></td>
+                                    }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
 
-    <div class="d-flex flex-wrap gap-4 mt-3 align-center" style="font-size:13px">
-        @foreach (var t in _data.Types.Where(t => _data.People.Any(p => p.Absences.Any(a => a.AbsenceTypeId == t.Id))))
-        {
-            <span class="d-flex align-center gap-1"><span class="cal-swatch" style="background:@AbsenceUi.Color(t.Color)"></span>@t.Name</span>
+            <div class="cal-legend">
+                @foreach (var t in _data.Types.Where(t => _data.People.Any(p => p.Absences.Any(a => a.AbsenceTypeId == t.Id))))
+                {
+                    <span><span class="cal-swatch" style="background:@AbsenceUi.Color(t.Color)"></span>@t.Name</span>
+                }
+                <span><span class="cal-swatch cal-swatch-pending"></span>@L["StatusPending"]</span>
+                <span><span class="cal-swatch cal-swatch-holiday"></span>@L["Holiday"]</span>
+                <span><span class="cal-swatch cal-swatch-weekend"></span>@L["NonWorking"]</span>
+            </div>
         }
-        <span class="d-flex align-center gap-1"><span class="cal-swatch cal-swatch-pending"></span>@L["StatusPending"]</span>
-        <span class="d-flex align-center gap-1"><span class="cal-swatch cal-swatch-holiday"></span>@L["Holiday"]</span>
-        <span class="d-flex align-center gap-1"><span class="cal-swatch cal-swatch-weekend"></span>@L["NonWorking"]</span>
-    </div>
-}
+    </ChildContent>
+</QSection>
+</div>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
@@ -95,7 +97,7 @@ else
     private DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 
     private IEnumerable<DateOnly> Days => Enumerable.Range(0, DateTime.DaysInMonth(_month.Year, _month.Month)).Select(i => _month.AddDays(i));
-    private string MonthTitle => _month.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
+    private string MonthTitle => CultureInfo.CurrentCulture.TextInfo.ToTitleCase(_month.ToString("MMMM yyyy", CultureInfo.CurrentCulture));
 
     protected override Task OnInitializedAsync() => LoadAsync();
 

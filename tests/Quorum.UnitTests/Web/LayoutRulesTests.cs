@@ -19,13 +19,6 @@ public class LayoutRulesTests
 	/// <summary>Relative paths (from src/Quorum.Web, with '/') not migrated yet. Remove each one when its screen is migrated.</summary>
 	private static readonly HashSet<string> PendingMigration = new(StringComparer.Ordinal)
 	{
-		"Pages/Absences/AbsenceApprovals.razor",
-		"Pages/Absences/AbsenceTypes.razor",
-		"Pages/Absences/Components/AbsenceBalances.razor",
-		"Pages/Absences/Components/AbsenceRequestDrawer.razor",
-		"Pages/Absences/Components/TeamCalendar.razor",
-		"Pages/Absences/Holidays.razor",
-		"Pages/Absences/Index.razor",
 		"Pages/Boards/ActivityTypes.razor",
 		"Pages/Boards/BoardLinks.razor",
 		"Pages/Boards/Index.razor",
@@ -39,7 +32,6 @@ public class LayoutRulesTests
 		"Pages/Feedback/Index.razor",
 		"Pages/Feedback/PersonHistory.razor",
 		"Pages/Feedback/ReviewDetail.razor",
-		"Pages/Home.razor",
 		"Pages/Incidents/Index.razor",
 		"Pages/Inventory/AssetDetail.razor",
 		"Pages/Inventory/Index.razor",
@@ -66,12 +58,6 @@ public class LayoutRulesTests
 		"Pages/Settings/Index.razor",
 		"Pages/Settings/Mail.razor",
 		"Pages/Settings/Users.razor",
-		"Pages/Team/Index.razor",
-		"Pages/TimeTracking/Components/WeekGrid.razor",
-		"Pages/TimeTracking/ImportHours.razor",
-		"Pages/TimeTracking/MyHours.razor",
-		"Pages/TimeTracking/MyWeekHome.razor",
-		"Pages/TimeTracking/PeriodClose.razor",
 	};
 
 	private static string WebRoot()

@@ -1,54 +1,85 @@
+/* Mis tareas: columna lateral de Mis horas (fija al desplazar en pantallas anchas) con la lista de tareas para sumar a la semana. */
 .q-tasks {
-    background: #fff;
-    border: 1px solid #e5e8f0;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
-    padding: 12px;
-    max-height: calc(100vh - 200px);
-    overflow-y: auto;
-    position: sticky;
-    top: 12px;
+    min-width: 0;
 }
 
-.q-tasks-head { display: flex; align-items: center; margin-bottom: 8px; }
+@media (min-width: 1440px) {
+    .q-tasks {
+        position: sticky;
+        top: calc(var(--q-topbar-height) + var(--q-space-4));
+    }
+
+    .q-tasks ::deep .q-section-body {
+        max-height: calc(100vh - var(--q-topbar-height) - 140px);
+        overflow-y: auto;
+    }
+}
+
+::deep .q-tasks-search {
+    margin-bottom: var(--q-space-2);
+    max-width: none;
+}
 
 .q-tasks-group {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
     text-transform: uppercase;
     letter-spacing: .5px;
-    color: #4F7396;
-    margin: 12px 4px 4px;
+    color: var(--q-table-head);
+    margin: var(--q-space-3) var(--q-space-1) var(--q-space-1);
 }
 
 .q-task {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--q-space-2);
     width: 100%;
     border: 0;
     background: transparent;
-    border-radius: 8px;
-    padding: 8px;
+    border-radius: var(--q-radius);
+    padding: var(--q-space-2);
     text-align: left;
     cursor: pointer;
     font: inherit;
-    color: #0D141C;
+    color: var(--q-nav-text);
     transition: background .2s;
 }
 
-.q-task:hover:not(:disabled) { background: #eff6ff; }
-.q-task:focus-visible { outline: 2px solid #3B82F6; }
-.q-task:disabled { cursor: default; }
-.q-task.added { opacity: .55; }
+.q-task:hover:not(:disabled) {
+    background: var(--q-primary-hover-bg);
+}
 
-.q-task-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.q-task-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.q-task-sub { font-size: 12px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-task:focus-visible {
+    outline: 2px solid var(--q-border-input-focus);
+}
 
-.q-tasks-empty {
-    text-align: center;
-    color: #6b7280;
-    font-size: 13px;
-    padding: 24px 8px;
+.q-task:disabled {
+    cursor: default;
+}
+
+.q-task.added {
+    opacity: .55;
+}
+
+.q-task-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.q-task-title {
+    font-size: var(--q-fs-sm);
+    font-weight: var(--q-fw-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.q-task-sub {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

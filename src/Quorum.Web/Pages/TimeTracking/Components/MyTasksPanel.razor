@@ -3,10 +3,9 @@
 @inject ISnackbar Snackbar
 
 @* Side panel "My tasks": assigned work items (current sprint first) and recent/pinned rows; one click adds the row to the week. *@
-<aside class="q-tasks" data-testid="my-tasks">
-    <div class="q-tasks-head">
-        <MudText Typo="Typo.h6">@L["MyTasks"]</MudText>
-        <MudSpacer />
+<div class="q-tasks" data-testid="my-tasks">
+<QSection Title="@L["MyTasks"]" Icon="@Icons.Material.Outlined.AssignmentInd">
+    <Actions>
         @if (CanEdit)
         {
             <MudTooltip Text="@L["AddManualRow"]">
@@ -14,15 +13,16 @@
                                data-testid="add-row" />
             </MudTooltip>
         }
-    </div>
+    </Actions>
+    <ChildContent>
     <MudTextField T="string" Value="_search" ValueChanged="SearchAsync" DebounceInterval="300" Immediate="false" Clearable="true"
                   Placeholder="@L["SearchTask"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                  Class="q-search mb-2" Underline="false" data-testid="search-task" />
+                  Class="q-search q-tasks-search" Underline="false" data-testid="search-task" />
     @if (_data is null)
     {
         @for (var i = 0; i < 4; i++)
         {
-            <MudSkeleton Height="44px" Class="my-1" />
+            <MudSkeleton Height="44px" />
         }
     }
     else
@@ -31,10 +31,7 @@
         var others = _tasks.Where(t => !t.InCurrentSprint).ToList();
         @if (_tasks.Count == 0 && _data.Count == 0)
         {
-            <div class="q-tasks-empty">
-                <MudIcon Icon="@Icons.Material.Outlined.AssignmentTurnedIn" />
-                <div>@(string.IsNullOrEmpty(_search) ? L["NoTasks"] : C["NoResults"])</div>
-            </div>
+            <QEmptyState Icon="@Icons.Material.Outlined.AssignmentTurnedIn" Title="@(string.IsNullOrEmpty(_search) ? L["NoTasks"] : C["NoResults"])" Compact="true" />
         }
         @if (sprint.Count > 0)
         {
@@ -70,7 +67,9 @@
             }
         }
     }
-</aside>
+    </ChildContent>
+</QSection>
+</div>
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
@@ -116,6 +115,13 @@
         await LoadAsync();
     }
 
+    /// <summary>State of the work item as the board names it; the usual ones of Jira and Azure DevOps in the language of the user.</summary>
+    private string StateText(string state)
+    {
+        var text = L["TaskState_" + state.Replace(" ", string.Empty, StringComparison.Ordinal)];
+        return text.ResourceNotFound ? state : text.Value;
+    }
+
     private bool InWeek(Guid projectId, Guid? workItemId, Guid? activityTypeId) =>
         Week.Rows.Any(r => r.ProjectId == projectId && r.WorkItemId == workItemId && r.ActivityTypeId == activityTypeId);
 
@@ -134,7 +140,7 @@
                     @task.ProjectCode
                     @if (task.State is { } state)
                     {
-                        <span> · @state</span>
+                        <span> · @StateText(state)</span>
                     }
                     @if (task.RemainingHours is { } rest)
                     {

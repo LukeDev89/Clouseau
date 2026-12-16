@@ -13,6 +13,15 @@ public static class AbsenceUi
 
 	public static string Days(decimal days) => days.ToString("0.#", CultureInfo.CurrentCulture);
 
+	/// <summary>Singular text for 1, otherwise the format with the number ("1 día" / "3 días").</summary>
+	public static string Plural(decimal n, LocalizedString one, LocalizedString format)
+	{
+		if (n == 1)
+			return one.Value;
+		var number = n % 1 == 0 ? n.ToString("N0", CultureInfo.CurrentCulture) : Days(n);
+		return string.Format(CultureInfo.CurrentCulture, format.Value, number);
+	}
+
 	public static string Date(DateOnly date) => date.ToString("d", CultureInfo.CurrentCulture);
 
 	public static string Range(DateOnly start, DateOnly end, bool halfDay, IStringLocalizer l)

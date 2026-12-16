@@ -35,7 +35,7 @@
   <data name="CloseMonthPendingFmt" xml:space="preserve"><value>{0} tiene {1} semanas sin enviar o sin cargar y {2} sin aprobar. Si lo cerrás nadie podrá cargar ni corregir horas de ese mes.</value></data>
   <data name="CloseMonthTextFmt" xml:space="preserve"><value>Todas las semanas de {0} están aprobadas. Al cerrarlo nadie podrá cargar ni corregir horas de ese mes.</value></data>
   <data name="CloseMonthTitle" xml:space="preserve"><value>Cerrar el mes</value></data>
-  <data name="ClosingTitle" xml:space="preserve"><value>Cierre de período</value></data>
+  <data name="ClosingTitle" xml:space="preserve"><value>Cierre de horas</value></data>
   <data name="ClosingSubtitle" xml:space="preserve"><value>Cerrá y reabrí los meses de horas</value></data>
   <data name="Comment" xml:space="preserve"><value>Comentario</value></data>
   <data name="CommentF2" xml:space="preserve"><value>Comentario (F2)</value></data>
@@ -92,7 +92,7 @@
   <data name="ImportedRowsFmt" xml:space="preserve"><value>Se importaron {0} filas.</value></data>
   <data name="ImportRowsFmt" xml:space="preserve"><value>Importar {0} filas válidas</value></data>
   <data name="ImportFormat" xml:space="preserve"><value>Separado por punto y coma (o coma), con encabezado opcional. Persona por correo, proyecto por código y tarea por clave externa o nombre. Horas como 1,5 o 1:30.</value></data>
-  <data name="ImportStep1" xml:space="preserve"><value>Archivo</value></data>
+  <data name="ImportStep1" xml:space="preserve"><value>Archivo CSV</value></data>
   <data name="ImportSubtitle" xml:space="preserve"><value>Cargá horas desde un CSV con vista previa</value></data>
   <data name="ImportTitle" xml:space="preserve"><value>Importar horas</value></data>
   <data name="StartTimer" xml:space="preserve"><value>Iniciar temporizador</value></data>
@@ -165,4 +165,20 @@
   <data name="MonthView" xml:space="preserve"><value>Mes</value></data>
   <data name="Preview" xml:space="preserve"><value>Vista previa</value></data>
   <data name="WeekView" xml:space="preserve"><value>Semana</value></data>
+  <data name="WeekGridTitle" xml:space="preserve"><value>Horas de la semana</value></data>
+  <data name="TaskState_Active" xml:space="preserve"><value>Activa</value></data>
+  <data name="TaskState_New" xml:space="preserve"><value>Nueva</value></data>
+  <data name="TaskState_Closed" xml:space="preserve"><value>Cerrada</value></data>
+  <data name="TaskState_Done" xml:space="preserve"><value>Hecha</value></data>
+  <data name="TaskState_InProgress" xml:space="preserve"><value>En curso</value></data>
+  <data name="TaskState_ToDo" xml:space="preserve"><value>Por hacer</value></data>
+  <data name="TaskState_Resolved" xml:space="preserve"><value>Resuelta</value></data>
+  <data name="TaskState_Committed" xml:space="preserve"><value>Comprometida</value></data>
+  <data name="TaskState_Open" xml:space="preserve"><value>Abierta</value></data>
+  <data name="ImportColumnsTitle" xml:space="preserve"><value>Columnas, en este orden</value></data>
+  <data name="ImportColumns" xml:space="preserve"><value>Fecha; Persona; Proyecto; Tarea; Actividad; Horas; Comentario</value></data>
+  <data name="ImportTemplateRow" xml:space="preserve"><value>2026-01-05;persona@empresa.com;PRY-01;ABC-123;Desarrollo;2,5;Ejemplo</value></data>
+  <data name="WeeksTitle" xml:space="preserve"><value>Semanas</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Seleccionar todas</value></data>
+  <data name="Select" xml:space="preserve"><value>Seleccionar</value></data>
 </root>

@@ -13,7 +13,7 @@
                 @foreach (var type in Types)
                 {
                     <MudSelectItem T="Guid?" Value="type.Id">
-                        <span class="q-dot" style="background:@AbsenceUi.Color(type.Color)"></span> @type.Name
+                        <span class="ard-type"><span class="q-dot" style="background:@AbsenceUi.Color(type.Color)"></span>@type.Name</span>
                     </MudSelectItem>
                 }
             </MudSelect>
@@ -33,29 +33,29 @@
             }
             @if (_preview is not null)
             {
-                <div class="q-card pa-3" data-testid="absence-calculation">
-                    <div class="d-flex align-center gap-4 flex-wrap">
+                <div class="ard-calc" data-testid="absence-calculation">
+                    <div class="ard-figures">
                         <div>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">@(Type?.CountsWorkingDaysOnly == false ? L["CalendarDays"] : L["WorkingDays"])</MudText>
-                            <MudText Typo="Typo.h5" Style="font-weight:700" data-testid="absence-days">@AbsenceUi.Days(_preview.Days)</MudText>
+                            <div class="ard-label">@(Type?.CountsWorkingDaysOnly == false ? L["CalendarDays"] : L["WorkingDays"])</div>
+                            <div class="ard-value" data-testid="absence-days">@AbsenceUi.Days(_preview.Days)</div>
                         </div>
                         @if (_preview.Available is { } available)
                         {
                             <div>
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["AvailableDays"]</MudText>
-                                <MudText Typo="Typo.h5" Style="font-weight:700">@AbsenceUi.Days(available)</MudText>
+                                <div class="ard-label">@L["AvailableDays"]</div>
+                                <div class="ard-value">@AbsenceUi.Days(available)</div>
                             </div>
                         }
                     </div>
                     @if (_preview.ErrorCode is not null)
                     {
-                        <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2" data-testid="absence-rule">@AbsenceUi.PreviewError(_preview, L)</MudAlert>
+                        <MudAlert Severity="Severity.Warning" Dense="true" data-testid="absence-rule">@AbsenceUi.PreviewError(_preview, L)</MudAlert>
                     }
                 </div>
             }
             <MudTextField @bind-Value="_comment" Label="@L["Comment"]" Variant="Variant.Outlined" Lines="3" MaxLength="2000" InputId="absence-comment" />
 
-            <div>
+            <div class="ard-attachment">
                 <MudFileUpload T="IBrowserFile" FilesChanged="ChooseFile" Accept=".pdf,image/png,image/jpeg,image/gif,image/webp" MaximumFileCount="1">
                     <CustomContent Context="upload">
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AttachFile" OnClick="upload.OpenFilePickerAsync" data-testid="absence-attach">
@@ -66,13 +66,13 @@
                 </MudFileUpload>
                 @if (_file is not null)
                 {
-                    <div class="d-flex align-center gap-2 mt-2">
+                    <div class="ard-file">
                         <MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Small" />
-                        <MudText Typo="Typo.body2">@_file.Name (@((_file.Size / 1024d).ToString("N0", CultureInfo.CurrentCulture)) KB)</MudText>
+                        <span>@_file.Name (@((_file.Size / 1024d).ToString("N0", CultureInfo.CurrentCulture)) KB)</span>
                         <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="() => _file = null" aria-label="@C["Delete"]" />
                     </div>
                 }
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@L["AttachmentHelp"]</MudText>
+                <div class="ard-help">@L["AttachmentHelp"]</div>
             </div>
 
         </MudStack>

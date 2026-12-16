@@ -1,7 +1,9 @@
+@using Microsoft.Extensions.Logging
 @implements IAsyncDisposable
 @inject IHoursApi Api
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
+@inject ILogger<WeekGrid> Logger
 
 @* Weekly grid of "My hours": rows = project + task or activity, columns Monday..Sunday. Cells are edited in place with the keyboard
    (WeekGrid.razor.js) and saved one by one on change; F2 or the bubble opens the comment of the cell. *@
@@ -9,8 +11,10 @@
     @if (Editable)
     {
         <div class="q-hgrid-hint">
-            <MudIcon Icon="@Icons.Material.Outlined.Keyboard" Size="Size.Small" />
-            <span>@L["KeyboardHelp"]</span>
+            <span class="q-hgrid-help">
+                <MudIcon Icon="@Icons.Material.Outlined.Keyboard" Size="Size.Small" />
+                <span>@L["KeyboardHelp"]</span>
+            </span>
             <MudSpacer />
             <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Bolt"
                        Disabled="@(!CanFillFocused)" OnClick="FillFocusedDayAsync" data-testid="complete-day">
@@ -20,6 +24,14 @@
     }
     <div class="q-hgrid-scroll">
         <table class="q-hgrid" @ref="_table" data-testid="grid-hours">
+            <colgroup>
+                <col class="q-hcol-row" />
+                @for (var c = 0; c < 7; c++)
+                {
+                    <col class="q-hcol-day" />
+                }
+                <col class="q-hcol-total" />
+            </colgroup>
             <thead>
                 <tr>
                     <th class="q-hrow-h">@L["RowTask"]</th>
@@ -54,7 +66,7 @@
                     var row = _rows[ri].Row;
                     <tr @key="KeyOf(row)" data-testid="row-hours">
                         <td class="q-hrow">
-                            <div class="d-flex align-center gap-2">
+                            <div class="q-hrow-line">
                                 <span class="q-dot" style="background:@(row.ProjectColor ?? row.ActivityColor ?? "#9ca3af")"></span>
                                 <div class="q-hrow-text">
                                     <div class="q-hrow-title" title="@HoursUi.RowTitle(row, L)">
@@ -114,7 +126,7 @@
                                 {
                                     <button type="button" class="q-hc-btn" tabindex="-1" title="@L["CommentF2"]" aria-label="@L["Comment"]"
                                             @onclick="() => OpenEditor(ri, ci, null)" data-testid="@($"cell-{ri}-{ci}-comment")">
-                                        <MudIcon Icon="@Icons.Material.Outlined.ChatBubbleOutline" Style="font-size:14px" />
+                                        <MudIcon Icon="@Icons.Material.Outlined.ChatBubbleOutline" Class="q-hc-btn-icon" />
                                     </button>
                                 }
                                 @if (_editor is { } ed && ed.R == ri && ed.C == ci)
@@ -123,15 +135,15 @@
                                         <div class="q-hc-pop-title">@HoursUi.RowTitle(row, L) · @HoursUi.DayShort(day.Date) @day.Date.Day</div>
                                         @if (ed.Message is { } message)
                                         {
-                                            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@message</MudAlert>
+                                            <MudAlert Severity="Severity.Warning" Dense="true" Class="q-hc-pop-alert">@message</MudAlert>
                                         }
                                         <MudTextField T="string" @bind-Value="ed.Comment" Lines="3" Variant="Variant.Outlined" AutoFocus="true" ReadOnly="@(!editable)"
                                                       Placeholder="@L["CommentPlaceholder"]" MaxLength="2000" Immediate="true" data-testid="cell-comment" />
                                         @if (editable)
                                         {
-                                            <div class="d-flex align-center gap-2 mt-2">
+                                            <div class="q-hc-pop-actions">
                                                 <MudTextField T="string" @bind-Value="ed.HoursText" Label="@L["Hours"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                              Immediate="true" Style="max-width:90px" data-testid="cell-editor-hours" />
+                                                              Immediate="true" Class="q-hc-pop-hours" data-testid="cell-editor-hours" />
                                                 <MudSpacer />
                                                 <MudButton Variant="Variant.Text" OnClick="CloseEditor">@C["Cancel"]</MudButton>
                                                 <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveEditorAsync" data-testid="cell-comment-save">@C["Save"]</MudButton>
@@ -139,7 +151,7 @@
                                         }
                                         else
                                         {
-                                            <div class="d-flex mt-2"><MudSpacer /><MudButton Variant="Variant.Text" OnClick="CloseEditor">@C["Close"]</MudButton></div>
+                                            <div class="q-hc-pop-actions"><MudSpacer /><MudButton Variant="Variant.Text" OnClick="CloseEditor">@C["Close"]</MudButton></div>
                                         }
                                     </div>
                                 }
@@ -281,14 +293,14 @@
             return;
         try
         {
-            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Horas/Componentes/WeekGrid.razor.js");
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/TimeTracking/Components/WeekGrid.razor.js");
             _self = DotNetObjectReference.Create(this);
             _handle = await _module.InvokeAsync<IJSObjectReference>("attach", _table, _self);
         }
         catch (JSException ex)
         {
-            // Without the module the grid still works with Tab and the mouse.
-            Console.Error.WriteLine(ex);
+            // Without the module the grid still works with Tab and the mouse (a warning, not an error: Blazor shows its error banner on stderr).
+            Logger.LogWarning(ex, "The keyboard module of the hours grid did not load.");
         }
     }
 
@@ -322,7 +334,7 @@
         }
         catch (JSException ex)
         {
-            Console.Error.WriteLine(ex);
+            Logger.LogWarning(ex, "The hours grid could not call {Function}.", function);
         }
     }
 
