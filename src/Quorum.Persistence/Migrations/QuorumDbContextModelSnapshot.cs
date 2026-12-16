@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216001440_InitialCreate";
+    public override string LastMigrationId => "20261216005843_ModuloComunicacion_TituloYResumenDiario";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -683,6 +683,37 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Notifications");
             });
 
+        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationDigestState", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("LastSentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId")
+                    .IsUnique();
+
+                b.ToTable("NotificationDigestStates");
+            });
+
         modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationPreference", b =>
             {
                 b.Property<Guid>("Id")
@@ -762,6 +793,10 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
 
+                b.Property<string>("Title")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -771,6 +806,8 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("AuthorUserId");
+
+                b.HasIndex("CreatedAt");
 
                 b.HasIndex("ChannelId", "CreatedAt");
 
@@ -3512,6 +3549,17 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("Quorum.Model.Comunicacion.Notification", b =>
+            {
+                b.HasOne("Quorum.Model.Seguridad.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Comunicacion.NotificationDigestState", b =>
             {
                 b.HasOne("Quorum.Model.Seguridad.User", "User")
                     .WithMany()
