@@ -1,0 +1,31 @@
+.q-reactions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.q-reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    border: 1px solid var(--q-border-header);
+    background: #fff;
+    color: var(--q-text-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.q-reaction:hover:not(:disabled) { background: var(--q-primary-hover-bg); border-color: var(--q-primary-light); }
+.q-reaction:disabled { cursor: default; }
+.q-reaction.mine { background: var(--q-primary-active-bg); border-color: var(--q-primary); color: var(--q-primary-dark); font-weight: 600; }
+.q-reaction.add { padding: 0 8px; color: var(--q-text-3); }
+.q-reaction .emoji { font-size: 15px; line-height: 1; }
+
+.q-emoji-picker { display: grid; grid-template-columns: repeat(4, 44px); padding: 4px; }
+.q-emoji-picker ::deep .q-emoji-option { justify-content: center; font-size: 20px; padding: 6px; min-height: 0; }

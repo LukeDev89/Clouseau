@@ -1,0 +1,33 @@
+.q-feed { display: flex; flex-direction: column; gap: 16px; }
+
+.q-feed-new {
+    align-self: center;
+    position: sticky;
+    top: 96px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--q-primary);
+    color: #fff;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .3);
+}
+
+.q-feed-skeleton {
+    background: #fff;
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
+    padding: 16px 20px;
+}
+
+.q-feed-sentinel { display: flex; justify-content: center; padding: 8px 0 16px; min-height: 40px; }
+.q-feed-end { text-align: center; color: var(--q-text-3); font-size: 13px; padding: 8px 0 16px; }
+.q-feed-more { align-self: center; color: var(--q-primary); font-weight: 600; font-size: 14px; text-decoration: none; }
+.q-feed-more:hover { text-decoration: underline; }

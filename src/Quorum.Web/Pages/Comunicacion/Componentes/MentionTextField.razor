@@ -1,0 +1,120 @@
+@implements IDisposable
+@inject IComunicacionApi Api
+
+@* Multiline text with @mention autocomplete: typing "@an" at the end lists the people of the channel; picking one completes "@user". *@
+<div class="q-mention-field">
+    <MudTextField T="string" Value="Value" ValueChanged="OnChangedAsync" Immediate="true" Lines="@Lines" Sizing="InputSizing.Auto" MaxLines="16"
+                  Variant="Variant.Outlined" Placeholder="@Placeholder" Label="@Label" InputId="@InputId" MaxLength="@MaxLength"
+                  OnKeyDown="OnKeyDown" Disabled="Disabled" />
+    @if (_candidates.Count > 0)
+    {
+        <div class="q-mention-list" role="listbox" aria-label="@L["MentionSomeone"]">
+            @for (var i = 0; i < _candidates.Count; i++)
+            {
+                var candidate = _candidates[i];
+                var active = i == _active;
+                <button type="button" role="option" aria-selected="@active" class="q-mention-option @(active ? "active" : null)"
+                        data-testid="muro-mencion-opcion" @onclick="() => PickAsync(candidate)">
+                    <UserAvatar UserId="candidate.UserId" Initials="@candidate.Initials" Name="@candidate.DisplayName" Size="28" />
+                    <span class="name">@candidate.DisplayName</span>
+                    <span class="user">@@@candidate.UserName</span>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Comunicacion> L { get; set; } = default!;
+
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public Guid? ChannelId { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? InputId { get; set; }
+    [Parameter] public int Lines { get; set; } = 3;
+    [Parameter] public int MaxLength { get; set; } = WallLimits.BodyMaxLength;
+    [Parameter] public bool Disabled { get; set; }
+
+    private IReadOnlyList<MentionCandidateDto> _candidates = [];
+    private int _active;
+    private CancellationTokenSource? _search;
+
+    private async Task OnChangedAsync(string? text)
+    {
+        Value = text;
+        await ValueChanged.InvokeAsync(text);
+        var typing = MentionParser.TrailingMention(text);
+        if (typing is null)
+        {
+            Close();
+            return;
+        }
+        await SearchAsync(typing);
+    }
+
+    private async Task SearchAsync(string term)
+    {
+        if (_search is not null)
+            await _search.CancelAsync();
+        _search = new CancellationTokenSource();
+        var token = _search.Token;
+        try
+        {
+            await Task.Delay(200, token);
+            var channel = ChannelId is { } id && id != Guid.Empty ? id : (Guid?)null;
+            _candidates = await Api.MentionCandidatesAsync(channel, term, token);
+            _active = 0;
+            StateHasChanged();
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer search is running.
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
+        {
+            Close();
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (_candidates.Count == 0)
+            return;
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                _active = (_active + 1) % _candidates.Count;
+                break;
+            case "ArrowUp":
+                _active = (_active - 1 + _candidates.Count) % _candidates.Count;
+                break;
+            case "Tab":
+                await PickAsync(_candidates[_active]);
+                break;
+            case "Escape":
+                Close();
+                break;
+        }
+    }
+
+    private async Task PickAsync(MentionCandidateDto candidate)
+    {
+        Value = MentionParser.CompleteTrailing(Value ?? string.Empty, candidate.UserName);
+        Close();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private void Close()
+    {
+        _search?.Cancel();
+        _candidates = [];
+    }
+
+    public void Dispose()
+    {
+        _search?.Cancel();
+        _search?.Dispose();
+    }
+}

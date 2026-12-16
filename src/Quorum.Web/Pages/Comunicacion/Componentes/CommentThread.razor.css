@@ -1,0 +1,44 @@
+.q-comments {
+    border-top: 1px solid var(--q-border-header);
+    margin-top: 12px;
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.q-comment { display: flex; gap: 10px; align-items: flex-start; }
+.q-comment-main { flex: 1; min-width: 0; }
+
+.q-comment-bubble {
+    background: var(--q-bg);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.q-comment-bubble.deleted { color: var(--q-text-3); font-style: italic; font-size: 13px; }
+.q-comment-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 2px; }
+.q-comment-head .author { font-weight: 600; font-size: 13px; color: var(--q-text); }
+.q-comment-head .time { font-size: 12px; color: var(--q-text-3); }
+.q-comment-bubble ::deep .q-md { font-size: .9rem; }
+
+.q-comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 0 4px; }
+
+.q-link-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--q-text-2);
+    cursor: pointer;
+}
+
+.q-link-btn:hover { color: var(--q-primary); text-decoration: underline; }
+.q-link-btn.danger:hover { color: var(--q-error); }
+
+.q-replies { margin-left: 42px; display: flex; flex-direction: column; gap: 8px; }
+.q-comment-box { margin-top: 2px; }

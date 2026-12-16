@@ -5,4 +5,102 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="MuroInicioTitulo" xml:space="preserve"><value>Wall</value></data>
+  <data name="WallTitle" xml:space="preserve"><value>Wall</value></data>
+  <data name="WallSubtitle" xml:space="preserve"><value>Conversations, announcements and news from the company, your teams and your projects</value></data>
+  <data name="AllMine" xml:space="preserve"><value>Everything mine</value></data>
+  <data name="Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="ChannelGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="ChannelAnnouncements" xml:space="preserve"><value>Announcements</value></data>
+  <data name="UnreadFmt" xml:space="preserve"><value>{0} unread</value></data>
+  <data name="HintAll" xml:space="preserve"><value>The latest from every channel you can see</value></data>
+  <data name="HintGeneral" xml:space="preserve"><value>Open conversation for the whole company</value></data>
+  <data name="HintAnnouncements" xml:space="preserve"><value>Official communications for the whole company</value></data>
+  <data name="HintTeam" xml:space="preserve"><value>Only for the members of the team</value></data>
+  <data name="HintProject" xml:space="preserve"><value>Only for the people assigned to the project</value></data>
+  <data name="Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Unarchive" xml:space="preserve"><value>Restore</value></data>
+  <data name="ArchiveTitle" xml:space="preserve"><value>Archive the channel?</value></data>
+  <data name="ArchiveText" xml:space="preserve"><value>Nobody will be able to post or comment until it is restored. Existing posts stay visible.</value></data>
+  <data name="ArchivedDone" xml:space="preserve"><value>Channel archived</value></data>
+  <data name="UnarchivedDone" xml:space="preserve"><value>Channel restored</value></data>
+  <data name="Live" xml:space="preserve"><value>Live</value></data>
+  <data name="LiveTooltip" xml:space="preserve"><value>New posts arrive instantly</value></data>
+  <data name="NotificationSettings" xml:space="preserve"><value>Notification settings</value></data>
+  <data name="PinnedTitle" xml:space="preserve"><value>Pinned</value></data>
+  <data name="PinnedEmpty" xml:space="preserve"><value>No pinned posts</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="MoreMembersFmt" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="ComposerPlaceholder" xml:space="preserve"><value>Share something with the channel. Mention people with @user</value></data>
+  <data name="HomeComposerPlaceholder" xml:space="preserve"><value>What would you like to share?</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Title (optional)</value></data>
+  <data name="AddTitle" xml:space="preserve"><value>Add a title</value></data>
+  <data name="Attach" xml:space="preserve"><value>Attach</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="PreviewEmpty" xml:space="preserve"><value>Nothing to preview yet</value></data>
+  <data name="Write" xml:space="preserve"><value>Write</value></data>
+  <data name="FormatHelp" xml:space="preserve"><value>**bold**, *italic*, ~~strike~~, `code`, [text](https://...), - lists, &gt; quotes, # headings and @user</value></data>
+  <data name="Announcement" xml:space="preserve"><value>Announcement</value></data>
+  <data name="Publish" xml:space="preserve"><value>Post</value></data>
+  <data name="Published" xml:space="preserve"><value>Posted</value></data>
+  <data name="TooManyAttachments" xml:space="preserve"><value>You can attach up to 10 files</value></data>
+  <data name="AttachmentTooLargeFmt" xml:space="preserve"><value>{0} is larger than 8 MB</value></data>
+  <data name="Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Edited" xml:space="preserve"><value>edited</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="PinnedDone" xml:space="preserve"><value>Post pinned</value></data>
+  <data name="UnpinnedDone" xml:space="preserve"><value>Post unpinned</value></data>
+  <data name="DeletePostTitle" xml:space="preserve"><value>Delete the post?</value></data>
+  <data name="DeletePostText" xml:space="preserve"><value>Its comments and reactions are deleted too.</value></data>
+  <data name="DeleteCommentTitle" xml:space="preserve"><value>Delete the comment?</value></data>
+  <data name="DeleteCommentText" xml:space="preserve"><value>Replies are kept.</value></data>
+  <data name="Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="CommentsFmt" xml:space="preserve"><value>{0} comments</value></data>
+  <data name="CommentPlaceholder" xml:space="preserve"><value>Write a comment…</value></data>
+  <data name="CommentDeleted" xml:space="preserve"><value>Comment deleted</value></data>
+  <data name="Reply" xml:space="preserve"><value>Reply</value></data>
+  <data name="ReplyToFmt" xml:space="preserve"><value>Reply to {0}…</value></data>
+  <data name="AddReaction" xml:space="preserve"><value>React</value></data>
+  <data name="ReactionAriaFmt" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="MentionSomeone" xml:space="preserve"><value>Mention someone</value></data>
+  <data name="RelatedRag" xml:space="preserve"><value>RAG report</value></data>
+  <data name="RagWeekFmt" xml:space="preserve"><value>Week of {0}</value></data>
+  <data name="RagGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="RagAmber" xml:space="preserve"><value>Amber</value></data>
+  <data name="RagRed" xml:space="preserve"><value>Red</value></data>
+  <data name="EmptyFeedTitle" xml:space="preserve"><value>No posts yet</value></data>
+  <data name="EmptyFeedText" xml:space="preserve"><value>Be the first to share something</value></data>
+  <data name="HomeEmptyText" xml:space="preserve"><value>Posts on the wall will show up here</value></data>
+  <data name="NewPostsFmt" xml:space="preserve"><value>{0} new posts</value></data>
+  <data name="LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="FeedEnd" xml:space="preserve"><value>No more posts</value></data>
+  <data name="SeeMoreInWall" xml:space="preserve"><value>See the whole wall</value></data>
+  <data name="GoToWall" xml:space="preserve"><value>Go to the wall</value></data>
+  <data name="JustNow" xml:space="preserve"><value>just now</value></data>
+  <data name="MinutesAgoFmt" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HoursAgoFmt" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="YesterdayFmt" xml:space="preserve"><value>yesterday {0}</value></data>
+  <data name="PrefsTitle" xml:space="preserve"><value>Notification settings</value></data>
+  <data name="PrefsSubtitle" xml:space="preserve"><value>Choose which notifications you get in the bell and which by e-mail</value></data>
+  <data name="PrefsKind" xml:space="preserve"><value>Notification</value></data>
+  <data name="PrefsInApp" xml:space="preserve"><value>In the app</value></data>
+  <data name="PrefsEmail" xml:space="preserve"><value>By e-mail</value></data>
+  <data name="DigestTitle" xml:space="preserve"><value>Daily e-mail digest</value></data>
+  <data name="DigestText" xml:space="preserve"><value>Once a day, your mentions and the announcements you have not read yet.</value></data>
+  <data name="Kind_comunicacion_mencion" xml:space="preserve"><value>Mentions</value></data>
+  <data name="KindHelp_comunicacion_mencion" xml:space="preserve"><value>Someone mentioned you with @ on the wall</value></data>
+  <data name="Kind_comunicacion_anuncio" xml:space="preserve"><value>Announcements</value></data>
+  <data name="KindHelp_comunicacion_anuncio" xml:space="preserve"><value>Featured announcements in the channels you see</value></data>
+  <data name="Kind_comunicacion_comentario" xml:space="preserve"><value>Comments on my posts</value></data>
+  <data name="KindHelp_comunicacion_comentario" xml:space="preserve"><value>Someone commented on something you posted</value></data>
+  <data name="Kind_comunicacion_respuesta" xml:space="preserve"><value>Replies to my comments</value></data>
+  <data name="KindHelp_comunicacion_respuesta" xml:space="preserve"><value>Someone replied to your comment</value></data>
+  <data name="Kind_sistema" xml:space="preserve"><value>System notifications</value></data>
+  <data name="KindHelp_sistema" xml:space="preserve"><value>General news from Quorum</value></data>
+  <data name="Kind_sistema_bienvenida" xml:space="preserve"><value>Welcome</value></data>
 </root>

@@ -1,0 +1,21 @@
+.q-md {
+    font-size: .95rem;
+    line-height: 1.6;
+    color: var(--q-text);
+    overflow-wrap: anywhere;
+}
+
+.q-md ::deep p { margin: 0 0 .5rem; }
+.q-md ::deep p:last-child { margin-bottom: 0; }
+.q-md ::deep h3 { font-size: 1.15rem; font-weight: 700; margin: .5rem 0; }
+.q-md ::deep h4 { font-size: 1.05rem; font-weight: 600; margin: .5rem 0; }
+.q-md ::deep h5 { font-size: .95rem; font-weight: 600; margin: .5rem 0; }
+.q-md ::deep ul, .q-md ::deep ol { margin: .25rem 0 .5rem; padding-left: 1.4rem; }
+.q-md ::deep code { background: #f1f5f9; border-radius: 4px; padding: 1px 5px; font-size: .85em; }
+.q-md ::deep pre { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: .5rem 0; }
+.q-md ::deep pre code { background: transparent; padding: 0; color: inherit; }
+.q-md ::deep blockquote { border-left: 3px solid var(--q-primary-light); margin: .5rem 0; padding: 2px 0 2px 12px; color: var(--q-text-2); }
+.q-md ::deep hr { border: 0; border-top: 1px solid var(--q-border-header); margin: .75rem 0; }
+.q-md ::deep a { color: var(--q-primary); text-decoration: none; font-weight: 500; }
+.q-md ::deep a:hover { text-decoration: underline; }
+.q-md ::deep .q-mention { background: var(--q-primary-hover-bg); color: var(--q-primary-dark); border-radius: 4px; padding: 0 4px; font-weight: 600; }

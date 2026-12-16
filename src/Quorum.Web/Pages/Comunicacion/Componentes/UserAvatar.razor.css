@@ -1,0 +1,11 @@
+.q-wall-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: .02em;
+    user-select: none;
+}
