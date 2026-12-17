@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Quorum.Contracts.Communication;
 using Quorum.Contracts.Notifications;
+using Quorum.Contracts.Security;
 using Quorum.IntegrationTests.Infrastructure;
 using Quorum.Model.Communication;
 using Quorum.Services.Communication.Realtime;
@@ -117,10 +118,10 @@ public class RealtimeTests(ApiFixture fixture, RealtimeFixture realtime) : IClas
 	[Fact]
 	public async Task Hub_pushes_notifications_and_wall_events_of_the_open_channel()
 	{
-		var author = await WallTestKit.UserAsync(_api);
+		var author = await WallTestKit.UserAsync(_api, QuorumPermissions.Roles.ProjectManager);
 		var listener = await WallTestKit.UserAsync(_api);
 		var outsider = await WallTestKit.UserAsync(_api);
-		var team = await _api.WithDbAsync(db => TestData.TeamAsync(db, null, author.Person!.Id, listener.Person!.Id));
+		var team = await _api.WithDbAsync(db => TestData.TeamAsync(db, author.Person!.Id, listener.Person!.Id));
 		var channel = (await ClientFor(author).GetFromJsonAsync<ChannelDto>($"/api/communication/channels/team/{team.Id}"))!;
 
 		var (connection, received, _) = await ConnectAsync(listener.AccessToken);
@@ -167,7 +168,7 @@ public class RealtimeTests(ApiFixture fixture, RealtimeFixture realtime) : IClas
 
 	public void Dispose()
 	{
-		WallTestKit.RemoveTeamAndProjectChannelsAsync(_api).GetAwaiter().GetResult();
+		WallTestKit.RemoveTeamChannelsAsync(_api).GetAwaiter().GetResult();
 		foreach (var connection in _connections)
 			connection.DisposeAsync().AsTask().GetAwaiter().GetResult();
 		GC.SuppressFinalize(this);

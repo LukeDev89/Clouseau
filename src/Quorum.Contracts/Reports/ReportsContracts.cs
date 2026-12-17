@@ -92,7 +92,6 @@ public sealed class RagReportDto
 	public string? NextSteps { get; set; }
 	public string? AuthorName { get; set; }
 	public DateTimeOffset? PublishedAt { get; set; }
-	public Guid? PostId { get; set; }
 
 	/// <summary>False: draft computed on the fly (nothing saved yet for that week).</summary>
 	public bool IsSaved { get; set; }
@@ -125,7 +124,7 @@ public sealed class SaveRagReportRequest
 
 public sealed record RagHistoryPointDto(DateOnly WeekStart, string OverallStatus, string ComputedStatus, bool IsOverridden, bool IsPublished);
 
-public sealed record RagPublishResultDto(DateTimeOffset PublishedAt, Guid? PostId, int NotifiedUsers);
+public sealed record RagPublishResultDto(DateTimeOffset PublishedAt, int NotifiedUsers);
 
 public sealed class RagPortfolioQuery
 {

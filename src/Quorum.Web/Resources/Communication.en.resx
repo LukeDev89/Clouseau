@@ -6,20 +6,16 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="WallHomeTitle" xml:space="preserve"><value>Wall</value></data>
   <data name="WallTitle" xml:space="preserve"><value>Wall</value></data>
-  <data name="WallSubtitle" xml:space="preserve"><value>Conversations, announcements and news from the company, your teams and your projects</value></data>
-  <data name="AllMine" xml:space="preserve"><value>Everything mine</value></data>
+  <data name="WallSubtitle" xml:space="preserve"><value>HR announcements for the whole company and the wall of your teams</value></data>
+  <data name="AllMine" xml:space="preserve"><value>All</value></data>
   <data name="Channels" xml:space="preserve"><value>Channels</value></data>
-  <data name="Teams" xml:space="preserve"><value>Teams</value></data>
-  <data name="Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="Teams" xml:space="preserve"><value>My teams</value></data>
   <data name="Channel" xml:space="preserve"><value>Channel</value></data>
-  <data name="ChannelGeneral" xml:space="preserve"><value>General</value></data>
-  <data name="ChannelAnnouncements" xml:space="preserve"><value>Announcements</value></data>
+  <data name="ChannelAnnouncements" xml:space="preserve"><value>HR announcements</value></data>
   <data name="UnreadFmt" xml:space="preserve"><value>{0} unread</value></data>
-  <data name="HintAll" xml:space="preserve"><value>The latest from every channel you can see</value></data>
-  <data name="HintGeneral" xml:space="preserve"><value>Open conversation for the whole company</value></data>
-  <data name="HintAnnouncements" xml:space="preserve"><value>Official communications for the whole company</value></data>
-  <data name="HintTeam" xml:space="preserve"><value>Only for the members of the team</value></data>
-  <data name="HintProject" xml:space="preserve"><value>Only for the people assigned to the project</value></data>
+  <data name="HintAll" xml:space="preserve"><value>HR announcements and what the leads of your teams post</value></data>
+  <data name="HintAnnouncements" xml:space="preserve"><value>Official HR communications. Everybody can comment</value></data>
+  <data name="HintTeam" xml:space="preserve"><value>The team lead posts; only its members see it</value></data>
   <data name="Archived" xml:space="preserve"><value>Archived</value></data>
   <data name="Archive" xml:space="preserve"><value>Archive</value></data>
   <data name="Unarchive" xml:space="preserve"><value>Restore</value></data>
@@ -30,12 +26,12 @@
   <data name="Live" xml:space="preserve"><value>Live</value></data>
   <data name="LiveTooltip" xml:space="preserve"><value>New posts arrive instantly</value></data>
   <data name="NotificationSettings" xml:space="preserve"><value>Notification settings</value></data>
-  <data name="PinnedTitle" xml:space="preserve"><value>Pinned</value></data>
+  <data name="PinnedTitle" xml:space="preserve"><value>Pinned by HR</value></data>
   <data name="PinnedEmpty" xml:space="preserve"><value>No pinned posts</value></data>
   <data name="Members" xml:space="preserve"><value>Members</value></data>
   <data name="MoreMembersFmt" xml:space="preserve"><value>and {0} more</value></data>
-  <data name="ComposerPlaceholder" xml:space="preserve"><value>Share something with the channel. Mention people with @user</value></data>
-  <data name="HomeComposerPlaceholder" xml:space="preserve"><value>What would you like to share?</value></data>
+  <data name="ComposerPlaceholder" xml:space="preserve"><value>Write the post. You can mention with @user</value></data>
+  <data name="HomeComposerPlaceholder" xml:space="preserve"><value>Write an announcement or news for your team</value></data>
   <data name="TitlePlaceholder" xml:space="preserve"><value>Title (optional)</value></data>
   <data name="AddTitle" xml:space="preserve"><value>Add a title</value></data>
   <data name="Attach" xml:space="preserve"><value>Attach</value></data>
@@ -68,16 +64,11 @@
   <data name="AddReaction" xml:space="preserve"><value>React</value></data>
   <data name="ReactionAriaFmt" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="MentionSomeone" xml:space="preserve"><value>Mention someone</value></data>
-  <data name="RelatedRag" xml:space="preserve"><value>RAG report</value></data>
-  <data name="RagWeekFmt" xml:space="preserve"><value>Week of {0}</value></data>
-  <data name="RagGreen" xml:space="preserve"><value>Green</value></data>
-  <data name="RagAmber" xml:space="preserve"><value>Amber</value></data>
-  <data name="RagRed" xml:space="preserve"><value>Red</value></data>
   <data name="EmptyFeedTitle" xml:space="preserve"><value>No posts yet</value></data>
-  <data name="EmptyFeedText" xml:space="preserve"><value>Be the first to share something</value></data>
+  <data name="EmptyFeedText" xml:space="preserve"><value>When HR or your team lead post something, you will see it here</value></data>
   <data name="HomeEmptyText" xml:space="preserve"><value>Posts on the wall will show up here</value></data>
   <data name="NewPostsFmt" xml:space="preserve"><value>{0} new posts</value></data>
-  <data name="LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="LoadMore" xml:space="preserve"><value>See more</value></data>
   <data name="FeedEnd" xml:space="preserve"><value>No more posts</value></data>
   <data name="SeeMoreInWall" xml:space="preserve"><value>See the whole wall</value></data>
   <data name="GoToWall" xml:space="preserve"><value>Go to the wall</value></data>
@@ -94,8 +85,8 @@
   <data name="DigestText" xml:space="preserve"><value>Once a day, your mentions and the announcements you have not read yet.</value></data>
   <data name="Kind_communication_mention" xml:space="preserve"><value>Mentions</value></data>
   <data name="KindHelp_communication_mention" xml:space="preserve"><value>Someone mentioned you with @ on the wall</value></data>
-  <data name="Kind_communication_announcement" xml:space="preserve"><value>Announcements</value></data>
-  <data name="KindHelp_communication_announcement" xml:space="preserve"><value>Featured announcements in the channels you see</value></data>
+  <data name="Kind_communication_announcement" xml:space="preserve"><value>HR announcements</value></data>
+  <data name="KindHelp_communication_announcement" xml:space="preserve"><value>Every new HR announcement</value></data>
   <data name="Kind_communication_comment" xml:space="preserve"><value>Comments on my posts</value></data>
   <data name="KindHelp_communication_comment" xml:space="preserve"><value>Someone commented on something you posted</value></data>
   <data name="Kind_communication_reply" xml:space="preserve"><value>Replies to my comments</value></data>
@@ -146,4 +137,37 @@
   <data name="KindOther" xml:space="preserve"><value>Other notices</value></data>
   <data name="PrefsSection" xml:space="preserve"><value>Notices</value></data>
   <data name="PrefsSectionText" xml:space="preserve"><value>Choose how each notice reaches you.</value></data>
+  <data name="Kind_communication_teamPost" xml:space="preserve"><value>Team wall</value></data>
+  <data name="KindHelp_communication_teamPost" xml:space="preserve"><value>What your team lead posts</value></data>
+  <data name="PublishIn" xml:space="preserve"><value>Post in</value></data>
+  <data name="PinOnTop" xml:space="preserve"><value>Pin on top</value></data>
+  <data name="AddForm" xml:space="preserve"><value>Form</value></data>
+  <data name="AddFormHint" xml:space="preserve"><value>Questions for people to answer (one answer per person, editable)</value></data>
+  <data name="AddQuestion" xml:space="preserve"><value>Add question</value></data>
+  <data name="RemoveQuestion" xml:space="preserve"><value>Remove question</value></data>
+  <data name="QuestionText" xml:space="preserve"><value>Question</value></data>
+  <data name="QuestionKind_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="QuestionKind_SingleChoice" xml:space="preserve"><value>Single choice</value></data>
+  <data name="QuestionKind_MultipleChoice" xml:space="preserve"><value>Multiple choice</value></data>
+  <data name="QuestionOptions" xml:space="preserve"><value>Options (one per line)</value></data>
+  <data name="QuestionRequired" xml:space="preserve"><value>Required</value></data>
+  <data name="FormTitle" xml:space="preserve"><value>Form</value></data>
+  <data name="FormRequiredMark" xml:space="preserve"><value>Required</value></data>
+  <data name="FormSubmit" xml:space="preserve"><value>Send answers</value></data>
+  <data name="FormUpdate" xml:space="preserve"><value>Update answers</value></data>
+  <data name="FormSent" xml:space="preserve"><value>Answers sent</value></data>
+  <data name="FormAnsweredFmt" xml:space="preserve"><value>You answered on {0}. You can change your answers.</value></data>
+  <data name="FormReadOnly" xml:space="preserve"><value>Read only: you cannot answer this form</value></data>
+  <data name="FormLockedHint" xml:space="preserve"><value>The form already has answers: its questions cannot change.</value></data>
+  <data name="ResponsesOneFmt" xml:space="preserve"><value>{0} answer</value></data>
+  <data name="ResponsesFmt" xml:space="preserve"><value>{0} answers</value></data>
+  <data name="AnswerPlaceholder" xml:space="preserve"><value>Your answer</value></data>
+  <data name="ExportExcel" xml:space="preserve"><value>Export to Excel</value></data>
+  <data name="Exported" xml:space="preserve"><value>Excel downloaded</value></data>
+  <data name="RemoveAnnouncement" xml:space="preserve"><value>Remove announcement</value></data>
+  <data name="RemoveAnnouncementTitle" xml:space="preserve"><value>Remove the announcement</value></data>
+  <data name="RemoveAnnouncementText" xml:space="preserve"><value>It is no longer shown on the wall. Comments and answers are kept.</value></data>
+  <data name="SeeHistory" xml:space="preserve"><value>See previous posts</value></data>
+  <data name="HistoryHintFmt" xml:space="preserve"><value>Showing the last {0} days. Older posts stay in the history.</value></data>
+  <data name="PinnedAnnouncement" xml:space="preserve"><value>Pinned announcement</value></data>
 </root>

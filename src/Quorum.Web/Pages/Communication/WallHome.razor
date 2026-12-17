@@ -2,7 +2,7 @@
 @inject ICommunicationApi Api
 @inject IServiceProvider Services
 
-@* Wall on the home page: pinned announcements, box to publish and the latest posts of every channel the user sees (summary). *@
+@* Wall on the home page: the pinned HR announcements, the box to publish (HR and team leads) and the latest posts (summary). *@
 <QSection Title="@L["WallHomeTitle"]" Icon="@Icons.Material.Outlined.Forum" data-testid="WallHome">
     <Actions>
         <MudButton Href="@WallRoutes.Wall" Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward" Size="Size.Small"
@@ -12,7 +12,7 @@
         <div class="q-home-wall">
             @foreach (var announcement in _announcements)
             {
-                <a class="q-home-announcement" href="@WallRoutes.Post(announcement.ChannelId, announcement.Id)">
+                <a class="q-home-announcement" href="@WallRoutes.Post(announcement.ChannelId, announcement.Id)" data-testid="wall-home-pinned">
                     <MudIcon Icon="@Icons.Material.Outlined.Campaign" Size="Size.Small" />
                     <span class="text"><b>@(announcement.Title ?? L["Announcement"])</b> @SafeMarkdown.ToPlainText(announcement.Body, 120)</span>
                 </a>
@@ -23,7 +23,7 @@
                 <PostComposer Channels="_channels" Compact="true" OnPublished="Published" Placeholder="@L["HomeComposerPlaceholder"]" />
             }
 
-            <WallFeed @ref="_feed" PageSize="5" Compact="true" ShowChannel="true" MoreHref="@WallRoutes.Wall" EmptyText="@L["HomeEmptyText"]" />
+            <WallFeed @ref="_feed" PageSize="5" Compact="true" ShowChannel="true" ShowPinned="false" MoreHref="@WallRoutes.Wall" EmptyText="@L["HomeEmptyText"]" />
         </div>
     </ChildContent>
 </QSection>
@@ -43,7 +43,7 @@
         try
         {
             _channels = await Api.ChannelsAsync();
-            _announcements = (await Api.PinnedAsync()).Where(p => p.IsAnnouncement).Take(2).ToList();
+            _announcements = (await Api.PinnedAsync()).Take(3).ToList();
         }
         catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
         {

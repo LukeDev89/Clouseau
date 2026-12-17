@@ -52,7 +52,7 @@ Componentes que otros ya usan (mantener nombre y ruta): Inicio usa `TimeTracking
 - Auditoría: `IAuditLogger.LogAsync(accion, entidad, id, datos)`. Avisos: `INotifier.NotifyAsync(userIds, new NotificationMessage(...))`
   (respeta preferencias y encola el correo). Correo directo: `IMailQueue.EnqueueAsync`.
 - Utilidades comunes: `IWorkCalendar` / `WorkCalendarCalculation` (días hábiles, feriados, ausencias),
-  `IHourlyCost` / `HourlyCostCalculation`, `ICurrencyConverter` / `CurrencyConversion`, `IWallPublisher`, `IExternalHoursPublisher`, `ILookupService` (selectores con visibilidad).
+  `IHourlyCost` / `HourlyCostCalculation`, `ICurrencyConverter` / `CurrencyConversion`, `IExternalHoursPublisher`, `ILookupService` (selectores con visibilidad).
 
 ## Web
 

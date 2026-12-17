@@ -2,14 +2,12 @@ using Quorum.Contracts.Errors;
 using Quorum.Contracts.Security;
 using Quorum.Model.Communication;
 using Quorum.Model.People;
-using Quorum.Model.Projects;
 using Quorum.Model.Security;
 
 namespace Quorum.Services.Communication;
 
 /// <summary>
-/// Who is looking at the wall: permissions plus the teams and projects whose channels the user can see (current member or lead of the
-/// team; current assignee or manager of the project).
+/// Who is looking at the wall: permissions plus the teams whose wall the user sees (current member or lead) and the teams the user leads.
 /// </summary>
 public sealed record WallViewer(
 	Guid UserId,
@@ -17,40 +15,68 @@ public sealed record WallViewer(
 	bool IsAdministrator,
 	IReadOnlySet<string> Permissions,
 	IReadOnlySet<Guid> TeamIds,
-	IReadOnlySet<Guid> ProjectIds)
+	IReadOnlySet<Guid> LedTeamIds)
 {
 	public bool Has(string permission) => IsAdministrator || Permissions.Contains(permission);
 
 	public bool CanModerate => Has(QuorumPermissions.Wall.Moderate);
 
+	/// <summary>HR (and the administrator): publishes, edits, pins, removes and exports the announcements.</summary>
 	public bool CanAnnounce => Has(QuorumPermissions.Wall.Announce);
 
-	public bool CanPin => CanModerate || CanAnnounce;
+	/// <summary>Comment and react (everybody with the collaborator permissions).</summary>
+	public bool CanParticipate => Has(QuorumPermissions.Wall.Post);
+
+	public bool Leads(Guid? teamId) => IsAdministrator || teamId is { } t && LedTeamIds.Contains(t);
 }
 
-/// <summary>Pure channel rules (unit tested).</summary>
+/// <summary>
+/// Pure rules of the wall (unit tested). Announcements: everybody reads and comments; HR (Wall.Announce) publishes, edits, pins, removes and
+/// exports. Team wall: only the current members and the lead read and comment; the lead (and the administrator) publishes.
+/// </summary>
 public static class ChannelRules
 {
-	/// <summary>
-	/// General and Announcements: everybody. Team: current members and the lead. Project: current assignees and the manager. The
-	/// Administrator sees every channel.
-	/// </summary>
-	public static bool CanSee(WallViewer viewer, ChannelKind kind, Guid? teamId, Guid? projectId) => kind switch
+	/// <summary>Announcements: everybody. Team: current members and the lead. The administrator sees every team.</summary>
+	public static bool CanSee(WallViewer viewer, ChannelKind kind, Guid? teamId) => kind switch
 	{
-		ChannelKind.General or ChannelKind.Announcements => true,
-		_ when viewer.IsAdministrator => true,
-		ChannelKind.Team => teamId is { } t && viewer.TeamIds.Contains(t),
-		ChannelKind.Project => projectId is { } p && viewer.ProjectIds.Contains(p),
+		ChannelKind.Announcements => true,
+		ChannelKind.Team => viewer.IsAdministrator || teamId is { } t && viewer.TeamIds.Contains(t),
 		_ => false,
 	};
 
-	/// <summary>Publishing needs Wall.Publish, an open channel and, in Announcements, Wall.Announce.</summary>
-	public static bool CanPost(WallViewer viewer, ChannelKind kind, bool isArchived) =>
-		!isArchived && viewer.Has(QuorumPermissions.Wall.Post) && (kind != ChannelKind.Announcements || viewer.CanAnnounce);
+	/// <summary>Publishing: announcements need Wall.Announce; a team wall, being its lead (or the administrator). Never in archived channels.</summary>
+	public static bool CanPost(WallViewer viewer, ChannelKind kind, Guid? teamId, bool isArchived) =>
+		!isArchived && kind switch
+		{
+			ChannelKind.Announcements => viewer.CanAnnounce,
+			ChannelKind.Team => viewer.Leads(teamId),
+			_ => false,
+		};
 
-	/// <summary>Only team and project channels can be archived, by a moderator.</summary>
-	public static bool CanArchive(WallViewer viewer, ChannelKind kind) =>
-		viewer.CanModerate && kind is ChannelKind.Team or ChannelKind.Project;
+	/// <summary>Comment, react and answer forms: whoever sees the channel and has Wall.Post, while the channel is open.</summary>
+	public static bool CanComment(WallViewer viewer, ChannelKind kind, Guid? teamId, bool isArchived) =>
+		!isArchived && viewer.CanParticipate && CanSee(viewer, kind, teamId);
+
+	/// <summary>Edit a post: any HR person edits the announcements; on a team wall, the author.</summary>
+	public static bool CanEdit(WallViewer viewer, ChannelKind kind, Guid authorUserId, bool isArchived) =>
+		!isArchived && (kind == ChannelKind.Announcements ? viewer.CanAnnounce : authorUserId == viewer.UserId);
+
+	/// <summary>Remove a post (logical delete): HR the announcements; on a team wall the author, the lead or a moderator.</summary>
+	public static bool CanDelete(WallViewer viewer, ChannelKind kind, Guid? teamId, Guid authorUserId) =>
+		kind == ChannelKind.Announcements ? viewer.CanAnnounce : authorUserId == viewer.UserId || viewer.Leads(teamId) || viewer.CanModerate;
+
+	/// <summary>Remove a comment: its author, a moderator, HR on the announcements or the lead on the team wall.</summary>
+	public static bool CanDeleteComment(WallViewer viewer, ChannelKind kind, Guid? teamId, Guid authorUserId) =>
+		authorUserId == viewer.UserId || viewer.CanModerate || (kind == ChannelKind.Announcements ? viewer.CanAnnounce : viewer.Leads(teamId));
+
+	/// <summary>Only announcements are pinned, by HR.</summary>
+	public static bool CanPin(WallViewer viewer, ChannelKind kind) => kind == ChannelKind.Announcements && viewer.CanAnnounce;
+
+	/// <summary>The Excel of comments and answers: announcements, by HR.</summary>
+	public static bool CanExport(WallViewer viewer, ChannelKind kind) => kind == ChannelKind.Announcements && viewer.CanAnnounce;
+
+	/// <summary>Only team channels can be archived, by a moderator.</summary>
+	public static bool CanArchive(WallViewer viewer, ChannelKind kind) => viewer.CanModerate && kind == ChannelKind.Team;
 
 	public static bool IsCurrent(DateOnly from, DateOnly? to, DateOnly today) => from <= today && (to is null || to >= today);
 
@@ -59,13 +85,6 @@ public static class ChannelRules
 		IEnumerable<(Guid TeamId, Guid PersonId, DateOnly From, DateOnly? To)> members, IEnumerable<(Guid TeamId, Guid? LeadPersonId)> teams) =>
 		members.Where(m => m.PersonId == personId && IsCurrent(m.From, m.To, today)).Select(m => m.TeamId)
 			.Concat(teams.Where(t => t.LeadPersonId == personId).Select(t => t.TeamId))
-			.ToHashSet();
-
-	/// <summary>Projects of a person: current assignments plus the projects the person manages.</summary>
-	public static IReadOnlySet<Guid> ProjectsOf(Guid personId, DateOnly today,
-		IEnumerable<(Guid ProjectId, Guid PersonId, DateOnly From, DateOnly? To)> assignments, IEnumerable<(Guid ProjectId, Guid? ManagerPersonId)> projects) =>
-		assignments.Where(a => a.PersonId == personId && IsCurrent(a.From, a.To, today)).Select(a => a.ProjectId)
-			.Concat(projects.Where(p => p.ManagerPersonId == personId).Select(p => p.ProjectId))
 			.ToHashSet();
 
 	/// <summary>Initials for the avatar ("Ana Pérez" gives "AP").</summary>
@@ -112,9 +131,9 @@ public sealed class WallAccess(QuorumDbContext db, ICurrentUser currentUser, Tim
 			return _current;
 		if (currentUser.UserId is not { } userId)
 			throw new ForbiddenException();
-		var (teams, projects) = await MembershipsAsync(currentUser.PersonId, cancellationToken);
+		var (teams, led) = await MembershipsAsync(currentUser.PersonId, cancellationToken);
 		_current = new WallViewer(userId, currentUser.PersonId, currentUser.IsAdministrator,
-			currentUser.Permissions.ToHashSet(StringComparer.Ordinal), teams, projects);
+			currentUser.Permissions.ToHashSet(StringComparer.Ordinal), teams, led);
 		return _current;
 	}
 
@@ -131,16 +150,16 @@ public sealed class WallAccess(QuorumDbContext db, ICurrentUser currentUser, Tim
 			.FirstOrDefaultAsync(cancellationToken);
 		if (user is null)
 			return null;
-		var (teams, projects) = await MembershipsAsync(user.PersonId, cancellationToken);
+		var (teams, led) = await MembershipsAsync(user.PersonId, cancellationToken);
 		var permissions = user.IsAdmin ? QuorumPermissions.All.ToHashSet(StringComparer.Ordinal) : user.Permissions.ToHashSet(StringComparer.Ordinal);
-		return new WallViewer(userId, user.PersonId, user.IsAdmin, permissions, teams, projects);
+		return new WallViewer(userId, user.PersonId, user.IsAdmin, permissions, teams, led);
 	}
 
 	public async Task<Channel> VisibleChannelAsync(WallViewer viewer, Guid channelId, CancellationToken cancellationToken = default)
 	{
-		var channel = await db.Set<Channel>().Include(c => c.Team).Include(c => c.Project)
+		var channel = await db.Set<Channel>().Include(c => c.Team)
 			.FirstOrDefaultAsync(c => c.Id == channelId, cancellationToken) ?? throw new NotFoundException();
-		if (!ChannelRules.CanSee(viewer, channel.Kind, channel.TeamId, channel.ProjectId))
+		if (!ChannelRules.CanSee(viewer, channel.Kind, channel.TeamId))
 			throw new ForbiddenException(ErrorCodes.Wall.ChannelNotVisible);
 		return channel;
 	}
@@ -151,10 +170,8 @@ public sealed class WallAccess(QuorumDbContext db, ICurrentUser currentUser, Tim
 		if (viewer.IsAdministrator)
 			return channels;
 		var teams = viewer.TeamIds.ToList();
-		var projects = viewer.ProjectIds.ToList();
-		return channels.Where(c => c.Kind == ChannelKind.General || c.Kind == ChannelKind.Announcements
-			|| (c.Kind == ChannelKind.Team && c.TeamId != null && teams.Contains(c.TeamId.Value))
-			|| (c.Kind == ChannelKind.Project && c.ProjectId != null && projects.Contains(c.ProjectId.Value)));
+		return channels.Where(c => c.Kind == ChannelKind.Announcements
+			|| (c.Kind == ChannelKind.Team && c.TeamId != null && teams.Contains(c.TeamId.Value)));
 	}
 
 	public IQueryable<User> Audience(Channel channel)
@@ -167,32 +184,22 @@ public sealed class WallAccess(QuorumDbContext db, ICurrentUser currentUser, Tim
 				var lead = db.Set<Team>().Where(t => t.Id == teamId).Select(t => t.LeadPersonId);
 				var members = db.Set<TeamMember>().Where(m => m.TeamId == teamId && m.From <= today && (m.To == null || m.To >= today)).Select(m => (Guid?)m.PersonId);
 				return users.Where(u => u.PersonId != null && (members.Contains(u.PersonId) || lead.Contains(u.PersonId)));
-			case ChannelKind.Project when channel.ProjectId is { } projectId:
-				var manager = db.Set<Project>().Where(p => p.Id == projectId).Select(p => p.ManagerPersonId);
-				var assigned = db.Set<ProjectAssignment>().Where(a => a.ProjectId == projectId && a.From <= today && (a.To == null || a.To >= today)).Select(a => (Guid?)a.PersonId);
-				return users.Where(u => u.PersonId != null && (assigned.Contains(u.PersonId) || manager.Contains(u.PersonId)));
-			case ChannelKind.Team or ChannelKind.Project:
+			case ChannelKind.Team:
 				return users.Where(_ => false);
 			default:
 				return users;
 		}
 	}
 
-	private async Task<(IReadOnlySet<Guid> Teams, IReadOnlySet<Guid> Projects)> MembershipsAsync(Guid? personId, CancellationToken cancellationToken)
+	private async Task<(IReadOnlySet<Guid> Teams, IReadOnlySet<Guid> Led)> MembershipsAsync(Guid? personId, CancellationToken cancellationToken)
 	{
 		if (personId is not { } me)
 			return (new HashSet<Guid>(), new HashSet<Guid>());
-		var today = Today;
 		var members = (await db.Set<TeamMember>().AsNoTracking().Where(m => m.PersonId == me)
 			.Select(m => new { m.TeamId, m.PersonId, m.From, m.To }).ToListAsync(cancellationToken))
 			.Select(m => (m.TeamId, m.PersonId, m.From, m.To));
-		var led = (await db.Set<Team>().AsNoTracking().Where(t => t.LeadPersonId == me).Select(t => new { t.Id, t.LeadPersonId }).ToListAsync(cancellationToken))
-			.Select(t => (t.Id, t.LeadPersonId));
-		var assignments = (await db.Set<ProjectAssignment>().AsNoTracking().Where(a => a.PersonId == me)
-			.Select(a => new { a.ProjectId, a.PersonId, a.From, a.To }).ToListAsync(cancellationToken))
-			.Select(a => (a.ProjectId, a.PersonId, a.From, a.To));
-		var managed = (await db.Set<Project>().AsNoTracking().Where(p => p.ManagerPersonId == me).Select(p => new { p.Id, p.ManagerPersonId }).ToListAsync(cancellationToken))
-			.Select(p => (p.Id, p.ManagerPersonId));
-		return (ChannelRules.TeamsOf(me, today, members, led), ChannelRules.ProjectsOf(me, today, assignments, managed));
+		var led = (await db.Set<Team>().AsNoTracking().Where(t => t.LeadPersonId == me && t.IsActive).Select(t => new { t.Id, t.LeadPersonId }).ToListAsync(cancellationToken))
+			.Select(t => (t.Id, t.LeadPersonId)).ToList();
+		return (ChannelRules.TeamsOf(me, Today, members, led), led.Select(t => t.Id).ToHashSet());
 	}
 }

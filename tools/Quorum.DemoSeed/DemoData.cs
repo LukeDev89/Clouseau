@@ -395,25 +395,88 @@ public static class DemoData
 				db.Add(new PeriodClose { Year = month.Year, Month = month.Month, ClosedAt = At(month.AddMonths(1).AddDays(4), 12), ClosedById = finance.Id });
 		}
 
-		// Wall.
-		var general = await db.Set<Channel>().FirstAsync(c => c.Kind == ChannelKind.General, cancellationToken);
+		// Wall: HR announcements (one pinned with a banner and a form, answered and commented) and the walls of Plataforma and Producto.
+		DateTimeOffset Ago(double days) => now.AddDays(-days);
+		User U(int index) => userByPerson[people[index].Id];
 		var announcements = await db.Set<Channel>().FirstAsync(c => c.Kind == ChannelKind.Announcements, cancellationToken);
-		var teamChannel = new Channel { Kind = ChannelKind.Team, Name = platform.Name, TeamId = platform.Id };
+		var platformChannel = new Channel { Kind = ChannelKind.Team, Name = platform.Name, TeamId = platform.Id };
 		var productChannel = new Channel { Kind = ChannelKind.Team, Name = product.Name, TeamId = product.Id };
-		var projectChannel = new Channel { Kind = ChannelKind.Project, Name = "Home banking Austral", ProjectId = projects[0].Id };
-		db.AddRange(teamChannel, productChannel, projectChannel);
-		var welcome = new Post { ChannelId = announcements.Id, AuthorUserId = admin.Id, IsAnnouncement = true, IsPinned = true, Title = "Bienvenidos a Quorum", Body = "Desde este mes cargamos las horas, las ausencias y los reportes semanales en **Quorum**. Cualquier duda, escriban en #General." };
-		var summer = new Post { ChannelId = announcements.Id, AuthorUserId = luciaUser.Id, IsAnnouncement = true, Title = "Vacaciones de verano", Body = "Recuerden pedir las vacaciones de enero y febrero antes de fin de mes para que podamos organizar las guardias." };
-		var release = new Post { ChannelId = general.Id, AuthorUserId = sofiaUser.Id, Title = "Salimos a producción con transferencias programadas", Body = "Gracias a todo el equipo de Plataforma por el esfuerzo del sprint. El cliente quedó muy conforme con la demo." };
-		var question = new Post { ChannelId = general.Id, AuthorUserId = collaborator.Id, Body = "¿Alguien tiene a mano la guía para configurar la VPN del Banco Austral? La versión que tengo es del año pasado." };
-		var teamPost = new Post { ChannelId = teamChannel.Id, AuthorUserId = userByPerson[people[3].Id].Id, Body = "El jueves hacemos la retro del sprint 24 a las 16 h." };
-		var productPost = new Post { ChannelId = productChannel.Id, AuthorUserId = userByPerson[people[6].Id].Id, Body = "Subí los prototipos del checkout a Figma. Espero comentarios hasta el viernes." };
-		var projectPost = new Post { ChannelId = projectChannel.Id, AuthorUserId = sofiaUser.Id, Body = "El cliente pidió adelantar la demo de pagos de servicios. Lo vemos en la planificación del lunes." };
-		release.Comments.Add(new Comment { AuthorUserId = collaborator.Id, Body = "¡Excelente trabajo, equipo!" });
-		release.Comments.Add(new Comment { AuthorUserId = admin.Id, Body = "Muy bien. Sumemos la lección aprendida al tablero." });
-		question.Comments.Add(new Comment { AuthorUserId = sofiaUser.Id, Body = "Te la paso por correo, está en la carpeta compartida del proyecto." });
-		productPost.Comments.Add(new Comment { AuthorUserId = userByPerson[people[8].Id].Id, Body = "Los reviso mañana con el plan de pruebas." });
-		db.AddRange(welcome, summer, release, question, teamPost, productPost, projectPost);
+		db.AddRange(platformChannel, productChannel);
+
+		var banner = DemoImage.Banner(new[] { (0x25, 0x63, 0xeb), (0x8b, 0x5c, 0xf6) });
+		var bannerFile = new StoredFile
+		{
+			Name = "fiesta-fin-de-anio.png", ContentType = "image/png", Size = banner.Length, Content = banner, CreatedBy = luciaUser.Id,
+			Sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(banner)),
+		};
+		db.Add(bannerFile);
+		var party = new Post
+		{
+			ChannelId = announcements.Id, AuthorUserId = luciaUser.Id, IsAnnouncement = true, IsPinned = true, CreatedAt = Ago(2),
+			Title = "Fiesta de fin de año: viernes 19 de diciembre",
+			Body = "¡Nos juntamos a celebrar el año! Será en **La Terraza** (Av. Costanera 1200) desde las 20 h. Hay transporte desde la oficina a las 19:30.\n\nCompletá el formulario antes del **martes** así organizamos el catering y el transporte.",
+		};
+		party.Attachments.Add(new PostAttachment { FileId = bannerFile.Id });
+		var attend = new PostQuestion { Position = 0, Text = "¿Venís a la fiesta?", Kind = QuestionKind.SingleChoice, Options = ["Sí", "No", "Todavía no sé"], IsRequired = true };
+		var diet = new PostQuestion { Position = 1, Text = "Restricciones alimentarias", Kind = QuestionKind.MultipleChoice, Options = ["Vegetariana", "Vegana", "Sin TACC", "Ninguna"] };
+		var transport = new PostQuestion { Position = 2, Text = "¿Usás el transporte desde la oficina? Contanos desde dónde salís", Kind = QuestionKind.Text };
+		party.Questions.AddRange([attend, diet, transport]);
+		party.Comments.Add(new Comment { AuthorUserId = U(3).Id, Body = "¡Buenísimo! ¿Se puede ir con acompañante?", CreatedAt = Ago(1.9) });
+		party.Comments.Add(new Comment { AuthorUserId = luciaUser.Id, Body = "Esta vez es solo para el equipo, ¡pero hay sorteos!", CreatedAt = Ago(1.8) });
+		party.Comments.Add(new Comment { AuthorUserId = U(6).Id, Body = "Ya respondí. ¿Hay opción sin TACC en el postre también?", CreatedAt = Ago(1.2) });
+		party.Comments.Add(new Comment { AuthorUserId = collaborator.Id, Body = "Confirmado, ahí estaremos 🎉", CreatedAt = Ago(0.5) });
+		(int Person, string Attend, string[] Diet, string? From)[] answers =
+		[
+			(1, "Sí", ["Ninguna"], "Desde la oficina"),
+			(3, "Sí", ["Vegetariana"], null),
+			(5, "Todavía no sé", [], null),
+			(6, "Sí", ["Sin TACC"], "Desde la oficina"),
+			(8, "No", [], null),
+			(9, "Sí", ["Vegana"], "Voy directo"),
+		];
+		foreach (var (person, yes, food, from) in answers)
+		{
+			var response = new PostFormResponse { Post = party, UserId = U(person).Id, CreatedAt = Ago(1.5 - person * 0.1) };
+			response.Answers.Add(new PostFormAnswer { Question = attend, Options = [yes] });
+			if (food.Length > 0)
+				response.Answers.Add(new PostFormAnswer { Question = diet, Options = [.. food] });
+			if (from is not null)
+				response.Answers.Add(new PostFormAnswer { Question = transport, Text = from });
+			db.Add(response);
+		}
+
+		var summer = new Post
+		{
+			ChannelId = announcements.Id, AuthorUserId = luciaUser.Id, IsAnnouncement = true, CreatedAt = Ago(9),
+			Title = "Vacaciones de verano",
+			Body = "Recuerden pedir las vacaciones de enero y febrero antes de fin de mes desde **Ausencias**, así organizamos las guardias.",
+		};
+		summer.Comments.Add(new Comment { AuthorUserId = U(7).Id, Body = "¿Las guardias de enero ya están armadas?", CreatedAt = Ago(8) });
+		var benefits = new Post
+		{
+			ChannelId = announcements.Id, AuthorUserId = luciaUser.Id, IsAnnouncement = true, CreatedAt = Ago(21),
+			Title = "Nuevo beneficio: clases de inglés",
+			Body = "Desde enero sumamos clases de inglés en la oficina, martes y jueves de 9 a 10. Anotate respondiendo este anuncio.",
+		};
+		benefits.Comments.Add(new Comment { AuthorUserId = U(9).Id, Body = "¡Me anoto!", CreatedAt = Ago(20) });
+		benefits.Comments.Add(new Comment { AuthorUserId = U(4).Id, Body = "Yo también, los martes.", CreatedAt = Ago(19) });
+		// Older than the recent window: stays in the history ("see previous posts").
+		var welcome = new Post
+		{
+			ChannelId = announcements.Id, AuthorUserId = admin.Id, IsAnnouncement = true, CreatedAt = Ago(95),
+			Title = "Bienvenidos a Quorum",
+			Body = "Desde este mes cargamos las horas, las ausencias y los reportes semanales en **Quorum**.",
+		};
+
+		var retro = new Post { ChannelId = platformChannel.Id, AuthorUserId = sofiaUser.Id, CreatedAt = Ago(1), Title = "Retro del sprint 24", Body = "El jueves a las 16 h hacemos la retro en la sala grande. Traigan un punto para mejorar y uno para mantener." };
+		retro.Comments.Add(new Comment { AuthorUserId = U(3).Id, Body = "Llevo lo de los ambientes de QA.", CreatedAt = Ago(0.8) });
+		var release = new Post { ChannelId = platformChannel.Id, AuthorUserId = sofiaUser.Id, CreatedAt = Ago(6), Title = "Salimos a producción con transferencias programadas", Body = "Gracias a todo el equipo por el esfuerzo del sprint. El cliente quedó muy conforme con la demo." };
+		release.Comments.Add(new Comment { AuthorUserId = collaborator.Id, Body = "¡Excelente trabajo, equipo!", CreatedAt = Ago(5.5) });
+		release.Comments.Add(new Comment { AuthorUserId = U(9).Id, Body = "Sumemos la lección aprendida al tablero.", CreatedAt = Ago(5) });
+		var checkout = new Post { ChannelId = productChannel.Id, AuthorUserId = mateoUser.Id, CreatedAt = Ago(3), Body = "Subí los prototipos del checkout a Figma. Espero comentarios hasta el viernes." };
+		checkout.Comments.Add(new Comment { AuthorUserId = U(8).Id, Body = "Los reviso mañana con el plan de pruebas.", CreatedAt = Ago(2.5) });
+		var planning = new Post { ChannelId = productChannel.Id, AuthorUserId = mateoUser.Id, CreatedAt = Ago(12), Title = "Planificación del trimestre", Body = "El lunes 10 h revisamos el roadmap del E-commerce Andino. Lleven las estimaciones actualizadas." };
+		db.AddRange(party, summer, benefits, welcome, retro, release, checkout, planning);
 
 		// Weekly RAG of the last two months.
 		var factors = await db.Set<RagFactor>().Where(f => f.IsActive).ToListAsync(cancellationToken);
@@ -536,7 +599,7 @@ public static class DemoData
 			new Notification { UserId = admin.Id, Kind = "hours.weekSubmitted", Title = $"Hay {submittedWeeks.ToString(CultureInfo.InvariantCulture)} semanas para aprobar", Link = "/team" },
 			new Notification { UserId = sofiaUser.Id, Kind = "hours.weekSubmitted", Title = "Tu equipo envió las horas de la semana pasada", Link = "/team" },
 			new Notification { UserId = sofiaUser.Id, Kind = "absences.requested", Title = "Camila Sánchez pidió un día por mudanza", Link = "/team" },
-			new Notification { UserId = mateoUser.Id, Kind = "communication.comment", Title = "Agustina Díaz comentó en Producto", Link = "/wall" },
+			new Notification { UserId = mateoUser.Id, Kind = "communication.comment", Title = "Agustina Díaz comentó tu publicación", Link = "/wall" },
 			new Notification { UserId = luciaUser.Id, Kind = "absences.requested", Title = "Diego Herrera pidió licencia sin goce", Link = "/absences" },
 			new Notification { UserId = userByPerson[people[3].Id].Id, Kind = "absences.decided", Title = "Tus vacaciones fueron aprobadas", Link = "/absences" });
 

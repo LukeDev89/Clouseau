@@ -21,7 +21,6 @@ public static class CommunicationServiceCollectionExtensions
 		services.AddScoped<IAttachmentService, AttachmentService>();
 		services.AddScoped<INotificationPreferencesService, NotificationPreferencesService>();
 		services.AddScoped<IDailyDigestService, DailyDigestService>();
-		services.AddScoped<IWallPublisher, WallPublisher>();
 		services.AddHostedService<DailyDigestWorker>();
 
 		// Real time: SignalR hub (/hubs/notifications), JWT from the query string for WebSockets and push of the notifications.

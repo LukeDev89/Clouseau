@@ -48,7 +48,6 @@ public sealed class RagService(
 	ICurrentUser currentUser,
 	IReportAccessService accessService,
 	IReportDataLoader loader,
-	IWallPublisher wallPublisher,
 	INotifier notifier,
 	IAuditLogger audit,
 	TimeProvider clock) : IRagService
@@ -190,11 +189,9 @@ public sealed class RagService(
 
 		var now = clock.GetUtcNow();
 		var dto = await GetAsync(project.Id, weekStart, cancellationToken);
-		var postId = await wallPublisher.PublishAsync(new SystemPost("Project", null, project.Id, currentUser.UserId!.Value, PostBody(dto), nameof(RagReport), report.Id), cancellationToken);
 
 		var tracked = await db.Set<RagReport>().FirstAsync(r => r.Id == report.Id, cancellationToken);
 		tracked.PublishedAt = now;
-		tracked.PostId = postId;
 		await db.SaveChangesAsync(cancellationToken);
 
 		var people = await db.Set<ProjectAssignment>().AsNoTracking()
@@ -215,8 +212,8 @@ public sealed class RagService(
 				$"Semana del {weekStart.ToString("d/M/yyyy", CultureInfo.InvariantCulture)}: {StatusText(dto.OverallStatus)}.",
 				$"/reports/rag/{project.Id}?week={weekStart:yyyy-MM-dd}"), cancellationToken);
 		}
-		await audit.LogAsync("rag.publish", nameof(RagReport), report.Id.ToString(), new { project.Code, weekStart, dto.OverallStatus, postId }, cancellationToken);
-		return new RagPublishResultDto(now, tracked.PostId, users.Count);
+		await audit.LogAsync("rag.publish", nameof(RagReport), report.Id.ToString(), new { project.Code, weekStart, dto.OverallStatus }, cancellationToken);
+		return new RagPublishResultDto(now, users.Count);
 	}
 
 	public async Task<IReadOnlyList<RagHistoryPointDto>> HistoryAsync(Guid projectId, int weeks, CancellationToken cancellationToken = default)
@@ -523,7 +520,6 @@ public sealed class RagService(
 			NextSteps = report?.NextSteps,
 			AuthorName = report?.AuthorUser?.DisplayName,
 			PublishedAt = report?.PublishedAt,
-			PostId = report?.PostId,
 			IsSaved = report is not null,
 			CanEdit = CanEdit(project),
 			Items = items.Select(i => new RagReportItemDto
@@ -550,40 +546,6 @@ public sealed class RagService(
 		RagStatusCodes.Amber => "ámbar",
 		_ => "verde",
 	};
-
-	/// <summary>Wall post of a published RAG (markdown, no raw HTML).</summary>
-	internal static string PostBody(RagReportDto report)
-	{
-		var es = CultureInfo.GetCultureInfo("es-AR");
-		var sb = new StringBuilder();
-		sb.Append("**RAG semanal ").Append(report.ProjectCode).Append(" · ").Append(report.ProjectName).Append("**: ")
-			.Append(StatusText(report.OverallStatus).ToUpper(es)).AppendLine();
-		sb.Append("Semana del ").Append(report.WeekStart.ToString("d/M/yyyy", es)).AppendLine();
-		if (report.IsOverridden)
-			sb.AppendLine().Append("Estado calculado: ").Append(StatusText(report.ComputedStatus)).Append(". Motivo del ajuste: ").Append(report.OverrideReason).AppendLine();
-		sb.AppendLine();
-		foreach (var item in report.Items)
-		{
-			sb.Append("- ").Append(item.FactorName).Append(": ").Append(item.HasData ? StatusText(item.Status) : "sin datos");
-			if (item.Value is { } v)
-				sb.Append(" (").Append(v.ToString(item.MetricCode == nameof(RagMetric.OverdueItems) ? "0" : "0.##", es)).Append(item.MetricCode == nameof(RagMetric.OverdueItems) ? ")" : " pp)");
-			if (!string.IsNullOrWhiteSpace(item.Comment))
-				sb.Append(". ").Append(item.Comment);
-			sb.AppendLine();
-		}
-		Section(sb, "Resumen", report.Summary);
-		Section(sb, "Logros", report.Achievements);
-		Section(sb, "Riesgos", report.Risks);
-		Section(sb, "Próximos pasos", report.NextSteps);
-		return sb.ToString().TrimEnd();
-
-		static void Section(StringBuilder sb, string title, string? text)
-		{
-			if (string.IsNullOrWhiteSpace(text))
-				return;
-			sb.AppendLine().Append("**").Append(title).AppendLine("**").AppendLine(text.Trim());
-		}
-	}
 
 	private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

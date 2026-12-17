@@ -5,8 +5,20 @@
 @inject ISnackbar Snackbar
 @inject Microsoft.Extensions.Logging.ILogger<WallFeed> Logger
 
-@* Feed of the wall (a channel or everything the user sees): pages on scroll, new posts arrive in real time, edits/reactions/comments refresh. *@
+@* Feed of the wall (a channel or everything the user sees): the HR pinned announcements on top (newest first), then the rest newest first.
+   Only the last WallLimits.RecentDays days load by default ("see more" pages on scroll); older posts on demand. Real time refreshes. *@
 <div class="q-feed" data-testid="wall-feed">
+    @if (ShowPinned && _pinned.Count > 0)
+    {
+        <div class="q-feed-pinned" data-testid="wall-pinned">
+            @foreach (var post in _pinned)
+            {
+                <PostCard @key="post.Id" Post="post" ShowChannel="ShowChannel" Compact="Compact" Highlight="@(post.Id == HighlightPostId)"
+                          OpenComments="@(post.Id == HighlightPostId)" CommentsVersion="@_commentVersions.GetValueOrDefault(post.Id)"
+                          OnChanged="Replace" OnDeleted="Remove" />
+            }
+        </div>
+    }
     @if (_newCount > 0)
     {
         <button type="button" class="q-feed-new" @onclick="ShowNewAsync" data-testid="wall-new">
@@ -14,7 +26,7 @@
             @L.Plural(_newCount, "NewPostsOneFmt", "NewPostsFmt")
         </button>
     }
-    @if (_posts.Count == 0 && _loading)
+    @if (_posts.Count == 0 && _loading && _pinned.Count == 0)
     {
         @for (var i = 0; i < 3; i++)
         {
@@ -27,7 +39,7 @@
             </div>
         }
     }
-    else if (_posts.Count == 0)
+    else if (_posts.Count == 0 && _pinned.Count == 0 && !_hasOlder)
     {
         <QEmptyState Icon="@Icons.Material.Outlined.Forum" Title="@L["EmptyFeedTitle"]" Text="@(EmptyText ?? L["EmptyFeedText"])" Compact="Compact" />
     }
@@ -59,6 +71,14 @@
                 }
             </div>
         }
+        else if (_hasOlder)
+        {
+            <div class="q-feed-sentinel q-feed-history">
+                <span class="q-feed-end">@string.Format(CultureInfo.CurrentCulture, L["HistoryHintFmt"].Value, WallLimits.RecentDays)</span>
+                <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.History" OnClick="LoadHistoryAsync"
+                           Disabled="_loading" data-testid="wall-history">@L["SeeHistory"]</MudButton>
+            </div>
+        }
         else if (_posts.Count > PageSize)
         {
             <div class="q-feed-end">@L["FeedEnd"]</div>
@@ -79,11 +99,16 @@
     [Parameter] public string? MoreHref { get; set; }
     [Parameter] public Guid? HighlightPostId { get; set; }
     [Parameter] public string? EmptyText { get; set; }
+    /// <summary>Shows the pinned HR announcements on top.</summary>
+    [Parameter] public bool ShowPinned { get; set; } = true;
 
     private readonly List<PostDto> _posts = [];
+    private List<PostDto> _pinned = [];
+    private bool _hasOlder;
+    private bool _includeHistory;
     private readonly Dictionary<Guid, int> _commentVersions = [];
     private int _total;
-    private int _page;
+    private bool _loadedOnce;
     private int _newCount;
     private bool _loading;
     private Guid? _loadedChannel = Guid.NewGuid();
@@ -106,10 +131,14 @@
             return;
         _loadedChannel = ChannelId;
         _posts.Clear();
+        _pinned = [];
         _commentVersions.Clear();
         _total = 0;
-        _page = 0;
+        _loadedOnce = false;
+        _hasOlder = false;
+        _includeHistory = false;
         _newCount = 0;
+        await LoadPinnedAsync();
         await LoadPageAsync();
     }
 
@@ -158,16 +187,41 @@
         StateHasChanged();
     }
 
-    private async Task LoadPageAsync()
+    private async Task LoadPinnedAsync()
     {
-        if (_loading || (_page > 0 && _posts.Count >= _total))
+        if (!ShowPinned)
+            return;
+        try
+        {
+            _pinned = (await Api.PinnedAsync(ChannelId)).ToList();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // The feed below still loads.
+            _pinned = [];
+        }
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        _includeHistory = true;
+        _hasOlder = false;
+        await LoadPageAsync(force: true);
+    }
+
+    private async Task LoadPageAsync() => await LoadPageAsync(force: false);
+
+    private async Task LoadPageAsync(bool force)
+    {
+        if (_loading || (!force && _loadedOnce && _posts.Count >= _total))
             return;
         _loading = true;
         try
         {
-            var result = await Api.FeedAsync(new FeedQuery { ChannelId = ChannelId, Page = _page + 1, PageSize = PageSize });
-            _page = result.Page;
+            var result = await Api.FeedAsync(new FeedQuery { ChannelId = ChannelId, Skip = _posts.Count, PageSize = PageSize, IncludeHistory = _includeHistory });
+            _loadedOnce = true;
             _total = result.Total;
+            _hasOlder = result.HasOlder;
             foreach (var post in result.Items.Where(p => _posts.All(x => x.Id != p.Id)))
                 _posts.Add(post);
             await ResetObserverAsync();
@@ -182,13 +236,21 @@
         }
     }
 
-    /// <summary>Adds a post just published by this user at the top.</summary>
+    /// <summary>Adds a post just published by this user at the top (with the pinned ones if it was pinned).</summary>
     public void Prepend(PostDto post)
     {
-        if (_posts.Any(p => p.Id == post.Id) || (ChannelId is { } id && post.ChannelId != id))
+        if (_posts.Any(p => p.Id == post.Id) || _pinned.Any(p => p.Id == post.Id) || (ChannelId is { } id && post.ChannelId != id))
             return;
-        _posts.Insert(0, post);
-        _total++;
+        if (post.IsPinned)
+        {
+            if (ShowPinned)
+                _pinned.Insert(0, post);
+        }
+        else
+        {
+            _posts.Insert(0, post);
+            _total++;
+        }
         StateHasChanged();
     }
 
@@ -197,7 +259,7 @@
     {
         try
         {
-            var result = await Api.FeedAsync(new FeedQuery { ChannelId = ChannelId, Page = 1, PageSize = PageSize });
+            var result = await Api.FeedAsync(new FeedQuery { ChannelId = ChannelId, PageSize = PageSize, IncludeHistory = _includeHistory });
             var fresh = result.Items.Where(p => _posts.All(x => x.Id != p.Id)).ToList();
             _total = Math.Max(_total, result.Total);
             if (fresh.Count == 0)
@@ -230,15 +292,48 @@
         await InvokeAsync(StateHasChanged);
     }
 
+    /// <summary>Puts the fresh version of a post in its place: pinning moves it to the top, unpinning back into the feed by date.</summary>
     private void Replace(PostDto post)
     {
-        var index = _posts.FindIndex(p => p.Id == post.Id);
-        if (index >= 0)
-            _posts[index] = post;
+        var inPinned = _pinned.FindIndex(p => p.Id == post.Id);
+        var inFeed = _posts.FindIndex(p => p.Id == post.Id);
+        if (post.IsPinned && ShowPinned)
+        {
+            if (inFeed >= 0)
+            {
+                _posts.RemoveAt(inFeed);
+                _total--;
+            }
+            if (inPinned >= 0)
+                _pinned[inPinned] = post;
+            else
+                _pinned = _pinned.Append(post).OrderByDescending(p => p.CreatedAt).ToList();
+            return;
+        }
+        if (inPinned >= 0)
+        {
+            // Unpinned: it goes back to its place in the feed (newest first); an old one only if the history is shown.
+            _pinned.RemoveAt(inPinned);
+            if (!_includeHistory && post.CreatedAt < DateTimeOffset.UtcNow.AddDays(-WallLimits.RecentDays))
+            {
+                _hasOlder = true;
+                return;
+            }
+            var at = _posts.FindIndex(p => p.CreatedAt < post.CreatedAt);
+            if (at >= 0 || _posts.Count >= _total)
+            {
+                _posts.Insert(at >= 0 ? at : _posts.Count, post);
+                _total++;
+            }
+            return;
+        }
+        if (inFeed >= 0)
+            _posts[inFeed] = post;
     }
 
     private void Remove(Guid postId)
     {
+        _pinned.RemoveAll(p => p.Id == postId);
         if (_posts.RemoveAll(p => p.Id == postId) > 0)
             _total--;
     }
@@ -254,6 +349,10 @@
     {
         switch (name)
         {
+            case RealtimeHub.PostChanged when wallEvent.PostId is { } pinnedNow:
+                // Pinned by HR in another session: it shows up on top.
+                await ReloadPostAsync(pinnedNow, false);
+                break;
             case RealtimeHub.PostCreated or RealtimeHub.ChannelActivity:
                 // Several signals for the same post (group + activity) end in a single refresh.
                 if (_refreshDebounce is not null)
@@ -274,7 +373,7 @@
                 Remove(deleted);
                 StateHasChanged();
                 break;
-            case RealtimeHub.PostChanged or RealtimeHub.ReactionsChanged or RealtimeHub.CommentsChanged when wallEvent.PostId is { } changed && _posts.Any(p => p.Id == changed):
+            case RealtimeHub.PostChanged or RealtimeHub.ReactionsChanged or RealtimeHub.CommentsChanged when wallEvent.PostId is { } changed && (_posts.Any(p => p.Id == changed) || _pinned.Any(p => p.Id == changed)):
                 await ReloadPostAsync(changed, name == RealtimeHub.CommentsChanged);
                 break;
         }
@@ -284,7 +383,12 @@
     {
         try
         {
-            Replace(await Api.PostAsync(postId));
+            var post = await Api.PostAsync(postId);
+            if (_posts.All(p => p.Id != post.Id) && _pinned.All(p => p.Id != post.Id) && !post.IsPinned)
+                return;
+            if (ChannelId is { } channel && post.ChannelId != channel)
+                return;
+            Replace(post);
             if (comments)
                 _commentVersions[postId] = _commentVersions.GetValueOrDefault(postId) + 1;
         }

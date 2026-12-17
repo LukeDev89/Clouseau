@@ -6,7 +6,7 @@
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 
-@* Wall (forum): channels with unread on the left, feed of the channel (or everything mine) in the center and pinned posts and members on the right. *@
+@* Wall: HR announcements and my teams with unread on the left; pinned HR announcements and the feed (newest first) in the center; shortcuts to the pinned and the team members on the right. *@
 <QPageHeader Title="@L["WallTitle"]" Subtitle="@L["WallSubtitle"]">
     <Actions>
         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NotificationsActive" Href="@WallRoutes.Preferences" data-testid="wall-preferences">@L["NotificationSettings"]</MudButton>
@@ -67,14 +67,14 @@
                 }
                 @foreach (var p in _pinned)
                 {
-                    <a class="q-pinned @(p.IsAnnouncement ? "announcement" : null)" href="@WallRoutes.Post(p.ChannelId, p.Id)" data-testid="wall-fijado">
+                    <a class="q-pinned announcement" href="@WallRoutes.Post(p.ChannelId, p.Id)" data-testid="wall-fijado">
                         <span class="title">@(p.Title ?? SafeMarkdown.ToPlainText(p.Body, 90))</span>
                         <span class="meta">@p.Author.DisplayName · @TimeAgo.Format(p.CreatedAt, L)</span>
                     </a>
                 }
             </QSection>
 
-            @if (_members is not null && _selected is not null)
+            @if (_members is not null && _selected?.Kind == ChannelKinds.Team)
             {
                 <QSection Title="@L["Members"]" Subtitle="@L.Plural(_members.Total, "MembersOneFmt", "MembersCountFmt")" Icon="@Icons.Material.Outlined.People">
                     <div class="q-members">
@@ -115,18 +115,11 @@
     private string Hint => _selected?.Kind switch
     {
         null => L["HintAll"],
-        ChannelKinds.General => L["HintGeneral"],
         ChannelKinds.Announcements => L["HintAnnouncements"],
-        ChannelKinds.Team => L["HintTeam"],
-        _ => L["HintProject"],
+        _ => L["HintTeam"],
     };
 
-    private string Name(ChannelDto c) => c.Kind switch
-    {
-        ChannelKinds.General => L["ChannelGeneral"],
-        ChannelKinds.Announcements => L["ChannelAnnouncements"],
-        _ => c.Name,
-    };
+    private string Name(ChannelDto c) => c.Kind == ChannelKinds.Announcements ? L["ChannelAnnouncements"] : c.Name;
 
     protected override async Task OnInitializedAsync()
     {
@@ -187,7 +180,7 @@
         try
         {
             _pinned = await Api.PinnedAsync(_selected?.Id);
-            _members = _selected is null ? null : await Api.MembersAsync(_selected.Id);
+            _members = _selected?.Kind == ChannelKinds.Team ? await Api.MembersAsync(_selected.Id) : null;
         }
         catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
         {
@@ -207,8 +200,8 @@
         {
             try
             {
-                // First access to a team or project channel: it is created now.
-                var opened = channel.TeamId is { } teamId ? await Api.TeamChannelAsync(teamId) : await Api.ProjectChannelAsync(channel.ProjectId!.Value);
+                // First access to a team channel: it is created now.
+                var opened = await Api.TeamChannelAsync(channel.TeamId!.Value);
                 await LoadChannelsAsync();
                 Navigation.NavigateTo(WallRoutes.Channel(opened.Id));
             }
@@ -243,7 +236,7 @@
     {
         _feed?.Prepend(post);
         await LoadChannelsAsync();
-        if (post.IsPinned || post.IsAnnouncement)
+        if (post.IsPinned)
             await LoadSideAsync();
     }
 

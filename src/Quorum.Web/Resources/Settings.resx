@@ -310,4 +310,6 @@
   <data name="GrantAccess" xml:space="preserve"><value>Dar acceso</value></data>
   <data name="GrantAccessTextFmt" xml:space="preserve"><value>Se crea el usuario de {0} vinculado a su ficha. Con el rol Colaborador carga sus horas, pide ausencias y participa del muro.</value></data>
   <data name="UserNameHelp" xml:space="preserve"><value>Con este nombre inicia sesión. Letras, números, punto, guion y @.</value></data>
+  <data name="AuditAction_wall.announcementRemoved" xml:space="preserve"><value>Anuncio quitado</value></data>
+  <data name="AuditAction_wall.formExported" xml:space="preserve"><value>Anuncio exportado a Excel</value></data>
 </root>

@@ -19,9 +19,6 @@ public interface ICommunicationApi
 	[Get("/api/communication/channels/team/{teamId}")]
 	Task<ChannelDto> TeamChannelAsync(Guid teamId, CancellationToken cancellationToken = default);
 
-	[Get("/api/communication/channels/project/{projectId}")]
-	Task<ChannelDto> ProjectChannelAsync(Guid projectId, CancellationToken cancellationToken = default);
-
 	[Post("/api/communication/channels/{id}/read")]
 	Task MarkChannelReadAsync(Guid id, CancellationToken cancellationToken = default);
 
@@ -32,7 +29,7 @@ public interface ICommunicationApi
 	Task<ChannelMembersDto> MembersAsync(Guid id, [Query] int take = 30, CancellationToken cancellationToken = default);
 
 	[Get("/api/communication/feed")]
-	Task<PagedResult<PostDto>> FeedAsync([Query] FeedQuery query, CancellationToken cancellationToken = default);
+	Task<FeedPageDto> FeedAsync([Query] FeedQuery query, CancellationToken cancellationToken = default);
 
 	[Get("/api/communication/pinned")]
 	Task<IReadOnlyList<PostDto>> PinnedAsync([Query] Guid? channelId = null, CancellationToken cancellationToken = default);
@@ -54,6 +51,13 @@ public interface ICommunicationApi
 
 	[Post("/api/communication/posts/{id}/reactions")]
 	Task<IReadOnlyList<ReactionSummaryDto>> TogglePostReactionAsync(Guid id, [Body] ToggleReactionRequest request, CancellationToken cancellationToken = default);
+
+	[Put("/api/communication/posts/{id}/form-response")]
+	Task<PostDto> SubmitFormResponseAsync(Guid id, [Body] SubmitFormResponseRequest request, CancellationToken cancellationToken = default);
+
+	/// <summary>Excel with who commented (and what) and the answers to the form. Only HR (Wall.Announce).</summary>
+	[Get("/api/communication/posts/{id}/export")]
+	Task<HttpContent> ExportPostAsync(Guid id, CancellationToken cancellationToken = default);
 
 	[Get("/api/communication/posts/{id}/comments")]
 	Task<IReadOnlyList<CommentDto>> CommentsAsync(Guid id, CancellationToken cancellationToken = default);

@@ -31,3 +31,5 @@
 .q-feed-end { text-align: center; color: var(--q-text-3); font-size: 13px; padding: 8px 0 16px; }
 .q-feed-more { align-self: center; color: var(--q-primary); font-weight: 600; font-size: 14px; text-decoration: none; }
 .q-feed-more:hover { text-decoration: underline; }
+.q-feed-pinned { display: flex; flex-direction: column; gap: 16px; }
+.q-feed-history { flex-direction: column; align-items: center; gap: 4px; }

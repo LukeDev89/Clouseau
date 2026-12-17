@@ -1,0 +1,6 @@
+.q-form-editor { display: flex; flex-direction: column; gap: var(--q-space-3); margin-top: var(--q-space-3); padding: var(--q-space-3); border: 1px dashed var(--q-border-table); border-radius: 10px; background: var(--q-sidebar); }
+.q-form-question { display: flex; flex-direction: column; gap: var(--q-space-2); padding-bottom: var(--q-space-3); border-bottom: 1px solid var(--q-border-table); }
+.q-form-question:last-of-type { border-bottom: 0; }
+.q-form-question-head { display: flex; align-items: center; gap: var(--q-space-2); }
+.q-form-question-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--q-space-2); }
+.q-form-number { width: 24px; height: 24px; border-radius: 50%; background: var(--q-primary); color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }

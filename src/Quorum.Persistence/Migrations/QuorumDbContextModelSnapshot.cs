@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216025627_InitialCreate";
+    public override string LastMigrationId => "20261217040043_WallAnnouncementsAndTeams";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -897,9 +897,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(150)
                     .HasColumnType("character varying(150)");
 
-                b.Property<Guid?>("ProjectId")
-                    .HasColumnType("uuid");
-
                 b.Property<Guid?>("TeamId")
                     .HasColumnType("uuid");
 
@@ -912,9 +909,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Kind");
-
-                b.HasIndex("ProjectId")
-                    .IsUnique();
 
                 b.HasIndex("TeamId")
                     .IsUnique();
@@ -1196,13 +1190,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsPinned")
                     .HasColumnType("boolean");
 
-                b.Property<Guid?>("RelatedId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("RelatedType")
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)");
-
                 b.Property<string>("Title")
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
@@ -1220,8 +1207,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CreatedAt");
 
                 b.HasIndex("ChannelId", "CreatedAt");
-
-                b.HasIndex("RelatedType", "RelatedId");
 
                 b.ToTable("Posts");
             });
@@ -1256,6 +1241,130 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PostId");
 
                 b.ToTable("PostAttachments");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Communication.PostFormAnswer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.PrimitiveCollection<List<string>>("Options")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.Property<Guid>("QuestionId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ResponseId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Text")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("QuestionId");
+
+                b.HasIndex("ResponseId", "QuestionId")
+                    .IsUnique();
+
+                b.ToTable("PostFormAnswers");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Communication.PostFormResponse", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("EditedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("PostId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("PostId", "UserId")
+                    .IsUnique();
+
+                b.ToTable("PostFormResponses");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Communication.PostQuestion", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("IsRequired")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.PrimitiveCollection<List<string>>("Options")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("PostId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PostId", "Position");
+
+                b.ToTable("PostQuestions");
             });
 
         modelBuilder.Entity("Quorum.Model.Communication.Reaction", b =>
@@ -2601,9 +2710,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
-                b.Property<Guid?>("PostId")
-                    .HasColumnType("uuid");
-
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
 
@@ -2628,8 +2734,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("AuthorUserId");
-
-                b.HasIndex("PostId");
 
                 b.HasIndex("ProjectId", "WeekStart")
                     .IsUnique();
@@ -3886,17 +3990,10 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Quorum.Model.Communication.Channel", b =>
             {
-                b.HasOne("Quorum.Model.Projects.Project", "Project")
-                    .WithMany()
-                    .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
                 b.HasOne("Quorum.Model.People.Team", "Team")
                     .WithMany()
                     .HasForeignKey("TeamId")
                     .OnDelete(DeleteBehavior.SetNull);
-
-                b.Navigation("Project");
 
                 b.Navigation("Team");
             });
@@ -4024,6 +4121,55 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("File");
+
+                b.Navigation("Post");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Communication.PostFormAnswer", b =>
+            {
+                b.HasOne("Quorum.Model.Communication.PostQuestion", "Question")
+                    .WithMany()
+                    .HasForeignKey("QuestionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Communication.PostFormResponse", "Response")
+                    .WithMany("Answers")
+                    .HasForeignKey("ResponseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Question");
+
+                b.Navigation("Response");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Communication.PostFormResponse", b =>
+            {
+                b.HasOne("Quorum.Model.Communication.Post", "Post")
+                    .WithMany()
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Quorum.Model.Security.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Post");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Communication.PostQuestion", b =>
+            {
+                b.HasOne("Quorum.Model.Communication.Post", "Post")
+                    .WithMany("Questions")
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
                 b.Navigation("Post");
             });
@@ -4379,11 +4525,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Quorum.Model.Communication.Post", "Post")
-                    .WithMany()
-                    .HasForeignKey("PostId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
                 b.HasOne("Quorum.Model.Projects.Project", "Project")
                     .WithMany()
                     .HasForeignKey("ProjectId")
@@ -4391,8 +4532,6 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("AuthorUser");
-
-                b.Navigation("Post");
 
                 b.Navigation("Project");
             });
@@ -4713,6 +4852,13 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Attachments");
 
                 b.Navigation("Comments");
+
+                b.Navigation("Questions");
+            });
+
+        modelBuilder.Entity("Quorum.Model.Communication.PostFormResponse", b =>
+            {
+                b.Navigation("Answers");
             });
 
         modelBuilder.Entity("Quorum.Model.Feedback.FeedbackCategory", b =>

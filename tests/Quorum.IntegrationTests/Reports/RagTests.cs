@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Quorum.Contracts.Errors;
 using Quorum.Contracts.Reports;
 using Quorum.Contracts.Security;
@@ -95,10 +93,8 @@ public class RagTests(ApiFixture fixture)
 
 		var published = (await (await client.PostAsync($"/api/reports/rag/projects/{project.Id}/weeks/{Week}/publish", null)).Content.ReadFromJsonAsync<RagPublishResultDto>())!;
 		Assert.Equal(1, published.NotifiedUsers);
-		Assert.NotNull(published.PostId); // the real wall publisher (Communication) creates the post in the project channel
-		var post = await _api.WithDbAsync(db => db.Set<Post>().Include(p => p.Channel).SingleAsync(p => p.Id == published.PostId));
-		Assert.Equal(ChannelKind.Project, post.Channel.Kind);
-		Assert.Equal(project.Id, post.Channel.ProjectId);
+		// The wall is only for HR announcements and team posts: publishing a RAG notifies, it does not post.
+		Assert.False(await _api.WithDbAsync(db => db.Set<Post>().AnyAsync(p => p.Body.Contains(project.Code))));
 
 		var notification = await _api.WithDbAsync(db => db.Set<Notification>().SingleAsync(n => n.UserId == memberUserId && n.Kind == "rag.published"));
 		Assert.Contains(project.Code, notification.Title);
@@ -194,56 +190,5 @@ public class RagTests(ApiFixture fixture)
 		var used = await _api.WithDbAsync(db => db.Set<RagReportItem>().Select(i => i.RagFactorId).FirstOrDefaultAsync());
 		if (used != Guid.Empty)
 			await Problems.AssertProblemAsync(await admin.DeleteAsync($"/api/reports/rag/factors/{used}"), HttpStatusCode.Conflict, ErrorCodes.Reports.RagFactorInUse);
-	}
-
-	[Fact]
-	public async Task Publishing_creates_the_post_through_the_wall_publisher()
-	{
-		var wall = new FakeWallPublisher();
-		var connection = await PostgresServer.CreateDatabaseAsync("quorum_it_rag");
-		await using var api = new QuorumApiFactory(connection) { ConfigureServices = s => { s.RemoveAll<IWallPublisher>(); s.AddSingleton<IWallPublisher>(wall); } };
-		try
-		{
-			await api.StartAsync();
-			var (project, managerUser) = await api.WithDbAsync(async db =>
-			{
-				var (manager, user) = await TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager);
-				var project = await TestData.ProjectAsync(db, manager.Id);
-				// The real publisher (Communication) creates the post; the fake returns one that already exists (RagReport.PostId has a FK).
-				var channel = new Channel { Kind = ChannelKind.Project, Name = project.Name, ProjectId = project.Id };
-				var post = new Post { ChannelId = channel.Id, AuthorUserId = user.Id, Body = "RAG" };
-				db.AddRange(channel, post);
-				await db.SaveChangesAsync();
-				wall.PostId = post.Id;
-				return (project, user.UserName);
-			});
-			var (client, _) = await api.LoginAsync(managerUser, TestData.DefaultPassword);
-
-			var result = (await (await client.PostAsync($"/api/reports/rag/projects/{project.Id}/weeks/{Week}/publish", null)).Content.ReadFromJsonAsync<RagPublishResultDto>())!;
-
-			Assert.Equal(wall.PostId, result.PostId);
-			var post = Assert.Single(wall.Published);
-			Assert.Equal("Project", post.Kind);
-			Assert.Equal(project.Id, post.ProjectId);
-			Assert.Equal("RagReport", post.RelatedType);
-			Assert.Contains(project.Code, post.Body);
-			Assert.DoesNotContain("\u2014", post.Body);
-		}
-		finally
-		{
-			await PostgresServer.DropDatabaseAsync(connection);
-		}
-	}
-
-	private sealed class FakeWallPublisher : IWallPublisher
-	{
-		public Guid PostId { get; set; }
-		public List<SystemPost> Published { get; } = [];
-
-		public Task<Guid> PublishAsync(SystemPost post, CancellationToken cancellationToken = default)
-		{
-			Published.Add(post);
-			return Task.FromResult(PostId);
-		}
 	}
 }
