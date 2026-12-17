@@ -310,4 +310,6 @@
   <data name="GrantAccess" xml:space="preserve"><value>Give access</value></data>
   <data name="GrantAccessTextFmt" xml:space="preserve"><value>Creates the user of {0}, linked to their profile. With the Collaborator role they log hours, request absences and use the wall.</value></data>
   <data name="UserNameHelp" xml:space="preserve"><value>The name used to sign in. Letters, numbers, dot, hyphen and @.</value></data>
+  <data name="AuditAction_wall.announcementRemoved" xml:space="preserve"><value>Announcement removed</value></data>
+  <data name="AuditAction_wall.formExported" xml:space="preserve"><value>Announcement exported to Excel</value></data>
 </root>

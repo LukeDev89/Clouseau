@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
-using Quorum.Contracts.Common;
 using Quorum.Contracts.Communication;
 using Quorum.Contracts.Security;
 using Quorum.Model.Communication;
@@ -17,12 +16,12 @@ public sealed record WallUser(HttpClient Client, User User, Person? Person, stri
 public static class WallTestKit
 {
 	/// <summary>
-	/// Removes the team and project channels (and their content) the tests opened: the database is shared by the whole collection and
-	/// other suites (the seed) expect only the two default channels.
+	/// Removes the team channels (and their content) the tests opened: the database is shared by the whole collection and other suites
+	/// (the seed) expect only the default announcements channel.
 	/// </summary>
-	public static Task RemoveTeamAndProjectChannelsAsync(QuorumApiFactory api) => api.WithDbAsync(async db =>
+	public static Task RemoveTeamChannelsAsync(QuorumApiFactory api) => api.WithDbAsync(async db =>
 	{
-		var channelIds = await db.Set<Channel>().Where(c => c.Kind == ChannelKind.Team || c.Kind == ChannelKind.Project).Select(c => c.Id).ToListAsync();
+		var channelIds = await db.Set<Channel>().Where(c => c.Kind == ChannelKind.Team).Select(c => c.Id).ToListAsync();
 		if (channelIds.Count == 0)
 			return;
 		var postIds = await db.Set<Post>().Where(p => channelIds.Contains(p.ChannelId)).Select(p => p.Id).ToListAsync();
@@ -64,14 +63,27 @@ public static class WallTestKit
 		return new WallUser(client, admin, null, login.AccessToken);
 	}
 
+	/// <summary>A team with its lead and members (all with session) and its channel opened.</summary>
+	public static async Task<(WallUser Lead, WallUser[] Members, ChannelDto Channel)> TeamAsync(QuorumApiFactory api, int members = 1)
+	{
+		var lead = await UserAsync(api, QuorumPermissions.Roles.ProjectManager);
+		var people = new WallUser[members];
+		for (var i = 0; i < members; i++)
+			people[i] = await UserAsync(api);
+		var team = await api.WithDbAsync(db => TestData.TeamAsync(db, lead.Person!.Id, people.Select(p => p.Person!.Id).ToArray()));
+		var channel = (await lead.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/team/{team.Id}"))!;
+		return (lead, people, channel);
+	}
+
 	public static async Task<Guid> ChannelIdAsync(QuorumApiFactory api, ChannelKind kind) =>
 		await api.WithDbAsync(db => db.Set<Channel>().Where(c => c.Kind == kind).OrderBy(c => c.CreatedAt).Select(c => c.Id).FirstAsync());
 
-	public static async Task<PostDto> PostAsync(HttpClient client, Guid channelId, string body, string? title = null, bool announcement = false, List<Guid>? files = null)
+	public static async Task<PostDto> PostAsync(HttpClient client, Guid channelId, string body, string? title = null, bool pinned = false, List<Guid>? files = null,
+		List<PostQuestionInput>? questions = null)
 	{
 		var response = await client.PostAsJsonAsync("/api/communication/posts", new CreatePostRequest
 		{
-			ChannelId = channelId, Body = body, Title = title, IsAnnouncement = announcement, AttachmentFileIds = files ?? [],
+			ChannelId = channelId, Body = body, Title = title, IsPinned = pinned, AttachmentFileIds = files ?? [], Questions = questions ?? [],
 		});
 		if (!response.IsSuccessStatusCode)
 			throw new InvalidOperationException($"Post failed: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
@@ -81,8 +93,9 @@ public static class WallTestKit
 	public static async Task<List<Notification>> NotificationsAsync(QuorumApiFactory api, Guid userId, string kind) =>
 		await api.WithDbAsync(db => db.Set<Notification>().AsNoTracking().Where(n => n.UserId == userId && n.Kind == kind).ToListAsync());
 
-	public static async Task<PagedResult<PostDto>> FeedAsync(HttpClient client, Guid? channelId = null, int pageSize = 50) =>
-		(await client.GetFromJsonAsync<PagedResult<PostDto>>($"/api/communication/feed?pageSize={pageSize}" + (channelId is { } id ? $"&channelId={id}" : string.Empty)))!;
+	public static async Task<FeedPageDto> FeedAsync(HttpClient client, Guid? channelId = null, int pageSize = 50, int skip = 0, bool history = false) =>
+		(await client.GetFromJsonAsync<FeedPageDto>($"/api/communication/feed?pageSize={pageSize}&skip={skip}&includeHistory={history}"
+			+ (channelId is { } id ? $"&channelId={id}" : string.Empty)))!;
 
 	/// <summary>Moves the shared clock forward and back (posts and read marks compare instants).</summary>
 	public static async Task WithClockAdvancedAsync(QuorumApiFactory api, TimeSpan by, Func<Task> action)

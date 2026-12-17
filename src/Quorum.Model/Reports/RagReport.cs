@@ -1,5 +1,4 @@
 using Quorum.Model.Common;
-using Quorum.Model.Communication;
 using Quorum.Model.Projects;
 using Quorum.Model.Security;
 
@@ -21,7 +20,5 @@ public class RagReport : AuditableEntity
 	public Guid AuthorUserId { get; set; }
 	public User AuthorUser { get; set; } = null!;
 	public DateTimeOffset? PublishedAt { get; set; }
-	public Guid? PostId { get; set; }
-	public Post? Post { get; set; }
 	public List<RagReportItem> Items { get; set; } = [];
 }

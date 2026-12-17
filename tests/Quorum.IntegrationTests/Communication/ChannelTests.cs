@@ -13,20 +13,22 @@ public class ChannelTests(ApiFixture fixture) : IAsyncLifetime
 {
 	public Task InitializeAsync() => Task.CompletedTask;
 
-	public Task DisposeAsync() => WallTestKit.RemoveTeamAndProjectChannelsAsync(fixture.Api);
+	public Task DisposeAsync() => WallTestKit.RemoveTeamChannelsAsync(fixture.Api);
 
 	private readonly QuorumApiFactory _api = fixture.Api;
 
 	[Fact]
-	public async Task Default_channels_are_listed_for_any_user()
+	public async Task Announcements_are_listed_for_everybody_and_only_hr_posts_there()
 	{
 		var user = await WallTestKit.UserAsync(_api);
+		var hr = await WallTestKit.UserAsync(_api, QuorumPermissions.Roles.HumanResources);
 		var channels = (await user.Client.GetFromJsonAsync<List<ChannelDto>>("/api/communication/channels"))!;
-		var general = Assert.Single(channels, c => c.Kind == ChannelKinds.General);
 		var announcements = Assert.Single(channels, c => c.Kind == ChannelKinds.Announcements);
-		Assert.True(general.CanPost);
 		Assert.False(announcements.CanPost);
-		Assert.False(general.CanArchive);
+		Assert.False(announcements.CanArchive);
+		Assert.All(channels, c => Assert.Contains(c.Kind, new[] { ChannelKinds.Announcements, ChannelKinds.Team }));
+		var forHr = (await hr.Client.GetFromJsonAsync<List<ChannelDto>>("/api/communication/channels"))!;
+		Assert.True(Assert.Single(forHr, c => c.Kind == ChannelKinds.Announcements).CanPost);
 	}
 
 	[Fact]
@@ -37,9 +39,11 @@ public class ChannelTests(ApiFixture fixture) : IAsyncLifetime
 		var outsider = await WallTestKit.UserAsync(_api);
 		var team = await _api.WithDbAsync(db => TestData.TeamAsync(db, lead.Person!.Id, member.Person!.Id));
 
-		// Before the first access the team shows up without channel (Id empty).
+		// Before the first access the team shows up without channel (Id empty); only the lead can post.
 		var before = (await member.Client.GetFromJsonAsync<List<ChannelDto>>("/api/communication/channels"))!;
-		Assert.Contains(before, c => c.TeamId == team.Id && c.Id == Guid.Empty);
+		Assert.False(Assert.Single(before, c => c.TeamId == team.Id && c.Id == Guid.Empty).CanPost);
+		var forLead = (await lead.Client.GetFromJsonAsync<List<ChannelDto>>("/api/communication/channels"))!;
+		Assert.True(Assert.Single(forLead, c => c.TeamId == team.Id).CanPost);
 
 		var channel = (await member.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/team/{team.Id}"))!;
 		Assert.NotEqual(Guid.Empty, channel.Id);
@@ -59,44 +63,26 @@ public class ChannelTests(ApiFixture fixture) : IAsyncLifetime
 	}
 
 	[Fact]
-	public async Task Project_channel_is_visible_to_assignees_manager_and_admin_only()
-	{
-		var assignee = await WallTestKit.UserAsync(_api);
-		var manager = await WallTestKit.UserAsync(_api, QuorumPermissions.Roles.ProjectManager);
-		var otherManager = await WallTestKit.UserAsync(_api, QuorumPermissions.Roles.ProjectManager);
-		var admin = await WallTestKit.AdminAsync(_api);
-		var project = await _api.WithDbAsync(db => TestData.ProjectAsync(db, manager.Person!.Id, assignee.Person!.Id));
-
-		var channel = (await manager.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/project/{project.Id}"))!;
-		Assert.Equal(ChannelKinds.Project, channel.Kind);
-		Assert.Equal(HttpStatusCode.OK, (await assignee.Client.GetAsync($"/api/communication/channels/{channel.Id}")).StatusCode);
-		Assert.Equal(HttpStatusCode.OK, (await admin.Client.GetAsync($"/api/communication/channels/{channel.Id}")).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await otherManager.Client.GetAsync($"/api/communication/channels/{channel.Id}")).StatusCode);
-		Assert.Equal(HttpStatusCode.NotFound, (await manager.Client.GetAsync($"/api/communication/channels/project/{Guid.NewGuid()}")).StatusCode);
-	}
-
-	[Fact]
 	public async Task Only_moderators_archive_team_channels_and_archived_channels_reject_posts()
 	{
-		var member = await WallTestKit.UserAsync(_api);
+		var (lead, members, channel) = await WallTestKit.TeamAsync(_api);
+		var member = members[0];
 		var admin = await WallTestKit.AdminAsync(_api);
-		var team = await _api.WithDbAsync(db => TestData.TeamAsync(db, null, member.Person!.Id));
-		var channel = (await member.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/team/{team.Id}"))!;
 
 		Assert.Equal(HttpStatusCode.Forbidden, (await member.Client.PostAsync($"/api/communication/channels/{channel.Id}/archive", null)).StatusCode);
 		var archived = (await (await admin.Client.PostAsync($"/api/communication/channels/{channel.Id}/archive", null)).Content.ReadFromJsonAsync<ChannelDto>())!;
 		Assert.True(archived.IsArchived);
 		Assert.False(archived.CanPost);
 
-		var response = await member.Client.PostAsJsonAsync("/api/communication/posts", new CreatePostRequest { ChannelId = channel.Id, Body = "Hola" });
+		var response = await lead.Client.PostAsJsonAsync("/api/communication/posts", new CreatePostRequest { ChannelId = channel.Id, Body = "Hola" });
 		await Problems.AssertProblemAsync(response, HttpStatusCode.Conflict, "wall.channelArchived");
 		var list = (await member.Client.GetFromJsonAsync<List<ChannelDto>>("/api/communication/channels"))!;
-		Assert.DoesNotContain(list, c => c.TeamId == team.Id);
+		Assert.DoesNotContain(list, c => c.TeamId == channel.TeamId);
 		var withArchived = (await member.Client.GetFromJsonAsync<List<ChannelDto>>("/api/communication/channels?includeArchived=true"))!;
 		Assert.Contains(withArchived, c => c.Id == channel.Id && c.IsArchived);
 
-		var general = await WallTestKit.ChannelIdAsync(_api, ChannelKind.General);
-		await Problems.AssertProblemAsync(await admin.Client.PostAsync($"/api/communication/channels/{general}/archive", null), HttpStatusCode.Conflict, "wall.cannotArchiveDefaultChannel");
+		var announcements = await WallTestKit.ChannelIdAsync(_api, ChannelKind.Announcements);
+		await Problems.AssertProblemAsync(await admin.Client.PostAsync($"/api/communication/channels/{announcements}/archive", null), HttpStatusCode.Conflict, "wall.cannotArchiveDefaultChannel");
 
 		var restored = (await (await admin.Client.PostAsync($"/api/communication/channels/{channel.Id}/archive?archived=false", null)).Content.ReadFromJsonAsync<ChannelDto>())!;
 		Assert.False(restored.IsArchived);
@@ -105,21 +91,19 @@ public class ChannelTests(ApiFixture fixture) : IAsyncLifetime
 	[Fact]
 	public async Task Unread_count_drops_after_marking_the_channel_read()
 	{
-		var reader = await WallTestKit.UserAsync(_api);
-		var author = await WallTestKit.UserAsync(_api);
-		var team = await _api.WithDbAsync(db => TestData.TeamAsync(db, null, reader.Person!.Id, author.Person!.Id));
-		var channel = (await author.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/team/{team.Id}"))!;
+		var (lead, members, channel) = await WallTestKit.TeamAsync(_api);
+		var reader = members[0];
 
 		await WallTestKit.WithClockAdvancedAsync(_api, TimeSpan.FromMinutes(1), async () =>
 		{
-			await WallTestKit.PostAsync(author.Client, channel.Id, "Primera");
-			await WallTestKit.PostAsync(author.Client, channel.Id, "Segunda");
+			await WallTestKit.PostAsync(lead.Client, channel.Id, "Primera");
+			await WallTestKit.PostAsync(lead.Client, channel.Id, "Segunda");
 
 			var unread = (await reader.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/{channel.Id}"))!;
 			Assert.Equal(2, unread.UnreadCount);
 			Assert.NotNull(unread.LastPostAt);
 			// Own posts never count as unread.
-			Assert.Equal(0, (await author.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/{channel.Id}"))!.UnreadCount);
+			Assert.Equal(0, (await lead.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/{channel.Id}"))!.UnreadCount);
 
 			Assert.Equal(HttpStatusCode.NoContent, (await reader.Client.PostAsync($"/api/communication/channels/{channel.Id}/read", null)).StatusCode);
 			Assert.Equal(0, (await reader.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/{channel.Id}"))!.UnreadCount);
@@ -129,10 +113,9 @@ public class ChannelTests(ApiFixture fixture) : IAsyncLifetime
 	[Fact]
 	public async Task Mention_candidates_of_a_team_channel_are_its_people()
 	{
-		var member = await WallTestKit.UserAsync(_api);
+		var (_, members, channel) = await WallTestKit.TeamAsync(_api);
+		var member = members[0];
 		var outsider = await WallTestKit.UserAsync(_api);
-		var team = await _api.WithDbAsync(db => TestData.TeamAsync(db, null, member.Person!.Id));
-		var channel = (await member.Client.GetFromJsonAsync<ChannelDto>($"/api/communication/channels/team/{team.Id}"))!;
 
 		var inTeam = (await member.Client.GetFromJsonAsync<List<MentionCandidateDto>>($"/api/communication/mentions/candidates?channelId={channel.Id}&search={outsider.User.UserName}"))!;
 		Assert.Empty(inTeam);

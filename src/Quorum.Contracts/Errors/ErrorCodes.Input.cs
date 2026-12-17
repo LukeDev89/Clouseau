@@ -50,6 +50,18 @@ public static partial class ErrorCodes
 		/// <summary>Args: maximum.</summary>
 		public const string CommentTooLong = "input.commentTooLong";
 		public const string ReactionRequired = "input.reactionRequired";
+		/// <summary>Args: maximum.</summary>
+		public const string TooManyQuestions = "input.tooManyQuestions";
+		public const string QuestionRequired = "input.questionRequired";
+		/// <summary>Args: maximum.</summary>
+		public const string QuestionTooLong = "input.questionTooLong";
+		public const string InvalidQuestionKind = "input.invalidQuestionKind";
+		public const string OptionsRequired = "input.optionsRequired";
+		/// <summary>Args: maximum.</summary>
+		public const string TooManyOptions = "input.tooManyOptions";
+		/// <summary>Args: maximum length.</summary>
+		public const string InvalidOption = "input.invalidOption";
+		public const string OptionsNotAllowed = "input.optionsNotAllowed";
 		public const string DuplicateCriteria = "input.duplicateCriteria";
 		public const string CancellationBeforeStart = "input.cancellationBeforeStart";
 		public const string ToBeforeFrom = "input.toBeforeFrom";

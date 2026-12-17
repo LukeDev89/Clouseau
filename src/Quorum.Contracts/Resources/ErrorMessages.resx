@@ -163,14 +163,11 @@
   <data name="wall.announcementNotAllowed" xml:space="preserve"><value>No tenés permiso para publicar anuncios.</value></data>
   <data name="wall.attachmentNotFound" xml:space="preserve"><value>El adjunto no existe o ya se usó.</value></data>
   <data name="wall.attachmentTooLarge" xml:space="preserve"><value>El archivo supera los 8 MB.</value></data>
-  <data name="wall.cannotArchiveDefaultChannel" xml:space="preserve"><value>General y Anuncios no se pueden archivar.</value></data>
   <data name="wall.channelArchived" xml:space="preserve"><value>El canal está archivado: no admite publicaciones nuevas.</value></data>
   <data name="wall.channelNotVisible" xml:space="preserve"><value>No tenés acceso a ese canal.</value></data>
   <data name="wall.invalidEmoji" xml:space="preserve"><value>La reacción tiene que ser un emoji.</value></data>
   <data name="wall.invalidParentComment" xml:space="preserve"><value>El comentario al que respondés no existe.</value></data>
-  <data name="wall.notAuthor" xml:space="preserve"><value>Solo el autor (o un moderador) puede hacer eso.</value></data>
   <data name="wall.postDeleted" xml:space="preserve"><value>La publicación fue eliminada.</value></data>
-  <data name="wall.teamOrProjectNotFound" xml:space="preserve"><value>El equipo o proyecto del canal no existe.</value></data>
   <data name="input.absenceTypeRequired" xml:space="preserve"><value>Elegí el tipo de ausencia.</value></data>
   <data name="input.startDateRequired" xml:space="preserve"><value>Indicá la fecha de inicio.</value></data>
   <data name="input.endDateRequired" xml:space="preserve"><value>Indicá la fecha de fin.</value></data>
@@ -233,4 +230,21 @@
   <data name="input.sameCurrencies" xml:space="preserve"><value>Las monedas tienen que ser distintas.</value></data>
   <data name="exchangeRates.providerRateMissing" xml:space="preserve"><value>Sin cotización para {0}.</value></data>
   <data name="boards.syncInterrupted" xml:space="preserve"><value>La sincronización se interrumpió (reinicio del servidor).</value></data>
+  <data name="wall.notTeamLead" xml:space="preserve"><value>Solo el líder del equipo publica en el muro del equipo.</value></data>
+  <data name="wall.teamNotFound" xml:space="preserve"><value>El equipo del canal no existe.</value></data>
+  <data name="wall.onlyAnnouncements" xml:space="preserve"><value>Los formularios y los fijados son solo para los anuncios de RRHH.</value></data>
+  <data name="wall.noForm" xml:space="preserve"><value>La publicación no tiene formulario.</value></data>
+  <data name="wall.formHasResponses" xml:space="preserve"><value>El formulario ya tiene respuestas: no se pueden cambiar las preguntas.</value></data>
+  <data name="wall.answerRequired" xml:space="preserve"><value>Falta responder «{0}».</value></data>
+  <data name="wall.invalidAnswer" xml:space="preserve"><value>La respuesta a «{0}» no es válida.</value></data>
+  <data name="wall.cannotArchiveDefaultChannel" xml:space="preserve"><value>Los anuncios de RRHH no se pueden archivar.</value></data>
+  <data name="wall.notAuthor" xml:space="preserve"><value>Solo el autor (o quien modera) puede hacer eso.</value></data>
+  <data name="input.tooManyQuestions" xml:space="preserve"><value>El formulario admite hasta {0} preguntas.</value></data>
+  <data name="input.questionRequired" xml:space="preserve"><value>Cada pregunta necesita un texto.</value></data>
+  <data name="input.questionTooLong" xml:space="preserve"><value>La pregunta admite hasta {0} caracteres.</value></data>
+  <data name="input.invalidQuestionKind" xml:space="preserve"><value>El tipo de pregunta no es válido.</value></data>
+  <data name="input.optionsRequired" xml:space="preserve"><value>Las preguntas de opción necesitan al menos dos opciones.</value></data>
+  <data name="input.tooManyOptions" xml:space="preserve"><value>Una pregunta admite hasta {0} opciones.</value></data>
+  <data name="input.invalidOption" xml:space="preserve"><value>Cada opción necesita un texto de hasta {0} caracteres, sin repetir.</value></data>
+  <data name="input.optionsNotAllowed" xml:space="preserve"><value>Las preguntas de texto no llevan opciones.</value></data>
 </root>

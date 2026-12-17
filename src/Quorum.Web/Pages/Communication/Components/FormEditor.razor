@@ -1,0 +1,57 @@
+@* Editor of the form of an HR announcement: questions of text, single choice or multiple choice, required or not. *@
+<div class="q-form-editor" data-testid="wall-form-editor">
+    @if (Locked)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true">@L["FormLockedHint"]</MudAlert>
+    }
+    @for (var i = 0; i < Questions.Count; i++)
+    {
+        var index = i;
+        var q = Questions[index];
+        <div class="q-form-question" data-testid="wall-question">
+            <div class="q-form-question-head">
+                <span class="q-form-number">@(index + 1)</span>
+                <MudTextField T="string" Value="q.Text" ValueChanged="v => q.Text = v ?? string.Empty" Placeholder="@L["QuestionText"]" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="WallLimits.QuestionMaxLength" Disabled="Locked" InputId="@($"wall-question-text-{index}")" Class="flex-grow-1" />
+                <MudTooltip Text="@L["RemoveQuestion"]">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Disabled="Locked" aria-label="@L["RemoveQuestion"]"
+                                   OnClick="() => Questions.RemoveAt(index)" />
+                </MudTooltip>
+            </div>
+            <div class="q-form-question-kinds">
+                @foreach (var kind in QuestionKinds.All)
+                {
+                    <MudButton Size="Size.Small" Variant="@(q.Kind == kind ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Disabled="Locked"
+                               OnClick="() => q.Kind = kind" data-testid="@($"wall-question-kind-{index}-{kind}")">@L["QuestionKind_" + kind]</MudButton>
+                }
+                <MudSwitch T="bool" Value="q.IsRequired" ValueChanged="v => q.IsRequired = v" Color="Color.Primary" Size="Size.Small" Disabled="Locked"
+                           Label="@L["QuestionRequired"]" />
+            </div>
+            @if (QuestionKinds.IsChoice(q.Kind))
+            {
+                <MudTextField T="string" Value="@string.Join('\n', q.Options)" ValueChanged="v => q.Options = SplitOptions(v)" Label="@L["QuestionOptions"]"
+                              Variant="Variant.Outlined" Margin="Margin.Dense" Lines="3" Sizing="InputSizing.Auto" Disabled="Locked" InputId="@($"wall-question-options-{index}")" />
+            }
+        </div>
+    }
+    @if (!Locked && Questions.Count < WallLimits.MaxQuestions)
+    {
+        <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" Size="Size.Small"
+                   OnClick="() => Questions.Add(new PostQuestionInput())" data-testid="wall-form-add">@L["AddQuestion"]</MudButton>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+
+    [Parameter, EditorRequired] public List<PostQuestionInput> Questions { get; set; } = [];
+    /// <summary>The form already has answers: the questions are shown but cannot change.</summary>
+    [Parameter] public bool Locked { get; set; }
+
+    private static List<string> SplitOptions(string? text) =>
+        (text ?? string.Empty).Split('\n').Select(o => o.Trim('\r')).ToList();
+
+    /// <summary>Questions of a post, as the editor edits them.</summary>
+    public static List<PostQuestionInput> From(IEnumerable<PostQuestionDto> questions) =>
+        questions.Select(q => new PostQuestionInput { Text = q.Text, Kind = q.Kind, Options = q.Options.ToList(), IsRequired = q.IsRequired }).ToList();
+}

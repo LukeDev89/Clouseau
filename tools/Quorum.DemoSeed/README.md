@@ -2,7 +2,7 @@
 
 Carga datos de prueba en la base de desarrollo: 13 personas (todas con usuario), equipos, clientes con contratos, proyectos con
 asignaciones y tareas, unas 14 semanas de horas hasta hoy (días hábiles, sin feriados ni ausencias aprobadas; septiembre a noviembre
-aprobados y cerrados, la semana pasada enviada o rechazada, la actual en borrador), ausencias, muro, RAG, feedback, incidencias,
+aprobados y cerrados, la semana pasada enviada o rechazada, la actual en borrador), ausencias, muro (anuncios de RRHH, uno fijado con imagen y formulario respondido, y los muros de los equipos Plataforma y Producto), RAG, feedback, incidencias,
 inventario, costos indirectos y notificaciones. Los datos están en `DemoData.cs`, que también usan las capturas de `Quorum.UiE2E`.
 
 ```
@@ -21,8 +21,8 @@ Contraseña de todos: **`Quorum.2026`** (no se pide cambiarla).
 | Usuario | Rol |
 | --- | --- |
 | laura.gomez | Administrador |
-| sofia.fernandez, mateo.ruiz | Gestor de proyecto |
-| lucia.torres | RRHH |
+| sofia.fernandez, mateo.ruiz | Gestor de proyecto; líderes de Plataforma y Producto (publican en el muro de su equipo) |
+| lucia.torres | RRHH (publica, fija y exporta los anuncios del muro) |
 | valentina.lopez | Finanzas |
 | martin.perez, julian.rodriguez, tomas.martinez, camila.sanchez, nicolas.romero, agustina.diaz, federico.alvarez, diego.herrera | Colaborador |
 

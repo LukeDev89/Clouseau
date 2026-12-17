@@ -1,0 +1,9 @@
+.q-post-form { margin-top: var(--q-space-3); padding: var(--q-space-3) var(--q-space-4); border: 1px solid var(--q-border-table); border-radius: 10px; background: var(--q-sidebar); display: flex; flex-direction: column; gap: var(--q-space-3); }
+.q-post-form-head { display: flex; align-items: center; gap: var(--q-space-2); color: var(--q-primary); }
+.q-post-form-head .title { font-weight: var(--q-fw-semibold); color: var(--q-text); flex: 1; }
+.q-post-form-question { display: flex; flex-direction: column; gap: 4px; }
+.q-post-form-label { font-weight: 500; color: var(--q-text); }
+.q-post-form-label .required { color: var(--q-error); margin-left: 2px; }
+.q-post-form-options { display: flex; flex-direction: column; }
+.q-post-form-foot { display: flex; align-items: center; gap: var(--q-space-2); flex-wrap: wrap; }
+.q-post-form-status { display: inline-flex; align-items: center; gap: 4px; color: var(--q-text-2); font-size: 13px; }

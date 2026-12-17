@@ -56,8 +56,8 @@ public class SeedTests(ApiFixture fixture)
 		Assert.Equal(holidayDates.Count, await db.Set<Holiday>().CountAsync(h => h.Province == null && holidayDates.Contains(h.Date)));
 		Assert.True(await db.Set<RagFactor>().CountAsync(f => f.Kind == RagFactorKind.Automatic) >= 5);
 		Assert.True(await db.Set<RagFactor>().CountAsync(f => f.Kind == RagFactorKind.Manual) >= 3);
-		Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.General));
 		Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.Announcements));
+		Assert.Equal(0, await db.Set<Channel>().CountAsync(c => c.Kind != ChannelKind.Announcements && c.TeamId == null));
 	});
 
 	[Fact]
@@ -71,7 +71,6 @@ public class SeedTests(ApiFixture fixture)
 			Assert.Equal(SeedActivityTypes.Length, await db.Set<ActivityType>().CountAsync(a => SeedActivityTypes.Contains(a.Name)));
 			Assert.Equal(SeedAbsenceTypes.Length, await db.Set<AbsenceType>().CountAsync(a => SeedAbsenceTypes.Contains(a.Name)));
 			Assert.Equal(1, await db.Set<User>().CountAsync(u => u.UserName == Testing.TestSettings.AdminUserName));
-			Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.General));
 			Assert.Equal(1, await db.Set<Channel>().CountAsync(c => c.Kind == ChannelKind.Announcements));
 		});
 	}

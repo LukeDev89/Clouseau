@@ -212,8 +212,6 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 
 	private async Task SeedChannelsAsync(CancellationToken cancellationToken)
 	{
-		if (!await db.Set<Channel>().AnyAsync(c => c.Kind == ChannelKind.General, cancellationToken))
-			db.Set<Channel>().Add(new Channel { Kind = ChannelKind.General, Name = "General" });
 		if (!await db.Set<Channel>().AnyAsync(c => c.Kind == ChannelKind.Announcements, cancellationToken))
 			db.Set<Channel>().Add(new Channel { Kind = ChannelKind.Announcements, Name = "Anuncios" });
 		await db.SaveChangesAsync(cancellationToken);

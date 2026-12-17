@@ -7,10 +7,11 @@ Blazor.start({
 });
 
 window.quorum = {
-    descargar: function (nombre, tipo, base64) {
+    // Saves a file received from the API (name, content type and base64 content).
+    download: function (name, type, base64) {
         var link = document.createElement('a');
-        link.href = 'data:' + tipo + ';base64,' + base64;
-        link.download = nombre;
+        link.href = 'data:' + type + ';base64,' + base64;
+        link.download = name;
         link.rel = 'noopener';
         document.body.appendChild(link);
         link.click();

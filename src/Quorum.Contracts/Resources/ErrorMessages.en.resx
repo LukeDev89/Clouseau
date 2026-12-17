@@ -163,14 +163,11 @@
   <data name="wall.announcementNotAllowed" xml:space="preserve"><value>You are not allowed to post announcements.</value></data>
   <data name="wall.attachmentNotFound" xml:space="preserve"><value>The attachment does not exist or was already used.</value></data>
   <data name="wall.attachmentTooLarge" xml:space="preserve"><value>The file exceeds 8 MB.</value></data>
-  <data name="wall.cannotArchiveDefaultChannel" xml:space="preserve"><value>General and Announcements cannot be archived.</value></data>
   <data name="wall.channelArchived" xml:space="preserve"><value>The channel is archived: it does not accept new posts.</value></data>
   <data name="wall.channelNotVisible" xml:space="preserve"><value>You do not have access to that channel.</value></data>
   <data name="wall.invalidEmoji" xml:space="preserve"><value>The reaction must be an emoji.</value></data>
   <data name="wall.invalidParentComment" xml:space="preserve"><value>The comment you are replying to does not exist.</value></data>
-  <data name="wall.notAuthor" xml:space="preserve"><value>Only the author (or a moderator) can do that.</value></data>
   <data name="wall.postDeleted" xml:space="preserve"><value>The post was deleted.</value></data>
-  <data name="wall.teamOrProjectNotFound" xml:space="preserve"><value>The team or project of the channel does not exist.</value></data>
   <data name="input.absenceTypeRequired" xml:space="preserve"><value>Choose the absence type.</value></data>
   <data name="input.startDateRequired" xml:space="preserve"><value>Enter the start date.</value></data>
   <data name="input.endDateRequired" xml:space="preserve"><value>Enter the end date.</value></data>
@@ -233,4 +230,21 @@
   <data name="input.sameCurrencies" xml:space="preserve"><value>The currencies must be different.</value></data>
   <data name="exchangeRates.providerRateMissing" xml:space="preserve"><value>No exchange rate for {0}.</value></data>
   <data name="boards.syncInterrupted" xml:space="preserve"><value>The sync was interrupted (server restart).</value></data>
+  <data name="wall.notTeamLead" xml:space="preserve"><value>Only the team lead posts on the team wall.</value></data>
+  <data name="wall.teamNotFound" xml:space="preserve"><value>The team of the channel does not exist.</value></data>
+  <data name="wall.onlyAnnouncements" xml:space="preserve"><value>Forms and pinning are only for HR announcements.</value></data>
+  <data name="wall.noForm" xml:space="preserve"><value>The post has no form.</value></data>
+  <data name="wall.formHasResponses" xml:space="preserve"><value>The form already has answers: its questions cannot change.</value></data>
+  <data name="wall.answerRequired" xml:space="preserve"><value>Please answer "{0}".</value></data>
+  <data name="wall.invalidAnswer" xml:space="preserve"><value>The answer to "{0}" is not valid.</value></data>
+  <data name="wall.cannotArchiveDefaultChannel" xml:space="preserve"><value>HR announcements cannot be archived.</value></data>
+  <data name="wall.notAuthor" xml:space="preserve"><value>Only the author (or a moderator) can do that.</value></data>
+  <data name="input.tooManyQuestions" xml:space="preserve"><value>The form allows up to {0} questions.</value></data>
+  <data name="input.questionRequired" xml:space="preserve"><value>Each question needs a text.</value></data>
+  <data name="input.questionTooLong" xml:space="preserve"><value>A question allows up to {0} characters.</value></data>
+  <data name="input.invalidQuestionKind" xml:space="preserve"><value>The question type is not valid.</value></data>
+  <data name="input.optionsRequired" xml:space="preserve"><value>Choice questions need at least two options.</value></data>
+  <data name="input.tooManyOptions" xml:space="preserve"><value>A question allows up to {0} options.</value></data>
+  <data name="input.invalidOption" xml:space="preserve"><value>Each option needs a text of up to {0} characters, without repeats.</value></data>
+  <data name="input.optionsNotAllowed" xml:space="preserve"><value>Text questions take no options.</value></data>
 </root>

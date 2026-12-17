@@ -3,22 +3,32 @@ namespace Quorum.Contracts.Communication;
 /// <summary>Channel kinds as text (same names as the model enum).</summary>
 public static class ChannelKinds
 {
-	public const string General = "General";
 	public const string Announcements = "Announcements";
 	public const string Team = "Team";
-	public const string Project = "Project";
+}
+
+/// <summary>Question kinds of an announcement form (same names as the model enum).</summary>
+public static class QuestionKinds
+{
+	public const string Text = "Text";
+	public const string SingleChoice = "SingleChoice";
+	public const string MultipleChoice = "MultipleChoice";
+
+	public static readonly IReadOnlyList<string> All = [Text, SingleChoice, MultipleChoice];
+
+	public static bool IsChoice(string? kind) => kind is SingleChoice or MultipleChoice;
 }
 
 /// <summary>
-/// Channel of the wall. A team or project channel that was never opened comes with <see cref="Id"/> = Guid.Empty: the web opens it with
-/// the team/project endpoint (get or create).
+/// Channel of the wall: the HR announcements (everybody reads and comments, HR publishes) or a team wall (its members read and comment, the
+/// lead publishes). A team channel that was never opened comes with <see cref="Id"/> = Guid.Empty: the web opens it with the team endpoint
+/// (get or create).
 /// </summary>
 public sealed record ChannelDto(
 	Guid Id,
 	string Kind,
 	string Name,
 	Guid? TeamId,
-	Guid? ProjectId,
 	bool IsArchived,
 	int UnreadCount,
 	DateTimeOffset? LastPostAt,
@@ -32,8 +42,14 @@ public sealed record AttachmentDto(Guid FileId, string Name, string ContentType,
 /// <summary>Reactions grouped by emoji: how many, whether the current user is one of them and who (display names).</summary>
 public sealed record ReactionSummaryDto(string Emoji, int Count, bool ReactedByMe, IReadOnlyList<string> Users);
 
-/// <summary>Card of a system post (for example a published RAG report): title, subtitle, status and link.</summary>
-public sealed record RelatedCardDto(string Type, Guid Id, string Title, string? Subtitle, string? Status, string? Link);
+/// <summary>Question of an announcement form.</summary>
+public sealed record PostQuestionDto(Guid Id, int Position, string Text, string Kind, IReadOnlyList<string> Options, bool IsRequired);
+
+/// <summary>Answer to a question: the text (text questions) or the chosen options (choice questions).</summary>
+public sealed record FormAnswerDto(Guid QuestionId, string? Text, IReadOnlyList<string> Options);
+
+/// <summary>Answers of the current user to the form of a post.</summary>
+public sealed record FormResponseDto(DateTimeOffset SubmittedAt, DateTimeOffset? EditedAt, IReadOnlyList<FormAnswerDto> Answers);
 
 public sealed record PostDto(
 	Guid Id,
@@ -47,13 +63,17 @@ public sealed record PostDto(
 	bool IsAnnouncement,
 	DateTimeOffset CreatedAt,
 	DateTimeOffset? EditedAt,
-	RelatedCardDto? Related,
 	IReadOnlyList<AttachmentDto> Attachments,
 	IReadOnlyList<ReactionSummaryDto> Reactions,
 	int CommentCount,
+	IReadOnlyList<PostQuestionDto> Questions,
+	FormResponseDto? MyResponse,
+	int ResponseCount,
+	bool CanComment,
 	bool CanEdit,
 	bool CanDelete,
-	bool CanPin);
+	bool CanPin,
+	bool CanExport);
 
 public sealed record CommentDto(
 	Guid Id,
@@ -76,14 +96,34 @@ public sealed record ChannelMembersDto(int Total, IReadOnlyList<ChannelMemberDto
 
 public sealed record MentionCandidateDto(Guid UserId, string UserName, string DisplayName, string Initials);
 
-/// <summary>Feed query. Without <see cref="ChannelId"/> it is "everything I can see".</summary>
+/// <summary>
+/// Feed query (the pinned announcements come apart, see the pinned endpoint). Without <see cref="ChannelId"/> it is "everything I can see":
+/// the HR announcements and my teams. Newest first; by default only the last <see cref="WallLimits.RecentDays"/> days, with
+/// <see cref="IncludeHistory"/> the whole history. <see cref="Skip"/> is how many posts the client already has (incremental "see more").
+/// </summary>
 public sealed class FeedQuery
 {
 	public const int DefaultPageSize = 10;
+	public const int MaxPageSize = 50;
 	public Guid? ChannelId { get; set; }
-	public int Page { get; set; } = 1;
+	public int Skip { get; set; }
 	public int PageSize { get; set; } = DefaultPageSize;
-	public bool AnnouncementsOnly { get; set; }
+	public bool IncludeHistory { get; set; }
+}
+
+/// <summary>
+/// A page of the feed. <see cref="Total"/> counts the posts of the window (recent or whole history); <see cref="HasOlder"/> says there are
+/// posts older than the recent window that were not loaded (the web offers "see previous posts").
+/// </summary>
+public sealed record FeedPageDto(IReadOnlyList<PostDto> Items, int Total, bool HasOlder);
+
+/// <summary>Question of the form when creating or editing an announcement.</summary>
+public sealed class PostQuestionInput
+{
+	public string Text { get; set; } = string.Empty;
+	public string Kind { get; set; } = QuestionKinds.Text;
+	public List<string> Options { get; set; } = [];
+	public bool IsRequired { get; set; }
 }
 
 public sealed class CreatePostRequest
@@ -91,19 +131,37 @@ public sealed class CreatePostRequest
 	public Guid ChannelId { get; set; }
 	public string? Title { get; set; }
 	public string Body { get; set; } = string.Empty;
-	public bool IsAnnouncement { get; set; }
+	/// <summary>Pinned on top from the start (only announcements).</summary>
+	public bool IsPinned { get; set; }
 	public List<Guid> AttachmentFileIds { get; set; } = [];
+	/// <summary>Optional form (only announcements).</summary>
+	public List<PostQuestionInput> Questions { get; set; } = [];
 }
 
 public sealed class UpdatePostRequest
 {
 	public string? Title { get; set; }
 	public string Body { get; set; } = string.Empty;
+	/// <summary>New form; null keeps the current one. It cannot change once somebody answered.</summary>
+	public List<PostQuestionInput>? Questions { get; set; }
 }
 
 public sealed class PinPostRequest
 {
 	public bool IsPinned { get; set; }
+}
+
+public sealed class FormAnswerInput
+{
+	public Guid QuestionId { get; set; }
+	public string? Text { get; set; }
+	public List<string> Options { get; set; } = [];
+}
+
+/// <summary>Answers of the current user to the form of an announcement (creates or replaces the previous ones).</summary>
+public sealed class SubmitFormResponseRequest
+{
+	public List<FormAnswerInput> Answers { get; set; } = [];
 }
 
 public sealed class CreateCommentRequest
@@ -131,6 +189,13 @@ public static class WallLimits
 	public const int MaxAttachmentsPerPost = 10;
 	/// <summary>8 MB per file.</summary>
 	public const long MaxAttachmentBytes = 8_000_000;
+	/// <summary>The feed brings by default only the posts of the last days (plus every pinned announcement); older ones on demand.</summary>
+	public const int RecentDays = 60;
+	public const int MaxQuestions = 20;
+	public const int QuestionMaxLength = 500;
+	public const int MaxOptions = 20;
+	public const int OptionMaxLength = 200;
+	public const int AnswerMaxLength = 2_000;
 
 	/// <summary>Quick reactions offered by the web (any short emoji is accepted).</summary>
 	public static readonly IReadOnlyList<string> QuickEmojis = ["👍", "❤️", "🎉", "😂", "😮", "🙏", "👀", "✅"];
@@ -143,11 +208,12 @@ public static class WallNotificationKinds
 	public const string Announcement = "communication.announcement";
 	public const string Comment = "communication.comment";
 	public const string Reply = "communication.reply";
+	public const string TeamPost = "communication.teamPost";
 
 	/// <summary>Not a notification: a NotificationPreference with this kind and Email = true turns on the daily digest e-mail.</summary>
 	public const string DailyDigest = "communication.dailyDigest";
 
-	public static readonly IReadOnlyList<string> All = [Mention, Announcement, Comment, Reply];
+	public static readonly IReadOnlyList<string> All = [Mention, Announcement, TeamPost, Comment, Reply];
 }
 
 public sealed record NotificationPreferenceDto(string Kind, bool InApp, bool Email);

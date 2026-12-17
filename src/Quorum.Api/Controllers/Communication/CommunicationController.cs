@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authorization;
-using Quorum.Contracts.Common;
 using Quorum.Contracts.Communication;
 using Quorum.Model.Communication;
 using Quorum.Services.Communication;
@@ -7,9 +6,9 @@ using Quorum.Services.Communication;
 namespace Quorum.Api.Controllers.Communication;
 
 /// <summary>
-/// Wall (forum): channels, feed, posts, comments, reactions and attachments under /api/communication. Reading only needs a session (the
-/// channel visibility is applied by the services); publishing, commenting and reacting need Wall.Publish; announcements Wall.Announce;
-/// archiving channels and deleting posts of others Wall.Moderate.
+/// Wall under /api/communication: HR announcements (Wall.Announce publishes, pins, edits, removes and exports; everybody reads, comments and
+/// answers the forms) and team walls (the lead publishes, the members read and comment). Reading only needs a session: the services apply
+/// the visibility of each channel. Commenting and reacting need Wall.Post; archiving team channels Wall.Moderate.
 /// </summary>
 [Route("api/communication")]
 [Authorize]
@@ -28,10 +27,6 @@ public sealed class CommunicationController(IChannelService channels, IWallServi
 	[HttpGet("channels/team/{teamId:guid}")]
 	public async Task<ActionResult<ChannelDto>> TeamChannel(Guid teamId, CancellationToken cancellationToken) =>
 		Ok(await channels.TeamChannelAsync(teamId, cancellationToken));
-
-	[HttpGet("channels/project/{projectId:guid}")]
-	public async Task<ActionResult<ChannelDto>> ProjectChannel(Guid projectId, CancellationToken cancellationToken) =>
-		Ok(await channels.ProjectChannelAsync(projectId, cancellationToken));
 
 	[HttpPost("channels/{id:guid}/read")]
 	public async Task<IActionResult> MarkRead(Guid id, CancellationToken cancellationToken)
@@ -56,7 +51,7 @@ public sealed class CommunicationController(IChannelService channels, IWallServi
 	// ------------------------------------------------------------------ feed and posts
 
 	[HttpGet("feed")]
-	public async Task<ActionResult<PagedResult<PostDto>>> Feed([FromQuery] FeedQuery query, CancellationToken cancellationToken) =>
+	public async Task<ActionResult<FeedPageDto>> Feed([FromQuery] FeedQuery query, CancellationToken cancellationToken) =>
 		Ok(await wall.FeedAsync(query, cancellationToken));
 
 	[HttpGet("pinned")]
@@ -68,12 +63,10 @@ public sealed class CommunicationController(IChannelService channels, IWallServi
 		Ok(await wall.GetPostAsync(id, cancellationToken));
 
 	[HttpPost("posts")]
-	[HasPermission(QuorumPermissions.Wall.Post)]
 	public async Task<ActionResult<PostDto>> CreatePost(CreatePostRequest request, CancellationToken cancellationToken) =>
 		Ok(await wall.CreatePostAsync(request, cancellationToken));
 
 	[HttpPut("posts/{id:guid}")]
-	[HasPermission(QuorumPermissions.Wall.Post)]
 	public async Task<ActionResult<PostDto>> UpdatePost(Guid id, UpdatePostRequest request, CancellationToken cancellationToken) =>
 		Ok(await wall.UpdatePostAsync(id, request, cancellationToken));
 
@@ -87,6 +80,19 @@ public sealed class CommunicationController(IChannelService channels, IWallServi
 	[HttpPost("posts/{id:guid}/pin")]
 	public async Task<ActionResult<PostDto>> Pin(Guid id, PinPostRequest request, CancellationToken cancellationToken) =>
 		Ok(await wall.PinPostAsync(id, request.IsPinned, cancellationToken));
+
+	[HttpPut("posts/{id:guid}/form-response")]
+	[HasPermission(QuorumPermissions.Wall.Post)]
+	public async Task<ActionResult<PostDto>> SubmitFormResponse(Guid id, SubmitFormResponseRequest request, CancellationToken cancellationToken) =>
+		Ok(await wall.SubmitFormResponseAsync(id, request, cancellationToken));
+
+	[HttpGet("posts/{id:guid}/export")]
+	[HasPermission(QuorumPermissions.Wall.Announce)]
+	public async Task<IActionResult> Export(Guid id, CancellationToken cancellationToken)
+	{
+		var file = await wall.ExportAsync(id, cancellationToken);
+		return File(file.Content, file.ContentType, file.FileName);
+	}
 
 	[HttpPost("posts/{id:guid}/reactions")]
 	[HasPermission(QuorumPermissions.Wall.Post)]

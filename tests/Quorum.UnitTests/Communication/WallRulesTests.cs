@@ -1,7 +1,9 @@
 using Quorum.Contracts.Communication;
+using Quorum.Contracts.Errors;
 using Quorum.Contracts.Security;
 using Quorum.Model.Communication;
 using Quorum.Model.Security;
+using Quorum.Services.Common;
 using Quorum.Services.Communication;
 using Quorum.Services.Settings;
 
@@ -10,53 +12,84 @@ namespace Quorum.UnitTests.Communication;
 public class WallRulesTests
 {
 	private static readonly Guid Team = Guid.NewGuid();
-	private static readonly Guid Project = Guid.NewGuid();
+	private static readonly string[] Hr = [QuorumPermissions.Wall.Post, QuorumPermissions.Wall.Announce];
 
-	private static WallViewer Viewer(bool admin = false, string[]? permissions = null, Guid[]? teams = null, Guid[]? projects = null) =>
-		new(Guid.NewGuid(), Guid.NewGuid(), admin, (permissions ?? [QuorumPermissions.Wall.Post]).ToHashSet(), (teams ?? []).ToHashSet(), (projects ?? []).ToHashSet());
-
-	[Fact]
-	public void Everybody_sees_general_and_announcements()
-	{
-		var v = Viewer(permissions: []);
-		Assert.True(ChannelRules.CanSee(v, ChannelKind.General, null, null));
-		Assert.True(ChannelRules.CanSee(v, ChannelKind.Announcements, null, null));
-	}
+	private static WallViewer Viewer(bool admin = false, string[]? permissions = null, Guid[]? teams = null, Guid[]? led = null) =>
+		new(Guid.NewGuid(), Guid.NewGuid(), admin, (permissions ?? [QuorumPermissions.Wall.Post]).ToHashSet(), (teams ?? []).Concat(led ?? []).ToHashSet(), (led ?? []).ToHashSet());
 
 	[Fact]
-	public void Team_and_project_channels_need_membership_or_administrator()
+	public void Everybody_sees_the_announcements_and_only_members_or_the_administrator_a_team()
 	{
-		var member = Viewer(teams: [Team], projects: [Project]);
-		var outsider = Viewer();
+		var member = Viewer(teams: [Team]);
+		var outsider = Viewer(permissions: []);
 		var admin = Viewer(admin: true);
-		Assert.True(ChannelRules.CanSee(member, ChannelKind.Team, Team, null));
-		Assert.True(ChannelRules.CanSee(member, ChannelKind.Project, null, Project));
-		Assert.False(ChannelRules.CanSee(outsider, ChannelKind.Team, Team, null));
-		Assert.False(ChannelRules.CanSee(outsider, ChannelKind.Project, null, Project));
-		Assert.False(ChannelRules.CanSee(member, ChannelKind.Team, null, null));
-		Assert.True(ChannelRules.CanSee(admin, ChannelKind.Team, Team, null));
+		Assert.True(ChannelRules.CanSee(outsider, ChannelKind.Announcements, null));
+		Assert.True(ChannelRules.CanSee(member, ChannelKind.Team, Team));
+		Assert.False(ChannelRules.CanSee(outsider, ChannelKind.Team, Team));
+		Assert.False(ChannelRules.CanSee(member, ChannelKind.Team, null));
+		Assert.True(ChannelRules.CanSee(admin, ChannelKind.Team, Team));
 	}
 
 	[Fact]
-	public void Posting_needs_the_permission_an_open_channel_and_announce_in_announcements()
+	public void Hr_publishes_announcements_and_the_lead_publishes_on_the_team_wall()
 	{
-		var collaborator = Viewer();
-		var hr = Viewer(permissions: [QuorumPermissions.Wall.Post, QuorumPermissions.Wall.Announce]);
-		var reader = Viewer(permissions: []);
-		Assert.True(ChannelRules.CanPost(collaborator, ChannelKind.General, false));
-		Assert.False(ChannelRules.CanPost(collaborator, ChannelKind.Announcements, false));
-		Assert.True(ChannelRules.CanPost(hr, ChannelKind.Announcements, false));
-		Assert.False(ChannelRules.CanPost(collaborator, ChannelKind.Team, true));
-		Assert.False(ChannelRules.CanPost(reader, ChannelKind.General, false));
+		var collaborator = Viewer(teams: [Team]);
+		var hr = Viewer(permissions: Hr);
+		var lead = Viewer(led: [Team]);
+		var admin = Viewer(admin: true);
+		Assert.False(ChannelRules.CanPost(collaborator, ChannelKind.Announcements, null, false));
+		Assert.True(ChannelRules.CanPost(hr, ChannelKind.Announcements, null, false));
+		Assert.False(ChannelRules.CanPost(collaborator, ChannelKind.Team, Team, false));
+		Assert.False(ChannelRules.CanPost(hr, ChannelKind.Team, Team, false));
+		Assert.True(ChannelRules.CanPost(lead, ChannelKind.Team, Team, false));
+		Assert.False(ChannelRules.CanPost(lead, ChannelKind.Team, Team, true));
+		Assert.True(ChannelRules.CanPost(admin, ChannelKind.Team, Team, false));
 	}
 
 	[Fact]
-	public void Only_moderators_archive_and_only_team_or_project_channels()
+	public void Everybody_that_sees_comments_and_hr_manages_the_announcements()
+	{
+		var collaborator = Viewer(teams: [Team]);
+		var hr = Viewer(permissions: Hr);
+		var reader = Viewer(permissions: [], teams: [Team]);
+		Assert.True(ChannelRules.CanComment(collaborator, ChannelKind.Announcements, null, false));
+		Assert.True(ChannelRules.CanComment(collaborator, ChannelKind.Team, Team, false));
+		Assert.False(ChannelRules.CanComment(hr, ChannelKind.Team, Team, false));
+		Assert.False(ChannelRules.CanComment(reader, ChannelKind.Team, Team, false));
+
+		var author = Guid.NewGuid();
+		Assert.True(ChannelRules.CanEdit(hr, ChannelKind.Announcements, author, false));
+		Assert.True(ChannelRules.CanDelete(hr, ChannelKind.Announcements, null, author));
+		Assert.True(ChannelRules.CanPin(hr, ChannelKind.Announcements));
+		Assert.True(ChannelRules.CanExport(hr, ChannelKind.Announcements));
+		Assert.False(ChannelRules.CanEdit(collaborator, ChannelKind.Announcements, author, false));
+		Assert.False(ChannelRules.CanPin(collaborator, ChannelKind.Announcements));
+		Assert.False(ChannelRules.CanExport(collaborator, ChannelKind.Announcements));
+		Assert.False(ChannelRules.CanPin(hr, ChannelKind.Team));
+		Assert.False(ChannelRules.CanExport(hr, ChannelKind.Team));
+	}
+
+	[Fact]
+	public void On_a_team_wall_the_author_edits_and_the_lead_removes()
+	{
+		var lead = Viewer(led: [Team]);
+		var otherLead = Viewer(led: [Guid.NewGuid()]);
+		var member = Viewer(teams: [Team]);
+		Assert.True(ChannelRules.CanEdit(lead, ChannelKind.Team, lead.UserId, false));
+		Assert.False(ChannelRules.CanEdit(member, ChannelKind.Team, lead.UserId, false));
+		Assert.True(ChannelRules.CanDelete(lead, ChannelKind.Team, Team, Guid.NewGuid()));
+		Assert.False(ChannelRules.CanDelete(otherLead, ChannelKind.Team, Team, Guid.NewGuid()));
+		Assert.True(ChannelRules.CanDeleteComment(lead, ChannelKind.Team, Team, member.UserId));
+		Assert.True(ChannelRules.CanDeleteComment(member, ChannelKind.Team, Team, member.UserId));
+		Assert.False(ChannelRules.CanDeleteComment(member, ChannelKind.Team, Team, lead.UserId));
+	}
+
+	[Fact]
+	public void Only_moderators_archive_and_only_team_channels()
 	{
 		var moderator = Viewer(permissions: [QuorumPermissions.Wall.Moderate]);
 		Assert.True(ChannelRules.CanArchive(moderator, ChannelKind.Team));
-		Assert.True(ChannelRules.CanArchive(moderator, ChannelKind.Project));
-		Assert.False(ChannelRules.CanArchive(moderator, ChannelKind.General));
+		Assert.False(ChannelRules.CanArchive(moderator, ChannelKind.Announcements));
 		Assert.False(ChannelRules.CanArchive(Viewer(), ChannelKind.Team));
 	}
 
@@ -76,17 +109,63 @@ public class WallRulesTests
 	}
 
 	[Fact]
-	public void Projects_of_a_person_are_current_assignments_and_managed_projects()
+	public void The_recent_window_is_the_last_sixty_days()
 	{
-		var me = Guid.NewGuid();
-		var assigned = Guid.NewGuid();
-		var ended = Guid.NewGuid();
-		var managed = Guid.NewGuid();
-		var today = new DateOnly(2026, 12, 15);
-		var projects = ChannelRules.ProjectsOf(me, today,
-			[(assigned, me, new DateOnly(2026, 12, 15), new DateOnly(2026, 12, 15)), (ended, me, new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 14))],
-			[(managed, me)]);
-		Assert.Equal(new HashSet<Guid> { assigned, managed }, projects);
+		var now = new DateTimeOffset(2026, 12, 17, 12, 0, 0, TimeSpan.Zero);
+		Assert.Equal(60, WallLimits.RecentDays);
+		Assert.Equal(new DateTimeOffset(2026, 10, 18, 12, 0, 0, TimeSpan.Zero), WallFeedRules.RecentSince(now));
+	}
+
+	private static List<PostQuestion> Form() =>
+	[
+		new() { Position = 0, Text = "¿Venís?", Kind = QuestionKind.SingleChoice, Options = ["Sí", "No"], IsRequired = true },
+		new() { Position = 1, Text = "Comidas", Kind = QuestionKind.MultipleChoice, Options = ["Vegana", "Sin TACC", "Ninguna"] },
+		new() { Position = 2, Text = "Comentarios", Kind = QuestionKind.Text },
+	];
+
+	[Fact]
+	public void Form_answers_keep_the_order_of_the_options_and_skip_empty_ones()
+	{
+		var form = Form();
+		var answers = FormRules.Validate(form,
+		[
+			new FormAnswerInput { QuestionId = form[0].Id, Options = ["Sí"] },
+			new FormAnswerInput { QuestionId = form[1].Id, Options = ["Ninguna", " Vegana ", "Vegana"] },
+			new FormAnswerInput { QuestionId = form[2].Id, Text = "   " },
+		]);
+		Assert.Equal(2, answers.Count);
+		Assert.Equal(["Vegana", "Ninguna"], answers[1].Options);
+		Assert.Equal("Vegana, Ninguna", FormRules.AnswerText(answers[1].Text, answers[1].Options));
+	}
+
+	[Fact]
+	public void Form_answers_are_rejected_when_required_missing_or_out_of_the_options()
+	{
+		var form = Form();
+		var missing = Assert.Throws<ValidationRuleException>(() => FormRules.Validate(form, []));
+		Assert.Equal(ErrorCodes.Wall.AnswerRequired, missing.Code);
+		Assert.Throws<ValidationRuleException>(() => FormRules.Validate(form, [new FormAnswerInput { QuestionId = form[0].Id, Options = ["Sí", "No"] }]));
+		Assert.Throws<ValidationRuleException>(() => FormRules.Validate(form, [new FormAnswerInput { QuestionId = form[0].Id, Options = ["Quizás"] }]));
+		Assert.Throws<ValidationRuleException>(() => FormRules.Validate(form, [new FormAnswerInput { QuestionId = form[0].Id, Text = "Sí" }]));
+		Assert.Throws<ValidationRuleException>(() => FormRules.Validate(form, [new FormAnswerInput { QuestionId = Guid.NewGuid(), Text = "x" }]));
+	}
+
+	[Fact]
+	public void Questions_are_compared_by_text_kind_options_and_required()
+	{
+		var form = Form();
+		var same = form.Select(q => new PostQuestionInput { Text = q.Text + " ", Kind = q.Kind.ToString(), Options = [.. q.Options], IsRequired = q.IsRequired }).ToList();
+		Assert.True(FormRules.SameQuestions(form, same));
+		same[1].Options.Add("Kosher");
+		Assert.False(FormRules.SameQuestions(form, same));
+	}
+
+	[Theory]
+	[InlineData("Fiesta de fin de año: ¡viernes 19!", "fiesta-de-fin-de-ano-viernes-19")]
+	[InlineData("???", "publicacion")]
+	public void Export_file_name_uses_a_slug_of_the_title(string title, string slug)
+	{
+		Assert.Equal(slug, WallExport.Slug(title));
 	}
 
 	[Theory]

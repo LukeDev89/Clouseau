@@ -1,13 +1,12 @@
-@* Left column of the forum: "Everything mine", General, Announcements, my teams and my projects, with the unread count. *@
+@* Left column of the wall: "All", the HR announcements and my teams, with the unread count. *@
 <nav class="q-channels" aria-label="@L["Channels"]">
     <button type="button" class="q-channel @(SelectedId is null ? "active" : null)" @onclick="() => OnSelect.InvokeAsync(null)" data-testid="wall-channel-todo">
         <MudIcon Icon="@Icons.Material.Outlined.DynamicFeed" Size="Size.Small" />
         <span class="name">@L["AllMine"]</span>
     </button>
 
-    @Group(L["Channels"], Channels.Where(c => c.Kind is ChannelKinds.General or ChannelKinds.Announcements).ToList())
+    @Group(L["Channels"], Channels.Where(c => c.Kind == ChannelKinds.Announcements).ToList())
     @Group(L["Teams"], Channels.Where(c => c.Kind == ChannelKinds.Team).ToList())
-    @Group(L["Projects"], Channels.Where(c => c.Kind == ChannelKinds.Project).ToList())
 </nav>
 
 @code {
@@ -17,20 +16,9 @@
     [Parameter] public Guid? SelectedId { get; set; }
     [Parameter] public EventCallback<ChannelDto?> OnSelect { get; set; }
 
-    public static string Icon(string kind) => kind switch
-    {
-        ChannelKinds.General => Icons.Material.Outlined.Tag,
-        ChannelKinds.Announcements => Icons.Material.Outlined.Campaign,
-        ChannelKinds.Team => Icons.Material.Outlined.Groups,
-        _ => Icons.Material.Outlined.FolderOpen,
-    };
+    public static string Icon(string kind) => kind == ChannelKinds.Announcements ? Icons.Material.Outlined.Campaign : Icons.Material.Outlined.Groups;
 
-    private string Name(ChannelDto c) => c.Kind switch
-    {
-        ChannelKinds.General => L["ChannelGeneral"],
-        ChannelKinds.Announcements => L["ChannelAnnouncements"],
-        _ => c.Name,
-    };
+    private string Name(ChannelDto c) => c.Kind == ChannelKinds.Announcements ? L["ChannelAnnouncements"] : c.Name;
 
     private RenderFragment Group(string title, IReadOnlyList<ChannelDto> channels) => __builder =>
     {

@@ -1,0 +1,137 @@
+@inject ICommunicationApi Api
+@inject ISnackbar Snackbar
+
+@* Form of an HR announcement: each person answers once and can change the answers later. HR sees how many answered. *@
+<div class="q-post-form" data-testid="wall-form">
+    <div class="q-post-form-head">
+        <MudIcon Icon="@Icons.Material.Outlined.Assignment" Size="Size.Small" />
+        <span class="title">@L["FormTitle"]</span>
+        @if (Post.CanExport)
+        {
+            <span data-testid="wall-form-count"><QStatusChip Text="@L.Plural(Post.ResponseCount, "ResponsesOneFmt", "ResponsesFmt")" Tone="info" /></span>
+        }
+    </div>
+    @foreach (var q in Post.Questions)
+    {
+        var answer = Answer(q.Id);
+        <div class="q-post-form-question">
+            <div class="q-post-form-label">
+                @q.Text
+                @if (q.IsRequired)
+                {
+                    <span class="required" title="@L["FormRequiredMark"]">*</span>
+                }
+            </div>
+            @switch (q.Kind)
+            {
+                case QuestionKinds.Text:
+                    <MudTextField T="string" @bind-Value="answer.Text" Placeholder="@L["AnswerPlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Lines="2" Sizing="InputSizing.Auto" MaxLength="WallLimits.AnswerMaxLength" Disabled="!Post.CanComment" InputId="@($"wall-answer-{q.Position}")" />
+                    break;
+                case QuestionKinds.SingleChoice:
+                    <MudRadioGroup T="string" Value="answer.Options.FirstOrDefault()" ValueChanged="v => answer.Options = v is null ? [] : [v]" Disabled="!Post.CanComment">
+                        @foreach (var option in q.Options)
+                        {
+                            <MudRadio T="string" Value="option" Color="Color.Primary" Dense="true">@option</MudRadio>
+                        }
+                    </MudRadioGroup>
+                    break;
+                default:
+                    <div class="q-post-form-options">
+                        @foreach (var option in q.Options)
+                        {
+                            <MudCheckBox T="bool" Value="answer.Options.Contains(option)" ValueChanged="v => Toggle(answer, option, v)" Color="Color.Primary" Dense="true"
+                                         Disabled="!Post.CanComment" Label="@option" />
+                        }
+                    </div>
+                    break;
+            }
+        </div>
+    }
+    <div class="q-post-form-foot">
+        @if (Post.MyResponse is { } mine)
+        {
+            <span class="q-post-form-status" data-testid="wall-form-answered">
+                <MudIcon Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small" Color="Color.Success" />
+                @string.Format(CultureInfo.CurrentCulture, L["FormAnsweredFmt"].Value, (mine.EditedAt ?? mine.SubmittedAt).ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+            </span>
+        }
+        else if (!Post.CanComment)
+        {
+            <span class="q-post-form-status">@L["FormReadOnly"]</span>
+        }
+        <div class="flex-grow-1"></div>
+        @if (Post.CanComment)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Disabled="_sending" OnClick="SubmitAsync" data-testid="wall-form-submit">
+                @(Post.MyResponse is null ? L["FormSubmit"] : L["FormUpdate"])
+            </MudButton>
+        }
+    </div>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public PostDto Post { get; set; } = default!;
+    [Parameter] public EventCallback<PostDto> OnChanged { get; set; }
+
+    private sealed class Draft
+    {
+        public string? Text { get; set; }
+        public List<string> Options { get; set; } = [];
+    }
+
+    private readonly Dictionary<Guid, Draft> _answers = [];
+    private FormResponseDto? _loadedFrom;
+    private bool _sending;
+
+    protected override void OnParametersSet()
+    {
+        // Reload the draft only when the saved answers changed (not on every render).
+        if (_answers.Count > 0 && ReferenceEquals(_loadedFrom, Post.MyResponse))
+            return;
+        _loadedFrom = Post.MyResponse;
+        _answers.Clear();
+        foreach (var a in Post.MyResponse?.Answers ?? [])
+            _answers[a.QuestionId] = new Draft { Text = a.Text, Options = a.Options.ToList() };
+    }
+
+    private Draft Answer(Guid questionId)
+    {
+        if (!_answers.TryGetValue(questionId, out var draft))
+            _answers[questionId] = draft = new Draft();
+        return draft;
+    }
+
+    private static void Toggle(Draft answer, string option, bool on)
+    {
+        answer.Options.Remove(option);
+        if (on)
+            answer.Options.Add(option);
+    }
+
+    private async Task SubmitAsync()
+    {
+        _sending = true;
+        try
+        {
+            var request = new SubmitFormResponseRequest
+            {
+                Answers = Post.Questions.Select(q => new FormAnswerInput { QuestionId = q.Id, Text = Answer(q.Id).Text, Options = Answer(q.Id).Options.ToList() }).ToList(),
+            };
+            var updated = await Api.SubmitFormResponseAsync(Post.Id, request);
+            Snackbar.Add(L["FormSent"], Severity.Success);
+            await OnChanged.InvokeAsync(updated);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+}
