@@ -1,12 +1,12 @@
 <Project>
   <ItemGroup>
     <!-- Bassline (feed local ../Bassline/ops/nuget, ver NuGet.config) -->
-    <PackageVersion Include="Bassline.AuthSDK" Version="1.25.1" />
-    <PackageVersion Include="Bassline.AspNetCore" Version="1.25.1" />
-    <PackageVersion Include="Bassline.Components" Version="1.25.1" />
-    <PackageVersion Include="Bassline.Database" Version="1.25.1" />
-    <PackageVersion Include="Bassline.Security" Version="1.25.1" />
-    <PackageVersion Include="Bassline.Mail" Version="1.25.1" />
+    <PackageVersion Include="Bassline.AuthSDK" Version="1.25.2" />
+    <PackageVersion Include="Bassline.AspNetCore" Version="1.25.2" />
+    <PackageVersion Include="Bassline.Components" Version="1.25.2" />
+    <PackageVersion Include="Bassline.Database" Version="1.25.2" />
+    <PackageVersion Include="Bassline.Security" Version="1.25.2" />
+    <PackageVersion Include="Bassline.Mail" Version="1.25.2" />
 
     <!-- ASP.NET / BCL .NET 11 -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
