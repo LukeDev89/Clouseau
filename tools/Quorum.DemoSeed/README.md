@@ -64,7 +64,7 @@ Para probar la interfaz de un líder técnico: `sofia.fernandez`; de un desarrol
 - Nunca borra nada. Si la base ya tiene la demo (usuario `laura.gomez` o la marca `DemoSeed.SeededAt` en SystemSettings), avisa y sale.
 - Si hay datos cargados a mano, agrega la demo sin tocarlos: los nombres únicos que ya existen llevan sufijo (`martin.perez2`, `AUS-HB-2`).
 - No hay `--reset-demo`: lo sembrado no se puede separar con certeza de lo que se cargue después sobre esas personas y proyectos.
-- En una base vacía crea el `admin` como la API y deja su contraseña inicial donde la deja la API (`C:\\ProgramData\\Bassline\\Quorum\\initial-admin.txt`, o la carpeta de `Quorum:DataDirectory`); con `--connection`, en esa misma carpeta como `initial-admin-<base>.txt`. Nunca dentro del repositorio.
+- En una base vacía crea el `admin` como la API y deja su contraseña inicial donde la deja la API (`C:\ProgramData\Bassline\Quorum\initial-admin.txt`, o la carpeta de `Quorum:DataDirectory`); con `--connection`, en esa misma carpeta como `initial-admin-<base>.txt`. Nunca dentro del repositorio.
 
 ## Licencia
 
