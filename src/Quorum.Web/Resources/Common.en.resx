@@ -46,4 +46,23 @@
   <data name="PageNotFound" xml:space="preserve"><value>Page not found</value></data>
   <data name="PageNotFoundTitle" xml:space="preserve"><value>We could not find this page</value></data>
   <data name="PageNotFoundText" xml:space="preserve"><value>The address does not exist or has moved.</value></data>
+  <data name="HoursWorked" xml:space="preserve"><value>Worked</value></data>
+  <data name="HoursWorkedHelp" xml:space="preserve"><value>Worked hours: the ones logged in projects and activities.</value></data>
+  <data name="HoursAbsence" xml:space="preserve"><value>Absences</value></data>
+  <data name="HoursAbsenceHelp" xml:space="preserve"><value>Absence hours: approved leave, vacation, sick days and holidays, at the workday of each day. They are not logged in the grid: they are discounted from the expected hours.</value></data>
+  <data name="HoursExpected" xml:space="preserve"><value>Expected</value></data>
+  <data name="HoursExpectedHelp" xml:space="preserve"><value>Expected hours: the workday of the working days minus absences. It is what has to be logged as worked.</value></data>
+  <data name="HoursWorkday" xml:space="preserve"><value>Workday</value></data>
+  <data name="HoursWorkdayHelp" xml:space="preserve"><value>Workday: contract hours per working day, before discounting absences.</value></data>
+  <data name="HoursDifference" xml:space="preserve"><value>Difference</value></data>
+  <data name="HoursDifferenceHelp" xml:space="preserve"><value>Difference: worked minus expected. Negative means missing hours; positive means extra hours.</value></data>
+  <data name="HoursMissing" xml:space="preserve"><value>Missing</value></data>
+  <data name="HoursExtra" xml:space="preserve"><value>Extra</value></data>
+  <data name="HoursHoliday" xml:space="preserve"><value>Holiday</value></data>
+  <data name="HoursNonWorking" xml:space="preserve"><value>Non-working</value></data>
+  <data name="HoursUnitFmt" xml:space="preserve"><value>{0} h</value></data>
+  <data name="HoursBalanceLabel" xml:space="preserve"><value>Hours summary</value></data>
+  <data name="HoursOfExpectedFmt" xml:space="preserve"><value>{0} of {1} expected h</value></data>
+  <data name="HoursDifferenceToDate" xml:space="preserve"><value>Difference to date</value></data>
+  <data name="HoursDifferenceToDateFmt" xml:space="preserve"><value>Week in progress: compared with the {0} expected up to today.</value></data>
 </root>

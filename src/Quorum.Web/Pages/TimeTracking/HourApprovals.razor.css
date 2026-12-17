@@ -23,3 +23,13 @@
     font-size: var(--q-fs-base);
     color: var(--q-text-2);
 }
+
+/* Trabajadas por debajo de las esperadas: en rojo, igual que el faltante del resumen de horas. */
+.ha-short {
+    color: var(--q-error);
+}
+
+.ha-absence {
+    color: var(--q-hours-absence);
+    font-weight: var(--q-fw-semibold);
+}

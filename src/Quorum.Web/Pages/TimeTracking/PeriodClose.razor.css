@@ -44,19 +44,6 @@
     text-overflow: ellipsis;
 }
 
-.pc-hours {
-    font-size: var(--q-fs-2xl);
-    font-weight: var(--q-fw-bold);
-    color: var(--q-text);
-    line-height: 1.2;
-}
-
-.pc-hours span {
-    font-size: var(--q-fs-base);
-    font-weight: var(--q-fw-medium);
-    color: var(--q-text-2);
-}
-
 .pc-chips {
     display: flex;
     flex-wrap: wrap;

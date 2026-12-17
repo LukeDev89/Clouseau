@@ -145,4 +145,5 @@
   <data name="OfferAccessTitle" xml:space="preserve"><value>Give them access to Quorum?</value></data>
   <data name="OfferAccessTextFmt" xml:space="preserve"><value>{0} is now in People, but needs a user to sign in. Create it now?</value></data>
   <data name="Later" xml:space="preserve"><value>Later</value></data>
+  <data name="WorkdayPerDayFmt" xml:space="preserve"><value>{0} h per working day</value></data>
 </root>

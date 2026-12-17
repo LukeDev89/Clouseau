@@ -26,6 +26,7 @@ public sealed class ApprovalService(
 	ICurrentUser currentUser,
 	IVisibilityService visibility,
 	ITimesheetService timesheets,
+	IWorkCalendar calendar,
 	INotifier notifier,
 	IAuditLogger audit,
 	TimeProvider clock) : IApprovalService
@@ -67,7 +68,24 @@ public sealed class ApprovalService(
 			"WeekStart" => query.Desc ? source.OrderByDescending(t => t.WeekStart) : source.OrderBy(t => t.WeekStart),
 			_ => source.OrderBy(t => t.Status == TimesheetStatus.Submitted ? 0 : 1).ThenByDescending(t => t.WeekStart).ThenBy(t => t.Person.LastName),
 		};
-		return await Project(ordered).ToPagedResultAsync(query, cancellationToken);
+		var page = await Project(ordered).ToPagedResultAsync(query, cancellationToken);
+		return page with { Items = await WithCalendarAsync(page.Items, cancellationToken) };
+	}
+
+	/// <summary>Expected and absence hours of each week (from the person's calendar: holidays and approved absences).</summary>
+	private async Task<IReadOnlyList<TimesheetSummaryDto>> WithCalendarAsync(IReadOnlyList<TimesheetSummaryDto> items, CancellationToken cancellationToken)
+	{
+		var result = new List<TimesheetSummaryDto>(items.Count);
+		var calendars = new Dictionary<DateOnly, IReadOnlyDictionary<Guid, PersonCalendar>>();
+		foreach (var week in items.Select(i => i.WeekStart).Distinct())
+			calendars[week] = await calendar.GetAsync(items.Where(i => i.WeekStart == week).Select(i => i.PersonId).ToList(), week, week.AddDays(6), cancellationToken);
+		foreach (var item in items)
+		{
+			result.Add(calendars[item.WeekStart].TryGetValue(item.PersonId, out var personCalendar)
+				? item with { ExpectedHours = personCalendar.ExpectedHours, AbsenceHours = personCalendar.AbsenceHours }
+				: item);
+		}
+		return result;
 	}
 
 	private static IQueryable<TimesheetSummaryDto> Project(IQueryable<Timesheet> source) =>
@@ -85,7 +103,7 @@ public sealed class ApprovalService(
 			source = source.Where(t => t.PersonId != me);
 		var count = await source.CountAsync(cancellationToken);
 		var latest = await Project(source.OrderBy(t => t.SubmittedAt)).Take(Math.Clamp(take, 1, 20)).ToListAsync(cancellationToken);
-		return new PendingApprovalsDto(count, latest);
+		return new PendingApprovalsDto(count, await WithCalendarAsync(latest, cancellationToken));
 	}
 
 	public async Task<WeekGridDto> GetAsync(Guid id, CancellationToken cancellationToken = default)

@@ -44,6 +44,13 @@
     --q-warning: #F59E0B;
     --q-error: #EF4444;
     --q-info: #0288d1;
+    /* Horas: el mismo color para cada concepto en todas las pantallas (QHoursBalance, grilla, calendario, reportes). */
+    --q-hours-worked: #2563eb;
+    --q-hours-absence: #0288d1;
+    --q-hours-absence-bg: #e6f4fb;
+    --q-hours-holiday: #8b5cf6;
+    --q-hours-holiday-bg: #f5f3ff;
+    --q-hours-expected: #6b7280;
     --q-pill: #293829;
     --q-pill-hover: #233023;
     --q-radius: 8px;
@@ -228,10 +235,6 @@ html, body {
 
 .q-nav-chevron.open {
     transform: rotate(180deg);
-}
-
-.q-nav-logout:hover {
-    transform: translateX(8px);
 }
 
 .q-main {
@@ -868,6 +871,129 @@ html, body {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 16px;
+}
+
+/* Resumen de horas (QHoursBalance): Trabajadas · Ausencias · Esperadas · Diferencia, con el color de cada concepto. */
+.q-hours-balance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-2) var(--q-space-5);
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.q-hb-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--q-space-1);
+    white-space: nowrap;
+    cursor: help;
+}
+
+.q-hb-item b {
+    color: var(--q-text);
+    font-weight: var(--q-fw-bold);
+    font-size: var(--q-fs-base);
+}
+
+.q-hb-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    align-self: center;
+    flex: none;
+}
+
+.q-hb-worked .q-hb-dot {
+    background: var(--q-hours-worked);
+}
+
+.q-hb-absence .q-hb-dot {
+    background: var(--q-hours-absence);
+}
+
+.q-hb-expected .q-hb-dot {
+    background: transparent;
+    border: 2px solid var(--q-hours-expected);
+}
+
+.q-hb-diff .q-hb-dot {
+    display: none;
+}
+
+.q-hb-diff--missing b,
+.q-hb-diff--missing .q-hb-note {
+    color: var(--q-error);
+}
+
+.q-hb-diff--extra b,
+.q-hb-diff--extra .q-hb-note {
+    color: #b45309;
+}
+
+.q-hb-diff--even b {
+    color: var(--q-success);
+}
+
+.q-hb-note {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
+}
+
+.q-hours-balance--dense {
+    gap: var(--q-space-1) var(--q-space-4);
+    font-size: var(--q-fs-xs);
+}
+
+.q-hours-balance--dense .q-hb-item b {
+    font-size: var(--q-fs-sm);
+}
+
+/* Leyenda de colores de horas (grilla y calendario). */
+.q-hours-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-2) var(--q-space-4);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.q-hours-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.q-hours-legend i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--q-border-table);
+}
+
+.q-hours-legend i.worked {
+    background: var(--q-hours-worked);
+    border-color: var(--q-hours-worked);
+}
+
+.q-hours-legend i.absence {
+    background: var(--q-hours-absence-bg);
+    border-color: var(--q-hours-absence);
+}
+
+.q-hours-legend i.holiday {
+    background: var(--q-hours-holiday-bg);
+    border-color: var(--q-hours-holiday);
+}
+
+.q-hours-legend i.weekend {
+    background: var(--q-empty);
+}
+
+.q-hours-legend i.missing {
+    background: #fff;
+    border: 2px solid var(--q-error);
 }
 
 .q-kpi {

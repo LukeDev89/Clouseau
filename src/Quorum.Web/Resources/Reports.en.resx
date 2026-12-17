@@ -15,7 +15,7 @@
   <data name="MonthHours" xml:space="preserve"><value>Hours of the month</value></data>
   <data name="Billable" xml:space="preserve"><value>Billable</value></data>
   <data name="Occupancy" xml:space="preserve"><value>Occupancy</value></data>
-  <data name="OccupancyDetail" xml:space="preserve"><value>Billable hours over capacity</value></data>
+  <data name="OccupancyDetail" xml:space="preserve"><value>Billable hours over expected hours</value></data>
   <data name="MonthMargin" xml:space="preserve"><value>Margin of the month</value></data>
   <data name="RagTitle" xml:space="preserve"><value>RAG status</value></data>
   <data name="RagSubtitle" xml:space="preserve"><value>Weekly traffic light of the projects</value></data>
@@ -107,7 +107,7 @@
   <data name="Person" xml:space="preserve"><value>Person</value></data>
   <data name="NoHours" xml:space="preserve"><value>No hours</value></data>
   <data name="NoHoursText" xml:space="preserve"><value>There are no hours for the selected period and filters.</value></data>
-  <data name="TotalHours" xml:space="preserve"><value>Total hours</value></data>
+  <data name="TotalHours" xml:space="preserve"><value>Worked hours</value></data>
   <data name="Hours" xml:space="preserve"><value>Hours</value></data>
   <data name="OfTotal" xml:space="preserve"><value>Of total</value></data>
   <data name="TabHours" xml:space="preserve"><value>Hours</value></data>
@@ -123,7 +123,7 @@
   <data name="NoPeople" xml:space="preserve"><value>No people</value></data>
   <data name="NoPeopleText" xml:space="preserve"><value>There are no people in your scope employed in the period.</value></data>
   <data name="AverageOccupancy" xml:space="preserve"><value>Average occupancy</value></data>
-  <data name="Capacity" xml:space="preserve"><value>Capacity (h)</value></data>
+  <data name="Capacity" xml:space="preserve"><value>Expected (h)</value></data>
   <data name="NoHoursExtra" xml:space="preserve"><value>No overtime</value></data>
   <data name="NoHoursExtraText" xml:space="preserve"><value>Nobody logged hours above their workday in the period.</value></data>
   <data name="TotalOvertime" xml:space="preserve"><value>Overtime hours</value></data>
@@ -263,4 +263,8 @@
   <data name="NoFactorsText" xml:space="preserve"><value>Add the factors that make up the RAG status of the projects.</value></data>
   <data name="PeriodFmt" xml:space="preserve"><value>From {0} to {1}</value></data>
   <data name="NoContractsSheetText" xml:space="preserve"><value>Add a contract in the client record to build its sheet.</value></data>
+  <data name="HoursReportNote" xml:space="preserve"><value>Worked hours only: absences and holidays are not logged and do not add up here</value></data>
+  <data name="AbsenceKpiDetail" xml:space="preserve"><value>Leave and holidays: not part of the capacity</value></data>
+  <data name="ExpectedKpiDetail" xml:space="preserve"><value>Workday of the working days minus absences</value></data>
+  <data name="OccupancyCellFmt" xml:space="preserve"><value>Billable {0} h of {1} worked h · Absences {2} h · Expected {3} h</value></data>
 </root>

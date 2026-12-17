@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
+using Microsoft.EntityFrameworkCore;
 using Quorum.Contracts.Security;
+using Quorum.Model.Absences;
 using Quorum.Model.Boards;
 using Quorum.Testing;
 using Quorum.UiE2E.Infrastructure;
@@ -122,5 +124,56 @@ public class MyHoursUiTests(UiFixture fixture)
 		// The month view shows the hours of the day.
 		await page.GetByTestId("view-month").ClickAsync();
 		await Expect(page.GetByTestId("calendar-monthly")).ToContainTextAsync("Julio 2026");
+	}
+
+	[Fact]
+	public async Task An_approved_absence_has_its_own_strip_and_is_not_added_to_the_worked_hours()
+	{
+		var (person, user) = await fixture.Api.WithDbAsync(db => TestData.PersonWithUserAsync(db));
+		var project = await fixture.Api.WithDbAsync(db => TestData.ProjectAsync(db, null, person.Id));
+		var monday = DateOnly.ParseExact(Week, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+		await fixture.Api.WithDbAsync(async db =>
+		{
+			// Tuesday on vacation (approved).
+			var vacation = await db.Set<AbsenceType>().FirstAsync(t => t.Name == "Vacaciones");
+			db.Add(new AbsenceRequest
+			{
+				PersonId = person.Id, AbsenceTypeId = vacation.Id, StartDate = monday.AddDays(1), EndDate = monday.AddDays(1), Days = 1,
+				Status = AbsenceStatus.Approved,
+			});
+			await db.SaveChangesAsync();
+		});
+
+		var page = await fixture.NewPageAsync();
+		await LoginAsync(page, user.UserName);
+		await page.GotoAsync($"/hours?week={Week}");
+		await page.GetByTestId("add-row").ClickAsync();
+		await page.GetByTestId("row-project").ClickAsync();
+		await page.Locator(".mud-popover-open .mud-list-item").Filter(new() { HasText = project.Code }).ClickAsync();
+		await page.GetByTestId("row-add").ClickAsync();
+		await Expect(page.GetByTestId("row-hours")).ToHaveCountAsync(1);
+
+		// The vacation is a strip of its own, not a row of hours: 8 h on Tuesday, with the type.
+		var strip = page.GetByTestId("row-absences");
+		await Expect(strip).ToBeVisibleAsync();
+		await Expect(page.GetByTestId("absence-day-1")).ToContainTextAsync("8 h");
+		await Expect(page.GetByTestId("absence-day-1")).ToContainTextAsync("Vacaciones");
+		await Expect(page.GetByTestId("total-absences")).ToHaveTextAsync("8 h");
+
+		var monday0 = page.GetByTestId("cell-0-0");
+		await monday0.FillAsync("8");
+		await monday0.PressAsync("Tab");
+		await Expect(page.GetByTestId("status-saved")).ToContainTextAsync("Guardado");
+
+		// Worked 8 (the vacation is not added), absences 8, expected 32 (40 of workday minus the vacation), difference -24.
+		var balance = page.GetByTestId("week-balance");
+		await Expect(balance.GetByTestId("balance-worked")).ToContainTextAsync("8 h");
+		await Expect(balance.GetByTestId("balance-absence")).ToContainTextAsync("8 h");
+		await Expect(balance.GetByTestId("balance-expected")).ToContainTextAsync("32 h");
+		await Expect(balance.GetByTestId("balance-difference")).ToContainTextAsync("-24 h");
+		await Expect(balance.GetByTestId("balance-difference")).ToContainTextAsync("Faltante");
+		await Expect(page.GetByTestId("total-week")).ToContainTextAsync("8/32");
+		// Tuesday expects nothing: its total has no "/8".
+		await Expect(page.GetByTestId("total-day-1")).ToHaveTextAsync("0");
 	}
 }

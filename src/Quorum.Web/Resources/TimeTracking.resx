@@ -86,7 +86,7 @@
   <data name="Saving" xml:space="preserve"><value>Guardando…</value></data>
   <data name="Hours" xml:space="preserve"><value>Horas</value></data>
   <data name="InvalidHours" xml:space="preserve"><value>No se entienden esas horas. Probá con 1,5 o 1:30.</value></data>
-  <data name="HoursNotLoggedFmt" xml:space="preserve"><value>Te faltan {0} h: {1}.</value></data>
+  <data name="HoursNotLoggedFmt" xml:space="preserve"><value>Te faltan {0} h trabajadas: {1}.</value></data>
   <data name="Today" xml:space="preserve"><value>Hoy</value></data>
   <data name="Imported" xml:space="preserve"><value>Importada</value></data>
   <data name="ImportedRowsFmt" xml:space="preserve"><value>Se importaron {0} filas.</value></data>
@@ -116,7 +116,7 @@
   <data name="PasteCsv" xml:space="preserve"><value>O pegá el contenido del CSV</value></data>
   <data name="Pending" xml:space="preserve"><value>Pendientes</value></data>
   <data name="RequiresComment" xml:space="preserve"><value>pide comentario</value></data>
-  <data name="ProgressWeekFmt" xml:space="preserve"><value>{0} de {1} h</value></data>
+  <data name="ProgressWeekFmt" xml:space="preserve"><value>{0} de {1} h esperadas</value></data>
   <data name="RemoveRow" xml:space="preserve"><value>Quitar fila</value></data>
   <data name="RemoveRowTextFmt" xml:space="preserve"><value>La fila tiene {0} h esta semana y se van a borrar.</value></data>
   <data name="RemoveRowTitle" xml:space="preserve"><value>Quitar la fila</value></data>
@@ -159,7 +159,6 @@
   <data name="TimerStopped" xml:space="preserve"><value>Medí lo que hacés con el temporizador</value></data>
   <data name="TimerAlreadyRunning" xml:space="preserve"><value>Ya hay un temporizador en marcha.</value></data>
   <data name="Total" xml:space="preserve"><value>Total</value></data>
-  <data name="TotalDay" xml:space="preserve"><value>Total del día</value></data>
   <data name="Valid" xml:space="preserve"><value>Válida</value></data>
   <data name="ViewPending" xml:space="preserve"><value>Ver pendientes</value></data>
   <data name="MonthView" xml:space="preserve"><value>Mes</value></data>
@@ -181,4 +180,17 @@
   <data name="WeeksTitle" xml:space="preserve"><value>Semanas</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Seleccionar todas</value></data>
   <data name="Select" xml:space="preserve"><value>Seleccionar</value></data>
+  <data name="AbsenceRowTitle" xml:space="preserve"><value>Ausencias y feriados</value></data>
+  <data name="AbsenceRowSub" xml:space="preserve"><value>No se cargan: descuentan de las esperadas</value></data>
+  <data name="AbsenceDayTitleFmt" xml:space="preserve"><value>{0}: {1} h de ausencia, no se cargan</value></data>
+  <data name="AbsenceHoursFmt" xml:space="preserve"><value>Ausencia: {0} h</value></data>
+  <data name="ExpectedHoursFmt" xml:space="preserve"><value>Esperadas: {0} h</value></data>
+  <data name="WorkedOfExpected" xml:space="preserve"><value>Trabajadas / esperadas</value></data>
+  <data name="LegendAbsence" xml:space="preserve"><value>Licencia o ausencia</value></data>
+  <data name="LegendMissing" xml:space="preserve"><value>Día con horas faltantes</value></data>
+  <data name="WorkedHoursColumn" xml:space="preserve"><value>Trabajadas</value></data>
+  <data name="AbsenceHoursColumn" xml:space="preserve"><value>Ausencias</value></data>
+  <data name="ExpectedHoursColumn" xml:space="preserve"><value>Esperadas</value></data>
+  <data name="MonthWorkedFmt" xml:space="preserve"><value>{0} trabajadas</value></data>
+  <data name="WorkedOfExpectedFmt" xml:space="preserve"><value>h trabajadas de {0} h esperadas</value></data>
 </root>

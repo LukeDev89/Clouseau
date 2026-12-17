@@ -10,7 +10,8 @@
             {
                 <QStatusChip Text="@L["MonthClosed"]" Tone="warning" Point="true" />
             }
-            <span class="q-month-total"><b>@HoursUi.Hours(_data.LoggedHours)</b> / @HoursUi.Hours(_data.ExpectedHours) h</span>
+            <QHoursBalance Worked="_data.LoggedHours" Absence="_data.AbsenceHours" Expected="_data.ExpectedHours" ExpectedToDate="ExpectedToDate" Dense="true"
+                           data-testid="month-balance" />
         }
         <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => MoveAsync(-1)" aria-label="@L["PreviousMonth"]" data-testid="month-previous" />
         <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => MoveAsync(1)" aria-label="@L["NextMonth"]" data-testid="month-next" />
@@ -40,6 +41,10 @@
                     {
                         <span class="q-month-detail">@detail</span>
                     }
+                    @if (d.AbsenceHours > 0)
+                    {
+                        <span class="q-month-absence">@string.Format(CultureInfo.CurrentCulture, L["AbsenceHoursFmt"].Value, HoursUi.Hours(d.AbsenceHours))</span>
+                    }
                     @if (d.LoggedHours > 0 || d.ExpectedHours > 0)
                     {
                         <span class="q-month-hours">
@@ -60,9 +65,9 @@
         <div class="q-month-legend">
             <span><i class="ok"></i>@L["LegendComplete"]</span>
             <span><i class="low"></i>@L["LegendIncomplete"]</span>
-            <span><i class="holiday"></i>@L["DayHoliday"]</span>
-            <span><i class="absence"></i>@L["DayAbsence"]</span>
-            <span><i class="weekend"></i>@L["DayNonWorking"]</span>
+            <span><i class="absence"></i>@L["LegendAbsence"]</span>
+            <span><i class="holiday"></i>@C["HoursHoliday"]</span>
+            <span><i class="weekend"></i>@C["HoursNonWorking"]</span>
         </div>
     }
     </ChildContent>
@@ -71,6 +76,7 @@
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
     [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
 
     [Parameter] public DateOnly Initial { get; set; }
     [Parameter] public EventCallback<DateOnly> OnDayClick { get; set; }
@@ -79,6 +85,9 @@
     private int _year;
     private int _month;
     private MonthCalendarDto? _data;
+
+    /// <summary>Month in progress: expected hours up to today.</summary>
+    private decimal? ExpectedToDate => _data is not null && _data.Days.Any(d => d.IsFuture) ? _data.Days.Where(d => !d.IsFuture).Sum(d => d.ExpectedHours) : null;
 
     private int Offset => _data is null ? 0 : ((int)_data.Days[0].Date.DayOfWeek + 6) % 7;
 
@@ -128,6 +137,11 @@
     private string Title(MonthDayDto d)
     {
         var parts = new List<string> { d.Date.ToString("D", CultureInfo.CurrentCulture), L["Day" + d.Kind].Value };
+        if (d.Detail is { Length: > 0 } detail)
+            parts.Add(detail);
+        if (d.AbsenceHours > 0)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["AbsenceHoursFmt"].Value, HoursUi.Hours(d.AbsenceHours)));
+        parts.Add(string.Format(CultureInfo.CurrentCulture, C["HoursOfExpectedFmt"].Value, HoursUi.Hours(d.LoggedHours), HoursUi.Hours(d.ExpectedHours)));
         if (d.WeekStatus is { } status)
             parts.Add(L["Status" + status].Value);
         return string.Join(" · ", parts);

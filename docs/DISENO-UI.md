@@ -18,7 +18,7 @@ En Quorum se implementa con MudBlazor (también Material): MudTheme con estos to
 - Tema oscuro definido (opcional): fondo #0f1419, paper #1a1f2e, primary #60a5fa, texto #f7fafc/#cbd5e0.
 
 ## Shell
-- Sidebar fijo 230px, fondo #F8F9FA, no colapsable en desktop (drawer en mobile). Logo arriba (180px). Ítems: padding 8px 12px, gap 12, radio 8, ícono 24px, texto 14px peso 500 #0D141C. Activo = fondo #FFFFFF (sin borde). Hover no activo rgba(255,255,255,.5). Separadores entre grupos. "Cerrar sesión" abajo con translateX(8px) en hover.
+- Sidebar fijo 230px, fondo #F8F9FA, no colapsable en desktop (drawer en mobile). Logo arriba (180px). Ítems: padding 8px 12px, gap 12, radio 8, ícono 24px, texto 14px peso 500 #0D141C. Activo = fondo #FFFFFF (sin borde). Hover no activo rgba(255,255,255,.5). Separadores entre grupos. "Cerrar sesión" no va en la barra lateral: solo en el menú del avatar.
 - Topbar fijo de 85px, fondo blanco, borde inferior 1px #e5e8f0, padding 16px 24px. Izquierda: botón volver (si aplica) + título (h4 700) + subtítulo (body2 secundario). En Inicio: "Hola, {nombre} 👋". Derecha: campana con badge (warning) que abre popover de notificaciones, avatar 40px con menú (Mi perfil, Cambiar contraseña, Cerrar sesión). Sin breadcrumbs.
 - Contenido: ancho completo del área (sin columna centrada), padding 24px 32px 48px (16px en el celular). La barra superior lleva además las acciones de la página (QPageHeader Actions) a la derecha del título; en el celular bajan a una segunda fila.
 

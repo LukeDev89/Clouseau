@@ -83,11 +83,11 @@
 }
 
 .q-hgrid th.holiday .q-hday-marks {
-    color: #8b5cf6;
+    color: var(--q-hours-holiday);
 }
 
 .q-hgrid th.absence .q-hday-marks {
-    color: var(--q-info);
+    color: var(--q-hours-absence);
 }
 
 .q-hgrid th.incomplete {
@@ -106,11 +106,63 @@
 }
 
 .q-hgrid .holiday {
-    background: #f5f3ff;
+    background: var(--q-hours-holiday-bg);
 }
 
 .q-hgrid .absence {
-    background: #eff8fd;
+    background: var(--q-hours-absence-bg);
+}
+
+/* Franja de ausencias y feriados: no es una fila de carga (sin celdas editables), lleva el color de la ausencia. */
+.q-habs-row td {
+    height: 44px;
+    border-bottom: 2px solid var(--q-border-table);
+}
+
+.q-habs-row .q-hrow-title {
+    color: var(--q-hours-absence);
+}
+
+::deep .q-habs-icon {
+    color: var(--q-hours-absence);
+}
+
+.q-habs {
+    text-align: center;
+    line-height: 1.2;
+}
+
+.q-habs-hours {
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-hours-absence);
+}
+
+.q-habs.holiday .q-habs-hours {
+    color: var(--q-hours-holiday);
+}
+
+.q-habs-type {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 var(--q-space-1);
+}
+
+.q-htot.q-habs-total {
+    color: var(--q-hours-absence);
+    font-weight: var(--q-fw-semibold);
+}
+
+.q-hgrid-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--q-space-3) var(--q-space-6);
+    padding: var(--q-space-4) var(--q-space-6);
+    border-top: 1px solid var(--q-border-table);
 }
 
 .q-hrow {
@@ -403,6 +455,10 @@ tr:hover .q-hrow-actions,
 
     .q-hgrid-help {
         display: none;
+    }
+
+    .q-hgrid-summary {
+        padding: var(--q-space-3) var(--q-space-4);
     }
 }
 

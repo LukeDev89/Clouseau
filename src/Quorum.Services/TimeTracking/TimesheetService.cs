@@ -102,7 +102,8 @@ public sealed class TimesheetService(
 			d.Date > today,
 			closedMonths.Any(m => m.Year == d.Date.Year && m.Month == d.Date.Month),
 			byDay.GetValueOrDefault(d.Date),
-			d.IsWorking && d.Date <= today && byDay.GetValueOrDefault(d.Date) < d.ExpectedHours)).ToList();
+			d.IsWorking && d.Date <= today && byDay.GetValueOrDefault(d.Date) < d.ExpectedHours,
+			d.AbsenceHours)).ToList();
 
 		var gridRows = rows
 			.Select(r =>
@@ -343,7 +344,7 @@ public sealed class TimesheetService(
 			.ToDictionaryAsync(t => t.WeekStart, t => t.Status.ToString(), cancellationToken);
 		var closed = await engine.IsPeriodClosedAsync(first, cancellationToken);
 		var days = personCalendar.Days.Select(d => new MonthDayDto(d.Date, HoursRules.DayKind(d.Type), d.ExpectedHours, hours.GetValueOrDefault(d.Date), d.Detail,
-			weeks.GetValueOrDefault(HoursRules.WeekStartOf(d.Date)), d.Date > today)).ToList();
+			weeks.GetValueOrDefault(HoursRules.WeekStartOf(d.Date)), d.Date > today, d.AbsenceHours)).ToList();
 		return new MonthCalendarDto(year, month, personCalendar.ExpectedHours, hours.Values.Sum(), closed, days);
 	}
 
@@ -401,6 +402,6 @@ public sealed class TimesheetService(
 		if (previousStatus is null or TimesheetStatus.Draft or TimesheetStatus.Rejected
 			&& (await calendar.GetAsync(me, previous, previous.AddDays(6), cancellationToken)).ExpectedHours > 0)
 			pendingPrevious = previous;
-		return new MyWeekSummaryDto(weekStart, week.Status, week.TotalHours, week.ExpectedHours, missing, incomplete, week.RejectionReason, pendingPrevious);
+		return new MyWeekSummaryDto(weekStart, week.Status, week.TotalHours, week.ExpectedHours, missing, incomplete, week.RejectionReason, pendingPrevious, week.AbsenceHours);
 	}
 }

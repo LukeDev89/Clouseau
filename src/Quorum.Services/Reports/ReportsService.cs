@@ -187,15 +187,16 @@ public sealed class ReportsService(
 			foreach (var month in months)
 			{
 				var end = ProfitabilityCalculator.MonthEnd(month);
-				var capacity = calendars.TryGetValue(person.Id, out var cal)
-					? cal.Days.Where(d => d.Date >= month && d.Date <= end).Sum(d => d.ExpectedHours)
-					: 0m;
+				var monthDays = calendars.TryGetValue(person.Id, out var cal)
+					? cal.Days.Where(d => d.Date >= month && d.Date <= end).ToList()
+					: [];
+				var capacity = monthDays.Sum(d => d.ExpectedHours);
 				var own = entries.Where(e => e.PersonId == person.Id && e.Date >= month && e.Date <= end).ToList();
 				var billableHours = own.Where(e => e.IsBillable).Sum(e => e.Hours);
 				if (capacity == 0 && own.Count == 0)
 					continue;
 				rows.Add(new OccupancyRowDto(person.Id, person.Name, month, capacity, own.Sum(e => e.Hours), billableHours,
-					WorkloadCalculator.OccupancyPercent(billableHours, capacity)));
+					WorkloadCalculator.OccupancyPercent(billableHours, capacity), monthDays.Sum(d => d.AbsenceHours)));
 			}
 		}
 		var totalCapacity = rows.Sum(r => r.CapacityHours);
