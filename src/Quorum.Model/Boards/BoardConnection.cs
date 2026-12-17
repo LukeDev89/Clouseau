@@ -1,10 +1,17 @@
 using Quorum.Model.Common;
+using Quorum.Model.People;
 
 namespace Quorum.Model.Boards;
 
 /// <summary>Connection to an external board (Azure DevOps or Jira).</summary>
 public class BoardConnection : AuditableEntity
 {
+	/// <summary>
+	/// Team that owns the connection: its lead configures it and only its members see it. Required when saving; null only for connections
+	/// created before teams owned them, which only an administrator (Boards.ConfigureAll) sees until one is assigned.
+	/// </summary>
+	public Guid? TeamId { get; set; }
+	public Team? Team { get; set; }
 	public string Name { get; set; } = string.Empty;
 	public BoardProvider Provider { get; set; }
 	/// <summary>https://dev.azure.com/{org} or https://{site}.atlassian.net</summary>

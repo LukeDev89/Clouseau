@@ -14,6 +14,9 @@
   <data name="KpiWithErrors" xml:space="preserve"><value>Hay conexiones con errores</value></data>
   <data name="Connections" xml:space="preserve"><value>Conexiones</value></data>
   <data name="InternalTasks" xml:space="preserve"><value>Tareas internas</value></data>
+  <data name="Team" xml:space="preserve"><value>Equipo</value></data>
+  <data name="TeamHelp" xml:space="preserve"><value>El equipo dueño de la conexión: solo sus integrantes la ven y su líder la configura.</value></data>
+  <data name="NoTeam" xml:space="preserve"><value>Sin equipo</value></data>
   <data name="NewConnection" xml:space="preserve"><value>Nueva conexión</value></data>
   <data name="NoConnections" xml:space="preserve"><value>Sin conexiones</value></data>
   <data name="NoConnectionsText" xml:space="preserve"><value>Conectá Quorum con Azure DevOps o Jira para traer las tareas de cada proyecto y cargar horas sobre ellas.</value></data>

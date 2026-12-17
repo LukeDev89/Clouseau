@@ -17,7 +17,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217040043_WallAnnouncementsAndTeams";
+    public override string LastMigrationId => "20261217050018_TeamScope";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -401,6 +401,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
+                b.Property<Guid?>("TeamId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -413,7 +416,7 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Name")
+                b.HasIndex("TeamId", "Name")
                     .IsUnique();
 
                 b.ToTable("BoardConnections");
@@ -2440,6 +2443,9 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
 
+                b.Property<Guid?>("TeamId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -2458,6 +2464,8 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ManagerPersonId");
 
                 b.HasIndex("Status");
+
+                b.HasIndex("TeamId");
 
                 b.ToTable("Projects");
             });
@@ -3898,6 +3906,16 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Person");
             });
 
+        modelBuilder.Entity("Quorum.Model.Boards.BoardConnection", b =>
+            {
+                b.HasOne("Quorum.Model.People.Team", "Team")
+                    .WithMany()
+                    .HasForeignKey("TeamId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Team");
+            });
+
         modelBuilder.Entity("Quorum.Model.Boards.SyncRun", b =>
             {
                 b.HasOne("Quorum.Model.Boards.BoardConnection", "Connection")
@@ -4455,11 +4473,18 @@ partial class QuorumDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ManagerPersonId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.HasOne("Quorum.Model.People.Team", "Team")
+                    .WithMany()
+                    .HasForeignKey("TeamId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.Navigation("Client");
 
                 b.Navigation("Contract");
 
                 b.Navigation("ManagerPerson");
+
+                b.Navigation("Team");
             });
 
         modelBuilder.Entity("Quorum.Model.Projects.ProjectAssignment", b =>

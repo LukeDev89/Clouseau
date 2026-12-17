@@ -45,7 +45,7 @@ public sealed class InventoryOverviewService(
 	{
 		// Inventory staff see anybody; a manager sees the equipment of their people; everybody sees their own.
 		if (!currentUser.IsAdministrator && !currentUser.HasPermission(QuorumPermissions.Inventory.View) && !await visibility.CanSeeAsync(personId, cancellationToken))
-			throw new ForbiddenException();
+			throw new NotFoundException();
 		return await LoadAsync(personId, cancellationToken);
 	}
 

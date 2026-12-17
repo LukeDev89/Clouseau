@@ -148,7 +148,7 @@
         {
             _project = await Api.UpdateAsync(p.Id, new SaveProjectRequest
             {
-                Code = p.Code, Name = p.Name, Description = p.Description, ClientId = p.ClientId, ContractId = p.ContractId, ManagerPersonId = p.ManagerPersonId,
+                Code = p.Code, Name = p.Name, Description = p.Description, ClientId = p.ClientId, ContractId = p.ContractId, TeamId = p.TeamId, ManagerPersonId = p.ManagerPersonId,
                 StartDate = p.StartDate, EndDate = p.EndDate, Status = p.Status, IsInternal = p.IsInternal, IsBillable = p.IsBillable,
                 BudgetHours = _budgetHours, BudgetAmount = _budgetAmount, Currency = p.Currency, Color = p.Color,
             });

@@ -14,6 +14,9 @@ public class Project : AuditableEntity
 	public Client? Client { get; set; }
 	public Guid? ContractId { get; set; }
 	public Contract? Contract { get; set; }
+	/// <summary>Team the project belongs to: its members and lead reach it (null: only its manager and assignees, besides Projects.ViewAll).</summary>
+	public Guid? TeamId { get; set; }
+	public Team? Team { get; set; }
 	public Guid? ManagerPersonId { get; set; }
 	public Person? ManagerPerson { get; set; }
 	public DateOnly StartDate { get; set; }

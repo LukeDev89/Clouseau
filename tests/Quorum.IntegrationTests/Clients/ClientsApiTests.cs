@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Quorum.Contracts.Clients;
 using Quorum.Contracts.Common;
 using Quorum.Contracts.People;
@@ -94,8 +95,21 @@ public class ClientsApiTests(ApiFixture fixture)
 		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.GetAsync("/api/clients")).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.GetAsync("/api/clients/lookup")).StatusCode);
 
-		// The project manager reads and uses the lookups but does not edit.
-		var manager = await LoginAsAsync(QuorumPermissions.Roles.ProjectManager);
+		// The project manager reads the clients of their projects and uses the lookups but does not edit; any other client does not exist for them.
+		var (managerPerson, managerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));
+		var managed = await _api.WithDbAsync(db => TestData.ProjectAsync(db, managerPerson.Id));
+		await _api.WithDbAsync(async db =>
+		{
+			var project = await db.Set<Quorum.Model.Projects.Project>().SingleAsync(p => p.Id == managed.Id);
+			project.ClientId = client.Id;
+			await db.SaveChangesAsync();
+		});
+		var other = await ReadAsync<ClientDto>(await admin.PostAsJsonAsync("/api/clients", new SaveClientRequest { Name = TestData.Unique("Cliente") }));
+		var manager = (await _api.LoginAsync(managerUser.UserName, TestData.DefaultPassword)).Client;
+		Assert.Equal(HttpStatusCode.NotFound, (await manager.GetAsync($"/api/clients/{other.Id}")).StatusCode);
+		var visible = (await manager.GetFromJsonAsync<PagedResult<ClientListItemDto>>("/api/clients?pageSize=200"))!;
+		Assert.Contains(visible.Items, c => c.Id == client.Id);
+		Assert.DoesNotContain(visible.Items, c => c.Id == other.Id);
 		Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync($"/api/clients/{client.Id}")).StatusCode);
 		Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync($"/api/clients/{client.Id}/contracts/lookup")).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await manager.PutAsJsonAsync($"/api/clients/{client.Id}", new SaveClientRequest { Name = "X" })).StatusCode);

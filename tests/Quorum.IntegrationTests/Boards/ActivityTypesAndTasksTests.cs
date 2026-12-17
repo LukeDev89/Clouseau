@@ -115,9 +115,9 @@ public class ActivityTypesAndTasksTests(ApiFixture fixture)
 		var list = (await managerClient.GetFromJsonAsync<PagedResult<WorkItemDto>>($"/api/boards/projects/{project.Id}/internal-tasks?search=capacit"))!;
 		Assert.Equal(task.Id, Assert.Single(list.Items).Id);
 
-		// Another manager (not of this project) and a collaborator cannot.
+		// Another manager (not of this project: it does not exist for them) and a collaborator cannot.
 		var (otherManager, _) = await _api.LoginAsync(otherManagerUser.UserName, TestData.DefaultPassword);
-		Assert.Equal(HttpStatusCode.Forbidden, (await otherManager.PostAsJsonAsync($"/api/boards/projects/{project.Id}/internal-tasks",
+		Assert.Equal(HttpStatusCode.NotFound, (await otherManager.PostAsJsonAsync($"/api/boards/projects/{project.Id}/internal-tasks",
 			new SaveInternalTaskRequest { Title = "No" })).StatusCode);
 		var (memberClient, _) = await _api.LoginAsync(memberUser.UserName, TestData.DefaultPassword);
 		Assert.Equal(HttpStatusCode.Forbidden, (await memberClient.GetAsync($"/api/boards/projects/{project.Id}/internal-tasks")).StatusCode);

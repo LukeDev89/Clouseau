@@ -183,7 +183,8 @@ public sealed class HoursImportService(QuorumDbContext db, IVisibilityService vi
 			else if (!scope.Includes(person.Id))
 				errors.Add(ErrorCodes.TimesheetImport.PersonNotVisible);
 			var code = Field(line, 2);
-			var project = projects.FirstOrDefault(p => p.Code == code.ToLowerInvariant());
+			// A project outside the user's scope does not exist for them.
+			var project = projects.FirstOrDefault(p => p.Code == code.ToLowerInvariant() && scope.SeesProject(p.Id));
 			if (project is null)
 				errors.Add(ErrorCodes.TimesheetImport.ProjectNotFound);
 			var task = Field(line, 3);

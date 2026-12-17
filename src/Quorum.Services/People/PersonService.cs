@@ -121,6 +121,7 @@ public sealed class PersonService(
 	{
 		var today = Today;
 		var people = await VisiblePeopleAsync(cancellationToken);
+		var visibleTeams = (await visibility.GetScopeAsync(cancellationToken)).FilterTeams(db.Set<TeamMember>(), m => m.TeamId);
 		if (query.Active is { } active)
 			people = people.Where(p => p.IsActive == active);
 		if (query.External is { } external)
@@ -159,7 +160,7 @@ public sealed class PersonService(
 				p.ExternalCompany,
 				p.IsActive,
 				p.AvatarFileId != null,
-				db.Set<TeamMember>().Where(m => m.PersonId == p.Id && m.From <= today && (m.To == null || m.To >= today)).Select(m => m.Team.Name).ToList()))
+				visibleTeams.Where(m => m.PersonId == p.Id && m.From <= today && (m.To == null || m.To >= today)).Select(m => m.Team.Name).ToList()))
 			.ToPagedResultAsync(query, cancellationToken);
 	}
 
@@ -170,7 +171,8 @@ public sealed class PersonService(
 		var person = await db.Set<Person>().AsNoTracking()
 			.Include(p => p.JobRole).Include(p => p.Seniority).Include(p => p.Manager).Include(p => p.ExternalAccounts)
 			.FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
-		var teams = await db.Set<TeamMember>().AsNoTracking().Where(m => m.PersonId == id)
+		var scope = await visibility.GetScopeAsync(cancellationToken);
+		var teams = await scope.FilterTeams(db.Set<TeamMember>().AsNoTracking().Where(m => m.PersonId == id), m => m.TeamId)
 			.OrderByDescending(m => m.From)
 			.Select(m => new PersonTeamDto(m.Id, m.TeamId, m.Team.Name, m.From, m.To, m.Team.LeadPersonId == id))
 			.ToListAsync(cancellationToken);
@@ -283,7 +285,8 @@ public sealed class PersonService(
 	private async Task<List<PersonAssignmentDto>> AssignmentsOfAsync(Guid personId, CancellationToken cancellationToken)
 	{
 		var today = Today;
-		var rows = await db.Set<ProjectAssignment>().AsNoTracking().Where(a => a.PersonId == personId)
+		var scope = await visibility.GetScopeAsync(cancellationToken);
+		var rows = await scope.FilterProjects(db.Set<ProjectAssignment>().AsNoTracking().Where(a => a.PersonId == personId), a => a.ProjectId)
 			.OrderByDescending(a => a.From)
 			.Select(a => new
 			{
@@ -487,21 +490,15 @@ public sealed class PersonService(
 	private Guid OwnPersonId() =>
 		currentUser.PersonId ?? throw new NotFoundException(ErrorCodes.People.NoLinkedPerson);
 
-	/// <summary>People the current user may see in the directory.</summary>
-	private async Task<IQueryable<Person>> VisiblePeopleAsync(CancellationToken cancellationToken)
-	{
-		var people = db.Set<Person>().AsNoTracking();
-		if (PeopleAccess.SeesEveryone(currentUser))
-			return people;
-		return (await visibility.GetScopeAsync(cancellationToken)).Filter(people, p => p.Id);
-	}
+	/// <summary>People the current user may see in the directory: everyone with People.ViewAll, otherwise their people and team mates.</summary>
+	private async Task<IQueryable<Person>> VisiblePeopleAsync(CancellationToken cancellationToken) =>
+		(await visibility.GetScopeAsync(cancellationToken)).FilterDirectory(db.Set<Person>().AsNoTracking(), p => p.Id);
 
+	/// <summary>A person outside the directory of the user does not exist for them (404).</summary>
 	private async Task EnsureVisibleAsync(Guid personId, CancellationToken cancellationToken)
 	{
-		if (PeopleAccess.SeesEveryone(currentUser))
-			return;
-		if (!await visibility.CanSeeAsync(personId, cancellationToken))
-			throw new ForbiddenException();
+		if (!(await visibility.GetScopeAsync(cancellationToken)).SeesPerson(personId))
+			throw NotFound();
 	}
 
 	private void EnsureCosts(bool edit)

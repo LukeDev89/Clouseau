@@ -27,7 +27,10 @@ public static class StateCategories
 	public const string Done = "Done";
 }
 
-/// <summary>Board connection. The token is never returned: <see cref="HasToken"/> only says whether one is stored.</summary>
+/// <summary>
+/// Board connection of a team. The token is never returned: <see cref="HasToken"/> only says whether one is stored. <see cref="CanManage"/>:
+/// the current user configures it (they lead its team or have Boards.ConfigureAll).
+/// </summary>
 public sealed record BoardConnectionDto(
 	Guid Id,
 	string Name,
@@ -44,11 +47,16 @@ public sealed record BoardConnectionDto(
 	string? LastSyncErrorCode,
 	string? LastSyncError,
 	int LinkCount,
-	int ActiveItemCount);
+	int ActiveItemCount,
+	Guid? TeamId = null,
+	string? TeamName = null,
+	bool CanManage = false);
 
 /// <summary>Create or update a connection. Token: empty on update keeps the stored one.</summary>
 public sealed class SaveBoardConnectionRequest
 {
+	/// <summary>Team that owns the connection (required; one the user leads, any with Boards.ConfigureAll).</summary>
+	public Guid? TeamId { get; set; }
 	public string Name { get; set; } = string.Empty;
 	public string Provider { get; set; } = BoardProviders.AzureDevOps;
 	public string BaseUrl { get; set; } = string.Empty;

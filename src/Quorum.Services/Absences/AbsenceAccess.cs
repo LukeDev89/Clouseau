@@ -12,7 +12,8 @@ namespace Quorum.Services.Absences;
 /// Who can do what in the Absences module, on top of <see cref="IVisibilityService"/>:
 /// <list type="bullet">
 /// <item>Approvers (Absences.Approve) act on their people (manager chain, teams they lead, projects they manage), never on themselves.</item>
-/// <item>HR (Absences.Configure, the RRHH role) has company-wide scope in this module: approves anyone, sees the whole calendar and every attachment.</item>
+/// <item>Absences.ViewAll (HR and Management) has company-wide scope in this module: sees the whole calendar and every attachment, and with
+/// Absences.Approve approves anyone.</item>
 /// <item>The Administrator sees and does everything.</item>
 /// </list>
 /// </summary>
@@ -24,7 +25,7 @@ public interface IAbsenceAccess
 	/// <summary>Person of the current user or 400 if the user has none (for example, the initial admin).</summary>
 	Guid RequirePersonId();
 
-	/// <summary>Administrator or HR: sees everyone in the module.</summary>
+	/// <summary>Administrator or Absences.ViewAll: sees everyone in the module.</summary>
 	Task<bool> HasCompanyScopeAsync(CancellationToken cancellationToken = default);
 
 	Task<bool> CanApproveAsync(Guid personId, CancellationToken cancellationToken = default);
@@ -56,7 +57,7 @@ public sealed class AbsenceAccess(QuorumDbContext db, ICurrentUser currentUser, 
 		currentUser.PersonId ?? throw new QuorumException(ErrorCodes.Absences.NoPerson, 400);
 
 	public async Task<bool> HasCompanyScopeAsync(CancellationToken cancellationToken = default) =>
-		currentUser.HasPermission(QuorumPermissions.Absences.Configure) || (await visibility.GetScopeAsync(cancellationToken)).All;
+		(await visibility.GetScopeAsync(cancellationToken)).Has(ScopeAreas.Absences);
 
 	public async Task<bool> CanApproveAsync(Guid personId, CancellationToken cancellationToken = default)
 	{
@@ -65,7 +66,7 @@ public sealed class AbsenceAccess(QuorumDbContext db, ICurrentUser currentUser, 
 			return true;
 		if (personId == currentUser.PersonId || !currentUser.HasPermission(QuorumPermissions.Absences.Approve))
 			return false;
-		return currentUser.HasPermission(QuorumPermissions.Absences.Configure) || scope.IncludesInTeam(personId);
+		return scope.Has(ScopeAreas.Absences) || scope.IncludesInTeam(personId);
 	}
 
 	public async Task<bool> CanSeeAttachmentAsync(Guid personId, CancellationToken cancellationToken = default) =>
@@ -81,7 +82,7 @@ public sealed class AbsenceAccess(QuorumDbContext db, ICurrentUser currentUser, 
 		if (!currentUser.HasPermission(QuorumPermissions.Absences.Approve))
 			return source.Where(_ => false);
 		var me = currentUser.PersonId;
-		if (currentUser.HasPermission(QuorumPermissions.Absences.Configure))
+		if (scope.Has(ScopeAreas.Absences))
 			return source.Where(r => r.PersonId != me);
 		var team = scope.Team.ToList();
 		return source.Where(r => team.Contains(r.PersonId));

@@ -21,5 +21,6 @@ public static partial class ErrorCodes
 		public const string ActivityTypeInUse = "boards.activityTypeInUse";
 		public const string NotInternalTask = "boards.notInternalTask";
 		public const string TaskHasHours = "boards.taskHasHours";
+		public const string TeamRequired = "boards.teamRequired";
 	}
 }

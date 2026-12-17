@@ -59,12 +59,15 @@ public sealed class WorkItemsController(IActivityTypeService activityTypes, IInt
 	public async Task<ActionResult<PagedResult<MyTaskDto>>> MyTasks([FromQuery] MyTasksQuery query, CancellationToken cancellationToken) =>
 		Ok(await myTasks.ListAsync(query, cancellationToken));
 
-	/// <summary>Internal tasks: Boards.Configure manages every project; Projects.Edit only the projects the user manages (checked by the service).</summary>
+	/// <summary>
+	/// Internal tasks: Boards.ConfigureAll manages every project; Boards.Configure or Projects.Edit only the projects the user manages or that belong
+	/// to a team they lead (checked by the service).
+	/// </summary>
 	private bool ManageAllTasks()
 	{
-		if (User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.Boards.Configure))
+		if (User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.Boards.ConfigureAll))
 			return true;
-		if (User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.Projects.Edit))
+		if (User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.Boards.Configure) || User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.Projects.Edit))
 			return false;
 		throw new ForbiddenException();
 	}

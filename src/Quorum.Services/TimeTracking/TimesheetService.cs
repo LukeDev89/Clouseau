@@ -58,7 +58,7 @@ public sealed class TimesheetService(
 		{
 			if (!await visibility.CanActOnAsync(other, QuorumPermissions.TimeTracking.ViewTeam, cancellationToken)
 				&& !await visibility.CanActOnAsync(other, QuorumPermissions.TimeTracking.Approve, cancellationToken))
-				throw new ForbiddenException();
+				throw new NotFoundException();
 			return await BuildWeekAsync(other, weekStart, ownerView: false, cancellationToken);
 		}
 		return await BuildWeekAsync(Me, weekStart, ownerView: true, cancellationToken);

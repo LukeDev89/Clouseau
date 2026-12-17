@@ -35,17 +35,17 @@ public class RoleMatrixTests
 	public void Factory_roles_have_a_matrix()
 	{
 		Assert.Equal(QuorumPermissions.Roles.Factory.OrderBy(r => r), QuorumPermissions.RoleMatrix.Keys.OrderBy(r => r));
-		Assert.Equal(5, QuorumPermissions.Roles.Factory.Count);
+		Assert.Equal(6, QuorumPermissions.Roles.Factory.Count);
 	}
 
 	[Fact]
-	public void Collaborator_only_has_own_permissions()
+	public void Collaborator_only_has_own_permissions_and_reads_their_teams()
 	{
 		Assert.Equal(
 			new[]
 			{
 				QuorumPermissions.Absences.Request, QuorumPermissions.Feedback.Own, QuorumPermissions.TimeTracking.Log,
-				QuorumPermissions.Incidents.Report, QuorumPermissions.Wall.Post,
+				QuorumPermissions.Incidents.Report, QuorumPermissions.Wall.Post, QuorumPermissions.People.View, QuorumPermissions.Projects.View,
 			}.OrderBy(p => p),
 			QuorumPermissions.RoleMatrix[QuorumPermissions.Roles.Collaborator].OrderBy(p => p));
 	}
@@ -57,6 +57,24 @@ public class RoleMatrixTests
 	[InlineData("HumanResources", "System.Users", false)]
 	[InlineData("Finance", "Reports.Profitability", true)]
 	[InlineData("Finance", "TimeTracking.Approve", false)]
+	[InlineData("Finance", "Projects.ViewAll", true)]
+	[InlineData("Finance", "People.ViewAll", true)]
+	[InlineData("HumanResources", "People.ViewAll", true)]
+	[InlineData("HumanResources", "Absences.ViewAll", true)]
+	[InlineData("HumanResources", "Projects.ViewAll", false)]
+	[InlineData("HumanResources", "Reports.Costs", false)]
+	[InlineData("Management", "People.ViewAll", true)]
+	[InlineData("Management", "Projects.ViewAll", true)]
+	[InlineData("Management", "TimeTracking.ViewAll", true)]
+	[InlineData("Management", "Rag.Edit", true)]
+	[InlineData("Management", "Reports.Profitability", true)]
+	[InlineData("Management", "TimeTracking.Approve", false)]
+	[InlineData("Management", "System.Users", false)]
+	[InlineData("ProjectManager", "Boards.Configure", true)]
+	[InlineData("ProjectManager", "Boards.ConfigureAll", false)]
+	[InlineData("ProjectManager", "People.ViewAll", false)]
+	[InlineData("ProjectManager", "Projects.ViewAll", false)]
+	[InlineData("Collaborator", "People.ViewAll", false)]
 	public void Each_role_adds_its_own_area(string role, string permission, bool expected)
 	{
 		Assert.Equal(expected, QuorumPermissions.RoleMatrix[role].Contains(permission));

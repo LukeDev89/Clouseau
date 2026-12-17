@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Quorum.Contracts.Errors;
 using Quorum.Contracts.Security;
 using Quorum.Model.Absences;
 using Quorum.Model.Boards;
@@ -123,6 +124,12 @@ public static class DemoData
 			FirstName = "Diego", LastName = "Herrera", Email = "diego.herrera@externo.test", HireDate = new DateOnly(2025, 3, 1),
 			JobRoleId = jobRoles[0].Id, IsExternal = true, ExternalCompany = "Consultora Sur", ManagerId = sofia.Id, Province = "Salta",
 		});
+		// Management: sees every team, person, project and report without belonging to any team.
+		people.Add(new Person
+		{
+			FirstName = "Andrés", LastName = "Molina", Email = "andres.molina@bassline.test", HireDate = new DateOnly(2020, 2, 1),
+			JobRoleId = jobRoles[5].Id, SeniorityId = seniorities[2].Id, ManagerId = laura.Id, Province = "Buenos Aires", Location = "Remoto",
+		});
 		db.AddRange(people);
 		for (var i = 0; i < people.Count; i++)
 		{
@@ -139,11 +146,15 @@ public static class DemoData
 		Task<string> TeamName(string name) => FreeAsync(name, n => db.Set<Team>().AnyAsync(t => t.Name == n, cancellationToken));
 		var platform = new Team { Name = await TeamName("Plataforma"), Description = "Backend, integraciones y DevOps", LeadPersonId = sofia.Id };
 		var product = new Team { Name = await TeamName("Producto"), Description = "Diseño, análisis y QA", LeadPersonId = mateo.Id };
+		var supportTeam = new Team { Name = await TeamName("Soporte"), Description = "Mesa de ayuda y mantenimiento de clientes", LeadPersonId = mateo.Id };
 		foreach (var p in people.Where((_, i) => i is 1 or 2 or 3 or 7 or 9 or 12))
 			platform.Members.Add(new TeamMember { PersonId = p.Id, From = new DateOnly(2024, 1, 1) });
 		foreach (var p in people.Where((_, i) => i is 4 or 5 or 6 or 8 or 10 or 11))
 			product.Members.Add(new TeamMember { PersonId = p.Id, From = new DateOnly(2024, 1, 1) });
-		db.AddRange(platform, product);
+		// Martín, Federico and Agustina are in two teams (the second one, Soporte).
+		foreach (var p in people.Where((_, i) => i is 1 or 8 or 9 or 11))
+			supportTeam.Members.Add(new TeamMember { PersonId = p.Id, From = new DateOnly(2025, 1, 1) });
+		db.AddRange(platform, product, supportTeam);
 
 		// Users: every person signs in with nombre.apellido and the development password.
 		var roleIds = await db.Set<Role>().ToDictionaryAsync(r => r.Name, r => r.Id, cancellationToken);
@@ -159,6 +170,7 @@ public static class DemoData
 				2 or 11 => QuorumPermissions.Roles.ProjectManager,
 				10 => QuorumPermissions.Roles.HumanResources,
 				4 => QuorumPermissions.Roles.Finance,
+				13 => QuorumPermissions.Roles.Management,
 				_ => QuorumPermissions.Roles.Collaborator,
 			};
 			if (!roleIds.TryGetValue(role, out var roleId))
@@ -219,24 +231,53 @@ public static class DemoData
 			await NewProject("LIT-MIG", "Migración de datos", litoral, null, sofia, ProjectStatus.Planned, "#ec4899", 300),
 		};
 		var internalProject = projects[5];
+		// Main and second project of each person: the projects of their teams first (the four client projects with tasks are 0 to 3).
+		(Project Main, Project Second) WorkOf(int i) => i switch
+		{
+			1 => (projects[0], projects[3]),
+			8 or 11 => (projects[2], projects[3]),
+			9 => (projects[1], projects[3]),
+			2 or 3 or 7 or 12 => (projects[i % 2], projects[(i + 1) % 2]),
+			4 or 6 => (projects[2], projects[3]),
+			5 or 10 => (projects[2], projects[0]),
+			_ => (projects[i % 4], projects[(i + 1) % 4]),
+		};
 		for (var i = 0; i < people.Count; i++)
 		{
-			var main = projects[i % 4];
+			var main = WorkOf(i).Main;
 			main.Assignments.Add(new ProjectAssignment { PersonId = people[i].Id, From = since.AddDays(14), SoldAllocationPercent = 80, PlannedAllocationPercent = 70, JobRoleId = people[i].JobRoleId });
-			var second = projects[(i + 1) % 4];
+			var second = WorkOf(i).Second;
 			second.Assignments.Add(new ProjectAssignment { PersonId = people[i].Id, From = since.AddMonths(1), SoldAllocationPercent = 20, PlannedAllocationPercent = 20, JobRoleId = people[i].JobRoleId });
 			internalProject.Assignments.Add(new ProjectAssignment { PersonId = people[i].Id, From = since, SoldAllocationPercent = 0, PlannedAllocationPercent = i == 0 ? 50 : 10 });
 		}
 		projects[4].Assignments.Add(new ProjectAssignment { PersonId = people[4].Id, From = since.AddDays(14), To = firstMonday.AddDays(-1), SoldAllocationPercent = 50, PlannedAllocationPercent = 50, JobRoleId = people[4].JobRoleId });
 		projects[6].Assignments.Add(new ProjectAssignment { PersonId = people[9].Id, From = currentMonth.AddMonths(1), SoldAllocationPercent = 60, PlannedAllocationPercent = 60, JobRoleId = people[9].JobRoleId });
+		// Each project belongs to a team (the internal one, to nobody: the whole company logs hours there).
+		foreach (var i in new[] { 0, 1, 6 })
+			projects[i].TeamId = platform.Id;
+		foreach (var i in new[] { 2, 4 })
+			projects[i].TeamId = product.Id;
+		projects[3].TeamId = supportTeam.Id;
 		db.AddRange(projects);
 
+		// One board connection per team: each lead configures their own and only the team sees it.
 		var connection = new BoardConnection
 		{
-			Name = await FreeAsync("Azure DevOps Bassline", n => db.Set<BoardConnection>().AnyAsync(c => c.Name == n, cancellationToken)),
+			TeamId = platform.Id, Name = "Azure DevOps Plataforma",
 			Provider = BoardProvider.AzureDevOps, BaseUrl = "https://dev.azure.com/bassline", IsActive = true, LastSyncAt = now.AddHours(-2), LastSyncStatus = SyncStatus.Succeeded,
 		};
-		db.Add(connection);
+		db.AddRange(
+			connection,
+			new BoardConnection
+			{
+				TeamId = product.Id, Name = "Jira Producto", Provider = BoardProvider.Jira, BaseUrl = "https://bassline-producto.atlassian.net",
+				UserEmail = "mateo.ruiz@bassline.test", IsActive = true, LastSyncAt = now.AddHours(-5), LastSyncStatus = SyncStatus.Succeeded,
+			},
+			new BoardConnection
+			{
+				TeamId = supportTeam.Id, Name = "Azure DevOps Soporte", Provider = BoardProvider.AzureDevOps, BaseUrl = "https://dev.azure.com/bassline-soporte",
+				IsActive = true, LastSyncAt = now.AddDays(-1), LastSyncStatus = SyncStatus.Failed, LastSyncErrorCode = ErrorCodes.Boards.AuthenticationFailed,
+			});
 
 		// Tasks: per client project, the first ones done along the period (the fixed price contract earns by progress), then in progress and to do.
 		string[][] taskTitles =
@@ -347,8 +388,7 @@ public static class DemoData
 					sheet.RejectionReason = "Faltan comentarios en las reuniones.";
 				if (status == TimesheetStatus.Submitted)
 					submittedWeeks++;
-				var main = projects[i % 4];
-				var second = projects[(i + 1) % 4];
+				var (main, second) = WorkOf(i);
 				var mainTasks = workItems.Where(x => x.ProjectId == main.Id).ToList();
 				var task = mainTasks[(WeeksOfHours - w + i) % mainTasks.Count];
 				var sheetRows = new List<(Guid ProjectId, Guid? WorkItemId, Guid? ActivityId)>();

@@ -49,7 +49,7 @@ public static class Menu
 				[
 					new("ConfigCompany", Icons.Material.Outlined.Apartment, "/settings/company", [QuorumPermissions.System.Settings]),
 					new("ConfigUsers", Icons.Material.Outlined.ManageAccounts, "/settings/users", [QuorumPermissions.System.Users, QuorumPermissions.System.Roles]),
-					new("ConfigBoards", Icons.Material.Outlined.ViewKanban, "/settings/boards", [QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.Sync]),
+					new("ConfigBoards", Icons.Material.Outlined.ViewKanban, "/settings/boards", [QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.ConfigureAll, QuorumPermissions.Boards.Sync]),
 					new("ConfigActivities", Icons.Material.Outlined.Category, "/settings/activity-types", [QuorumPermissions.System.Settings]),
 					new("ConfigAbsences", Icons.Material.Outlined.EventBusy, "/settings/absence-types", [QuorumPermissions.Absences.Configure]),
 					new("ConfigHolidays", Icons.Material.Outlined.Celebration, "/settings/holidays", [QuorumPermissions.Absences.Configure]),

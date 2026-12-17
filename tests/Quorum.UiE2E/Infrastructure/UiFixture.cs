@@ -50,8 +50,19 @@ public sealed class UiFixture : IAsyncLifetime
 		}
 	}
 
+	/// <summary>
+	/// The API clock is manual: if it stayed at the start of the run, after the lifetime of the JWT (long runs) the browser would see
+	/// every new token as expired and end on the login page. Each new page catches it up with the real time (it never goes back).
+	/// </summary>
+	public void SyncClock()
+	{
+		if (Api.Clock.GetUtcNow() < DateTimeOffset.UtcNow)
+			Api.Clock.Set(DateTimeOffset.UtcNow);
+	}
+
 	public async Task<IPage> NewPageAsync()
 	{
+		SyncClock();
 		var context = await Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = BaseUrl, Locale = "es-AR", ViewportSize = new() { Width = 1440, Height = 900 } });
 		context.SetDefaultTimeout(45_000);
 		return await context.NewPageAsync();

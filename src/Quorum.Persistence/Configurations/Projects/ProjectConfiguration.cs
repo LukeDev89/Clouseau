@@ -19,10 +19,12 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
 		b.Property(x => x.Color).HasMaxLength(20);
 		b.HasOne(x => x.Client).WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
 		b.HasOne(x => x.Contract).WithMany().HasForeignKey(x => x.ContractId).OnDelete(DeleteBehavior.Restrict);
+		b.HasOne(x => x.Team).WithMany().HasForeignKey(x => x.TeamId).OnDelete(DeleteBehavior.SetNull);
 		b.HasOne(x => x.ManagerPerson).WithMany().HasForeignKey(x => x.ManagerPersonId).OnDelete(DeleteBehavior.SetNull);
 		b.HasIndex(x => x.Code).IsUnique();
 		b.HasIndex(x => x.ClientId);
 		b.HasIndex(x => x.ManagerPersonId);
+		b.HasIndex(x => x.TeamId);
 		b.HasIndex(x => x.Status);
 	}
 }

@@ -69,8 +69,8 @@ public interface IOccupancyService
 }
 
 /// <summary>
-/// Occupancy of the people the current user sees (Team page): the Administrator, every active person; anyone else, their people
-/// (IVisibilityService) and themselves. Needs one of TimeTracking.ViewTeam, TimeTracking.Approve, Absences.Approve or Projects.Assign.
+/// Occupancy of the people the current user sees (Team page): the Administrator and TimeTracking.ViewAll, every active person; anyone else,
+/// their people (IVisibilityService) and themselves. Needs one of TimeTracking.ViewTeam, TimeTracking.Approve, Absences.Approve or Projects.Assign.
 /// </summary>
 public sealed class OccupancyService(QuorumDbContext db, ICurrentUser currentUser, IVisibilityService visibility, IWorkCalendar calendar) : IOccupancyService
 {
@@ -89,7 +89,7 @@ public sealed class OccupancyService(QuorumDbContext db, ICurrentUser currentUse
 		var to = from.AddMonths(1).AddDays(-1);
 
 		var scope = await visibility.GetScopeAsync(cancellationToken);
-		var people = scope.Filter(db.Set<Person>().AsNoTracking(), p => p.Id)
+		var people = (scope.Has(ScopeAreas.Hours) ? db.Set<Person>().AsNoTracking() : scope.Filter(db.Set<Person>().AsNoTracking(), p => p.Id))
 			.Where(p => p.IsActive && p.HireDate <= to && (p.TerminationDate == null || p.TerminationDate >= from));
 		var persons = await people.OrderBy(p => p.LastName).ThenBy(p => p.FirstName)
 			.Select(p => new { p.Id, Name = p.FirstName + " " + p.LastName, Role = p.JobRole.Name })

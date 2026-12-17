@@ -47,11 +47,14 @@ public sealed class RagService(
 	QuorumDbContext db,
 	ICurrentUser currentUser,
 	IReportAccessService accessService,
+	IVisibilityService visibility,
 	IReportDataLoader loader,
 	INotifier notifier,
 	IAuditLogger audit,
 	TimeProvider clock) : IRagService
 {
+	private IReadOnlySet<Guid> _ledProjects = new HashSet<Guid>();
+
 	private DateOnly Today => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
 
 	/// <summary>Monday of the week of the date.</summary>
@@ -318,14 +321,19 @@ public sealed class RagService(
 			.FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken) ?? throw new NotFoundException();
 		var access = await accessService.GetForRagAsync(cancellationToken);
 		if (!access.CanSeeProject(projectId))
-			throw new ForbiddenException(ErrorCodes.Reports.ProjectNotVisible);
+			throw new NotFoundException(ErrorCodes.Reports.ProjectNotVisible);
+		_ledProjects = (await visibility.GetScopeAsync(cancellationToken)).LedProjectIds;
 		return project;
 	}
 
+	/// <summary>
+	/// Rag.Edit on a project the user leads (manages it or leads its team), or on any project with Rag.Configure or Projects.ViewAll (Management).
+	/// </summary>
 	private bool CanEdit(Project project) =>
 		currentUser.HasPermission(QuorumPermissions.Rag.Edit)
-		&& (currentUser.IsAdministrator || currentUser.HasPermission(QuorumPermissions.Rag.Configure)
-			|| (project.ManagerPersonId is not null && project.ManagerPersonId == currentUser.PersonId));
+		&& (currentUser.IsAdministrator || currentUser.HasPermission(QuorumPermissions.Rag.Configure) || currentUser.HasPermission(QuorumPermissions.Projects.ViewAll)
+			|| (project.ManagerPersonId is not null && project.ManagerPersonId == currentUser.PersonId)
+			|| _ledProjects.Contains(project.Id));
 
 	private void EnsureCanEdit(Project project)
 	{

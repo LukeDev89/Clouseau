@@ -105,4 +105,65 @@ public class VisibilityRulesTests
 		Assert.False(scope.IncludesInTeam(_dev2));
 		Assert.False(scope.IncludesInTeam(_lead));
 	}
+
+	[Fact]
+	public void A_member_sees_the_teams_they_belong_to_and_their_mates_but_does_not_act_on_them()
+	{
+		var teamA = Guid.NewGuid();
+		var teamB = Guid.NewGuid();
+		var teamC = Guid.NewGuid();
+		var data = OrgChart(
+			teams: [(teamA, _lead), (teamB, _manager), (teamC, _foreign)],
+			members: [(teamA, _dev1, Before, null), (teamA, _dev2, Before, null), (teamB, _dev1, Before, null), (teamC, _foreign, Before, null),
+				(teamC, _dev1, Before, Today.AddDays(-1))]);
+		var scope = VisibilityRules.Compute(false, _dev1, Today, data);
+		Assert.Equal(new[] { teamA, teamB }.OrderBy(x => x), scope.TeamIds.OrderBy(x => x));
+		Assert.Empty(scope.LedTeamIds);
+		Assert.True(scope.SeesTeam(teamA));
+		Assert.False(scope.SeesTeam(teamC));
+		Assert.True(scope.SeesPerson(_dev2));
+		Assert.True(scope.SeesPerson(_lead));
+		Assert.True(scope.SeesPerson(_manager));
+		Assert.False(scope.SeesPerson(_foreign));
+		Assert.False(scope.IncludesInTeam(_dev2));
+	}
+
+	[Fact]
+	public void Projects_come_from_the_teams_the_management_and_the_assignments()
+	{
+		var team = Guid.NewGuid();
+		var other = Guid.NewGuid();
+		var (teamProject, foreignProject, managed, assigned, ledElsewhere) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+		var data = OrgChart(
+			teams: [(team, _lead), (other, _foreign)],
+			members: [(team, _dev1, Before, null), (other, _dev2, Before, null)],
+			projects: [(managed, _dev1)],
+			assignments: [(assigned, _dev1, Before, Today.AddDays(-30))]) with
+		{
+			ProjectTeams = [(teamProject, team), (foreignProject, other), (ledElsewhere, other)],
+		};
+		var scope = VisibilityRules.Compute(false, _dev1, Today, data);
+		Assert.True(scope.SeesProject(teamProject));
+		Assert.True(scope.SeesProject(managed));
+		Assert.True(scope.SeesProject(assigned));
+		Assert.False(scope.SeesProject(foreignProject));
+		Assert.Equal([managed], scope.LedProjectIds);
+
+		var lead = VisibilityRules.Compute(false, _lead, Today, data);
+		Assert.Contains(teamProject, lead.LedProjectIds);
+		Assert.DoesNotContain(foreignProject, lead.ProjectIds);
+	}
+
+	[Fact]
+	public void Area_permissions_lift_the_limit_of_their_area_only()
+	{
+		var scope = VisibilityRules.Compute(false, _dev1, Today, OrgChart(), VisibilityRules.AreasOf(p => p == "People.ViewAll"));
+		Assert.True(scope.SeesPerson(_foreign));
+		Assert.True(scope.SeesTeam(Guid.NewGuid()));
+		Assert.False(scope.SeesProject(Guid.NewGuid()));
+		Assert.False(scope.IncludesInTeam(_foreign));
+
+		var all = VisibilityRules.Compute(true, null, Today, OrgChart());
+		Assert.True(all.Has(ScopeAreas.Everything));
+	}
 }

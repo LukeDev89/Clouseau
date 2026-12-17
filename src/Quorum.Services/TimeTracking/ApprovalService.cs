@@ -34,7 +34,7 @@ public sealed class ApprovalService(
 	public const string KindApproved = "hours.weekApproved";
 	public const string KindRejected = "hours.weekRejected";
 
-	/// <summary>Weeks of the user's people (never their own, unless administrator).</summary>
+	/// <summary>Weeks of the user's people, or of everyone with TimeTracking.ViewAll (never their own, unless administrator).</summary>
 	private async Task<IQueryable<Timesheet>> VisibleAsync(CancellationToken cancellationToken)
 	{
 		if (!currentUser.HasPermission(QuorumPermissions.TimeTracking.ViewTeam) && !currentUser.HasPermission(QuorumPermissions.TimeTracking.Approve) && !currentUser.IsAdministrator)
@@ -43,6 +43,8 @@ public sealed class ApprovalService(
 		var query = db.Set<Timesheet>().AsNoTracking();
 		if (scope.All)
 			return query;
+		if (scope.Has(ScopeAreas.Hours))
+			return query.Where(t => t.PersonId != scope.Self);
 		var team = scope.Team.ToList();
 		return query.Where(t => team.Contains(t.PersonId));
 	}
@@ -154,6 +156,10 @@ public sealed class ApprovalService(
 	private async Task DecideAsync(Guid id, bool approve, string? reason, CancellationToken cancellationToken)
 	{
 		var timesheet = await db.Set<Timesheet>().Include(t => t.Person).FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException();
+		// The week of someone who is not one of the user's people does not exist for them.
+		var scope = await visibility.GetScopeAsync(cancellationToken);
+		if (!scope.IncludesInTeam(timesheet.PersonId) && !scope.Has(ScopeAreas.Hours) && timesheet.PersonId != scope.Self)
+			throw new NotFoundException();
 		await visibility.EnsureCanActOnAsync(timesheet.PersonId, QuorumPermissions.TimeTracking.Approve, cancellationToken);
 		if (timesheet.PersonId == currentUser.PersonId && !currentUser.IsAdministrator)
 			throw new ForbiddenException();

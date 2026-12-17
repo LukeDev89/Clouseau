@@ -72,6 +72,15 @@ public static class TestData
 		return project;
 	}
 
+	/// <summary>Project owned by a team (its members see it; its lead manages it).</summary>
+	public static async Task<Project> TeamProjectAsync(QuorumDbContext db, Guid teamId, Guid? managerPersonId = null)
+	{
+		var project = await ProjectAsync(db, managerPersonId);
+		project.TeamId = teamId;
+		await db.SaveChangesAsync();
+		return project;
+	}
+
 	/// <summary>Active user with the given roles (names from <see cref="QuorumPermissions.Roles"/>), with no pending password change.</summary>
 	public static async Task<User> UserAsync(QuorumDbContext db, string? userName = null, Guid? personId = null, string password = DefaultPassword, params string[] roles)
 	{

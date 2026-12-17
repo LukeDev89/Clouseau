@@ -20,6 +20,7 @@ public sealed class ProjectQuery : PageQuery
 	public bool IncludeClosed { get; set; }
 	public Guid? ClientId { get; set; }
 	public Guid? ManagerPersonId { get; set; }
+	public Guid? TeamId { get; set; }
 
 	/// <summary>Only projects the current user manages.</summary>
 	public bool Mine { get; set; }
@@ -53,6 +54,8 @@ public sealed class ProjectDto
 	public string? Description { get; set; }
 	public Guid? ClientId { get; set; }
 	public string? ClientName { get; set; }
+	public Guid? TeamId { get; set; }
+	public string? TeamName { get; set; }
 	public Guid? ContractId { get; set; }
 	public string? ContractName { get; set; }
 	public string? ContractBillingMode { get; set; }
@@ -80,6 +83,8 @@ public sealed class SaveProjectRequest
 	public string? Description { get; set; }
 	public Guid? ClientId { get; set; }
 	public Guid? ContractId { get; set; }
+	/// <summary>Team the project belongs to (one of the user's teams).</summary>
+	public Guid? TeamId { get; set; }
 	public Guid? ManagerPersonId { get; set; }
 	public DateOnly StartDate { get; set; }
 	public DateOnly? EndDate { get; set; }

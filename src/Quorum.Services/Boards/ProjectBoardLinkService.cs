@@ -15,20 +15,19 @@ public interface IProjectBoardLinkService
 	Task DeleteAsync(Guid linkId, CancellationToken cancellationToken = default);
 }
 
-public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger audit) : IProjectBoardLinkService
+/// <summary>Links of a connection: the user configures the connection (<see cref="IBoardAccess"/>) and the project is one of theirs.</summary>
+public sealed class ProjectBoardLinkService(QuorumDbContext db, IBoardAccess access, IAuditLogger audit) : IProjectBoardLinkService
 {
 	public async Task<IReadOnlyList<ProjectBoardLinkDto>> ListAsync(Guid connectionId, CancellationToken cancellationToken = default)
 	{
-		if (!await db.Set<BoardConnection>().AnyAsync(c => c.Id == connectionId, cancellationToken))
-			throw new NotFoundException();
+		await access.EnsureManageableAsync(connectionId, cancellationToken);
 		return await Project(db.Set<ProjectBoardLink>().Where(l => l.BoardConnectionId == connectionId).OrderBy(l => l.Project.Code).ThenBy(l => l.ExternalProjectName))
 			.ToListAsync(cancellationToken);
 	}
 
 	public async Task<ProjectBoardLinkDto> CreateAsync(Guid connectionId, SaveProjectBoardLinkRequest request, CancellationToken cancellationToken = default)
 	{
-		if (!await db.Set<BoardConnection>().AnyAsync(c => c.Id == connectionId, cancellationToken))
-			throw new NotFoundException();
+		await access.EnsureManageableAsync(connectionId, cancellationToken);
 		await EnsureProjectAsync(request.ProjectId, cancellationToken);
 		await EnsureUniqueAsync(connectionId, request, null, cancellationToken);
 		var link = new ProjectBoardLink { BoardConnectionId = connectionId };
@@ -42,6 +41,7 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 	public async Task<ProjectBoardLinkDto> UpdateAsync(Guid linkId, SaveProjectBoardLinkRequest request, CancellationToken cancellationToken = default)
 	{
 		var link = await db.Set<ProjectBoardLink>().FirstOrDefaultAsync(l => l.Id == linkId, cancellationToken) ?? throw new NotFoundException();
+		await access.EnsureManageableAsync(link.BoardConnectionId, cancellationToken);
 		await EnsureProjectAsync(request.ProjectId, cancellationToken);
 		await EnsureUniqueAsync(link.BoardConnectionId, request, linkId, cancellationToken);
 		var scopeChanged = link.ProjectId != request.ProjectId || link.ExternalProjectId != request.ExternalProjectId.Trim();
@@ -59,6 +59,7 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 	public async Task DeleteAsync(Guid linkId, CancellationToken cancellationToken = default)
 	{
 		var link = await db.Set<ProjectBoardLink>().FirstOrDefaultAsync(l => l.Id == linkId, cancellationToken) ?? throw new NotFoundException();
+		await access.EnsureManageableAsync(link.BoardConnectionId, cancellationToken);
 		await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
 		{
 			await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -93,6 +94,7 @@ public sealed class ProjectBoardLinkService(QuorumDbContext db, IAuditLogger aud
 
 	private async Task EnsureProjectAsync(Guid projectId, CancellationToken cancellationToken)
 	{
+		await access.EnsureProjectAsync(projectId, cancellationToken);
 		if (!await db.Set<Project>().AnyAsync(p => p.Id == projectId, cancellationToken))
 			throw new NotFoundException();
 	}

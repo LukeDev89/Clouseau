@@ -102,7 +102,7 @@ public class FeedbackTests(ApiFixture fixture)
 		var history = await personClient.GetOkAsync<FeedbackHistoryDto>($"/api/feedback/people/{person.Id}/history");
 		var entry = Assert.Single(history.Items, h => h.CycleId == cycle.Id);
 		Assert.Equal(3m, entry.Average);
-		Assert.Equal(HttpStatusCode.Forbidden, (await otherClient.GetAsync($"/api/feedback/people/{person.Id}/history")).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await otherClient.GetAsync($"/api/feedback/people/{person.Id}/history")).StatusCode);
 	}
 
 	[Fact]
