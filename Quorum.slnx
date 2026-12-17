@@ -13,6 +13,9 @@
     <Project Path="tests/Quorum.IntegrationTests/Quorum.IntegrationTests.csproj" />
     <Project Path="tests/Quorum.UiE2E/Quorum.UiE2E.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Quorum.DemoSeed/Quorum.DemoSeed.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />

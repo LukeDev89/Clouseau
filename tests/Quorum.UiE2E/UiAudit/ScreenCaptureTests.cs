@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
-using Quorum.Testing;
+using Quorum.DemoSeed;
 using Quorum.UiE2E.Infrastructure;
 using static Microsoft.Playwright.Assertions;
 
@@ -66,7 +66,7 @@ public class ScreenCaptureTests(UiAuditFixture fixture)
 				var page = await fixture.NewPageAsync(width, height);
 				await page.GotoAsync("/login");
 				await page.Locator("#user").FillAsync(user);
-				await page.Locator("#password").FillAsync(TestData.DefaultPassword);
+				await page.Locator("#password").FillAsync(DemoData.Password);
 				await page.GetByTestId("login-login").ClickAsync();
 				await Expect(page).ToHaveURLAsync(new Regex("/$"), new() { Timeout = 60_000 });
 				foreach (var route in routes.Where(Wanted))

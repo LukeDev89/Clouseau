@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Quorum.Testing\Quorum.Testing.csproj" />
+    <ProjectReference Include="..\..\tools\Quorum.DemoSeed\Quorum.DemoSeed.csproj" />
   </ItemGroup>
 
 </Project>

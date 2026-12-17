@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using Quorum.DemoSeed;
 using Quorum.Testing;
 
 namespace Quorum.UiE2E.Infrastructure;
