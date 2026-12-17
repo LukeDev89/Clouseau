@@ -76,9 +76,10 @@ internal static class Program
 		services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
 		// Only on an empty database (without administrator). Never inside the repository: for the API's own database it is the same file the API
 		// writes (the previous one belonged to an administrator that no longer exists); for another database (--connection) it is named after it.
-		var dataDirectory = configuration["Quorum:DataDirectory"] is { Length: > 0 } configuredDirectory
+		// The API keeps it in the server data folder of the Bassline SDK (BASSLINE_SERVER_DATA_DIR or %ProgramData%\Bassline\ServerData\Quorum-v1.0).
+		var dataDirectory = Environment.GetEnvironmentVariable("BASSLINE_SERVER_DATA_DIR") is { Length: > 0 } configuredDirectory
 			? Path.GetFullPath(configuredDirectory)
-			: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Bassline", "Quorum");
+			: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Bassline", "ServerData", "Quorum-v1.0");
 		var adminPasswordFile = Path.Combine(dataDirectory, ownConnection ? $"initial-admin-{target.Database}.txt" : "initial-admin.txt");
 		services.PostConfigure<SeedOptions>(o => o.AdminPasswordFile = adminPasswordFile);
 		services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Bassline.AuthSDK.Extensions;
 using Bassline.AuthSDK.Models;
 using Bassline.AuthSDK.Security;
 using Bassline.Components.Extensions;
@@ -20,23 +21,8 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 // License: delegated client of Quorum.Api (the API that serves this web is the delegated server); each linked browser is a seat and signs
 // the login and the session renewal with WebCrypto (AddBasslineDeviceSigning), so the web is opened over HTTPS or from localhost.
-builder.Services.AddBasslineBlazorWasm(builder.Configuration, auth =>
-{
-	auth.AppId = "Quorum-v1.0";
-	auth.Topology = LicenseTopology.DelegatedClient;
-	auth.AcceptAnnexLicenses = false;
-}, app =>
-{
-	app.ProductName = "Quorum";
-	// The "valid license" card says "Redirigiendo al home de sesión" even when there is a session: it is shown for the minimum the SDK allows
-	// so that a reload (F5) returns to the page right away.
-	app.LicenseSuccessDelayMs = BasslineAppOptions.MinLicenseSuccessDelayMs;
-}, update =>
-{
-	// The SDK's update notice compares this version with the product manifest. Without it, it downloads version.json and then
-	// bassline.json from the web root on every page (two 404, Quorum publishes neither).
-	update.LocalVersion = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
-});
+// Identity and rules come from bassline.json; the "valid license" card is shown for the minimum the SDK allows.
+builder.Services.AddBasslineBlazorWasm(builder.Configuration, configureApp: app => app.LicenseSuccessDelayMs = BasslineAppOptions.MinLicenseSuccessDelayMs);
 var apiBase = builder.HostEnvironment.BaseAddress;
 builder.Services.AddTransient<AcceptLanguageHandler>();
 builder.Services.AddHttpClient(AuthSession.ApiClient, c => c.BaseAddress = new Uri(apiBase))
@@ -61,6 +47,8 @@ builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredServ
 builder.Services.AddAuthorizationCore();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddTransient<AuthHeaderHandler>();
+// Contact with Bassline support (SDK page /license/support): relayed by Quorum.Api with the session of the administrator.
+builder.Services.AddBasslineSupportHttpClient().AddHttpMessageHandler<AuthHeaderHandler>();
 
 // Refit clients: all the Quorum.Contracts interfaces with [QuorumApi] (a new module does not touch this list). They carry the JWT and the
 // device signature of the login and the refresh, and Accept-Language with the language chosen by the user (the API answers the errors in it).

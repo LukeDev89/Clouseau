@@ -57,6 +57,8 @@ public static class Menu
 					new("ConfigRag", Icons.Material.Outlined.Traffic, "/settings/rag", [QuorumPermissions.Rag.Configure]),
 					new("ConfigExchangeRates", Icons.Material.Outlined.CurrencyExchange, "/settings/exchange-rates", [QuorumPermissions.System.Settings]),
 					new("ConfigAudit", Icons.Material.Outlined.History, "/settings/audit", [QuorumPermissions.System.Audit]),
+					new("ConfigLicense", Icons.Material.Outlined.VerifiedUser, "/license/status", [QuorumPermissions.System.Settings]),
+					new("ConfigSupport", Icons.Material.Outlined.SupportAgent, "/license/support", [QuorumPermissions.System.Settings]),
 				],
 			},
 		],

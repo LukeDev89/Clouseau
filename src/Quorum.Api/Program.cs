@@ -24,10 +24,14 @@ using Quorum.Services.Boards;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.AddBasslineSerilog("Quorum.Api");
+// The Bassline installer can leave the API as a Windows Service (always on for the browsers of the network); outside a service it does nothing.
+builder.Services.AddWindowsService(o => o.ServiceName = "Quorum");
 
-var dataDirectory = StartupConfiguration.ResolveDataDirectory(builder.Configuration);
+// Server data folder of the Bassline SDK (%ProgramData%\Bassline\ServerData\<appId of bassline.json>; BASSLINE_SERVER_DATA_DIR changes it):
+// the .lic of the SDK, the session signing key, the DataProtection keys and the initial administrator password.
+var dataDirectory = BasslineServerLicenseOptions.DefaultDataFolder();
 
-// JWT signing key: the configured one or, on a new installation, a random one stored protected in the data folder (like Tecton).
+// JWT signing key: the configured one or, on a new installation, a random one stored protected in the data folder.
 using (var startupLogger = LoggerFactory.Create(l => l.AddConsole()))
 {
 	var jwtSecret = StartupConfiguration.EnsureJwtSecret(builder.Configuration, startupLogger.CreateLogger("Quorum.Api.Startup"));
@@ -71,20 +75,9 @@ builder.Services.AddSingleton<IAccessTokenFactory, JwtAccessTokenFactory>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddAuthorization();
 
-// Delegated license (Bassline): this API is the Quorum delegated server; each linked browser is a seat. The SDK provides the cycle with
-// Bassline, the middleware (license required on /api), the DelegatedClient endpoints and the development bypass (Development + Debug).
-builder.Services.AddBasslineServerLicense(builder.Configuration, o =>
-{
-	o.AppId = "Quorum-v1.0";
-	o.ProductName = "Quorum";
-	// Whoever manages the system settings activates or replaces the server license.
-	o.IsServerAdministrator = http => Task.FromResult(http.User.HasClaim(QuorumPermissions.ClaimType, QuorumPermissions.System.Settings));
-	// The service report link the client receives by mail (without a session) keeps working even if the server license fails.
-	o.AdditionalExcludedPaths.Add("/api/reports/service-report/download");
-	// Without a valid server license nobody signs in, not even the administrator: the API (/api) and the real time hub (/hubs, an open
-	// session would keep receiving notifications) answer 503. Since SDK 1.24.4 both are protected by default and logout is the only standard
-	// exception. The web itself and the SDK license endpoints stay open (license screen).
-});
+// Bassline (delegated server): everything comes from the SDK and bassline.json (appId, product name, who administers the server license and the
+// public routes that keep working without it). Each linked browser is a seat.
+builder.Services.AddBasslineServerLicense(builder.Configuration);
 
 builder.Services.AddExceptionHandler<QuorumExceptionHandler>();
 builder.Services.AddProblemDetails();

@@ -1,11 +1,12 @@
 <Project>
   <ItemGroup>
     <!-- Bassline (feed local ../Bassline/ops/nuget, ver NuGet.config) -->
-    <PackageVersion Include="Bassline.AuthSDK" Version="1.24.5" />
-    <PackageVersion Include="Bassline.AspNetCore" Version="1.24.5" />
-    <PackageVersion Include="Bassline.Components" Version="1.24.5" />
-    <PackageVersion Include="Bassline.Security" Version="1.24.5" />
-    <PackageVersion Include="Bassline.Mail" Version="1.24.5" />
+    <PackageVersion Include="Bassline.AuthSDK" Version="1.25.0" />
+    <PackageVersion Include="Bassline.AspNetCore" Version="1.25.0" />
+    <PackageVersion Include="Bassline.Components" Version="1.25.0" />
+    <PackageVersion Include="Bassline.Database" Version="1.25.0" />
+    <PackageVersion Include="Bassline.Security" Version="1.25.0" />
+    <PackageVersion Include="Bassline.Mail" Version="1.25.0" />
 
     <!-- ASP.NET / BCL .NET 11 -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
@@ -20,6 +21,7 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />

@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Bassline.Database" />
     <PackageReference Include="Bassline.Mail" />
     <PackageReference Include="BCrypt.Net-Next" />
     <PackageReference Include="ClosedXML" />

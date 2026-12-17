@@ -86,11 +86,24 @@ public class TeamScopeTests(ApiFixture fixture)
 		return await LoginAsync(user);
 	}
 
-	private static async Task<IReadOnlyList<Guid>> PeopleAsync(HttpClient client) =>
-		(await client.GetFromJsonAsync<PagedResult<PersonListItemDto>>("/api/people?pageSize=500"))!.Items.Select(p => p.Id).ToList();
+	private static Task<IReadOnlyList<Guid>> PeopleAsync(HttpClient client) =>
+		AllPagesAsync<PersonListItemDto>(client, "/api/people", p => p.Id);
 
-	private static async Task<IReadOnlyList<Guid>> ProjectsAsync(HttpClient client) =>
-		(await client.GetFromJsonAsync<PagedResult<ProjectListItemDto>>("/api/projects?pageSize=500"))!.Items.Select(p => p.Id).ToList();
+	private static Task<IReadOnlyList<Guid>> ProjectsAsync(HttpClient client) =>
+		AllPagesAsync<ProjectListItemDto>(client, "/api/projects", p => p.Id);
+
+	/// <summary>Every page of a list (the shared database of the suite can hold more rows than the maximum page size).</summary>
+	private static async Task<IReadOnlyList<Guid>> AllPagesAsync<T>(HttpClient client, string path, Func<T, Guid> id)
+	{
+		var ids = new List<Guid>();
+		for (var page = 1; ; page++)
+		{
+			var result = (await client.GetFromJsonAsync<PagedResult<T>>($"{path}?page={page}&pageSize={PageQuery.MaxPageSize}"))!;
+			ids.AddRange(result.Items.Select(id));
+			if (page >= result.TotalPages)
+				return ids;
+		}
+	}
 
 	private static async Task<IReadOnlyList<Guid>> TeamsAsync(HttpClient client) =>
 		(await client.GetFromJsonAsync<List<TeamListItemDto>>("/api/people/teams"))!.Select(t => t.Id).ToList();

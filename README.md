@@ -1,7 +1,7 @@
 # Quorum
 
 Gestión de horas, proyectos y equipo de Bassline (reemplaza a Clouseau). Una instalación es una empresa. La API (ASP.NET Core) sirve
-también la web (Blazor WebAssembly + MudBlazor). Base PostgreSQL. Licencia Bassline como servidor delegado (AppId `Quorum-v1.0`).
+también la web (Blazor WebAssembly + MudBlazor). Base PostgreSQL. Licencia Bassline como servidor delegado (el `appId` está en `bassline.json`).
 
 La especificación funcional está en `docs/ESPECIFICACION.md` y el diseño visual en `docs/DISENO-UI.md`. Las convenciones para trabajar
 en el código, en `CLAUDE.md`.
@@ -44,7 +44,8 @@ dotnet run --project src/Quorum.Api          # https://localhost:47020 (API + we
 
 Al arrancar, la API aplica las migraciones y siembra los datos de fábrica (roles, tipos de actividad y de ausencia, feriados, factores RAG,
 canales y el usuario `admin`). Si `Seed:AdminPassword` no está configurada, la contraseña inicial del admin queda en
-`<carpeta de datos>/initial-admin.txt` y se pide cambiarla en el primer ingreso. La licencia es la del SDK de Bassline (servidor delegado:
+`initial-admin.txt` de la carpeta de datos del SDK (`%ProgramData%\Bassline\ServerData\Quorum-v1.0`, o `BASSLINE_SERVER_DATA_DIR`; ahí
+también quedan `jwt-secret.key` y las claves de DataProtection) y se pide cambiarla en el primer ingreso. La licencia es la del SDK de Bassline (servidor delegado:
 `AddBasslineServerLicense` + `MapBasslineDelegatedLicenseEndpoints`; la web es cliente delegado). En Development usa el salto de desarrollo
 del SDK (`BasslineServerLicense:AllowDevelopmentBypass`, solo con la API compilada en Debug).
 
@@ -55,6 +56,20 @@ pantalla de licencia del SDK (`BasslineAppShell`), nunca el login: sin activar, 
 (la clave activa o renueva la licencia del servidor, sin sesión, desde el propio equipo servidor) y «Reintentar»; suspendida, solo
 «Reintentar» (el aviso dice que nadie entra hasta que Bassline la rehabilite). Si la licencia cae con la web abierta (en la app o en el login), el vigía del SDK (`BasslineAuth:ServerLicenseWatchSeconds`,
 60 s por defecto, en `wwwroot/appsettings.json`) o el primer pedido rechazado por la API llevan a esa pantalla.
+
+## Instalación en el servidor del cliente
+
+Quorum es un enlatado con planes y puestos y se instala con el instalador de Bassline del paquete servidor (`bassline.json`,
+`installerProfile`): `Quorum.Api.exe` como Servicio de Windows, PostgreSQL y la clave de licencia en el paso «Licencia del servidor» (queda
+en `%ProgramData%\Bassline\ServerLicense\Quorum-v1.0\license-key.json`, DPAPI de máquina; o un `server.blic` si Bassline eximió la
+licencia). La API se activa sola con esa clave al arrancar. No hay cliente para instalar: cada puesto entra con el navegador.
+
+El navegador firma su asiento con WebCrypto, que solo existe por HTTPS (o en `localhost`). Por eso el instalador configura HTTPS
+(`installerProfile.serverHttps`, puerto 46443): genera un certificado para el equipo en `%ProgramData%\Bassline\ServerTls\Quorum-v1.0`
+y escribe el endpoint de Kestrel. La gente entra a `https://SERVIDOR:46443`; el `server.crt` se instala como confiable en los puestos (o se
+usa el certificado de la empresa con `--https-pfx`). La dirección HTTP (`http://localhost:46020`) queda solo para el propio servidor.
+
+La integración completa con Bassline está en `docs/INTEGRACION-BASSLINE.md`.
 
 Migraciones (una sola mientras no haya producción; si cambia el modelo se regenera):
 

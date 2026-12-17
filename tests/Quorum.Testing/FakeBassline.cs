@@ -83,6 +83,12 @@ public sealed class FakeBassline : IAsyncDisposable
 
 	public ConcurrentQueue<string> Requests { get; } = new();
 
+	/// <summary>No network: every request answers 503 (it is still recorded in <see cref="Requests"/>).</summary>
+	public bool Unavailable { get; set; }
+
+	/// <summary>Messages to support received in <c>POST api/feedback/app</c> (license session and app signature of the server).</summary>
+	public ConcurrentQueue<JsonNode> Feedback { get; } = new();
+
 	public int CountRequests(string path) => Requests.Count(r => r.EndsWith(" " + path, StringComparison.Ordinal));
 
 	/// <summary>Seats of the license (browsers). The real Quorum plan has more; the tests do not need them.</summary>
@@ -139,6 +145,11 @@ public sealed class FakeBassline : IAsyncDisposable
 		app.Use(async (ctx, next) =>
 		{
 			Requests.Enqueue($"{ctx.Request.Method} {ctx.Request.Path}");
+			if (Unavailable)
+			{
+				ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+				return;
+			}
 			await next();
 		});
 
@@ -156,6 +167,18 @@ public sealed class FakeBassline : IAsyncDisposable
 				return Results.Json(new { success = false, error = "Invalid license proof" }, statusCode: 401);
 			MarkNonceUsed(body);
 			return Results.Json(new { success = true, appSignatureAppId = AppId, appSignatureKey = AppSignatureKey });
+		});
+		// Support message of a licensed app (FeedbackController of the real Bassline): license JWT and app signature required.
+		app.MapPost("/api/feedback/app", async Task<IResult> (HttpContext ctx) =>
+		{
+			var authorization = ctx.Request.Headers.Authorization.ToString();
+			if (!authorization.StartsWith("Bearer ", StringComparison.Ordinal) || authorization.Length <= "Bearer ".Length)
+				return Results.Json(new { success = false, error = "Missing license identity." }, statusCode: 401);
+			if (ctx.Request.Headers["X-App-Id"].ToString() != AppId || string.IsNullOrEmpty(ctx.Request.Headers["X-App-Signature"].ToString()))
+				return Results.Json(new { success = false, error = "Invalid application signature." }, statusCode: 403);
+			var body = await JsonNode.ParseAsync(ctx.Request.Body) ?? new JsonObject();
+			Feedback.Enqueue(body);
+			return Results.Json(new { success = true, id = Guid.NewGuid() });
 		});
 		app.MapHub<FakeLicenseHub>("/hubs/license");
 		app.MapFallback(() => Results.NotFound());

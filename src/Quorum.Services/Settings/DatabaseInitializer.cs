@@ -1,3 +1,4 @@
+using Bassline.Database;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Quorum.Contracts.Security;
@@ -35,13 +36,15 @@ public interface IDatabaseInitializer
 	Task InitializeAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions> seedOptions, ILogger<DatabaseInitializer> logger) : IDatabaseInitializer
+public sealed class DatabaseInitializer(QuorumDbContext db, IServiceProvider services, IOptions<SeedOptions> seedOptions, ILogger<DatabaseInitializer> logger)
+	: IDatabaseInitializer
 {
 	private readonly SeedOptions _seed = seedOptions.Value;
 
 	public async Task InitializeAsync(CancellationToken cancellationToken = default)
 	{
-		await db.Database.MigrateAsync(cancellationToken);
+		// Automatic migrations of the Bassline database policy (Bassline.Database): retries while the server is not ready yet.
+		await services.MigrateBasslineDatabaseAsync<QuorumDbContext>(cancellationToken);
 		await SeedCompanyAsync(cancellationToken);
 		await SyncFactoryRolesAsync(cancellationToken);
 		await SeedActivityTypesAsync(cancellationToken);

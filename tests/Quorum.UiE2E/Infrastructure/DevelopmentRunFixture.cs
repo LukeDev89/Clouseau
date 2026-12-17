@@ -45,7 +45,7 @@ public sealed class DevelopmentRunFixture : IAsyncLifetime
 		psi.Environment["ASPNETCORE_URLS"] = BaseUrl;
 		psi.Environment["Urls"] = BaseUrl;
 		psi.Environment["ConnectionStrings__DefaultConnection"] = _connectionString;
-		psi.Environment["Quorum__DataDirectory"] = _dataDirectory;
+		psi.Environment["BASSLINE_SERVER_DATA_DIR"] = _dataDirectory;
 		psi.Environment["Seed__AdminUserName"] = AdminUserName;
 		psi.Environment["Seed__AdminPassword"] = AdminPassword;
 		psi.Environment["ExchangeRate__Enabled"] = "false";

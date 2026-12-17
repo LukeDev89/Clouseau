@@ -27,7 +27,49 @@ public sealed class ServerLicenseEnvironment : IAsyncDisposable
 	public string LicenseFile => Path.Combine(DataDirectory, "server.lic");
 	public string ProvisioningFolder => Path.Combine(DataDirectory, "provisioning");
 
+	public string ServerOfflineFile => Path.Combine(ProvisioningFolder, ServerLicenseProvisioning.OfflineFileName);
+
 	public static async Task<ServerLicenseEnvironment> CreateAsync() => new(await FakeBassline.StartAsync());
+
+	/// <summary>What the Bassline installer does with <c>--license-key</c>: it leaves the key protected with machine DPAPI (Windows only).</summary>
+	public void ProvisionKey(string key = FakeBassline.ValidKey) =>
+		ServerLicenseProvisioning.WriteKeyFile(ProvisioningFolder, ServerLicenseProvisioning.CreateRecord(FakeBassline.AppId, key, null, "tests"));
+
+	/// <summary>
+	/// Test issuer of <c>.blic</c> files. It only exists in the tests: the test host replaces the offline license service with one that also
+	/// trusts this key (the API only knows the keys embedded in the SDK).
+	/// </summary>
+	public static OfflineLicenseSigner OfflineIssuer { get; } = new(RSA.Create(3072), "quorum-tests-offline");
+
+	public static OfflineTrustedKey OfflineIssuerKey { get; } = OfflineIssuer.ExportTrustedKey();
+
+	/// <summary>
+	/// What the installer does with <c>--server-blic</c>: it leaves a signed <c>.blic</c> for THIS machine (fingerprint §18.2 with the AppId
+	/// of the server). <paramref name="topology"/> = <c>Standalone</c> simulates a desktop file.
+	/// </summary>
+	public void WriteServerOfflineLicense(string topology = OfflineLicenseTopologies.DelegatedServer, int maxUsers = 3, DateTime? expiresUtc = null)
+	{
+		var machine = OfflineMachineFingerprint.Describe(FakeBassline.AppId);
+		if (!machine.IsAvailable)
+			throw new InvalidOperationException("This machine has no machine identifier (§18.2).");
+		var now = DateTime.UtcNow;
+		var payload = new OfflineLicensePayload
+		{
+			Serial = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant(),
+			AppId = FakeBassline.AppId,
+			LicenseId = FakeBassline.LicenseId,
+			Buyer = "Exempt test client",
+			MachineHash = machine.MachineHash!,
+			IssuedAt = now.AddMinutes(-5),
+			NotBefore = now.AddMinutes(-5),
+			ExpiresAt = expiresUtc ?? now.AddYears(1),
+			MaxUsers = maxUsers,
+			Topology = topology,
+			RequestNonce = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant(),
+		};
+		Directory.CreateDirectory(ProvisioningFolder);
+		File.WriteAllText(ServerOfflineFile, OfflineIssuer.Sign(payload));
+	}
 
 	/// <summary>
 	/// Configuration of the API for this license (environment variables read when the host is built). The URL of Bassline goes by configuration

@@ -157,6 +157,39 @@ public sealed class ServerLicenseUiTests(LicenseUiFixture fixture) : IAsyncLifet
 		await Expect(page.Locator("#password")).ToHaveCountAsync(0);
 	}
 
+	[Fact]
+	public async Task The_admin_opens_the_license_status_from_the_user_menu_and_writes_to_Bassline_support_through_the_server()
+	{
+		var page = await AdminInTheAppAsync();
+
+		// «Licencia» in the user menu: the generic license screen of the SDK, with the valid license of the server.
+		await page.GetByTestId("avatar").ClickAsync();
+		await page.GetByTestId("license-status").ClickAsync();
+		await Expect(page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/license/status"));
+		await Expect(LicenseUi.Panel(page)).ToBeVisibleAsync();
+
+		// Contact with Bassline: the SDK page (/license/support, linked from the license status) posts to the relay of the SDK in Quorum.Api and
+		// the server sends it with its license (the browser never calls Bassline).
+		var bassline = new List<string>();
+		page.Request += (_, r) =>
+		{
+			if (r.Url.Contains("/api/feedback", StringComparison.OrdinalIgnoreCase))
+				bassline.Add(r.Url);
+		};
+		var before = fixture.License.Bassline.Feedback.Count;
+		await page.GetByTestId("bassline-write-support").ClickAsync();
+		await Expect(page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/license/support"));
+		await Expect(page.GetByTestId("bassline-support-name")).Not.ToHaveValueAsync(string.Empty);
+		await page.GetByTestId("bassline-support-email").FillAsync("admin@quorum.test");
+		await page.GetByTestId("bassline-support-subject").FillAsync("Consulta desde la interfaz");
+		await page.GetByTestId("bassline-support-body").FillAsync("Necesitamos ayuda con la licencia del servidor.");
+		await page.GetByTestId("bassline-support-send").ClickAsync();
+		await Expect(page.GetByTestId("bassline-support-sent")).ToBeVisibleAsync();
+		Assert.Equal(before + 1, fixture.License.Bassline.Feedback.Count);
+		Assert.Contains(fixture.License.Bassline.Feedback, f => f["subject"]?.GetValue<string>() == "Consulta desde la interfaz");
+		Assert.Empty(bassline);
+	}
+
 	/// <summary>A new browser: takes its seat with the key, signs in as the administrator and stays on the home page.</summary>
 	private async Task<IPage> AdminInTheAppAsync(int watchSeconds = LicenseUiFixture.WatchSeconds)
 	{

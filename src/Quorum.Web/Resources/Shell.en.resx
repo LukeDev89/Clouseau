@@ -53,4 +53,7 @@
   <data name="AdminHomeTitle" xml:space="preserve"><value>Administration</value></data>
   <data name="AdminHomeText" xml:space="preserve"><value>Your user is not a person of the company: it does not log hours or request absences. From here you reach what it manages.</value></data>
   <data name="AdminHomeSubtitle" xml:space="preserve"><value>Shortcuts to management and settings</value></data>
+  <data name="ConfigLicense" xml:space="preserve"><value>License</value></data>
+  <data name="ConfigSupport" xml:space="preserve"><value>Contact Bassline</value></data>
+  <data name="License" xml:space="preserve"><value>License</value></data>
 </root>

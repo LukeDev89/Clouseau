@@ -371,4 +371,8 @@
   <data name="Permission_System.Roles" xml:space="preserve"><value>Manage roles</value></data>
   <data name="Permission_System.Settings" xml:space="preserve"><value>System settings</value></data>
   <data name="Permission_System.Audit" xml:space="preserve"><value>View the audit log</value></data>
+  <data name="SettingsGroup_Support" xml:space="preserve"><value>Support and license</value></data>
+  <data name="SettingsGroup_Support_Text" xml:space="preserve"><value>The Quorum license and the contact with Bassline</value></data>
+  <data name="SettingsItem_ConfigLicense" xml:space="preserve"><value>State of the server license and of this browser</value></data>
+  <data name="SettingsItem_ConfigSupport" xml:space="preserve"><value>Suggestions, errors and questions to the Bassline team</value></data>
 </root>

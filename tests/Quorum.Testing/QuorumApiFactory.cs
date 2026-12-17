@@ -4,6 +4,7 @@ using System.Net;
 using Bassline.AspNetCore.Licensing;
 using Bassline.AuthSDK.Licensing;
 using Bassline.AuthSDK.Models;
+using Bassline.OfflineLicense;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -167,7 +168,26 @@ public sealed class QuorumApiFactory(string connectionString) : WebApplicationFa
 		});
 		services.RemoveAll<IDelegatedSeatClient>();
 		services.AddSingleton<IDelegatedSeatClient>(license.Bassline.Seats);
+		TrustTestOfflineIssuer(services);
 		services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter());
+	}
+
+	/// <summary>
+	/// Server <c>.blic</c> of the tests (§18.7): the SDK only trusts the embedded keys, so the test host replaces the offline license service with
+	/// the same one of the SDK and a verifier that also trusts <see cref="ServerLicenseEnvironment.OfflineIssuerKey"/>. Everything else (topology,
+	/// machine fingerprint, clock guard, revocation) is the SDK code. The API does not know that key.
+	/// </summary>
+	private static void TrustTestOfflineIssuer(IServiceCollection services)
+	{
+		services.RemoveAll<IOfflineLicenseService>();
+		services.AddSingleton<IOfflineLicenseService>(sp =>
+		{
+			var config = sp.GetRequiredService<BasslineAuthConfig>();
+			var factory = sp.GetRequiredService<IHttpClientFactory>();
+			var verifier = new OfflineLicenseVerifier(OfflineLicenseTrustedKeys.Embedded.Append(ServerLicenseEnvironment.OfflineIssuerKey));
+			return new OfflineLicenseService(config, null, () => factory.CreateClient("BasslineOfflineLicense"),
+				sp.GetService<Microsoft.Extensions.Logging.ILogger<OfflineLicenseService>>(), verifier, null, sp.GetRequiredService<IOfflineLicenseGuard>());
+		});
 	}
 
 	/// <summary>One turn of the server license cycle (refresh or full validation), as the background worker does.</summary>
@@ -236,7 +256,8 @@ public static class TestSettings
 		Set("Seed__AdminPassword", AdminPassword);
 		Set("BasslineServerLicense__AllowDevelopmentBypass", "true");
 		Set("BasslineServerLicense__LicenseFilePath", Path.Combine(AppContext.BaseDirectory, "test-data", "server.lic"));
-		Set("Quorum__DataDirectory", Path.Combine(AppContext.BaseDirectory, "test-data"));
+		// Server data folder of the SDK (jwt-secret.key, DataProtection keys, initial admin password), never %ProgramData% of this machine.
+		Set("BASSLINE_SERVER_DATA_DIR", Path.Combine(AppContext.BaseDirectory, "test-data"));
 		Set("Hours__Reminders__Enabled", "false");
 		Set("BasslineServerLicense__BackgroundRefresh", "false");
 		Set("RateLimiting__Enabled", "false");

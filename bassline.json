@@ -12,13 +12,19 @@
   "licenseRoute": "/license",
   "appSignatureKey": "",
   "appVersion": "1.0.0",
+  "licenseStatusRoute": "/license/status",
+  "licensing": {
+    "annexLicenses": false,
+    "serverAdministratorClaim": { "type": "permission", "value": "System.Settings" },
+    "excludedPaths": [ "/api/reports/service-report/download" ]
+  },
   "catalog": {
     "slug": "quorum",
     "legacyProductType": 0,
     "licenseMode": 0,
-    "frontendDelivery": 2,
+    "frontendDelivery": 0,
     "backendDelivery": 2,
-    "platforms": 1,
+    "platforms": 33,
     "imageUrl": "/images/quorum.svg",
     "gallery": [],
     "localizedContent": {
@@ -26,13 +32,13 @@
         "description": "Quorum es el sistema de gestión de horas, proyectos y equipo para empresas de servicios. Cargá horas cómodamente sobre las tareas de Azure DevOps o Jira, aprobá y cerrá períodos, gestioná ausencias, publicá el estado RAG semanal de cada proyecto y conocé costos, rentabilidad y ocupación. Incluye un muro tipo foro con anuncios, comentarios y menciones, feedback de desempeño, incidencias de RRHH e inventario.",
         "shortDescription": "Horas sobre tareas de Azure DevOps y Jira, ausencias, RAG semanal, costos y rentabilidad de cada proyecto.",
         "features": "[\"Carga de horas semanal\", \"Azure DevOps y Jira\", \"Ausencias y feriados\", \"RAG semanal por proyecto\", \"Costos y rentabilidad\", \"Muro y notificaciones\"]",
-        "deliveryPayload": "{\"url\": \"https://releases.bassline.ar/quorum/latest\", \"instructions\": \"Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a http://SERVIDOR:46020 (reemplazá SERVIDOR por el nombre o la IP del equipo). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.\"}"
+        "deliveryPayload": "{\"url\": \"https://releases.bassline.ar/quorum/latest\", \"instructions\": \"Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a https://SERVIDOR:46443 (reemplazá SERVIDOR por el nombre o la IP del equipo). El instalador genera un certificado HTTPS para el servidor: instalá su server.crt como confiable en los puestos (o usá el certificado de tu empresa). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.\"}"
       },
       "en": {
         "description": "Quorum is the time, project and team management system for service companies. Log hours easily on Azure DevOps or Jira tasks, approve and close periods, manage absences, publish each project weekly RAG status and see costs, profitability and utilization. It includes a forum-like wall with announcements, comments and mentions, performance feedback, HR incidents and inventory.",
         "shortDescription": "Hours on Azure DevOps and Jira tasks, absences, weekly RAG, costs and profitability of every project.",
         "features": "[\"Weekly timesheet\", \"Azure DevOps and Jira\", \"Absences and holidays\", \"Weekly project RAG\", \"Costs and profitability\", \"Wall and notifications\"]",
-        "deliveryPayload": "{\"url\": \"https://releases.bassline.ar/quorum/latest\", \"instructions\": \"Quorum is installed once, on your company server: install Quorum.Api on the PC or server that will hold the data (it also installs PostgreSQL) and enter the license key in its installer; the API activates itself with it. There is no desktop client: everyone opens a browser at http://SERVER:46020 (replace SERVER with the computer name or IP). Each linked browser takes one seat of the plan; the server validates the license with Bassline and keeps working for up to 5 days without internet.\"}"
+        "deliveryPayload": "{\"url\": \"https://releases.bassline.ar/quorum/latest\", \"instructions\": \"Quorum is installed once, on your company server: install Quorum.Api on the PC or server that will hold the data (it also installs PostgreSQL) and enter the license key in its installer; the API activates itself with it. There is no desktop client: everyone opens a browser at https://SERVER:46443 (replace SERVER with the computer name or IP). The installer creates an HTTPS certificate for the server: install its server.crt as trusted on the workstations (or use your company certificate). Each linked browser takes one seat of the plan; the server validates the license with Bassline and keeps working for up to 5 days without internet.\"}"
       }
     },
     "licenseTiers": [
@@ -165,18 +171,21 @@
       "delegatedApiBaseUrl": "",
       "appSubfolder": "app",
       "maxOfflineDays": 5,
-      "instructions": "Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a http://SERVIDOR:46020 (reemplazá SERVIDOR por el nombre o la IP del equipo). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.",
+      "serverHttps": {
+        "port": 46443
+      },
+      "instructions": "Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a https://SERVIDOR:46443 (reemplazá SERVIDOR por el nombre o la IP del equipo). El instalador genera un certificado HTTPS para el servidor: instalá su server.crt como confiable en los puestos (o usá el certificado de tu empresa). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.",
       "instructionsByLocale": {
-        "es": "Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a http://SERVIDOR:46020 (reemplazá SERVIDOR por el nombre o la IP del equipo). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.",
-        "en": "Quorum is installed once, on your company server: install Quorum.Api on the PC or server that will hold the data (it also installs PostgreSQL) and enter the license key in its installer; the API activates itself with it. There is no desktop client: everyone opens a browser at http://SERVER:46020 (replace SERVER with the computer name or IP). Each linked browser takes one seat of the plan; the server validates the license with Bassline and keeps working for up to 5 days without internet."
+        "es": "Quorum se instala una sola vez, en el servidor de tu empresa: instalá Quorum.Api en la PC o el servidor que va a tener los datos (instala también PostgreSQL) e ingresá la clave de licencia en su instalador; la API se activa sola con ella. No hay cliente de escritorio: cada persona entra con el navegador a https://SERVIDOR:46443 (reemplazá SERVIDOR por el nombre o la IP del equipo). El instalador genera un certificado HTTPS para el servidor: instalá su server.crt como confiable en los puestos (o usá el certificado de tu empresa). Cada navegador vinculado ocupa un puesto del plan; el servidor valida la licencia con Bassline y sigue funcionando hasta 5 días sin internet.",
+        "en": "Quorum is installed once, on your company server: install Quorum.Api on the PC or server that will hold the data (it also installs PostgreSQL) and enter the license key in its installer; the API activates itself with it. There is no desktop client: everyone opens a browser at https://SERVER:46443 (replace SERVER with the computer name or IP). The installer creates an HTTPS certificate for the server: install its server.crt as trusted on the workstations (or use your company certificate). Each linked browser takes one seat of the plan; the server validates the license with Bassline and keeps working for up to 5 days without internet."
       },
       "settings": [
         {
           "key": "urls",
-          "label": "Dirección en la que escucha el servidor (la web se abre en el navegador en http://SERVIDOR:46020)",
+          "label": "Dirección HTTP del servidor (solo para este equipo; la red entra por HTTPS en https://SERVIDOR:46443)",
           "configFile": "appsettings.json",
           "jsonPath": "Urls",
-          "value": "http://0.0.0.0:46020",
+          "value": "http://localhost:46020",
           "locked": false,
           "package": "server"
         }

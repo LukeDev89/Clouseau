@@ -69,24 +69,15 @@ public static class StartupConfiguration
 	}
 
 	/// <summary>
-	/// Quorum.Api data folder (JWT key, DataProtection keys, initial admin password): <c>Quorum:DataDirectory</c> or,
-	/// by default, %ProgramData%\Bassline\Quorum. The server license is stored by the Bassline SDK in its own folder.
+	/// <c>Jwt:SecretKeyFile</c> or, by default, <c>jwt-secret.key</c> in the server data folder of the Bassline SDK (the one of the
+	/// <c>.lic</c>, <c>BasslineServerLicenseOptions.DefaultDataFolder()</c>).
 	/// </summary>
-	public static string ResolveDataDirectory(IConfiguration configuration)
-	{
-		var configured = configuration["Quorum:DataDirectory"];
-		return string.IsNullOrWhiteSpace(configured)
-			? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Bassline", "Quorum")
-			: Path.GetFullPath(configured);
-	}
-
-	/// <summary><c>Jwt:SecretKeyFile</c> or, by default, <c>jwt-secret.key</c> in the data folder (<see cref="ResolveDataDirectory"/>).</summary>
 	public static string ResolveSecretFile(IConfiguration configuration)
 	{
 		var file = configuration["Jwt:SecretKeyFile"];
 		if (!string.IsNullOrWhiteSpace(file))
 			return Path.GetFullPath(file);
-		return Path.Combine(ResolveDataDirectory(configuration), "jwt-secret.key");
+		return Path.Combine(Bassline.AspNetCore.Licensing.BasslineServerLicenseOptions.DefaultDataFolder(), "jwt-secret.key");
 	}
 
 	/// <summary>

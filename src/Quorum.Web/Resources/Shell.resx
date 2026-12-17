@@ -53,4 +53,7 @@
   <data name="AdminHomeTitle" xml:space="preserve"><value>Administración</value></data>
   <data name="AdminHomeText" xml:space="preserve"><value>Tu usuario no es una persona de la empresa: no carga horas ni pide ausencias. Desde acá llegás a lo que administra.</value></data>
   <data name="AdminHomeSubtitle" xml:space="preserve"><value>Accesos a la gestión y la configuración</value></data>
+  <data name="ConfigLicense" xml:space="preserve"><value>Licencia</value></data>
+  <data name="ConfigSupport" xml:space="preserve"><value>Contactar a Bassline</value></data>
+  <data name="License" xml:space="preserve"><value>Licencia</value></data>
 </root>

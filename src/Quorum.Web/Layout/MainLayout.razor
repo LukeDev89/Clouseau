@@ -108,6 +108,8 @@
                         <MudMenuItem Icon="@Icons.Material.Outlined.NotificationsActive" Href="/profile/notifications">@L["NotificationPreferences"]</MudMenuItem>
                         <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="/change-password">@L["ChangePassword"]</MudMenuItem>
                         <MudMenuItem Icon="@Icons.Material.Outlined.Translate" OnClick="ChangeLanguageAsync">@L["ChangeLanguage"]</MudMenuItem>
+                        @* License status screen of the Bassline SDK (state, reason, actions and the contact with Bassline support). *@
+                        <MudMenuItem Icon="@Icons.Material.Outlined.VerifiedUser" OnClick="OpenLicenseStatus" data-testid="license-status">@L["License"]</MudMenuItem>
                         <MudDivider />
                         <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="LogoutAsync" data-testid="logout">@L["Logout"]</MudMenuItem>
                     </ChildContent>
@@ -173,6 +175,9 @@
         Snackbar.Add(L["SessionExpired"], Severity.Warning);
         Navigation.NavigateTo("/login");
     });
+
+    private void OpenLicenseStatus() =>
+        Navigation.NavigateTo($"license/status?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}");
 
     private async Task ChangeLanguageAsync() => await Localization.SetAsync(Localization.IsEnglish ? "es" : "en");
 

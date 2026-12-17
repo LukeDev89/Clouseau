@@ -9,7 +9,7 @@ Leer antes `docs/ESPECIFICACION.md` (qué hace cada módulo) y `docs/DISENO-UI.m
 - UI en español por recursos: los textos viven en `Resources/<Modulo>.resx` (español, es-AR) y `.en.resx` (inglés). Los datos semilla
   visibles y los textos que ve el usuario (correos, avisos, PDF, Excel) quedan en español. Commits en español.
 - Nunca usar el guion largo (U+2014) en UI, código, comentarios, docs ni commits.
-- .NET 11, paquetes con versión solo en `Directory.Packages.props` (Central Package Management). Bassline.* 1.24.4.
+- .NET 11, paquetes con versión solo en `Directory.Packages.props` (Central Package Management). Bassline.* 1.24.5.
 - Fechas `DateOnly`; instantes `DateTimeOffset` en UTC; dinero `decimal(18,2)` (la convención ya está en el DbContext).
 - Errores: `QuorumException(code, status, args)`, `NotFoundException(code)`, `ValidationRuleException(code, args)`, sin texto libre; la API
   los devuelve como ProblemDetails con `code`, `args` y `detail` en el idioma del pedido (Accept-Language; la web lo manda con el idioma elegido).
@@ -82,3 +82,12 @@ Componentes que otros ya usan (mantener nombre y ruta): Inicio usa `TimeTracking
   falso de `Quorum.Testing`) y `api.ActivateServerAsync()`, `api.BreakServerLicenseAsync(ServerLicenseCase.X)`,
   `api.RestoreServerLicenseAsync()`. Ejemplos: `Security/ServerLicenseTests` (integración) y `Shell/ServerLicenseUiTests` con
   `LicenseUiFixture` (UiE2E; el navegador toma su asiento con la clave y el vigía del SDK corre cada 3 s).
+  Lo que deja el instalador (clave aprovisionada, `server.blic`): `license.ProvisionKey(key)` y `license.WriteServerOfflineLicense(...)`,
+  ejemplos en `Security/ServerLicenseProvisioningTests`.
+
+## Bassline
+
+- Integrar Bassline = paquetes del SDK + `bassline.json` + registro en los `Program.cs` (ver `docs/INTEGRACION-BASSLINE.md`). Nada
+  propio de licencias, puestos, contacto con Bassline ni el AppId en el código: lo controla `Architecture/BasslineIntegrationRuleTests`.
+- Carpeta de datos del servidor: `BasslineServerLicenseOptions.DefaultDataFolder()` (la del SDK, `%ProgramData%\Bassline\ServerData\<appId>`, o
+  `BASSLINE_SERVER_DATA_DIR`). Migraciones con `MigrateBasslineDatabaseAsync` (`Bassline.Database`).
