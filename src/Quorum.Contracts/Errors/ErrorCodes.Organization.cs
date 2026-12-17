@@ -16,6 +16,7 @@ public static partial class ErrorCodes
 		public const string OverlappingMembership = "people.overlappingMembership";
 		public const string NoLinkedPerson = "people.noLinkedPerson";
 		public const string InvalidAvatar = "people.invalidAvatar";
+		public const string TeamHasBoardConnections = "people.teamHasBoardConnections";
 	}
 
 	/// <summary>Clients module (clients, contacts, contracts and sale rates).</summary>

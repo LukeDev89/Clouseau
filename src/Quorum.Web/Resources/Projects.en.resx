@@ -103,6 +103,8 @@
   <data name="Hours" xml:space="preserve"><value>Hours</value></data>
   <data name="Internal" xml:space="preserve"><value>Internal</value></data>
   <data name="JobRole" xml:space="preserve"><value>Role</value></data>
+  <data name="Team" xml:space="preserve"><value>Team</value></data>
+  <data name="TeamHelp" xml:space="preserve"><value>The team it belongs to: its members see it and its lead manages it.</value></data>
   <data name="Manager" xml:space="preserve"><value>Manager</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="NoAssignments" xml:space="preserve"><value>No assignments</value></data>

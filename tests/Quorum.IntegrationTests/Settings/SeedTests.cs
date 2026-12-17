@@ -67,7 +67,7 @@ public class SeedTests(ApiFixture fixture)
 			await scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
 		await _api.WithDbAsync(async db =>
 		{
-			Assert.Equal(5, await db.Set<Role>().CountAsync(r => r.IsSystem));
+			Assert.Equal(6, await db.Set<Role>().CountAsync(r => r.IsSystem));
 			Assert.Equal(SeedActivityTypes.Length, await db.Set<ActivityType>().CountAsync(a => SeedActivityTypes.Contains(a.Name)));
 			Assert.Equal(SeedAbsenceTypes.Length, await db.Set<AbsenceType>().CountAsync(a => SeedAbsenceTypes.Contains(a.Name)));
 			Assert.Equal(1, await db.Set<User>().CountAsync(u => u.UserName == Testing.TestSettings.AdminUserName));

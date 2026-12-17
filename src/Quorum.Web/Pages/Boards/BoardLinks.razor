@@ -1,5 +1,5 @@
 @page "/settings/boards/{ConnectionId:guid}/links"
-@attribute [RequirePermission(QuorumPermissions.Boards.Configure)]
+@attribute [RequirePermission(QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.ConfigureAll)]
 @using Quorum.Contracts.Boards
 @inject IBoardsApi Api
 @inject ISnackbar Snackbar

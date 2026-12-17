@@ -24,30 +24,20 @@ public static class ProjectAuditActions
 }
 
 /// <summary>
-/// Who sees and manages projects. Everything: Administrator and whoever has Projects.ViewAll (Finance, they need every project for
-/// profitability). Anyone else: the projects they manage or where they are (or were) assigned. Editing needs Projects.Edit and assigning
-/// needs Projects.Assign, both on a project the user manages (the Administrator, on any project).
+/// Who sees and manages projects. Everything: Administrator and whoever has Projects.ViewAll (Management, Finance). Anyone else: the projects
+/// of their teams, the ones they manage and the ones where they are (or were) assigned (<see cref="VisibleScope.ProjectIds"/>); any other is 404.
+/// Editing needs Projects.Edit and assigning needs Projects.Assign, both on a project the user manages or that belongs to a team they lead
+/// (the Administrator, on any project).
 /// </summary>
 public static class ProjectAccess
 {
-	public static bool SeesAll(ICurrentUser user) =>
-		user.IsAdministrator || user.HasPermission(QuorumPermissions.Projects.ViewAll);
+	public static IQueryable<Project> Visible(IQueryable<Project> projects, VisibleScope scope) => scope.FilterProjects(projects, p => p.Id);
 
-	public static IQueryable<Project> Visible(IQueryable<Project> projects, ICurrentUser user)
-	{
-		if (SeesAll(user))
-			return projects;
-		var me = user.PersonId;
-		if (me is null)
-			return projects.Where(_ => false);
-		return projects.Where(p => p.ManagerPersonId == me || p.Assignments.Any(a => a.PersonId == me));
-	}
+	public static bool CanEdit(ICurrentUser user, VisibleScope scope, Guid projectId) =>
+		user.IsAdministrator || (user.HasPermission(QuorumPermissions.Projects.Edit) && scope.LedProjectIds.Contains(projectId));
 
-	public static bool CanEdit(ICurrentUser user, Guid? managerPersonId) =>
-		user.IsAdministrator || (user.HasPermission(QuorumPermissions.Projects.Edit) && managerPersonId is not null && managerPersonId == user.PersonId);
-
-	public static bool CanAssign(ICurrentUser user, Guid? managerPersonId) =>
-		user.IsAdministrator || (user.HasPermission(QuorumPermissions.Projects.Assign) && managerPersonId is not null && managerPersonId == user.PersonId);
+	public static bool CanAssign(ICurrentUser user, VisibleScope scope, Guid projectId) =>
+		user.IsAdministrator || (user.HasPermission(QuorumPermissions.Projects.Assign) && scope.LedProjectIds.Contains(projectId));
 }
 
 public interface IProjectService
@@ -94,14 +84,19 @@ public sealed class SaveAssignmentRequestValidator : AbstractValidator<SaveAssig
 	}
 }
 
-public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser, IAuditLogger audit, TimeProvider clock) : IProjectService
+public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser, IVisibilityService visibility, IAuditLogger audit, TimeProvider clock)
+	: IProjectService
 {
+	private Task<VisibleScope> ScopeAsync(CancellationToken cancellationToken) => visibility.GetScopeAsync(cancellationToken);
+
 	private DateOnly Today => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
 
 	public async Task<PagedResult<ProjectListItemDto>> ListAsync(ProjectQuery query, CancellationToken cancellationToken = default)
 	{
 		var today = Today;
-		var projects = ProjectAccess.Visible(db.Set<Project>().AsNoTracking(), currentUser);
+		var projects = ProjectAccess.Visible(db.Set<Project>().AsNoTracking(), await ScopeAsync(cancellationToken));
+		if (query.TeamId is { } teamId)
+			projects = projects.Where(p => p.TeamId == teamId);
 		if (!string.IsNullOrWhiteSpace(query.Status) && Enum.TryParse<ProjectStatus>(query.Status, out var status))
 			projects = projects.Where(p => p.Status == status);
 		else if (!query.IncludeClosed)
@@ -156,6 +151,7 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 	public async Task<ProjectDto> GetAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var project = await VisibleProjectAsync(id, cancellationToken);
+		var scope = await ScopeAsync(cancellationToken);
 		var rag = await db.Set<RagReport>().AsNoTracking().Where(r => r.ProjectId == id).OrderByDescending(r => r.WeekStart).ThenByDescending(r => r.CreatedAt)
 			.Select(r => new { r.OverallStatus, r.WeekStart }).FirstOrDefaultAsync(cancellationToken);
 		return new ProjectDto
@@ -166,6 +162,8 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 			Description = project.Description,
 			ClientId = project.ClientId,
 			ClientName = project.Client?.Name,
+			TeamId = project.TeamId,
+			TeamName = project.Team?.Name,
 			ContractId = project.ContractId,
 			ContractName = project.Contract?.Name,
 			ContractBillingMode = project.Contract?.BillingMode.ToString(),
@@ -182,8 +180,8 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 			Color = project.Color,
 			LatestRag = rag?.OverallStatus.ToString(),
 			LatestRagWeek = rag?.WeekStart,
-			CanEdit = ProjectAccess.CanEdit(currentUser, project.ManagerPersonId),
-			CanAssign = ProjectAccess.CanAssign(currentUser, project.ManagerPersonId),
+			CanEdit = ProjectAccess.CanEdit(currentUser, scope, project.Id),
+			CanAssign = ProjectAccess.CanAssign(currentUser, scope, project.Id),
 		};
 	}
 
@@ -196,17 +194,17 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 		await ApplyAsync(project, request, cancellationToken);
 		db.Add(project);
 		await db.SaveChangesAsync(cancellationToken);
+		visibility.Reset();
 		await audit.LogAsync(ProjectAuditActions.ProjectSaved, nameof(Project), project.Id.ToString(), request, cancellationToken);
 		return await GetAsync(project.Id, cancellationToken);
 	}
 
 	public async Task<ProjectDto> UpdateAsync(Guid id, SaveProjectRequest request, CancellationToken cancellationToken = default)
 	{
-		var project = await db.Set<Project>().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
-		if (!ProjectAccess.CanEdit(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException();
+		var project = await EditableProjectAsync(id, cancellationToken);
 		await ApplyAsync(project, request, cancellationToken);
 		await db.SaveChangesAsync(cancellationToken);
+		visibility.Reset();
 		await audit.LogAsync(ProjectAuditActions.ProjectSaved, nameof(Project), project.Id.ToString(), request, cancellationToken);
 		return await GetAsync(project.Id, cancellationToken);
 	}
@@ -223,12 +221,17 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 			throw new QuorumException(ErrorCodes.Projects.ContractMismatch, 400);
 		if (request.ManagerPersonId is { } managerId && !await db.Set<Person>().AnyAsync(p => p.Id == managerId, cancellationToken))
 			throw new ValidationRuleException();
+		// The team must be one of the user's (a team they do not reach does not exist for them).
+		if (request.TeamId is { } teamId && request.TeamId != project.TeamId
+			&& (!(await ScopeAsync(cancellationToken)).SeesTeam(teamId) || !await db.Set<Team>().AnyAsync(t => t.Id == teamId, cancellationToken)))
+			throw NotFound();
 
 		project.Code = code;
 		project.Name = request.Name.Trim();
 		project.Description = PersonService.Clean(request.Description);
 		project.ClientId = request.ClientId;
 		project.ContractId = request.ContractId;
+		project.TeamId = request.TeamId;
 		project.ManagerPersonId = request.ManagerPersonId;
 		project.StartDate = request.StartDate;
 		project.EndDate = request.EndDate;
@@ -243,9 +246,7 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var project = await db.Set<Project>().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
-		if (!ProjectAccess.CanEdit(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException();
+		var project = await EditableProjectAsync(id, cancellationToken);
 		if (await db.Set<TimeEntry>().AnyAsync(e => e.ProjectId == id, cancellationToken)
 			|| await db.Set<WorkItem>().AnyAsync(w => w.ProjectId == id, cancellationToken)
 			|| await db.Set<RagReport>().AnyAsync(r => r.ProjectId == id, cancellationToken))
@@ -285,9 +286,10 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 
 	public async Task<AssignmentDto> SaveAssignmentAsync(Guid id, Guid? assignmentId, SaveAssignmentRequest request, CancellationToken cancellationToken = default)
 	{
-		var project = await db.Set<Project>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
-		if (!ProjectAccess.CanAssign(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException();
+		await AssignableProjectAsync(id, cancellationToken);
+		// Only people of the user's directory (their teams and their people) can be assigned.
+		if (!(await ScopeAsync(cancellationToken)).SeesPerson(request.PersonId))
+			throw NotFound();
 		var person = await db.Set<Person>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == request.PersonId, cancellationToken)
 			?? throw new ValidationRuleException();
 		if (request.JobRoleId is { } roleId && !await db.Set<JobRole>().AnyAsync(r => r.Id == roleId, cancellationToken))
@@ -316,9 +318,7 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 
 	public async Task DeleteAssignmentAsync(Guid id, Guid assignmentId, CancellationToken cancellationToken = default)
 	{
-		var project = await db.Set<Project>().AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
-		if (!ProjectAccess.CanAssign(currentUser, project.ManagerPersonId))
-			throw new ForbiddenException();
+		await AssignableProjectAsync(id, cancellationToken);
 		var assignment = await db.Set<ProjectAssignment>().FirstOrDefaultAsync(a => a.Id == assignmentId && a.ProjectId == id, cancellationToken)
 			?? throw new NotFoundException();
 		db.Remove(assignment);
@@ -343,16 +343,29 @@ public sealed class ProjectService(QuorumDbContext db, ICurrentUser currentUser,
 			range?.First, range?.Last);
 	}
 
-	private async Task<Project> VisibleProjectAsync(Guid id, CancellationToken cancellationToken)
+	/// <summary>A project outside the scope of the user does not exist for them (404).</summary>
+	private async Task<Project> VisibleProjectAsync(Guid id, CancellationToken cancellationToken) =>
+		await ProjectAccess.Visible(db.Set<Project>().AsNoTracking(), await ScopeAsync(cancellationToken))
+			.Include(p => p.Client).Include(p => p.Contract).Include(p => p.ManagerPerson).Include(p => p.Team)
+			.FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
+
+	private async Task AssignableProjectAsync(Guid id, CancellationToken cancellationToken)
 	{
-		var project = await ProjectAccess.Visible(db.Set<Project>().AsNoTracking(), currentUser)
-			.Include(p => p.Client).Include(p => p.Contract).Include(p => p.ManagerPerson)
-			.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-		if (project is not null)
-			return project;
-		if (await db.Set<Project>().AnyAsync(p => p.Id == id, cancellationToken))
+		var scope = await ScopeAsync(cancellationToken);
+		if (!scope.SeesProject(id) || !await db.Set<Project>().AnyAsync(p => p.Id == id, cancellationToken))
+			throw NotFound();
+		if (!ProjectAccess.CanAssign(currentUser, scope, id))
 			throw new ForbiddenException();
-		throw NotFound();
+	}
+
+	/// <summary>Tracked project the user can edit: 404 if they do not reach it, 403 if they see it but do not lead it.</summary>
+	private async Task<Project> EditableProjectAsync(Guid id, CancellationToken cancellationToken)
+	{
+		var scope = await ScopeAsync(cancellationToken);
+		var project = await ProjectAccess.Visible(db.Set<Project>(), scope).FirstOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw NotFound();
+		if (!ProjectAccess.CanEdit(currentUser, scope, project.Id))
+			throw new ForbiddenException();
+		return project;
 	}
 
 	private static NotFoundException NotFound() => new();

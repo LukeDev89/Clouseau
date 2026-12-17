@@ -268,7 +268,7 @@ public sealed class FeedbackReviewService(
 			})
 			.ToListAsync(cancellationToken);
 		if (reviews.Count == 0 && !SeesAll && !scope.Includes(personId))
-			throw new ForbiddenException();
+			throw new NotFoundException();
 
 		var me = currentUser.PersonId;
 		var items = reviews

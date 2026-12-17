@@ -1,11 +1,14 @@
 @page "/settings/boards"
-@attribute [RequirePermission(QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.Sync)]
+@attribute [RequirePermission(QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.ConfigureAll, QuorumPermissions.Boards.Sync)]
 @using Quorum.Contracts.Boards
+@using Quorum.Contracts.People
 @inject IBoardsApi Api
+@inject IOrganizationCatalogsApi Catalogs
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 
-@* Settings > Boards: connections to Azure DevOps and Jira, test, last sync, history and "Sync now". *@
+@* Settings > Boards: connections to Azure DevOps and Jira of the user's teams (each team has its own; its lead configures them), test, last sync,
+   history and "Sync now". *@
 <QPageHeader Title="@L["BoardsTitle"]" Subtitle="@L["BoardsSubtitle"]" Back="/settings">
     <Actions>
         @if (_canConfigureSystem)
@@ -50,6 +53,7 @@
                             <div class="board-card-top">
                                 <MudIcon Icon="@(c.Provider == BoardProviders.Jira ? Icons.Material.Outlined.BugReport : Icons.Material.Outlined.Cloud)" Color="Color.Primary" />
                                 <span class="board-card-name">@c.Name</span>
+                                <span data-testid="connection-team"><QStatusChip Text="@(c.TeamName ?? L["NoTeam"].Value)" Tone="@(c.TeamName is null ? "warning" : "info")" /></span>
                                 <QStatusChip Text="@(c.IsActive ? C["Active"] : C["Inactive"])" Tone="@(c.IsActive ? "success" : "default")" Point="true" />
                             </div>
                             <div class="board-card-url">@ProviderName(c.Provider) · @c.BaseUrl</div>
@@ -85,7 +89,7 @@
                                     </MudButton>
                                 }
                                 <span class="board-card-spacer"></span>
-                                @if (_canConfigure)
+                                @if (c.CanManage)
                                 {
                                     <MudTooltip Text="@L["Links"]">
                                         <MudIconButton Icon="@Icons.Material.Outlined.Link" Size="Size.Small" Href="@($"/settings/boards/{c.Id}/links")" aria-label="@L["Links"]" data-testid="connection-links" />
@@ -94,7 +98,7 @@
                                 <MudTooltip Text="@L["History"]">
                                     <MudIconButton Icon="@Icons.Material.Outlined.History" Size="Size.Small" OnClick="() => OpenHistory(c)" aria-label="@L["History"]" data-testid="connection-history" />
                                 </MudTooltip>
-                                @if (_canConfigure)
+                                @if (c.CanManage)
                                 {
                                     <MudTooltip Text="@C["Edit"]">
                                         <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => Edit(c)" aria-label="@C["Edit"]" data-testid="connection-edit" />
@@ -114,6 +118,14 @@
     <ChildContent>
         <MudForm @ref="_form">
             <MudStack Spacing="3">
+                <MudSelect T="Guid?" @bind-Value="_model.TeamId" Label="@L["Team"]" HelperText="@L["TeamHelp"]" Variant="Variant.Outlined" Required="true"
+                           RequiredError="@C["Required"]" ToStringFunc="@(id => _teams.FirstOrDefault(t => t.Id == id)?.Name ?? _editing?.TeamName ?? string.Empty)"
+                           data-testid="connection-team-select">
+                    @foreach (var team in _teams)
+                    {
+                        <MudSelectItem T="Guid?" Value="team.Id">@team.Name</MudSelectItem>
+                    }
+                </MudSelect>
                 <div class="q-form-grid">
                     <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="150"
                                   InputId="connection-name" />
@@ -228,6 +240,9 @@
     private bool _canConfigure;
     private bool _canSync;
     private bool _canConfigureSystem;
+    private bool _configureAll;
+    private Guid? _personId;
+    private IReadOnlyList<TeamListItemDto> _teams = [];
     private readonly HashSet<Guid> _syncing = [];
 
     private bool _drawerOpen;
@@ -260,11 +275,30 @@
         if (AuthTask is not null)
         {
             var user = (await AuthTask).User;
-            _canConfigure = user.Has(QuorumPermissions.Boards.Configure);
+            _configureAll = user.Has(QuorumPermissions.Boards.ConfigureAll);
+            _canConfigure = _configureAll || user.Has(QuorumPermissions.Boards.Configure);
+            _personId = user.PersonId();
             _canSync = user.Has(QuorumPermissions.Boards.Sync);
             _canConfigureSystem = user.Has(QuorumPermissions.System.Settings);
         }
         await LoadAsync();
+        await LoadTeamsAsync();
+    }
+
+    /// <summary>Teams the user can give a connection to: the ones they lead, or every team with Boards.ConfigureAll.</summary>
+    private async Task LoadTeamsAsync()
+    {
+        if (!_canConfigure)
+            return;
+        try
+        {
+            var teams = await Catalogs.TeamsAsync();
+            _teams = _configureAll ? teams : teams.Where(t => t.LeadPersonId is not null && t.LeadPersonId == _personId).ToList();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            _teams = [];
+        }
     }
 
     private async Task LoadAsync()
@@ -314,7 +348,7 @@
     {
         _editing = null;
         _test = null;
-        _model = new SaveBoardConnectionRequest();
+        _model = new SaveBoardConnectionRequest { TeamId = _teams.Count == 1 ? _teams[0].Id : null };
         _drawerOpen = true;
     }
 
@@ -324,6 +358,7 @@
         _test = null;
         _model = new SaveBoardConnectionRequest
         {
+            TeamId = c.TeamId,
             Name = c.Name,
             Provider = c.Provider,
             BaseUrl = c.BaseUrl,

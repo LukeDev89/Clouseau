@@ -212,7 +212,7 @@ public class AbsenceRequestTests(ApiFixture fixture) : IAsyncLifetime
 		Assert.Equal(HttpStatusCode.OK, own.StatusCode);
 		Assert.Equal(Pdf, await own.Content.ReadAsByteArrayAsync());
 		Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync($"/api/absences/requests/{request.Id}/attachment")).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await other.GetAsync($"/api/absences/requests/{request.Id}/attachment")).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/absences/requests/{request.Id}/attachment")).StatusCode);
 
 		var hr = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.HumanResources));
 		var (hrClient, _) = await _api.LoginAsync(hr.User.UserName, TestData.DefaultPassword);

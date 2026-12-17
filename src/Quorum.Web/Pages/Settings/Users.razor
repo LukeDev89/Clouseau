@@ -177,11 +177,12 @@
             @foreach (var group in _groups)
             {
                 <div>
-                    <h3 class="q-subheading users-permission-group">@group.Module</h3>
+                    <h3 class="q-subheading users-permission-group">@Localized("PermissionGroup_" + group.Module, group.Module)</h3>
                     <div class="users-permissions">
                         @foreach (var permission in group.Permissions)
                         {
-                            <MudCheckBox T="bool" Value="_role.Permissions.Contains(permission)" ValueChanged="v => TogglePermission(permission, v)" Label="@permission"
+                            <MudCheckBox T="bool" Value="_role.Permissions.Contains(permission)" ValueChanged="v => TogglePermission(permission, v)"
+                                         Label="@Localized("Permission_" + permission, permission)" title="@permission" data-testid="@($"permission-{permission}")"
                                          Dense="true" Color="Color.Primary" ReadOnly="ReadOnlyRole" />
                         }
                     </div>
@@ -394,6 +395,13 @@
         if (_groups.Count == 0 && role is not null)
             _groups = role.Permissions.GroupBy(p => p.Split('.')[0]).Select(g => new PermissionGroupDto(g.Key, g.ToList())).ToList();
         _drawerRole = true;
+    }
+
+    /// <summary>Text of a resource key, or the fallback (the permission code) when there is none (a permission added after the texts).</summary>
+    private string Localized(string key, string fallback)
+    {
+        var text = L[key];
+        return text.ResourceNotFound ? fallback : text.Value;
     }
 
     private void TogglePermission(string permission, bool included)

@@ -18,10 +18,11 @@ public class BoardsUiTests(UiFixture fixture)
 	{
 		await using var azure = await FakeAzureDevOps.StartAsync();
 		var userName = TestData.Unique("ui-tableros");
-		var project = await fixture.Api.WithDbAsync(async db =>
+		var (project, team) = await fixture.Api.WithDbAsync(async db =>
 		{
 			await TestData.UserAsync(db, userName, roles: QuorumPermissions.Roles.Administrator);
-			return await TestData.ProjectAsync(db);
+			var owner = await TestData.TeamAsync(db, null);
+			return (await TestData.TeamProjectAsync(db, owner.Id), owner);
 		});
 		var connectionName = TestData.Unique("Azure UI");
 
@@ -39,6 +40,9 @@ public class BoardsUiTests(UiFixture fixture)
 
 		// New connection: test it before saving.
 		await page.GetByTestId("board-new").ClickAsync();
+		// The connection belongs to a team: the administrator picks any.
+		await page.GetByTestId("connection-team-select").ClickAsync();
+		await page.Locator(".mud-popover-open .mud-list-item").Filter(new() { HasText = team.Name }).ClickAsync();
 		await page.Locator("#connection-name").FillAsync(connectionName);
 		await page.Locator("#connection-url").FillAsync(azure.OrganizationUrl);
 		await page.Locator("#connection-token").FillAsync(FakeAzureDevOps.Pat);
@@ -48,6 +52,7 @@ public class BoardsUiTests(UiFixture fixture)
 
 		var card = page.GetByTestId("connection-card").Filter(new() { HasText = connectionName });
 		await Expect(card).ToBeVisibleAsync();
+		await Expect(card.GetByTestId("connection-team")).ToContainTextAsync(team.Name);
 		await Expect(card.GetByTestId("connection-sync-state")).ToContainTextAsync("Todavía no se sincronizó");
 
 		// The project link (its form is covered by the integration tests).

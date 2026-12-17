@@ -2,6 +2,7 @@ using FluentValidation;
 using Quorum.Contracts.Clients;
 using Quorum.Contracts.Common;
 using Quorum.Contracts.Errors;
+using Quorum.Contracts.Security;
 using Quorum.Model.Clients;
 using Quorum.Model.People;
 using Quorum.Model.Projects;
@@ -95,11 +96,40 @@ public sealed class SaveContractRateRequestValidator : AbstractValidator<SaveCon
 	}
 }
 
-public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : IClientService
+/// <summary>
+/// Clients, contacts, contracts and rates. Clients follow the projects: with Projects.ViewAll (Management, Finance) every client; otherwise
+/// only the clients of the projects the user reaches (VisibleScope.ProjectIds). Whoever keeps the client catalog (Clients.Edit) sees every
+/// client. Any other client or contract is 404, also for editing.
+/// </summary>
+public sealed class ClientService(QuorumDbContext db, ICurrentUser currentUser, IVisibilityService visibility, IAuditLogger audit) : IClientService
 {
+	private async Task<IQueryable<Client>> VisibleClientsAsync(CancellationToken cancellationToken)
+	{
+		var scope = await visibility.GetScopeAsync(cancellationToken);
+		var clients = db.Set<Client>().AsNoTracking();
+		if (scope.SeesAllProjects || currentUser.HasPermission(QuorumPermissions.Clients.Edit))
+			return clients;
+		var ids = scope.ProjectIds.ToList();
+		return clients.Where(c => db.Set<Project>().Any(p => p.ClientId == c.Id && ids.Contains(p.Id)));
+	}
+
+	private async Task EnsureClientAsync(Guid clientId, CancellationToken cancellationToken)
+	{
+		if (!await (await VisibleClientsAsync(cancellationToken)).AnyAsync(c => c.Id == clientId, cancellationToken))
+			throw ClientNotFound();
+	}
+
+	private async Task EnsureContractAsync(Guid contractId, CancellationToken cancellationToken)
+	{
+		var clientId = await db.Set<Contract>().AsNoTracking().Where(k => k.Id == contractId).Select(k => (Guid?)k.ClientId).FirstOrDefaultAsync(cancellationToken)
+			?? throw ContractNotFound();
+		if (!await (await VisibleClientsAsync(cancellationToken)).AnyAsync(c => c.Id == clientId, cancellationToken))
+			throw ContractNotFound();
+	}
+
 	public async Task<PagedResult<ClientListItemDto>> ListAsync(ClientQuery query, CancellationToken cancellationToken = default)
 	{
-		var clients = db.Set<Client>().AsNoTracking();
+		var clients = await VisibleClientsAsync(cancellationToken);
 		if (query.Active is { } active)
 			clients = clients.Where(c => c.IsActive == active);
 		if (PagingExtensions.LikePattern(query.Search) is { } like)
@@ -120,7 +150,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<IReadOnlyList<LookupItem>> LookupAsync(string? search, CancellationToken cancellationToken = default)
 	{
-		var clients = db.Set<Client>().AsNoTracking().Where(c => c.IsActive);
+		var clients = (await VisibleClientsAsync(cancellationToken)).Where(c => c.IsActive);
 		if (PagingExtensions.LikePattern(search) is { } like)
 			clients = clients.Where(c => EF.Functions.ILike(c.Name, like));
 		return await clients.OrderBy(c => c.Name).Take(50).Select(c => new LookupItem(c.Id, c.Name, c.Industry)).ToListAsync(cancellationToken);
@@ -128,7 +158,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<ClientDto> GetAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var client = await db.Set<Client>().AsNoTracking().Include(c => c.Contacts).FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+		var client = await (await VisibleClientsAsync(cancellationToken)).Include(c => c.Contacts).FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
 			?? throw ClientNotFound();
 		var contracts = await db.Set<Contract>().AsNoTracking().Where(k => k.ClientId == id)
 			.OrderByDescending(k => k.IsActive).ThenByDescending(k => k.StartDate)
@@ -155,6 +185,8 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<ClientDto> SaveAsync(Guid? id, SaveClientRequest request, CancellationToken cancellationToken = default)
 	{
+		if (id is { } visible)
+			await EnsureClientAsync(visible, cancellationToken);
 		var name = request.Name.Trim();
 		if (await db.Set<Client>().AnyAsync(c => c.Id != id && c.Name.ToLower() == name.ToLower(), cancellationToken))
 			throw new QuorumException(ErrorCodes.Clients.DuplicateName);
@@ -173,6 +205,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
+		await EnsureClientAsync(id, cancellationToken);
 		var client = await db.Set<Client>().FirstOrDefaultAsync(c => c.Id == id, cancellationToken) ?? throw ClientNotFound();
 		if (await db.Set<Contract>().AnyAsync(k => k.ClientId == id, cancellationToken) || await db.Set<Project>().AnyAsync(p => p.ClientId == id, cancellationToken))
 			throw new QuorumException(ErrorCodes.Clients.InUse);
@@ -183,8 +216,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<ClientContactDto> SaveContactAsync(Guid clientId, Guid? contactId, SaveContactRequest request, CancellationToken cancellationToken = default)
 	{
-		if (!await db.Set<Client>().AnyAsync(c => c.Id == clientId, cancellationToken))
-			throw ClientNotFound();
+		await EnsureClientAsync(clientId, cancellationToken);
 		var contact = contactId is { } existing
 			? await db.Set<ClientContact>().FirstOrDefaultAsync(c => c.Id == existing && c.ClientId == clientId, cancellationToken) ?? throw new NotFoundException()
 			: db.Add(new ClientContact { ClientId = clientId }).Entity;
@@ -200,6 +232,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task DeleteContactAsync(Guid clientId, Guid contactId, CancellationToken cancellationToken = default)
 	{
+		await EnsureClientAsync(clientId, cancellationToken);
 		var contact = await db.Set<ClientContact>().FirstOrDefaultAsync(c => c.Id == contactId && c.ClientId == clientId, cancellationToken)
 			?? throw new NotFoundException();
 		db.Remove(contact);
@@ -209,6 +242,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<IReadOnlyList<LookupItem>> ContractLookupAsync(Guid clientId, bool includeInactive, CancellationToken cancellationToken = default)
 	{
+		await EnsureClientAsync(clientId, cancellationToken);
 		var contracts = db.Set<Contract>().AsNoTracking().Where(k => k.ClientId == clientId);
 		if (!includeInactive)
 			contracts = contracts.Where(k => k.IsActive);
@@ -218,6 +252,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<ContractDto> GetContractAsync(Guid contractId, CancellationToken cancellationToken = default)
 	{
+		await EnsureContractAsync(contractId, cancellationToken);
 		var contract = await db.Set<Contract>().AsNoTracking().Include(k => k.Client)
 			.Include(k => k.Rates).ThenInclude(r => r.JobRole)
 			.Include(k => k.Rates).ThenInclude(r => r.Seniority)
@@ -247,8 +282,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<ContractDto> CreateContractAsync(Guid clientId, SaveContractRequest request, CancellationToken cancellationToken = default)
 	{
-		if (!await db.Set<Client>().AnyAsync(c => c.Id == clientId, cancellationToken))
-			throw ClientNotFound();
+		await EnsureClientAsync(clientId, cancellationToken);
 		var contract = db.Add(new Contract { ClientId = clientId }).Entity;
 		Apply(contract, request);
 		await db.SaveChangesAsync(cancellationToken);
@@ -258,6 +292,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<ContractDto> UpdateContractAsync(Guid contractId, SaveContractRequest request, CancellationToken cancellationToken = default)
 	{
+		await EnsureContractAsync(contractId, cancellationToken);
 		var contract = await db.Set<Contract>().FirstOrDefaultAsync(k => k.Id == contractId, cancellationToken) ?? throw ContractNotFound();
 		Apply(contract, request);
 		await db.SaveChangesAsync(cancellationToken);
@@ -284,6 +319,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task DeleteContractAsync(Guid contractId, CancellationToken cancellationToken = default)
 	{
+		await EnsureContractAsync(contractId, cancellationToken);
 		var contract = await db.Set<Contract>().FirstOrDefaultAsync(k => k.Id == contractId, cancellationToken) ?? throw ContractNotFound();
 		if (await db.Set<Project>().AnyAsync(p => p.ContractId == contractId, cancellationToken))
 			throw new QuorumException(ErrorCodes.Clients.ContractInUse);
@@ -294,8 +330,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task<ContractRateDto> SaveRateAsync(Guid contractId, Guid? rateId, SaveContractRateRequest request, CancellationToken cancellationToken = default)
 	{
-		if (!await db.Set<Contract>().AnyAsync(k => k.Id == contractId, cancellationToken))
-			throw ContractNotFound();
+		await EnsureContractAsync(contractId, cancellationToken);
 		if (request.JobRoleId is { } roleId && !await db.Set<JobRole>().AnyAsync(r => r.Id == roleId, cancellationToken))
 			throw new ValidationRuleException();
 		if (request.SeniorityId is { } seniorityId && !await db.Set<Seniority>().AnyAsync(s => s.Id == seniorityId, cancellationToken))
@@ -316,6 +351,7 @@ public sealed class ClientService(QuorumDbContext db, IAuditLogger audit) : ICli
 
 	public async Task DeleteRateAsync(Guid contractId, Guid rateId, CancellationToken cancellationToken = default)
 	{
+		await EnsureContractAsync(contractId, cancellationToken);
 		var rate = await db.Set<ContractRate>().FirstOrDefaultAsync(r => r.Id == rateId && r.ContractId == contractId, cancellationToken)
 			?? throw new NotFoundException();
 		db.Remove(rate);

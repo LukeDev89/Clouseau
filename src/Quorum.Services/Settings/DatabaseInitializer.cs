@@ -61,8 +61,8 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 	}
 
 	/// <summary>
-	/// Factory roles end up with exactly the permissions of <see cref="QuorumPermissions.RoleMatrix"/>: missing ones are added and
-	/// extra ones are removed. Roles created by the administrator are not touched.
+	/// Factory roles end up with exactly the permissions and the description of <see cref="QuorumPermissions.RoleMatrix"/>: missing ones are added
+	/// and extra ones are removed. Roles created by the administrator are not touched.
 	/// </summary>
 	internal async Task SyncFactoryRolesAsync(CancellationToken cancellationToken)
 	{
@@ -75,6 +75,7 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 				db.Set<Role>().Add(role);
 			}
 			role.IsSystem = true;
+			role.Description = FactoryDescription(name);
 			role.Permissions.RemoveAll(p => !permissions.Contains(p.Permission));
 			foreach (var p in permissions.Where(p => role.Permissions.All(x => x.Permission != p)))
 				role.Permissions.Add(new RolePermission { Permission = p });
@@ -85,10 +86,11 @@ public sealed class DatabaseInitializer(QuorumDbContext db, IOptions<SeedOptions
 	private static string FactoryDescription(string role) => role switch
 	{
 		QuorumPermissions.Roles.Administrator => "Acceso completo, incluida la configuración del sistema.",
-		QuorumPermissions.Roles.ProjectManager => "Proyectos que gestiona y su gente: aprobaciones, RAG y reportes de horas.",
-		QuorumPermissions.Roles.HumanResources => "Personas, ausencias, feedback, incidencias e inventario.",
-		QuorumPermissions.Roles.Finance => "Costos, tarifas, contratos y reportes de rentabilidad.",
-		_ => "Lo propio: carga de horas, ausencias, muro y feedback.",
+		QuorumPermissions.Roles.Management => "Todos los equipos, personas, proyectos y reportes; completa el RAG de cualquier proyecto.",
+		QuorumPermissions.Roles.ProjectManager => "Sus equipos y proyectos: aprobaciones, RAG, reportes de horas y las conexiones de tableros de los equipos que lidera.",
+		QuorumPermissions.Roles.HumanResources => "Todas las personas y ausencias, feedback, incidencias e inventario (sin costos ni proyectos ajenos).",
+		QuorumPermissions.Roles.Finance => "Todos los costos, tarifas, contratos, proyectos y reportes de rentabilidad.",
+		_ => "Lo propio y lo de sus equipos: carga de horas, ausencias, muro, feedback, personas y proyectos de sus equipos.",
 	};
 
 	private async Task SeedActivityTypesAsync(CancellationToken cancellationToken)

@@ -75,6 +75,10 @@ public static class PermissionExtensions
 	/// </summary>
 	public static bool HasPerson(this ClaimsPrincipal? user) => !string.IsNullOrEmpty(user?.FindFirst(JwtAuthStateProvider.PersonClaim)?.Value);
 
+	/// <summary>Person of the user (claim <c>pid</c>), null for a user without one.</summary>
+	public static Guid? PersonId(this ClaimsPrincipal? user) =>
+		Guid.TryParse(user?.FindFirst(JwtAuthStateProvider.PersonClaim)?.Value, out var id) ? id : null;
+
 	public static bool MustChangePassword(this ClaimsPrincipal? user) => user?.HasClaim(JwtAuthStateProvider.MustChangeClaim, "1") == true;
 
 	public static string Name(this ClaimsPrincipal? user) =>

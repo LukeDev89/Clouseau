@@ -3,15 +3,12 @@ using Quorum.Contracts.Security;
 namespace Quorum.Services.People;
 
 /// <summary>
-/// Who sees what in the People module. The whole directory: Administrator, HR (People.Edit) and Finance (People.ViewCosts). Anyone else
-/// with People.View (for example a project manager) only sees themselves and their people (IVisibilityService).
+/// Who sees what in the People module. The whole directory: Administrator and People.ViewAll (Management, HR, Finance). Anyone else with
+/// People.View only sees themselves, their people and the members of their teams (IVisibilityService, VisibleScope.SeesPerson).
 /// Costs: People.ViewCosts (read) and People.EditCosts (write), always on a visible person.
 /// </summary>
 public static class PeopleAccess
 {
-	public static bool SeesEveryone(ICurrentUser user) =>
-		user.IsAdministrator || user.HasPermission(QuorumPermissions.People.Edit) || user.HasPermission(QuorumPermissions.People.ViewCosts);
-
 	public static bool CanEdit(ICurrentUser user) => user.IsAdministrator || user.HasPermission(QuorumPermissions.People.Edit);
 
 	public static bool CanSeeCosts(ICurrentUser user) => user.IsAdministrator || user.HasPermission(QuorumPermissions.People.ViewCosts);

@@ -65,7 +65,7 @@ public sealed class BoardProviderResolver(IEnumerable<IBoardProvider> providers,
 	}
 }
 
-/// <summary>Configuration &gt; Boards: connections, test, remote projects and sync history.</summary>
+/// <summary>Configuration &gt; Boards: connections of the user's teams (see <see cref="IBoardAccess"/>), test, remote projects and sync history.</summary>
 public interface IBoardConnectionService
 {
 	Task<IReadOnlyList<BoardConnectionDto>> ListAsync(CancellationToken cancellationToken = default);
@@ -80,6 +80,7 @@ public interface IBoardConnectionService
 
 public sealed class BoardConnectionService(
 	QuorumDbContext db,
+	IBoardAccess access,
 	IBoardTokenProtector tokens,
 	IBoardProviderResolver providers,
 	IAuditLogger audit,
@@ -87,47 +88,58 @@ public sealed class BoardConnectionService(
 {
 	public async Task<IReadOnlyList<BoardConnectionDto>> ListAsync(CancellationToken cancellationToken = default)
 	{
-		var connections = await db.Set<BoardConnection>().AsNoTracking().OrderBy(c => c.Name).ToListAsync(cancellationToken);
-		var links = await db.Set<ProjectBoardLink>().GroupBy(l => l.BoardConnectionId).Select(g => new { g.Key, Count = g.Count() })
+		var connections = await (await access.VisibleAsync(db.Set<BoardConnection>().AsNoTracking(), cancellationToken))
+			.Include(c => c.Team).OrderBy(c => c.Team!.Name).ThenBy(c => c.Name).ToListAsync(cancellationToken);
+		var ids = connections.Select(c => c.Id).ToList();
+		var links = await db.Set<ProjectBoardLink>().Where(l => ids.Contains(l.BoardConnectionId)).GroupBy(l => l.BoardConnectionId).Select(g => new { g.Key, Count = g.Count() })
 			.ToDictionaryAsync(x => x.Key, x => x.Count, cancellationToken);
-		var items = await db.Set<WorkItem>().Where(w => w.BoardConnectionId != null && w.IsActive).GroupBy(w => w.BoardConnectionId!.Value)
+		var items = await db.Set<WorkItem>().Where(w => w.BoardConnectionId != null && ids.Contains(w.BoardConnectionId.Value) && w.IsActive).GroupBy(w => w.BoardConnectionId!.Value)
 			.Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, cancellationToken);
-		return connections.Select(c => ToDto(c, links.GetValueOrDefault(c.Id), items.GetValueOrDefault(c.Id))).ToList();
+		var result = new List<BoardConnectionDto>(connections.Count);
+		foreach (var c in connections)
+			result.Add(ToDto(c, links.GetValueOrDefault(c.Id), items.GetValueOrDefault(c.Id), await access.CanManageAsync(c.TeamId, cancellationToken)));
+		return result;
 	}
 
 	public async Task<BoardConnectionDto> GetAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		var c = await db.Set<BoardConnection>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException();
+		await access.EnsureVisibleAsync(id, cancellationToken);
+		var c = await db.Set<BoardConnection>().AsNoTracking().Include(x => x.Team).FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException();
 		return await ToDtoAsync(c, cancellationToken);
 	}
 
 	public async Task<BoardConnectionDto> CreateAsync(SaveBoardConnectionRequest request, CancellationToken cancellationToken = default)
 	{
-		await EnsureUniqueNameAsync(request.Name, null, cancellationToken);
+		await access.EnsureCanOwnAsync(request.TeamId, cancellationToken);
+		await EnsureUniqueNameAsync(request.TeamId, request.Name, null, cancellationToken);
 		if (string.IsNullOrWhiteSpace(request.Token))
 			throw new ValidationRuleException(ErrorCodes.Boards.TokenRequired);
 		var connection = new BoardConnection();
 		Apply(connection, request);
 		db.Add(connection);
 		await db.SaveChangesAsync(cancellationToken);
-		await audit.LogAsync("Boards.ConnectionCreated", nameof(BoardConnection), connection.Id.ToString(), new { connection.Name, Provider = connection.Provider.ToString(), connection.BaseUrl }, cancellationToken);
-		return await ToDtoAsync(connection, cancellationToken);
+		await audit.LogAsync("Boards.ConnectionCreated", nameof(BoardConnection), connection.Id.ToString(), new { connection.TeamId, connection.Name, Provider = connection.Provider.ToString(), connection.BaseUrl }, cancellationToken);
+		return await GetAsync(connection.Id, cancellationToken);
 	}
 
 	public async Task<BoardConnectionDto> UpdateAsync(Guid id, SaveBoardConnectionRequest request, CancellationToken cancellationToken = default)
 	{
+		await access.EnsureManageableAsync(id, cancellationToken);
 		var connection = await db.Set<BoardConnection>().FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException();
-		await EnsureUniqueNameAsync(request.Name, id, cancellationToken);
+		if (request.TeamId != connection.TeamId)
+			await access.EnsureCanOwnAsync(request.TeamId, cancellationToken);
+		await EnsureUniqueNameAsync(request.TeamId, request.Name, id, cancellationToken);
 		var tokenChanged = !string.IsNullOrWhiteSpace(request.Token);
 		Apply(connection, request);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync("Boards.ConnectionUpdated", nameof(BoardConnection), connection.Id.ToString(),
-			new { connection.Name, Provider = connection.Provider.ToString(), connection.BaseUrl, connection.PushHoursBack, connection.IsActive, TokenChanged = tokenChanged }, cancellationToken);
-		return await ToDtoAsync(connection, cancellationToken);
+			new { connection.TeamId, connection.Name, Provider = connection.Provider.ToString(), connection.BaseUrl, connection.PushHoursBack, connection.IsActive, TokenChanged = tokenChanged }, cancellationToken);
+		return await GetAsync(connection.Id, cancellationToken);
 	}
 
 	public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
+		await access.EnsureManageableAsync(id, cancellationToken);
 		var connection = await db.Set<BoardConnection>().FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException();
 		await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
 		{
@@ -146,6 +158,7 @@ public sealed class BoardConnectionService(
 		var token = request.Token?.Trim();
 		if (string.IsNullOrEmpty(token) && request.ConnectionId is { } connectionId)
 		{
+			await access.EnsureManageableAsync(connectionId, cancellationToken);
 			var stored = await db.Set<BoardConnection>().AsNoTracking().FirstOrDefaultAsync(c => c.Id == connectionId, cancellationToken) ?? throw new NotFoundException();
 			token = tokens.Unprotect(stored.EncryptedToken);
 			if (token is null)
@@ -169,6 +182,7 @@ public sealed class BoardConnectionService(
 
 	public async Task<IReadOnlyList<RemoteProjectDto>> RemoteProjectsAsync(Guid id, CancellationToken cancellationToken = default)
 	{
+		await access.EnsureManageableAsync(id, cancellationToken);
 		var connection = await db.Set<BoardConnection>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new NotFoundException();
 		var credentials = providers.Credentials(connection);
 		try
@@ -184,8 +198,7 @@ public sealed class BoardConnectionService(
 
 	public async Task<PagedResult<SyncRunDto>> RunsAsync(Guid id, PageQuery query, CancellationToken cancellationToken = default)
 	{
-		if (!await db.Set<BoardConnection>().AnyAsync(c => c.Id == id, cancellationToken))
-			throw new NotFoundException();
+		await access.EnsureVisibleAsync(id, cancellationToken);
 		return await db.Set<SyncRun>().AsNoTracking().Where(r => r.ConnectionId == id).OrderByDescending(r => r.StartedAt)
 			.Select(r => new SyncRunDto(r.Id, r.StartedAt, r.FinishedAt, r.Status.ToString(), r.ItemsUpserted, r.ItemsDeactivated, r.Trigger, r.ErrorCode, r.Error))
 			.ToPagedResultAsync(query, cancellationToken);
@@ -201,6 +214,7 @@ public sealed class BoardConnectionService(
 
 	private void Apply(BoardConnection connection, SaveBoardConnectionRequest request)
 	{
+		connection.TeamId = request.TeamId;
 		connection.Name = request.Name.Trim();
 		connection.Provider = ParseProvider(request.Provider);
 		connection.BaseUrl = BoardUrls.Normalize(request.BaseUrl);
@@ -215,10 +229,11 @@ public sealed class BoardConnectionService(
 
 	private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-	private async Task EnsureUniqueNameAsync(string name, Guid? exceptId, CancellationToken cancellationToken)
+	/// <summary>Names are unique within a team.</summary>
+	private async Task EnsureUniqueNameAsync(Guid? teamId, string name, Guid? exceptId, CancellationToken cancellationToken)
 	{
 		var normalized = name.Trim().ToLower();
-		if (await db.Set<BoardConnection>().AnyAsync(c => c.Name.ToLower() == normalized && c.Id != exceptId, cancellationToken))
+		if (await db.Set<BoardConnection>().AnyAsync(c => c.TeamId == teamId && c.Name.ToLower() == normalized && c.Id != exceptId, cancellationToken))
 			throw new QuorumException(ErrorCodes.Boards.ConnectionNameTaken, 409);
 	}
 
@@ -226,12 +241,13 @@ public sealed class BoardConnectionService(
 	{
 		var links = await db.Set<ProjectBoardLink>().CountAsync(l => l.BoardConnectionId == c.Id, cancellationToken);
 		var items = await db.Set<WorkItem>().CountAsync(w => w.BoardConnectionId == c.Id && w.IsActive, cancellationToken);
-		return ToDto(c, links, items);
+		return ToDto(c, links, items, await access.CanManageAsync(c.TeamId, cancellationToken));
 	}
 
-	internal static BoardConnectionDto ToDto(BoardConnection c, int links, int items) => new(
+	internal static BoardConnectionDto ToDto(BoardConnection c, int links, int items, bool canManage) => new(
 		c.Id, c.Name, c.Provider.ToString(), c.BaseUrl, c.UserEmail, !string.IsNullOrEmpty(c.EncryptedToken), c.SprintField, c.StoryPointsField,
-		c.PushHoursBack, c.IsActive, c.LastSyncAt, c.LastSyncStatus?.ToString(), c.LastSyncErrorCode, c.LastSyncError, links, items);
+		c.PushHoursBack, c.IsActive, c.LastSyncAt, c.LastSyncStatus?.ToString(), c.LastSyncErrorCode, c.LastSyncError, links, items,
+		c.TeamId, c.Team?.Name, canManage);
 
 	private static string SafeHost(string url) => Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.Host : "?";
 }

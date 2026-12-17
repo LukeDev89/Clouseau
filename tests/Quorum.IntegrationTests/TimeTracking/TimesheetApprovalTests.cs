@@ -91,8 +91,8 @@ public class TimesheetApprovalTests(ApiFixture fixture)
 		var list = (await otherManager.Client.GetFromJsonAsync<PagedResult<TimesheetSummaryDto>>("/api/hours/timesheets"))!;
 		Assert.DoesNotContain(list.Items, t => t.Id == id);
 		Assert.Equal(HttpStatusCode.NotFound, (await otherManager.Client.GetAsync($"/api/hours/timesheets/{id}")).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await otherManager.Client.PostAsync($"/api/hours/timesheets/{id}/approve", null)).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await otherManager.Client.GetAsync($"/api/hours/week?weekStart={monday:yyyy-MM-dd}&personId={collaborator.Person.Id}")).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await otherManager.Client.PostAsync($"/api/hours/timesheets/{id}/approve", null)).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await otherManager.Client.GetAsync($"/api/hours/week?weekStart={monday:yyyy-MM-dd}&personId={collaborator.Person.Id}")).StatusCode);
 
 		// A collaborator has no approvals at all, and cannot approve themselves.
 		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.Client.GetAsync("/api/hours/timesheets")).StatusCode);

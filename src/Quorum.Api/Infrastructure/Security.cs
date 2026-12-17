@@ -27,25 +27,26 @@ public static class QuorumClaims
 
 /// <summary>
 /// Requires a permission (JWT claim <c>permission</c>, see <see cref="QuorumPermissions"/>). Without the permission the API answers 403 even if the web
-/// hides the button: the rule lives on the server. Can be repeated (all must be met).
+/// hides the button: the rule lives on the server. With several permissions any of them is enough; the attribute can be repeated (all must be met).
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
-public sealed class HasPermissionAttribute(string permission) : AuthorizeAttribute(PolicyPrefix + permission)
+public sealed class HasPermissionAttribute(params string[] permissions) : AuthorizeAttribute(PolicyPrefix + string.Join(Separator, permissions))
 {
 	public const string PolicyPrefix = "perm:";
+	public const char Separator = '|';
 
-	public string Permission { get; } = permission;
+	public IReadOnlyList<string> Permissions { get; } = permissions;
 }
 
-/// <summary>Builds the policy of each permission on the fly (<c>perm:TimeTracking.Approve</c>): authenticated user with that claim.</summary>
+/// <summary>Builds the policy of each permission on the fly (<c>perm:TimeTracking.Approve</c>): authenticated user with that claim (any of them).</summary>
 public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : DefaultAuthorizationPolicyProvider(options)
 {
 	public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
 	{
 		if (!policyName.StartsWith(HasPermissionAttribute.PolicyPrefix, StringComparison.Ordinal))
 			return await base.GetPolicyAsync(policyName);
-		var permission = policyName[HasPermissionAttribute.PolicyPrefix.Length..];
-		return new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim(QuorumPermissions.ClaimType, permission).Build();
+		var permissions = policyName[HasPermissionAttribute.PolicyPrefix.Length..].Split(HasPermissionAttribute.Separator, StringSplitOptions.RemoveEmptyEntries);
+		return new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim(QuorumPermissions.ClaimType, permissions).Build();
 	}
 }
 

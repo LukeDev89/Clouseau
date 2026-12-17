@@ -124,9 +124,9 @@ public class RagTests(ApiFixture fixture)
 		var (client, _) = await _api.LoginAsync(otherManager.UserName, TestData.DefaultPassword);
 
 		var get = await client.GetAsync($"/api/reports/rag/projects/{project.Id}/weeks/{Week}");
-		await Problems.AssertProblemAsync(get, HttpStatusCode.Forbidden, ErrorCodes.Reports.ProjectNotVisible);
+		await Problems.AssertProblemAsync(get, HttpStatusCode.NotFound, ErrorCodes.Reports.ProjectNotVisible);
 		var save = await client.PutAsJsonAsync($"/api/reports/rag/projects/{project.Id}/weeks/{Week}", new SaveRagReportRequest());
-		Assert.Equal(HttpStatusCode.Forbidden, save.StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, save.StatusCode);
 
 		var portfolio = (await client.GetFromJsonAsync<RagPortfolioDto>("/api/reports/rag/portfolio"))!;
 		Assert.DoesNotContain(portfolio.Items, i => i.ProjectId == project.Id);

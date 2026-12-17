@@ -164,14 +164,20 @@ public sealed class InternalTaskService(QuorumDbContext db, ICurrentUser current
 		item.ClosedAt = category == StateCategory.Done ? item.ClosedAt ?? clock.GetUtcNow() : null;
 	}
 
-	/// <summary>Boards.Configure or administrator: any project. Otherwise (Projects.Edit) only projects the user manages.</summary>
+	/// <summary>
+	/// Boards.ConfigureAll or administrator: any project. Otherwise (Boards.Configure or Projects.Edit) the projects the user manages or that belong
+	/// to a team they lead. A project the user does not reach is 404.
+	/// </summary>
 	private async Task EnsureCanManageAsync(Guid projectId, bool manageAll, CancellationToken cancellationToken)
 	{
-		var project = await db.Set<Project>().AsNoTracking().Where(p => p.Id == projectId).Select(p => new { p.ManagerPersonId }).FirstOrDefaultAsync(cancellationToken)
-			?? throw new NotFoundException();
-		if (manageAll || (await visibility.GetScopeAsync(cancellationToken)).All)
+		if (!await db.Set<Project>().AnyAsync(p => p.Id == projectId, cancellationToken))
+			throw new NotFoundException();
+		var scope = await visibility.GetScopeAsync(cancellationToken);
+		if (manageAll || scope.All)
 			return;
-		if (currentUser.PersonId is null || project.ManagerPersonId != currentUser.PersonId)
+		if (!scope.SeesProject(projectId))
+			throw new NotFoundException();
+		if (currentUser.PersonId is null || !scope.LedProjectIds.Contains(projectId))
 			throw new ForbiddenException();
 	}
 }

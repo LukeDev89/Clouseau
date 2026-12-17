@@ -15,6 +15,12 @@ public sealed class ApiFixture : IAsyncLifetime
 		var connection = await PostgresServer.CreateDatabaseAsync("quorum_it");
 		Api = new QuorumApiFactory(connection);
 		await Api.StartAsync();
+		// Board connections belong to a team: the one of the Boards tests.
+		await Api.WithDbAsync(async db =>
+		{
+			db.Add(new Quorum.Model.People.Team { Id = Boards.BoardTestKit.TeamId, Name = TestData.Unique("Equipo de tableros") });
+			await db.SaveChangesAsync();
+		});
 	}
 
 	public async Task DisposeAsync()

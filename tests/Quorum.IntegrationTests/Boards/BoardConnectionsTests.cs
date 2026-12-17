@@ -130,9 +130,16 @@ public class BoardConnectionsTests(ApiFixture fixture)
 		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.PostAsJsonAsync("/api/boards/connections", BoardTestKit.Azure(host, "x"))).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.PostAsync($"/api/boards/connections/{connection.Id}/sync", null)).StatusCode);
 
-		var (_, managerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));
+		// A project manager who is a member (not the lead) of the owning team sees and syncs the connection but does not configure it.
+		var (managerPerson, managerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));
+		await _api.WithDbAsync(async db =>
+		{
+			db.Add(new Quorum.Model.People.TeamMember { TeamId = BoardTestKit.TeamId, PersonId = managerPerson.Id, From = new DateOnly(2020, 1, 1) });
+			await db.SaveChangesAsync();
+		});
 		var (manager, _) = await _api.LoginAsync(managerUser.UserName, TestData.DefaultPassword);
-		Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync("/api/boards/connections")).StatusCode);
+		var seen = (await manager.GetFromJsonAsync<List<BoardConnectionDto>>("/api/boards/connections"))!;
+		Assert.False(Assert.Single(seen, c => c.Id == connection.Id).CanManage);
 		Assert.Equal(HttpStatusCode.Forbidden, (await manager.PutAsJsonAsync($"/api/boards/connections/{connection.Id}", BoardTestKit.Azure(host, "x"))).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await manager.DeleteAsync($"/api/boards/connections/{connection.Id}")).StatusCode);
 		var run = await BoardTestKit.SyncAsync(manager, connection.Id);
@@ -140,6 +147,13 @@ public class BoardConnectionsTests(ApiFixture fixture)
 		Assert.Equal(managerUser.UserName, run.Trigger);
 		var runs = (await manager.GetFromJsonAsync<PagedResult<SyncRunDto>>($"/api/boards/connections/{connection.Id}/runs"))!;
 		Assert.Single(runs.Items);
+
+		// A project manager of another team does not even see it.
+		var (_, strangerUser) = await _api.WithDbAsync(db => TestData.PersonWithUserAsync(db, roles: QuorumPermissions.Roles.ProjectManager));
+		var (stranger, _) = await _api.LoginAsync(strangerUser.UserName, TestData.DefaultPassword);
+		Assert.DoesNotContain((await stranger.GetFromJsonAsync<List<BoardConnectionDto>>("/api/boards/connections"))!, c => c.Id == connection.Id);
+		Assert.Equal(HttpStatusCode.NotFound, (await stranger.PostAsync($"/api/boards/connections/{connection.Id}/sync", null)).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/boards/connections/{connection.Id}/runs")).StatusCode);
 	}
 
 	[Fact]

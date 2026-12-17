@@ -312,4 +312,63 @@
   <data name="UserNameHelp" xml:space="preserve"><value>Con este nombre inicia sesión. Letras, números, punto, guion y @.</value></data>
   <data name="AuditAction_wall.announcementRemoved" xml:space="preserve"><value>Anuncio quitado</value></data>
   <data name="AuditAction_wall.formExported" xml:space="preserve"><value>Anuncio exportado a Excel</value></data>
+  <data name="Role_Management" xml:space="preserve"><value>Gerencial</value></data>
+  <data name="PermissionGroup_People" xml:space="preserve"><value>Personas</value></data>
+  <data name="PermissionGroup_Clients" xml:space="preserve"><value>Clientes</value></data>
+  <data name="PermissionGroup_Projects" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="PermissionGroup_Boards" xml:space="preserve"><value>Tableros</value></data>
+  <data name="PermissionGroup_TimeTracking" xml:space="preserve"><value>Horas</value></data>
+  <data name="PermissionGroup_Absences" xml:space="preserve"><value>Ausencias</value></data>
+  <data name="PermissionGroup_Wall" xml:space="preserve"><value>Muro</value></data>
+  <data name="PermissionGroup_Rag" xml:space="preserve"><value>RAG</value></data>
+  <data name="PermissionGroup_Reports" xml:space="preserve"><value>Reportes</value></data>
+  <data name="PermissionGroup_Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="PermissionGroup_Incidents" xml:space="preserve"><value>Incidencias</value></data>
+  <data name="PermissionGroup_Inventory" xml:space="preserve"><value>Inventario</value></data>
+  <data name="PermissionGroup_System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Permission_People.View" xml:space="preserve"><value>Ver personas y equipos (los de sus equipos)</value></data>
+  <data name="Permission_People.ViewAll" xml:space="preserve"><value>Ver todas las personas y equipos de la empresa</value></data>
+  <data name="Permission_People.Edit" xml:space="preserve"><value>Editar personas y equipos</value></data>
+  <data name="Permission_People.ViewCosts" xml:space="preserve"><value>Ver costos de las personas</value></data>
+  <data name="Permission_People.EditCosts" xml:space="preserve"><value>Editar costos de las personas</value></data>
+  <data name="Permission_Clients.View" xml:space="preserve"><value>Ver clientes (los de sus proyectos)</value></data>
+  <data name="Permission_Clients.Edit" xml:space="preserve"><value>Administrar todos los clientes</value></data>
+  <data name="Permission_Contracts.Edit" xml:space="preserve"><value>Editar contratos y tarifas</value></data>
+  <data name="Permission_Projects.View" xml:space="preserve"><value>Ver proyectos (los de sus equipos, los que gestiona o tiene asignados)</value></data>
+  <data name="Permission_Projects.Edit" xml:space="preserve"><value>Editar los proyectos que gestiona o de los equipos que lidera</value></data>
+  <data name="Permission_Projects.Assign" xml:space="preserve"><value>Asignar personas a los proyectos que gestiona</value></data>
+  <data name="Permission_Projects.ViewAll" xml:space="preserve"><value>Ver todos los proyectos y clientes</value></data>
+  <data name="Permission_Boards.Configure" xml:space="preserve"><value>Configurar las conexiones de tableros de los equipos que lidera</value></data>
+  <data name="Permission_Boards.ConfigureAll" xml:space="preserve"><value>Configurar las conexiones de tableros de todos los equipos</value></data>
+  <data name="Permission_Boards.Sync" xml:space="preserve"><value>Ver y sincronizar las conexiones de tableros de sus equipos</value></data>
+  <data name="Permission_TimeTracking.Log" xml:space="preserve"><value>Cargar sus horas</value></data>
+  <data name="Permission_TimeTracking.ViewTeam" xml:space="preserve"><value>Ver las horas de su gente</value></data>
+  <data name="Permission_TimeTracking.Approve" xml:space="preserve"><value>Aprobar las horas de su gente</value></data>
+  <data name="Permission_TimeTracking.ClosePeriod" xml:space="preserve"><value>Cerrar períodos de horas</value></data>
+  <data name="Permission_TimeTracking.Import" xml:space="preserve"><value>Importar horas</value></data>
+  <data name="Permission_TimeTracking.ViewAll" xml:space="preserve"><value>Ver las horas de todas las personas</value></data>
+  <data name="Permission_Absences.Request" xml:space="preserve"><value>Pedir ausencias</value></data>
+  <data name="Permission_Absences.Approve" xml:space="preserve"><value>Aprobar las ausencias de su gente</value></data>
+  <data name="Permission_Absences.Configure" xml:space="preserve"><value>Configurar tipos de ausencia y feriados</value></data>
+  <data name="Permission_Absences.ViewAll" xml:space="preserve"><value>Ver y decidir las ausencias de todas las personas</value></data>
+  <data name="Permission_Wall.Post" xml:space="preserve"><value>Publicar y comentar en el muro</value></data>
+  <data name="Permission_Wall.Announce" xml:space="preserve"><value>Publicar anuncios</value></data>
+  <data name="Permission_Wall.Moderate" xml:space="preserve"><value>Moderar el muro</value></data>
+  <data name="Permission_Rag.View" xml:space="preserve"><value>Ver el RAG de los proyectos de sus equipos</value></data>
+  <data name="Permission_Rag.Edit" xml:space="preserve"><value>Completar el RAG (de los proyectos que lidera; de todos con Ver todos los proyectos)</value></data>
+  <data name="Permission_Rag.Configure" xml:space="preserve"><value>Configurar los factores del RAG</value></data>
+  <data name="Permission_Reports.Hours" xml:space="preserve"><value>Reportes de horas</value></data>
+  <data name="Permission_Reports.Costs" xml:space="preserve"><value>Reportes de costos</value></data>
+  <data name="Permission_Reports.Profitability" xml:space="preserve"><value>Reportes de rentabilidad</value></data>
+  <data name="Permission_Feedback.Own" xml:space="preserve"><value>Ver su feedback</value></data>
+  <data name="Permission_Feedback.Evaluate" xml:space="preserve"><value>Evaluar a su gente</value></data>
+  <data name="Permission_Feedback.Configure" xml:space="preserve"><value>Configurar ciclos de feedback y ver todas las evaluaciones</value></data>
+  <data name="Permission_Incidents.Report" xml:space="preserve"><value>Reportar incidencias</value></data>
+  <data name="Permission_Incidents.Manage" xml:space="preserve"><value>Gestionar todas las incidencias</value></data>
+  <data name="Permission_Inventory.View" xml:space="preserve"><value>Ver el inventario</value></data>
+  <data name="Permission_Inventory.Edit" xml:space="preserve"><value>Editar el inventario</value></data>
+  <data name="Permission_System.Users" xml:space="preserve"><value>Administrar usuarios</value></data>
+  <data name="Permission_System.Roles" xml:space="preserve"><value>Administrar roles</value></data>
+  <data name="Permission_System.Settings" xml:space="preserve"><value>Configuración del sistema</value></data>
+  <data name="Permission_System.Audit" xml:space="preserve"><value>Ver la auditoría</value></data>
 </root>

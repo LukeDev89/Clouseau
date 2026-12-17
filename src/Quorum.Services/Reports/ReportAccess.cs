@@ -8,7 +8,8 @@ namespace Quorum.Services.Reports;
 
 /// <summary>
 /// What the current user can see in the reports. <see cref="Full"/>: Administrator, Projects.ViewAll, or Reports.Costs / Reports.Profitability
-/// (finance-wide permissions): every project and person. Otherwise (a manager): the projects they manage and their people (<see cref="IVisibilityService"/>).
+/// (finance-wide permissions): every project and person. Otherwise (a lead): the projects they manage or that belong to the teams they lead, and
+/// their people (<see cref="IVisibilityService"/>). In the RAG, the projects of every team they belong to.
 /// </summary>
 public sealed class ReportAccess(bool full, Guid? personId, VisibleScope people, IReadOnlySet<Guid> managedProjectIds)
 {
@@ -55,35 +56,31 @@ public interface IReportAccessService
 {
 	Task<ReportAccess> GetAsync(CancellationToken cancellationToken = default);
 
-	/// <summary>Projects whose RAG the user sees: everything with full access or Rag.Configure, otherwise the managed ones.</summary>
+	/// <summary>Projects whose RAG the user sees: everything with full access or Rag.Configure, otherwise the projects of their teams.</summary>
 	Task<ReportAccess> GetForRagAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed class ReportAccessService(QuorumDbContext db, ICurrentUser currentUser, IVisibilityService visibility) : IReportAccessService
+public sealed class ReportAccessService(ICurrentUser currentUser, IVisibilityService visibility) : IReportAccessService
 {
 	private ReportAccess? _access;
 	private ReportAccess? _rag;
 
 	public async Task<ReportAccess> GetAsync(CancellationToken cancellationToken = default) =>
-		_access ??= await BuildAsync(IsFull(), cancellationToken);
+		_access ??= await BuildAsync(IsFull(), s => s.LedProjectIds, cancellationToken);
 
 	public async Task<ReportAccess> GetForRagAsync(CancellationToken cancellationToken = default) =>
-		_rag ??= await BuildAsync(IsFull() || currentUser.HasPermission(QuorumPermissions.Rag.Configure), cancellationToken);
+		_rag ??= await BuildAsync(IsFull() || currentUser.HasPermission(QuorumPermissions.Rag.Configure), s => s.ProjectIds, cancellationToken);
 
 	private bool IsFull() => currentUser.IsAdministrator
 		|| currentUser.HasPermission(QuorumPermissions.Projects.ViewAll)
 		|| currentUser.HasPermission(QuorumPermissions.Reports.Costs)
 		|| currentUser.HasPermission(QuorumPermissions.Reports.Profitability);
 
-	private async Task<ReportAccess> BuildAsync(bool full, CancellationToken cancellationToken)
+	private async Task<ReportAccess> BuildAsync(bool full, Func<VisibleScope, IReadOnlySet<Guid>> projects, CancellationToken cancellationToken)
 	{
 		if (full)
 			return new ReportAccess(true, currentUser.PersonId, VisibleScope.Everyone, new HashSet<Guid>());
 		var scope = await visibility.GetScopeAsync(cancellationToken);
-		var me = currentUser.PersonId;
-		var managed = me is null
-			? []
-			: await db.Set<Project>().AsNoTracking().Where(p => p.ManagerPersonId == me).Select(p => p.Id).ToListAsync(cancellationToken);
-		return new ReportAccess(false, me, scope, managed.ToHashSet());
+		return new ReportAccess(false, currentUser.PersonId, scope, projects(scope));
 	}
 }

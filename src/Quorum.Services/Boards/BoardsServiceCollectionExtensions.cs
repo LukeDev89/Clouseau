@@ -26,6 +26,7 @@ public static class BoardsServiceCollectionExtensions
 		services.AddSingleton<BoardSyncLock>();
 		services.AddScoped<IBoardProviderResolver, BoardProviderResolver>();
 
+		services.AddScoped<IBoardAccess, BoardAccess>();
 		services.AddScoped<IBoardConnectionService, BoardConnectionService>();
 		services.AddScoped<IProjectBoardLinkService, ProjectBoardLinkService>();
 		services.AddScoped<IBoardSyncService, BoardSyncService>();

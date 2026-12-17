@@ -1,6 +1,7 @@
 using FluentValidation;
 using Quorum.Contracts.Errors;
 using Quorum.Contracts.People;
+using Quorum.Model.Boards;
 using Quorum.Model.Clients;
 using Quorum.Model.People;
 using Quorum.Model.Projects;
@@ -65,7 +66,11 @@ public sealed class SaveTeamMemberRequestValidator : AbstractValidator<SaveTeamM
 	}
 }
 
-public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger audit, TimeProvider clock) : IOrganizationCatalogService
+/// <summary>
+/// Catalogs (job roles, seniorities) and teams. Teams follow the scope of the user: without People.ViewAll, only the ones they belong to or
+/// lead (any other team is 404, also for editing).
+/// </summary>
+public sealed class OrganizationCatalogService(QuorumDbContext db, IVisibilityService visibility, IAuditLogger audit, TimeProvider clock) : IOrganizationCatalogService
 {
 	private DateOnly Today => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
 
@@ -135,7 +140,7 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 	public async Task<IReadOnlyList<TeamListItemDto>> TeamsAsync(bool includeInactive, CancellationToken cancellationToken = default)
 	{
 		var today = Today;
-		var teams = db.Set<Team>().AsNoTracking();
+		var teams = (await visibility.GetScopeAsync(cancellationToken)).FilterTeams(db.Set<Team>().AsNoTracking(), t => t.Id);
 		if (!includeInactive)
 			teams = teams.Where(t => t.IsActive);
 		return await teams.OrderBy(t => t.Name)
@@ -148,6 +153,7 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 	public async Task<TeamDto> GetTeamAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var today = Today;
+		await EnsureVisibleAsync(id, cancellationToken);
 		var team = await db.Set<Team>().AsNoTracking().Include(t => t.LeadPerson).FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
 			?? throw new NotFoundException();
 		var members = await db.Set<TeamMember>().AsNoTracking().Where(m => m.TeamId == id)
@@ -169,6 +175,8 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 	public async Task<TeamDto> SaveTeamAsync(Guid? id, SaveTeamRequest request, CancellationToken cancellationToken = default)
 	{
 		var name = request.Name.Trim();
+		if (id is { } visible)
+			await EnsureVisibleAsync(visible, cancellationToken);
 		if (await db.Set<Team>().AnyAsync(t => t.Id != id && t.Name.ToLower() == name.ToLower(), cancellationToken))
 			throw DuplicateName();
 		if (request.LeadPersonId is { } lead && !await db.Set<Person>().AnyAsync(p => p.Id == lead, cancellationToken))
@@ -187,7 +195,10 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 
 	public async Task DeleteTeamAsync(Guid id, CancellationToken cancellationToken = default)
 	{
+		await EnsureVisibleAsync(id, cancellationToken);
 		var team = await db.Set<Team>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken) ?? throw new NotFoundException();
+		if (await db.Set<BoardConnection>().AnyAsync(c => c.TeamId == id, cancellationToken))
+			throw new QuorumException(ErrorCodes.People.TeamHasBoardConnections, 409);
 		db.Remove(team);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.TeamDeleted, nameof(Team), id.ToString(), new { team.Name }, cancellationToken);
@@ -195,6 +206,7 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 
 	public async Task<TeamMemberDto> SaveMemberAsync(Guid teamId, Guid? memberId, SaveTeamMemberRequest request, CancellationToken cancellationToken = default)
 	{
+		await EnsureVisibleAsync(teamId, cancellationToken);
 		if (!await db.Set<Team>().AnyAsync(t => t.Id == teamId, cancellationToken))
 			throw new NotFoundException();
 		if (!await db.Set<Person>().AnyAsync(p => p.Id == request.PersonId, cancellationToken))
@@ -218,11 +230,18 @@ public sealed class OrganizationCatalogService(QuorumDbContext db, IAuditLogger 
 
 	public async Task DeleteMemberAsync(Guid teamId, Guid memberId, CancellationToken cancellationToken = default)
 	{
+		await EnsureVisibleAsync(teamId, cancellationToken);
 		var member = await db.Set<TeamMember>().FirstOrDefaultAsync(m => m.Id == memberId && m.TeamId == teamId, cancellationToken)
 			?? throw new NotFoundException();
 		db.Remove(member);
 		await db.SaveChangesAsync(cancellationToken);
 		await audit.LogAsync(PeopleAuditActions.TeamMemberDeleted, nameof(TeamMember), memberId.ToString(), new { teamId, member.PersonId }, cancellationToken);
+	}
+
+	private async Task EnsureVisibleAsync(Guid teamId, CancellationToken cancellationToken)
+	{
+		if (!(await visibility.GetScopeAsync(cancellationToken)).SeesTeam(teamId))
+			throw new NotFoundException();
 	}
 
 	private static QuorumException DuplicateName() => new(ErrorCodes.People.DuplicateName);

@@ -288,7 +288,7 @@ public sealed class AbsenceRequestService(
 			.Select(r => new { r.PersonId, r.AttachmentFileId }).FirstOrDefaultAsync(cancellationToken)
 			?? throw new NotFoundException();
 		if (!await access.CanSeeAttachmentAsync(request.PersonId, cancellationToken))
-			throw new ForbiddenException();
+			throw new NotFoundException();
 		if (request.AttachmentFileId is not { } fileId)
 			throw new NotFoundException();
 		return await files.GetAsync(fileId, cancellationToken) ?? throw new NotFoundException();

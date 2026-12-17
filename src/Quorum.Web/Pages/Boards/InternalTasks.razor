@@ -1,5 +1,5 @@
 @page "/settings/boards/internal-tasks"
-@attribute [RequirePermission(QuorumPermissions.Boards.Configure, QuorumPermissions.Projects.Edit)]
+@attribute [RequirePermission(QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.ConfigureAll, QuorumPermissions.Projects.Edit)]
 @using Quorum.Contracts.Boards
 @inject IBoardsApi Api
 @inject ISnackbar Snackbar

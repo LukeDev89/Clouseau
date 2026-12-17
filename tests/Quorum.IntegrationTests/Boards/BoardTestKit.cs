@@ -15,6 +15,9 @@ public static class BoardTestKit
 	public const string AnaAzureId = "d5f1a1d6-7a0e-4c5c-9a54-3c8a0e9b3f10";
 	public const string AnaJiraId = "712020:aa11";
 
+	/// <summary>Team that owns the connections of the Boards tests (created by <see cref="Infrastructure.ApiFixture"/>; the administrator configures every team).</summary>
+	public static readonly Guid TeamId = Guid.CreateVersion7();
+
 	public static async Task<BoardConnectionDto> CreateConnectionAsync(HttpClient admin, SaveBoardConnectionRequest request)
 	{
 		var response = await admin.PostAsJsonAsync("/api/boards/connections", request);
@@ -24,6 +27,7 @@ public static class BoardTestKit
 
 	public static SaveBoardConnectionRequest Azure(FakeBoardHost host, string org) => new()
 	{
+		TeamId = TeamId,
 		Name = TestData.Unique("Azure"),
 		Provider = BoardProviders.AzureDevOps,
 		BaseUrl = $"{host.BaseUrl}/{org}",
@@ -32,6 +36,7 @@ public static class BoardTestKit
 
 	public static SaveBoardConnectionRequest Jira(FakeBoardHost host, string site) => new()
 	{
+		TeamId = TeamId,
 		Name = TestData.Unique("Jira"),
 		Provider = BoardProviders.Jira,
 		BaseUrl = $"{host.BaseUrl}/{site}",

@@ -65,7 +65,7 @@ public class InventoryTests(ApiFixture fixture)
 		Assert.Contains(mine.Assets, a => a.Id == asset.Id);
 		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.GetAsync("/api/inventory/assets")).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.PostAsJsonAsync("/api/inventory/assets", Asset())).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.GetAsync($"/api/inventory/people/{other.Id}/equipment")).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await collaborator.GetAsync($"/api/inventory/people/{other.Id}/equipment")).StatusCode);
 
 		var returned = await hr.PostOkAsync<AssetDto>($"/api/inventory/assets/{asset.Id}/return",
 			new ReturnAssetRequest { Date = Today, Status = AssetState.Repair, Notes = "Pantalla rota" });

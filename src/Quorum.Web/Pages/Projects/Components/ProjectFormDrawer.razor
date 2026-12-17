@@ -1,8 +1,10 @@
 @using Quorum.Contracts.Clients
+@using Quorum.Contracts.People
 @using Quorum.Contracts.Projects
 @using Quorum.Web.Pages.People.Components
 @inject IProjectsApi Api
 @inject IClientsApi Clients
+@inject IOrganizationCatalogsApi Catalogs
 @inject ISnackbar Snackbar
 
 @* Create or edit a project. Project = null creates a new one (the manager who creates it manages it unless another one is chosen). *@
@@ -27,7 +29,16 @@
                         }
                     </MudSelect>
                 </div>
-                <QPersonPicker @bind-Value="_manager" Label="@L["Manager"]" />
+                <div class="q-form-grid">
+                    <MudSelect T="Guid?" @bind-Value="_model.TeamId" Label="@L["Team"]" HelperText="@L["TeamHelp"]" Variant="Variant.Outlined" Clearable="true"
+                               ToStringFunc="@(id => _teams.FirstOrDefault(t => t.Id == id)?.Name ?? Project?.TeamName ?? string.Empty)" data-testid="project-team">
+                        @foreach (var team in _teams)
+                        {
+                            <MudSelectItem T="Guid?" Value="team.Id">@team.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <QPersonPicker @bind-Value="_manager" Label="@L["Manager"]" />
+                </div>
                 <div class="q-form-grid">
                     <DateField @bind-Value="_start" Label="@L["StartDate"]" Required="true" RequiredError="@C["Required"]" />
                     <DateField @bind-Value="_model.EndDate" Label="@L["EndDate"]" Clearable="true" />
@@ -80,6 +91,7 @@
     private LookupItem? _manager;
     private DateOnly? _start;
     private IReadOnlyList<LookupItem> _contracts = [];
+    private IReadOnlyList<TeamListItemDto> _teams = [];
     private bool _saving;
     private bool _wasOpen;
 
@@ -99,7 +111,7 @@
             ? new SaveProjectRequest { Status = ProjectStatuses.Planned, Color = "#2563eb" }
             : new SaveProjectRequest
             {
-                Code = p.Code, Name = p.Name, Description = p.Description, ClientId = p.ClientId, ContractId = p.ContractId, ManagerPersonId = p.ManagerPersonId,
+                Code = p.Code, Name = p.Name, Description = p.Description, ClientId = p.ClientId, ContractId = p.ContractId, TeamId = p.TeamId, ManagerPersonId = p.ManagerPersonId,
                 StartDate = p.StartDate, EndDate = p.EndDate, Status = p.Status, IsInternal = p.IsInternal, IsBillable = p.IsBillable, BudgetHours = p.BudgetHours,
                 BudgetAmount = p.BudgetAmount, Currency = p.Currency, Color = p.Color,
             };
@@ -107,6 +119,14 @@
         _client = p?.ClientId is { } c ? new LookupItem(c, p.ClientName ?? string.Empty) : null;
         _manager = p?.ManagerPersonId is { } m ? new LookupItem(m, p.ManagerName ?? string.Empty) : null;
         await LoadContractsAsync();
+        try
+        {
+            _teams = await Catalogs.TeamsAsync();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            _teams = [];
+        }
     }
 
     private async Task<IEnumerable<LookupItem>> SearchClientsAsync(string? text, CancellationToken cancellationToken)

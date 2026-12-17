@@ -82,26 +82,33 @@ public class ProjectsApiTests(ApiFixture fixture)
 		Assert.Contains(mine.Items, p => p.Id == created.Id);
 		var theirs = (await other.GetFromJsonAsync<PagedResult<ProjectListItemDto>>("/api/projects?pageSize=200"))!;
 		Assert.DoesNotContain(theirs.Items, p => p.Id == created.Id);
-		Assert.Equal(HttpStatusCode.Forbidden, (await other.GetAsync($"/api/projects/{created.Id}")).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await other.PutAsJsonAsync($"/api/projects/{created.Id}", NewProject())).StatusCode);
+		// A project out of their scope does not exist for them.
+		Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/projects/{created.Id}")).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await other.PutAsJsonAsync($"/api/projects/{created.Id}", NewProject())).StatusCode);
 
 		// Finance sees every project (profitability) but does not edit.
 		var finance = await LoginAsAsync(null, QuorumPermissions.Roles.Finance);
 		Assert.Equal(HttpStatusCode.OK, (await finance.GetAsync($"/api/projects/{created.Id}")).StatusCode);
 		Assert.Equal(HttpStatusCode.Forbidden, (await finance.PutAsJsonAsync($"/api/projects/{created.Id}", NewProject())).StatusCode);
 
-		// A collaborator without Projects.View nor Rag.View has no projects page.
+		// A collaborator reads the projects of their teams: without a person, none.
 		var collaborator = await LoginAsAsync(null, QuorumPermissions.Roles.Collaborator);
-		Assert.Equal(HttpStatusCode.Forbidden, (await collaborator.GetAsync("/api/projects")).StatusCode);
+		Assert.Empty((await collaborator.GetFromJsonAsync<PagedResult<ProjectListItemDto>>("/api/projects?pageSize=200"))!.Items);
+		Assert.Equal(HttpStatusCode.NotFound, (await collaborator.GetAsync($"/api/projects/{created.Id}")).StatusCode);
 	}
 
 	[Fact]
 	public async Task Assignments_belong_to_the_project_manager_and_do_not_overlap()
 	{
-		var (_, client) = await ManagerAsync();
+		var (manager, client) = await ManagerAsync();
 		var (_, other) = await ManagerAsync();
 		var person = await _api.WithDbAsync(db => TestData.PersonAsync(db));
+		var stranger = await _api.WithDbAsync(db => TestData.PersonAsync(db));
+		// Only people of the manager's directory can be assigned: the person is in the team they lead.
+		await _api.WithDbAsync(db => TestData.TeamAsync(db, manager.Id, person.Id));
 		var project = await ReadAsync<ProjectDto>(await client.PostAsJsonAsync("/api/projects", NewProject()));
+		Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync($"/api/projects/{project.Id}/assignments",
+			new SaveAssignmentRequest { PersonId = stranger.Id, From = new DateOnly(2025, 1, 1) })).StatusCode);
 
 		var assignment = await ReadAsync<AssignmentDto>(await client.PostAsJsonAsync($"/api/projects/{project.Id}/assignments", new SaveAssignmentRequest
 		{
@@ -112,7 +119,7 @@ public class ProjectsApiTests(ApiFixture fixture)
 
 		var overlap = await client.PostAsJsonAsync($"/api/projects/{project.Id}/assignments", new SaveAssignmentRequest { PersonId = person.Id, From = new DateOnly(2025, 6, 1) });
 		await Problems.AssertProblemAsync(overlap, HttpStatusCode.Conflict, "projects.overlappingAssignment");
-		Assert.Equal(HttpStatusCode.Forbidden,
+		Assert.Equal(HttpStatusCode.NotFound,
 			(await other.PostAsJsonAsync($"/api/projects/{project.Id}/assignments", new SaveAssignmentRequest { PersonId = person.Id, From = new DateOnly(2025, 7, 1) })).StatusCode);
 
 		var invalid = await client.PostAsJsonAsync($"/api/projects/{project.Id}/assignments", new SaveAssignmentRequest { PersonId = person.Id, From = new DateOnly(2025, 7, 1), PlannedAllocationPercent = 120 });

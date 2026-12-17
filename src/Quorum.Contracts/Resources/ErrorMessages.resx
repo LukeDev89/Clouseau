@@ -62,6 +62,7 @@
   <data name="boards.authenticationFailed" xml:space="preserve"><value>El tablero rechazó las credenciales (token vencido o sin permisos).</value></data>
   <data name="boards.connectionInactive" xml:space="preserve"><value>La conexión está inactiva.</value></data>
   <data name="boards.connectionNameTaken" xml:space="preserve"><value>Ya existe una conexión con ese nombre.</value></data>
+  <data name="boards.teamRequired" xml:space="preserve"><value>Elegí el equipo dueño de la conexión (uno que lideres).</value></data>
   <data name="boards.invalidBaseUrl" xml:space="preserve"><value>La URL no es válida: tiene que ser https, sin usuario ni parámetros.</value></data>
   <data name="boards.linkDuplicated" xml:space="preserve"><value>Ese proyecto ya está vinculado con ese proyecto externo.</value></data>
   <data name="boards.notInternalTask" xml:space="preserve"><value>La tarea viene de un tablero externo y no se puede editar desde Quorum.</value></data>
@@ -113,6 +114,7 @@
   <data name="people.managerCycle" xml:space="preserve"><value>El responsable elegido reporta (directa o indirectamente) a esta persona: se formaría un ciclo.</value></data>
   <data name="people.noLinkedPerson" xml:space="preserve"><value>Tu usuario no tiene una persona vinculada.</value></data>
   <data name="people.overlappingMembership" xml:space="preserve"><value>La persona ya es miembro del equipo en ese período.</value></data>
+  <data name="people.teamHasBoardConnections" xml:space="preserve"><value>El equipo tiene conexiones de tableros: eliminalas o pasalas a otro equipo antes de borrarlo.</value></data>
   <data name="people.selfManager" xml:space="preserve"><value>Una persona no puede reportarse a sí misma.</value></data>
   <data name="people.seniorityInUse" xml:space="preserve"><value>La seniority está en uso (personas o tarifas).</value></data>
   <data name="projects.contractMismatch" xml:space="preserve"><value>El contrato no pertenece al cliente elegido.</value></data>

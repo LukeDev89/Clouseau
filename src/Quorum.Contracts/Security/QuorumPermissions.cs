@@ -15,6 +15,8 @@ public static class QuorumPermissions
 		public const string Edit = "People.Edit";
 		public const string ViewCosts = "People.ViewCosts";
 		public const string EditCosts = "People.EditCosts";
+		/// <summary>Sees every person and team (without it, only the teams the user belongs to or leads and their people).</summary>
+		public const string ViewAll = "People.ViewAll";
 	}
 
 	public static class Clients
@@ -33,14 +35,17 @@ public static class QuorumPermissions
 		public const string View = "Projects.View";
 		public const string Edit = "Projects.Edit";
 		public const string Assign = "Projects.Assign";
-		/// <summary>Sees every project (not only the ones the user manages or is assigned to).</summary>
+		/// <summary>Sees every project and client (without it, only the projects of their teams, the ones they manage or are assigned to).</summary>
 		public const string ViewAll = "Projects.ViewAll";
 	}
 
 	public static class Boards
 	{
+		/// <summary>Configures the board connections of the teams the user leads.</summary>
 		public const string Configure = "Boards.Configure";
 		public const string Sync = "Boards.Sync";
+		/// <summary>Configures the board connections of every team.</summary>
+		public const string ConfigureAll = "Boards.ConfigureAll";
 	}
 
 	public static class TimeTracking
@@ -50,6 +55,8 @@ public static class QuorumPermissions
 		public const string Approve = "TimeTracking.Approve";
 		public const string ClosePeriod = "TimeTracking.ClosePeriod";
 		public const string Import = "TimeTracking.Import";
+		/// <summary>Sees the hours of every person (without it, only their people).</summary>
+		public const string ViewAll = "TimeTracking.ViewAll";
 	}
 
 	public static class Absences
@@ -57,6 +64,8 @@ public static class QuorumPermissions
 		public const string Request = "Absences.Request";
 		public const string Approve = "Absences.Approve";
 		public const string Configure = "Absences.Configure";
+		/// <summary>Sees and decides the absences of every person (without it, only their people).</summary>
+		public const string ViewAll = "Absences.ViewAll";
 	}
 
 	public static class Wall
@@ -110,12 +119,12 @@ public static class QuorumPermissions
 	/// <summary>Permission groups in the order the roles screen shows them.</summary>
 	public static readonly IReadOnlyList<(string Module, IReadOnlyList<string> Permissions)> Groups =
 	[
-		("People", [People.View, People.Edit, People.ViewCosts, People.EditCosts]),
+		("People", [People.View, People.ViewAll, People.Edit, People.ViewCosts, People.EditCosts]),
 		("Clients", [Clients.View, Clients.Edit, Contracts.Edit]),
 		("Projects", [Projects.View, Projects.Edit, Projects.Assign, Projects.ViewAll]),
-		("Boards", [Boards.Configure, Boards.Sync]),
-		("TimeTracking", [TimeTracking.Log, TimeTracking.ViewTeam, TimeTracking.Approve, TimeTracking.ClosePeriod, TimeTracking.Import]),
-		("Absences", [Absences.Request, Absences.Approve, Absences.Configure]),
+		("Boards", [Boards.Configure, Boards.ConfigureAll, Boards.Sync]),
+		("TimeTracking", [TimeTracking.Log, TimeTracking.ViewTeam, TimeTracking.Approve, TimeTracking.ClosePeriod, TimeTracking.Import, TimeTracking.ViewAll]),
+		("Absences", [Absences.Request, Absences.Approve, Absences.Configure, Absences.ViewAll]),
 		("Wall", [Wall.Post, Wall.Announce, Wall.Moderate]),
 		("Rag", [Rag.View, Rag.Edit, Rag.Configure]),
 		("Reports", [Reports.Hours, Reports.Costs, Reports.Profitability]),
@@ -140,37 +149,48 @@ public static class QuorumPermissions
 		public const string ProjectManager = "ProjectManager";
 		public const string HumanResources = "HumanResources";
 		public const string Finance = "Finance";
+		public const string Management = "Management";
 		public const string Collaborator = "Collaborator";
 
-		public static IReadOnlyList<string> Factory { get; } = [Administrator, ProjectManager, HumanResources, Finance, Collaborator];
+		public static IReadOnlyList<string> Factory { get; } = [Administrator, Management, ProjectManager, HumanResources, Finance, Collaborator];
 	}
 
-	/// <summary>Own work plus the wall: what anybody in the company has.</summary>
+	/// <summary>
+	/// Own work plus the wall, and reading the people and projects of their own teams: what anybody in the company has.
+	/// </summary>
 	private static readonly string[] Collaborator =
 	[
-		TimeTracking.Log, Absences.Request, Wall.Post, Feedback.Own, Incidents.Report,
+		TimeTracking.Log, Absences.Request, Wall.Post, Feedback.Own, Incidents.Report, People.View, Projects.View,
 	];
 
 	/// <summary>
-	/// Permissions of each factory role. Administrator: the full list. The rest start from Collaborator and add their area. Visibility over people
-	/// (whom a manager sees) does not depend on the role: IVisibilityService resolves it with the ManagerId chain, teams and projects.
+	/// Permissions of each factory role. Administrator: the full list. The rest start from Collaborator and add their area. Without an area-wide
+	/// permission (People.ViewAll, Projects.ViewAll, TimeTracking.ViewAll, Absences.ViewAll, Boards.ConfigureAll) a user only reaches what belongs
+	/// to their teams: IVisibilityService resolves it with team membership and leadership, the ManagerId chain and the projects they manage.
+	/// Management sees every team, person, project and report and completes the RAG of any project; Human Resources sees every person and
+	/// absence (not costs nor projects); Finance sees every cost, report and project; Project Manager and Collaborator stay within their teams.
 	/// </summary>
 	public static IReadOnlyDictionary<string, IReadOnlySet<string>> RoleMatrix { get; } = new Dictionary<string, IReadOnlySet<string>>(StringComparer.OrdinalIgnoreCase)
 	{
 		[Roles.Administrator] = All.ToHashSet(StringComparer.Ordinal),
+		[Roles.Management] = Collaborator.Concat(
+		[
+			People.ViewAll, Clients.View, Projects.ViewAll, TimeTracking.ViewTeam, TimeTracking.ViewAll, Absences.ViewAll,
+			Rag.View, Rag.Edit, Reports.Hours, Reports.Costs, Reports.Profitability,
+		]).ToHashSet(StringComparer.Ordinal),
 		[Roles.ProjectManager] = Collaborator.Concat(
 		[
-			People.View, Clients.View, Projects.View, Projects.Edit, Projects.Assign, Boards.Sync,
+			Clients.View, Projects.Edit, Projects.Assign, Boards.Configure, Boards.Sync,
 			TimeTracking.ViewTeam, TimeTracking.Approve, Absences.Approve, Rag.View, Rag.Edit, Reports.Hours, Feedback.Evaluate,
 		]).ToHashSet(StringComparer.Ordinal),
 		[Roles.HumanResources] = Collaborator.Concat(
 		[
-			People.View, People.Edit, TimeTracking.ViewTeam, Absences.Approve, Absences.Configure, Wall.Announce,
+			People.ViewAll, People.Edit, TimeTracking.ViewTeam, Absences.Approve, Absences.Configure, Absences.ViewAll, Wall.Announce,
 			Feedback.Evaluate, Feedback.Configure, Incidents.Manage, Inventory.View, Inventory.Edit, Reports.Hours,
 		]).ToHashSet(StringComparer.Ordinal),
 		[Roles.Finance] = Collaborator.Concat(
 		[
-			People.View, People.ViewCosts, People.EditCosts, Clients.View, Clients.Edit, Contracts.Edit, Projects.View, Projects.ViewAll,
+			People.ViewAll, People.ViewCosts, People.EditCosts, Clients.View, Clients.Edit, Contracts.Edit, Projects.ViewAll,
 			TimeTracking.ClosePeriod, Rag.View, Reports.Hours, Reports.Costs, Reports.Profitability, Inventory.View,
 		]).ToHashSet(StringComparer.Ordinal),
 		[Roles.Collaborator] = Collaborator.ToHashSet(StringComparer.Ordinal),

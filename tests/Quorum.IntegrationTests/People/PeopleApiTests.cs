@@ -101,7 +101,7 @@ public class PeopleApiTests(ApiFixture fixture)
 		Assert.DoesNotContain(list.Items, p => p.Id == stranger.Id);
 
 		Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/people/{report.Id}")).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/people/{stranger.Id}")).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/people/{stranger.Id}")).StatusCode);
 		var chart = (await client.GetFromJsonAsync<List<OrgChartNodeDto>>("/api/people/org-chart"))!;
 		Assert.Contains(chart, n => n.Id == report.Id && n.ManagerId == manager.Id);
 		Assert.DoesNotContain(chart, n => n.Id == stranger.Id);
@@ -112,12 +112,18 @@ public class PeopleApiTests(ApiFixture fixture)
 	}
 
 	[Fact]
-	public async Task A_collaborator_has_no_directory()
+	public async Task A_collaborator_only_sees_the_people_of_their_teams()
 	{
 		var person = await _api.WithDbAsync(db => TestData.PersonAsync(db));
+		var mate = await _api.WithDbAsync(db => TestData.PersonAsync(db));
+		var stranger = await _api.WithDbAsync(db => TestData.PersonAsync(db));
+		await _api.WithDbAsync(db => TestData.TeamAsync(db, null, person.Id, mate.Id));
 		var client = await LoginAsAsync(person.Id, QuorumPermissions.Roles.Collaborator);
-		Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/people")).StatusCode);
-		Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/people/{person.Id}")).StatusCode);
+		var list = (await client.GetFromJsonAsync<PagedResult<PersonListItemDto>>("/api/people?pageSize=200"))!;
+		Assert.Equal(new[] { person.Id, mate.Id }.Order(), list.Items.Select(p => p.Id).Order());
+		Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/people/{mate.Id}")).StatusCode);
+		Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/people/{stranger.Id}")).StatusCode);
+		Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/people/{mate.Id}", await NewPersonAsync())).StatusCode);
 	}
 
 	[Fact]
