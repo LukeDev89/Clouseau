@@ -70,7 +70,7 @@
   <data name="NoExternalAccounts" xml:space="preserve"><value>Sin cuentas externas</value></data>
   <data name="NoJobRoles" xml:space="preserve"><value>Sin roles</value></data>
   <data name="NoLinkedUser" xml:space="preserve"><value>Sin usuario vinculado</value></data>
-  <data name="NoLinkedUserText" xml:space="preserve"><value>Esta persona todavía no tiene un usuario para ingresar a Quorum.</value></data>
+  <data name="NoLinkedUserText" xml:space="preserve"><value>Esta persona todavía no tiene un usuario para ingresar a Quorum. Con «Dar acceso» se le crea uno vinculado a esta ficha.</value></data>
   <data name="NoMembers" xml:space="preserve"><value>Sin miembros</value></data>
   <data name="NoPeople" xml:space="preserve"><value>No hay personas</value></data>
   <data name="NoPeopleText" xml:space="preserve"><value>Probá con otros filtros o cargá una persona nueva.</value></data>
@@ -139,4 +139,10 @@
   <data name="Seniority" xml:space="preserve"><value>Seniority</value></data>
   <data name="Sold" xml:space="preserve"><value>Vendido</value></data>
   <data name="MembersOneFmt" xml:space="preserve"><value>{0} miembro</value></data>
+  <data name="GrantAccess" xml:space="preserve"><value>Dar acceso</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Blanquear contraseña</value></data>
+  <data name="ResetPasswordConfirm" xml:space="preserve"><value>Se genera una contraseña nueva y se cierran sus sesiones. Si tiene correo y el correo está configurado se la enviamos; si no, la ves en pantalla.</value></data>
+  <data name="OfferAccessTitle" xml:space="preserve"><value>¿Le damos acceso a Quorum?</value></data>
+  <data name="OfferAccessTextFmt" xml:space="preserve"><value>{0} ya está en Personas, pero para iniciar sesión necesita un usuario. ¿Se lo creamos ahora?</value></data>
+  <data name="Later" xml:space="preserve"><value>Más tarde</value></data>
 </root>

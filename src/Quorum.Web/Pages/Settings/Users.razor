@@ -1,5 +1,6 @@
 @page "/settings/users"
 @attribute [RequirePermission(QuorumPermissions.System.Users, QuorumPermissions.System.Roles)]
+@using Quorum.Web.Pages.Settings.Components
 @inject IUsersApi UsersApi
 @inject IRolesApi RolesApi
 @inject ISnackbar Snackbar
@@ -149,7 +150,7 @@
                         <MudAlert Severity="Severity.Warning" Dense="true">@string.Format(CultureInfo.CurrentCulture, L["LockedUntilFmt"].Value, lockout.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</MudAlert>
                     }
                     <div class="users-security">
-                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Key" OnClick="ResetAsync">@L["Reset"]</MudButton>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Key" OnClick="ResetAsync" data-testid="user-reset">@L["Reset"]</MudButton>
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.LockOpen" OnClick="UnlockAsync">@L["Unlock"]</MudButton>
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Logout" OnClick="RevokeAsync">@L["CloseSessions"]</MudButton>
                     </div>
@@ -319,12 +320,16 @@
         try
         {
             _user.PersonId = _person?.Id;
+            CreateUserResponse? created = null;
             if (_editId is { } id)
                 await UsersApi.UpdateAsync(id, _user);
             else
-                await UsersApi.CreateAsync(_user);
-            Snackbar.Add(C["Saved"], Severity.Success);
+                created = await UsersApi.CreateAsync(_user);
             _drawerUser = false;
+            if (created is null)
+                Snackbar.Add(C["Saved"], Severity.Success);
+            else
+                await PasswordNotice.ShowAsync(Dialogs, Snackbar, L, L["UserCreated"], created.User.UserName, created.GeneratedPassword, created.EmailQueued, L["UserCreated"]);
             await _table!.ReloadAsync();
             await LoadRolesAsync();
         }
@@ -345,10 +350,7 @@
         try
         {
             var r = await UsersApi.ResetPasswordAsync(id, new ResetUserPasswordRequest());
-            if (r.GeneratedPassword is { } generated)
-                await Dialogs.ShowMessageBoxAsync(L["Reset"], string.Format(CultureInfo.CurrentCulture, L["GeneratedPasswordFmt"].Value, generated));
-            else
-                Snackbar.Add(L["ResetSent"], Severity.Success);
+            await PasswordNotice.ShowAsync(Dialogs, Snackbar, L, L["Reset"], _user.UserName, r.GeneratedPassword, r.EmailQueued);
         }
         catch (Exception ex)
         {

@@ -5,6 +5,7 @@
 @inject IPeopleApi Api
 @inject IOrganizationCatalogsApi Catalogs
 @inject ISnackbar Snackbar
+@inject IDialogService Dialogs
 @inject NavigationManager Nav
 
 <QPageHeader Title="@L["PeopleTitle"]" Subtitle="@L["PeopleSubtitle"]">
@@ -124,6 +125,7 @@
 
     private QTable<PersonListItemDto>? _table;
     private bool _canEdit;
+    private bool _canUsers;
     private bool _form;
     private bool? _active = true;
     private bool? _external;
@@ -135,7 +137,11 @@
     protected override async Task OnInitializedAsync()
     {
         if (AuthTask is not null)
-            _canEdit = (await AuthTask).User.Has(QuorumPermissions.People.Edit);
+        {
+            var user = (await AuthTask).User;
+            _canEdit = user.Has(QuorumPermissions.People.Edit);
+            _canUsers = user.Has(QuorumPermissions.System.Users);
+        }
         try
         {
             _teams = await Catalogs.TeamsAsync();
@@ -178,5 +184,12 @@
 
     private void OpenPerson(PersonListItemDto person) => Nav.NavigateTo($"/people/{person.Id}");
 
-    private void OnSaved(PersonDto person) => Nav.NavigateTo($"/people/{person.Id}");
+    /// <summary>A new person cannot sign in until it has a user: whoever manages users is offered to give access right away.</summary>
+    private async Task OnSaved(PersonDto person)
+    {
+        var offer = _canUsers && person.LinkedUser is null
+            && await Dialogs.ConfirmAsync(L["OfferAccessTitle"], string.Format(CultureInfo.CurrentCulture, L["OfferAccessTextFmt"].Value, person.FullName), L["GrantAccess"],
+                cancelText: L["Later"]);
+        Nav.NavigateTo(offer ? $"/people/{person.Id}?access=new" : $"/people/{person.Id}");
+    }
 }

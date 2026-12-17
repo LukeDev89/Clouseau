@@ -80,13 +80,11 @@
   <data name="Mail" xml:space="preserve"><value>Email</value></data>
   <data name="LinkedPerson" xml:space="preserve"><value>Linked person</value></data>
   <data name="InitialPassword" xml:space="preserve"><value>Initial password</value></data>
-  <data name="InitialPasswordHelp" xml:space="preserve"><value>Empty: one is generated and emailed. It must be changed on first sign-in.</value></data>
+  <data name="InitialPasswordHelp" xml:space="preserve"><value>Empty: one is generated. It is emailed if the user has an email and mail is set up; otherwise you see it when saving. It must be changed on first sign-in.</value></data>
   <data name="Security" xml:space="preserve"><value>Security</value></data>
   <data name="LockedUntilFmt" xml:space="preserve"><value>Locked until {0}.</value></data>
   <data name="Reset" xml:space="preserve"><value>Reset password</value></data>
   <data name="ResetConfirm" xml:space="preserve"><value>A new password is generated and the user is signed out everywhere.</value></data>
-  <data name="GeneratedPasswordFmt" xml:space="preserve"><value>It could not be emailed. New password: {0}</value></data>
-  <data name="ResetSent" xml:space="preserve"><value>The new password was emailed.</value></data>
   <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
   <data name="Unlocked" xml:space="preserve"><value>User unlocked.</value></data>
   <data name="CloseSessions" xml:space="preserve"><value>Sign out everywhere</value></data>
@@ -301,4 +299,15 @@
   <data name="AuditData" xml:space="preserve"><value>Data</value></data>
   <data name="RoleSummaryOneUserFmt" xml:space="preserve"><value>{0} permissions · 1 user</value></data>
   <data name="NeverLoggedIn" xml:space="preserve"><value>Never signed in</value></data>
+  <data name="GeneratedPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="GeneratedPasswordText" xml:space="preserve"><value>It could not be emailed (the user has no email or mail is not set up). Hand over these details: this is the only time the password is shown.</value></data>
+  <data name="GeneratedPasswordHint" xml:space="preserve"><value>They sign in on the login screen with this user name and password, and on first sign-in they are asked to choose their own.</value></data>
+  <data name="CopyPassword" xml:space="preserve"><value>Copy password</value></data>
+  <data name="PasswordCopied" xml:space="preserve"><value>Password copied.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>It could not be copied: select it and copy it by hand.</value></data>
+  <data name="PasswordSentByMail" xml:space="preserve"><value>The user name and password were emailed.</value></data>
+  <data name="UserCreated" xml:space="preserve"><value>User created</value></data>
+  <data name="GrantAccess" xml:space="preserve"><value>Give access</value></data>
+  <data name="GrantAccessTextFmt" xml:space="preserve"><value>Creates the user of {0}, linked to their profile. With the Collaborator role they log hours, request absences and use the wall.</value></data>
+  <data name="UserNameHelp" xml:space="preserve"><value>The name used to sign in. Letters, numbers, dot, hyphen and @.</value></data>
 </root>

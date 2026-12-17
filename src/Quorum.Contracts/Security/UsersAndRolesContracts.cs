@@ -43,17 +43,23 @@ public sealed class SaveUserRequest
 	public Guid? PersonId { get; set; }
 	public List<Guid> RoleIds { get; set; } = [];
 
-	/// <summary>Only on create: initial password (the user changes it on first sign-in). Empty = one is generated and sent by mail.</summary>
+	/// <summary>
+	/// Only on create: initial password (the user changes it on first sign-in). Empty = one is generated: it is sent by mail if the user
+	/// has an e-mail and there is a mail server; otherwise it comes back in <see cref="CreateUserResponse.GeneratedPassword"/>.
+	/// </summary>
 	public string? InitialPassword { get; set; }
 }
 
 public sealed class ResetUserPasswordRequest
 {
-	/// <summary>Empty = one is generated and sent to the user by mail.</summary>
+	/// <summary>Empty = one is generated: it is sent by mail if possible; otherwise it comes back in the response.</summary>
 	public string? NewPassword { get; set; }
 }
 
 public sealed record ResetUserPasswordResponse(string? GeneratedPassword, bool EmailQueued);
+
+/// <summary>Result of creating a user: the generated password comes back only when it could not be sent by mail (shown once).</summary>
+public sealed record CreateUserResponse(UserDto User, string? GeneratedPassword, bool EmailQueued);
 
 public sealed record RoleDto(Guid Id, string Name, string? Description, bool IsSystem, int UserCount, IReadOnlyList<string> Permissions);
 
@@ -78,7 +84,7 @@ public interface IUsersApi
 	Task<UserDto> GetAsync(Guid id, CancellationToken cancellationToken = default);
 
 	[Post("/api/system/users")]
-	Task<UserDto> CreateAsync([Body] SaveUserRequest request, CancellationToken cancellationToken = default);
+	Task<CreateUserResponse> CreateAsync([Body] SaveUserRequest request, CancellationToken cancellationToken = default);
 
 	[Put("/api/system/users/{id}")]
 	Task<UserDto> UpdateAsync(Guid id, [Body] SaveUserRequest request, CancellationToken cancellationToken = default);

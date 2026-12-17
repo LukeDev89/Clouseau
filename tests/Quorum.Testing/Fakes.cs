@@ -37,6 +37,11 @@ public sealed class FakeMailTransport : IQuorumMailTransport
 	/// <summary>If set, the next send fails with this error (transient).</summary>
 	public string? FailNextWith { get; set; }
 
+	/// <summary>False simulates an installation without a mail server (Configuration &gt; Mail empty).</summary>
+	public bool Configured { get; set; } = true;
+
+	public Task<bool> IsConfiguredAsync(CancellationToken cancellationToken = default) => Task.FromResult(Configured);
+
 	public Task<BasslineMailResult> SendAsync(BasslineMailMessage message, CancellationToken cancellationToken = default)
 	{
 		if (FailNextWith is { } error)

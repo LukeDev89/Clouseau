@@ -70,7 +70,7 @@
   <data name="NoExternalAccounts" xml:space="preserve"><value>No external accounts</value></data>
   <data name="NoJobRoles" xml:space="preserve"><value>No roles</value></data>
   <data name="NoLinkedUser" xml:space="preserve"><value>No linked user</value></data>
-  <data name="NoLinkedUserText" xml:space="preserve"><value>This person has no user to sign in to Quorum yet.</value></data>
+  <data name="NoLinkedUserText" xml:space="preserve"><value>This person does not have a user to sign in to Quorum yet. «Give access» creates one linked to this profile.</value></data>
   <data name="NoMembers" xml:space="preserve"><value>No members</value></data>
   <data name="NoPeople" xml:space="preserve"><value>No people</value></data>
   <data name="NoPeopleText" xml:space="preserve"><value>Try other filters or add a new person.</value></data>
@@ -139,4 +139,10 @@
   <data name="Seniority" xml:space="preserve"><value>Seniority</value></data>
   <data name="Sold" xml:space="preserve"><value>Sold</value></data>
   <data name="MembersOneFmt" xml:space="preserve"><value>{0} member</value></data>
+  <data name="GrantAccess" xml:space="preserve"><value>Give access</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reset password</value></data>
+  <data name="ResetPasswordConfirm" xml:space="preserve"><value>A new password is generated and their sessions are closed. It is emailed if they have an email and mail is set up; otherwise you see it on screen.</value></data>
+  <data name="OfferAccessTitle" xml:space="preserve"><value>Give them access to Quorum?</value></data>
+  <data name="OfferAccessTextFmt" xml:space="preserve"><value>{0} is now in People, but needs a user to sign in. Create it now?</value></data>
+  <data name="Later" xml:space="preserve"><value>Later</value></data>
 </root>

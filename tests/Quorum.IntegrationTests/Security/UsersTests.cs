@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Quorum.Contracts.Common;
 using Quorum.Contracts.Security;
 using Quorum.IntegrationTests.Infrastructure;
+using Quorum.Model.Settings;
 using Quorum.Testing;
 
 namespace Quorum.IntegrationTests.Security;
@@ -29,8 +31,9 @@ public class UsersTests(ApiFixture fixture)
 			InitialPassword = "Inicial2026x",
 		});
 		Assert.Equal(HttpStatusCode.Created, create.StatusCode);
-		var created = (await create.Content.ReadFromJsonAsync<UserDto>())!;
-		Assert.True(created.MustChangePassword);
+		var created = (await create.Content.ReadFromJsonAsync<CreateUserResponse>())!;
+		Assert.True(created.User.MustChangePassword);
+		Assert.Null(created.GeneratedPassword);
 
 		var (_, login) = await _api.LoginAsync(userName, "Inicial2026x");
 		Assert.True(login.User.MustChangePassword);
@@ -39,6 +42,83 @@ public class UsersTests(ApiFixture fixture)
 		var list = (await admin.GetFromJsonAsync<PagedResult<UserListItemDto>>($"/api/system/users?search={userName}"))!;
 		Assert.Equal(1, list.Total);
 		Assert.Equal([QuorumPermissions.Roles.HumanResources], list.Items[0].Roles);
+	}
+
+	[Fact]
+	public async Task Generated_password_goes_by_mail_when_the_user_has_an_email_and_there_is_a_mail_server()
+	{
+		var admin = await _api.AdminAsync();
+		var person = await _api.WithDbAsync(db => TestData.PersonAsync(db));
+		var userName = TestData.Unique("conmail");
+		var email = $"{userName}@quorum.test";
+		var create = await admin.PostAsJsonAsync("/api/system/users", new SaveUserRequest
+		{
+			UserName = userName,
+			DisplayName = "Con Correo",
+			Email = email,
+			PersonId = person.Id,
+			RoleIds = [await RoleAsync(admin, QuorumPermissions.Roles.Collaborator)],
+		});
+		Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+		var created = (await create.Content.ReadFromJsonAsync<CreateUserResponse>())!;
+		Assert.True(created.EmailQueued);
+		Assert.Null(created.GeneratedPassword);
+		Assert.Equal(person.Id, created.User.PersonId);
+		var mail = await _api.WithDbAsync(db => db.Set<MailOutbox>().AsNoTracking().SingleAsync(m => m.To == email));
+		Assert.Equal("users.welcome", mail.Category);
+	}
+
+	[Fact]
+	public async Task Generated_password_comes_back_when_the_user_has_no_email()
+	{
+		var admin = await _api.AdminAsync();
+		var userName = TestData.Unique("sinmail");
+		var created = await CreateGeneratedAsync(admin, userName, email: null);
+		Assert.False(created.EmailQueued);
+		Assert.False(string.IsNullOrWhiteSpace(created.GeneratedPassword));
+
+		var (_, login) = await _api.LoginAsync(userName, created.GeneratedPassword!);
+		Assert.True(login.User.MustChangePassword);
+	}
+
+	[Fact]
+	public async Task Generated_password_comes_back_when_there_is_no_mail_server()
+	{
+		var admin = await _api.AdminAsync();
+		var userName = TestData.Unique("sinserver");
+		var email = $"{userName}@quorum.test";
+		_api.Mail.Configured = false;
+		try
+		{
+			var created = await CreateGeneratedAsync(admin, userName, email);
+			Assert.False(created.EmailQueued);
+			Assert.False(string.IsNullOrWhiteSpace(created.GeneratedPassword));
+			Assert.False(await _api.WithDbAsync(db => db.Set<MailOutbox>().AnyAsync(m => m.To == email)));
+			var (_, login) = await _api.LoginAsync(userName, created.GeneratedPassword!);
+			Assert.True(login.User.MustChangePassword);
+
+			var reset = await admin.PostAsJsonAsync($"/api/system/users/{created.User.Id}/reset-password", new ResetUserPasswordRequest());
+			var response = (await reset.Content.ReadFromJsonAsync<ResetUserPasswordResponse>())!;
+			Assert.False(response.EmailQueued);
+			Assert.False(string.IsNullOrWhiteSpace(response.GeneratedPassword));
+		}
+		finally
+		{
+			_api.Mail.Configured = true;
+		}
+	}
+
+	private async Task<CreateUserResponse> CreateGeneratedAsync(HttpClient admin, string userName, string? email)
+	{
+		var create = await admin.PostAsJsonAsync("/api/system/users", new SaveUserRequest
+		{
+			UserName = userName,
+			DisplayName = "Sin Correo",
+			Email = email,
+			RoleIds = [await RoleAsync(admin, QuorumPermissions.Roles.Collaborator)],
+		});
+		Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+		return (await create.Content.ReadFromJsonAsync<CreateUserResponse>())!;
 	}
 
 	[Fact]

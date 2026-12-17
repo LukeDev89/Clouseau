@@ -15,7 +15,7 @@ public interface IUserAdminService
 {
 	Task<PagedResult<UserListItemDto>> ListAsync(UserQuery query, CancellationToken cancellationToken = default);
 	Task<UserDto> GetAsync(Guid id, CancellationToken cancellationToken = default);
-	Task<UserDto> CreateAsync(SaveUserRequest request, CancellationToken cancellationToken = default);
+	Task<CreateUserResponse> CreateAsync(SaveUserRequest request, CancellationToken cancellationToken = default);
 	Task<UserDto> UpdateAsync(Guid id, SaveUserRequest request, CancellationToken cancellationToken = default);
 	Task<ResetUserPasswordResponse> ResetPasswordAsync(Guid id, ResetUserPasswordRequest request, CancellationToken cancellationToken = default);
 	Task UnlockAsync(Guid id, CancellationToken cancellationToken = default);
@@ -39,6 +39,7 @@ public sealed class UserAdminService(
 	ICurrentUser currentUser,
 	IAuditLogger audit,
 	IMailQueue mail,
+	IQuorumMailTransport mailTransport,
 	TimeProvider clock,
 	IOptions<SecurityOptions> options) : IUserAdminService
 {
@@ -82,7 +83,7 @@ public sealed class UserAdminService(
 		return user ?? throw new NotFoundException();
 	}
 
-	public async Task<UserDto> CreateAsync(SaveUserRequest request, CancellationToken cancellationToken = default)
+	public async Task<CreateUserResponse> CreateAsync(SaveUserRequest request, CancellationToken cancellationToken = default)
 	{
 		await EnsureUniqueAsync(null, request, cancellationToken);
 		var roles = await ValidRolesAsync(request.RoleIds, cancellationToken);
@@ -105,10 +106,10 @@ public sealed class UserAdminService(
 		db.Set<User>().Add(user);
 		await db.SaveChangesAsync(cancellationToken);
 
-		if (user.Email is not null)
-			await mail.EnqueueAsync(user.Email, "Quorum: tu usuario", MailTemplates.Welcome(user.DisplayName, user.UserName, password, _options.PublicBaseUrl), "users.welcome", cancellationToken: cancellationToken);
+		var queued = await SendPasswordAsync(user, password, "Quorum: tu usuario", "users.welcome", cancellationToken);
 		await audit.LogAsync(AuditActions.UserCreated, nameof(User), user.Id.ToString(), new { user.UserName, roles = roles.Select(r => r.Name) }, cancellationToken);
-		return await GetAsync(user.Id, cancellationToken);
+		// The generated password is shown only once to the administrator if it could not be sent by e-mail.
+		return new CreateUserResponse(await GetAsync(user.Id, cancellationToken), generated && !queued ? password : null, queued);
 	}
 
 	public async Task<UserDto> UpdateAsync(Guid id, SaveUserRequest request, CancellationToken cancellationToken = default)
@@ -158,12 +159,7 @@ public sealed class UserAdminService(
 		await RevokeAllAsync(user.Id, "contraseña blanqueada", cancellationToken);
 		await db.SaveChangesAsync(cancellationToken);
 
-		var queued = false;
-		if (generated && user.Email is not null)
-		{
-			await mail.EnqueueAsync(user.Email, "Quorum: contraseña nueva", MailTemplates.Welcome(user.DisplayName, user.UserName, password, _options.PublicBaseUrl), "users.reset", cancellationToken: cancellationToken);
-			queued = true;
-		}
+		var queued = generated && await SendPasswordAsync(user, password, "Quorum: contraseña nueva", "users.reset", cancellationToken);
 		await audit.LogAsync(AuditActions.PasswordReset, nameof(User), user.Id.ToString(), null, cancellationToken);
 		// The generated password is shown only once to the administrator if it could not be sent by e-mail.
 		return new ResetUserPasswordResponse(generated && !queued ? password : null, queued);
@@ -193,6 +189,15 @@ public sealed class UserAdminService(
 		if (PagingExtensions.LikePattern(search) is { } like)
 			users = users.Where(u => EF.Functions.ILike(u.UserName, like) || EF.Functions.ILike(u.DisplayName, like));
 		return await users.OrderBy(u => u.DisplayName).Take(20).Select(u => new LookupItem(u.Id, u.DisplayName, u.UserName)).ToListAsync(cancellationToken);
+	}
+
+	/// <summary>Queues the mail with the password if the user has an e-mail and there is a mail server; false = it has to be shown.</summary>
+	private async Task<bool> SendPasswordAsync(User user, string password, string subject, string category, CancellationToken cancellationToken)
+	{
+		if (user.Email is null || !await mailTransport.IsConfiguredAsync(cancellationToken))
+			return false;
+		await mail.EnqueueAsync(user.Email, subject, MailTemplates.Welcome(user.DisplayName, user.UserName, password, _options.PublicBaseUrl), category, cancellationToken: cancellationToken);
+		return true;
 	}
 
 	private async Task EnsureUniqueAsync(Guid? id, SaveUserRequest request, CancellationToken cancellationToken)

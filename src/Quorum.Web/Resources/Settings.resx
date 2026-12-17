@@ -80,13 +80,11 @@
   <data name="Mail" xml:space="preserve"><value>Correo</value></data>
   <data name="LinkedPerson" xml:space="preserve"><value>Persona vinculada</value></data>
   <data name="InitialPassword" xml:space="preserve"><value>Contraseña inicial</value></data>
-  <data name="InitialPasswordHelp" xml:space="preserve"><value>Vacía: se genera una y se envía por correo. Se pide cambiarla en el primer ingreso.</value></data>
+  <data name="InitialPasswordHelp" xml:space="preserve"><value>Vacía: se genera una. Si el usuario tiene correo y el correo está configurado se la enviamos; si no, la ves al guardar. Se pide cambiarla en el primer ingreso.</value></data>
   <data name="Security" xml:space="preserve"><value>Seguridad</value></data>
   <data name="LockedUntilFmt" xml:space="preserve"><value>Bloqueado hasta {0}.</value></data>
   <data name="Reset" xml:space="preserve"><value>Blanquear contraseña</value></data>
   <data name="ResetConfirm" xml:space="preserve"><value>Se genera una contraseña nueva y se cierran las sesiones del usuario.</value></data>
-  <data name="GeneratedPasswordFmt" xml:space="preserve"><value>No se pudo enviar por correo. Contraseña nueva: {0}</value></data>
-  <data name="ResetSent" xml:space="preserve"><value>Le enviamos la contraseña nueva por correo.</value></data>
   <data name="Unlock" xml:space="preserve"><value>Desbloquear</value></data>
   <data name="Unlocked" xml:space="preserve"><value>Usuario desbloqueado.</value></data>
   <data name="CloseSessions" xml:space="preserve"><value>Cerrar sus sesiones</value></data>
@@ -301,4 +299,15 @@
   <data name="AuditData" xml:space="preserve"><value>Datos</value></data>
   <data name="RoleSummaryOneUserFmt" xml:space="preserve"><value>{0} permisos · 1 usuario</value></data>
   <data name="NeverLoggedIn" xml:space="preserve"><value>Nunca ingresó</value></data>
+  <data name="GeneratedPassword" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="GeneratedPasswordText" xml:space="preserve"><value>No se pudo enviar por correo (el usuario no tiene correo o el correo no está configurado). Pasale estos datos: es la única vez que se muestra la contraseña.</value></data>
+  <data name="GeneratedPasswordHint" xml:space="preserve"><value>Ingresa en la pantalla de inicio de sesión con este usuario y contraseña, y en el primer ingreso se le pide elegir una propia.</value></data>
+  <data name="CopyPassword" xml:space="preserve"><value>Copiar contraseña</value></data>
+  <data name="PasswordCopied" xml:space="preserve"><value>Contraseña copiada.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>No se pudo copiar: seleccionala y copiala a mano.</value></data>
+  <data name="PasswordSentByMail" xml:space="preserve"><value>Le enviamos el usuario y la contraseña por correo.</value></data>
+  <data name="UserCreated" xml:space="preserve"><value>Usuario creado</value></data>
+  <data name="GrantAccess" xml:space="preserve"><value>Dar acceso</value></data>
+  <data name="GrantAccessTextFmt" xml:space="preserve"><value>Se crea el usuario de {0} vinculado a su ficha. Con el rol Colaborador carga sus horas, pide ausencias y participa del muro.</value></data>
+  <data name="UserNameHelp" xml:space="preserve"><value>Con este nombre inicia sesión. Letras, números, punto, guion y @.</value></data>
 </root>

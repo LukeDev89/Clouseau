@@ -2,13 +2,19 @@
 @attribute [RequirePermission(QuorumPermissions.People.View)]
 @using Quorum.Contracts.People
 @using Quorum.Web.Pages.People.Components
+@using Quorum.Web.Pages.Settings.Components
 @inject IPeopleApi Api
+@inject IUsersApi UsersApi
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 @inject NavigationManager Nav
 
 <QPageHeader Title="@(_person?.FullName ?? L["PeopleTitle"])" Subtitle="@Subtitle" Back="/people">
     <Actions>
+        @if (CanGrantAccess)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="() => _access = true" data-testid="person-grant-access">@L["GrantAccess"]</MudButton>
+        }
         @if (_person?.CanEdit == true)
         {
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => _form = true" data-testid="person-edit">@C["Edit"]</MudButton>
@@ -194,6 +200,14 @@
                 <MudTabPanel Text="@L["UserTab"]" Icon="@Icons.Material.Outlined.ManageAccounts">
                     <QSection Title="@L["UserTab"]" Icon="@Icons.Material.Outlined.ManageAccounts">
                         <Actions>
+                            @if (_canManageUsers && _person.LinkedUser is not null)
+                            {
+                                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Key" OnClick="ResetPasswordAsync" data-testid="person-reset-password">@L["ResetPassword"]</MudButton>
+                            }
+                            @if (CanGrantAccess)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="() => _access = true">@L["GrantAccess"]</MudButton>
+                            }
                             @if (_canManageUsers)
                             {
                                 <MudButton Variant="Variant.Outlined" Href="/settings/users" StartIcon="@Icons.Material.Outlined.OpenInNew">@L["ManageUsers"]</MudButton>
@@ -202,7 +216,7 @@
                         <ChildContent>
                             @if (_person.LinkedUser is { } user)
                             {
-                                <QInfoList>
+                                <QInfoList data-testid="person-linked-user">
                                     <QInfoItem Label="@L["UserName"]">@user.UserName</QInfoItem>
                                     <QInfoItem Label="@C["Status"]"><QStatusChip Text="@(user.IsActive ? C["Active"] : C["Inactive"])" Tone="@(user.IsActive ? "success" : "default")" Point="true" /></QInfoItem>
                                     <QInfoItem Label="@L["LastLogin"]">@(user.LastLoginAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? L["Never"])</QInfoItem>
@@ -219,6 +233,12 @@
         </div>
 
         <PersonFormDrawer @bind-Open="_form" Person="_person" Saved="OnSaved" />
+
+        @if (_canManageUsers)
+        {
+            <GrantAccessDrawer @bind-Open="_access" PersonId="_person.Id" FirstName="@_person.FirstName" LastName="@_person.LastName" Email="@_person.Email"
+                               Created="OnAccessGranted" />
+        }
 
         <QDrawer @bind-Open="_accountDrawer" Title="@(_account is null ? L["NewExternalAccount"] : L["EditExternalAccount"])" Icon="@Icons.Material.Outlined.Link">
             <ChildContent>
@@ -246,15 +266,20 @@
     [Inject] private IStringLocalizer<Quorum.Web.Resources.People> L { get; set; } = default!;
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
     [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> SettingsText { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     [Parameter] public Guid Id { get; set; }
+
+    /// <summary><c>?access=new</c>: right after creating the person, opens "Give access" (see People/Index).</summary>
+    [SupplyParameterFromQuery(Name = "access")] public string? Access { get; set; }
 
     private PersonDto? _person;
     private IReadOnlyList<PersonAssignmentDto>? _assignments;
     private bool _error;
     private bool _form;
     private bool _canManageUsers;
+    private bool _access;
     private int _avatarVersion;
     private bool _accountDrawer;
     private ExternalAccountDto? _account;
@@ -265,6 +290,31 @@
         if (AuthTask is not null)
             _canManageUsers = (await AuthTask).User.Has(QuorumPermissions.System.Users);
         await LoadAsync();
+        if (Access == "new" && CanGrantAccess)
+        {
+            _access = true;
+            // Once: going back or reloading does not open it again.
+            Nav.NavigateTo($"/people/{Id}", replace: true);
+        }
+    }
+
+    private bool CanGrantAccess => _canManageUsers && _person is { LinkedUser: null };
+
+    private async Task OnAccessGranted(UserDto user) => await LoadAsync();
+
+    private async Task ResetPasswordAsync()
+    {
+        if (_person?.LinkedUser is not { } user || !await Dialogs.ConfirmAsync(L["ResetPassword"], L["ResetPasswordConfirm"], L["ResetPassword"]))
+            return;
+        try
+        {
+            var result = await UsersApi.ResetPasswordAsync(user.UserId, new ResetUserPasswordRequest());
+            await PasswordNotice.ShowAsync(Dialogs, Snackbar, SettingsText, L["ResetPassword"], user.UserName, result.GeneratedPassword, result.EmailQueued);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
     }
 
     private async Task LoadAsync()

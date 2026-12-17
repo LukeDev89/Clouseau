@@ -39,6 +39,8 @@ public class OrganizationFlowTests(UiFixture fixture)
 		await page.Locator("#person-last-name").FillAsync(lastName);
 		await page.Locator("#person-mail").FillAsync($"{lastName.ToLowerInvariant()}@quorum.test");
 		await page.GetByTestId("person-save").ClickAsync();
+		// The admin is offered to give access; later (see People/PersonAccessUiTests).
+		await page.GetByTestId("confirm-cancel").ClickAsync();
 		await Expect(page).ToHaveURLAsync(new Regex("/people/[0-9a-f-]{36}$"));
 		await Expect(page.GetByTestId("person-pageHeader")).ToContainTextAsync(lastName);
 

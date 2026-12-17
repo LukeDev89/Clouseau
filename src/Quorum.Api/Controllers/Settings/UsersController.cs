@@ -20,10 +20,10 @@ public sealed class UsersController(IUserAdminService users) : QuorumControllerB
 	public async Task<ActionResult<UserDto>> Get(Guid id, CancellationToken cancellationToken) => Ok(await users.GetAsync(id, cancellationToken));
 
 	[HttpPost]
-	public async Task<ActionResult<UserDto>> Create([FromBody] SaveUserRequest request, CancellationToken cancellationToken)
+	public async Task<ActionResult<CreateUserResponse>> Create([FromBody] SaveUserRequest request, CancellationToken cancellationToken)
 	{
 		var created = await users.CreateAsync(request, cancellationToken);
-		return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+		return CreatedAtAction(nameof(Get), new { id = created.User.Id }, created);
 	}
 
 	[HttpPut("{id:guid}")]

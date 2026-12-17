@@ -46,6 +46,9 @@ public sealed class MailQueue(QuorumDbContext db, TimeProvider clock) : IMailQue
 public interface IQuorumMailTransport
 {
 	Task<BasslineMailResult> SendAsync(BasslineMailMessage message, CancellationToken cancellationToken = default);
+
+	/// <summary>True if there is a mail server to send with (Configuration &gt; Mail or the <c>BasslineMail</c> section).</summary>
+	Task<bool> IsConfiguredAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -63,32 +66,47 @@ public sealed class BasslineMailTransport(QuorumDbContext db, IMailSecretProtect
 		services.AddLogging();
 		services.AddBasslineMail(configuration, o =>
 		{
-			if (settings is null || string.IsNullOrWhiteSpace(settings.FromAddress))
-				return;
-			var secret = secrets.Unprotect(settings.EncryptedPassword) ?? string.Empty;
-			o.FromAddress = settings.FromAddress;
-			o.FromName = settings.FromName ?? string.Empty;
-			if (settings.Provider == MailProvider.Microsoft365)
-			{
-				o.Provider = "Graph";
-				o.TenantId = settings.TenantId ?? string.Empty;
-				o.ClientId = settings.ClientId ?? string.Empty;
-				o.ClientSecret = secret;
-			}
-			else
-			{
-				o.Provider = "Smtp";
-				o.SmtpHost = settings.Host ?? string.Empty;
-				o.SmtpPort = settings.Port;
-				o.SmtpUseSsl = settings.UseTls;
-				o.SmtpUser = settings.User ?? string.Empty;
-				o.SmtpPassword = secret;
-			}
+			Apply(o, settings);
 			o.MaxRetries = 1;
 		});
 		await using var provider = services.BuildServiceProvider();
 		var sender = provider.GetRequiredService<IBasslineMailSender>();
 		return await sender.SendAsync(message, cancellationToken);
+	}
+
+	public async Task<bool> IsConfiguredAsync(CancellationToken cancellationToken = default)
+	{
+		var settings = await db.Set<MailSettings>().AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+		var options = new BasslineMailOptions();
+		configuration.GetSection(BasslineMailOptions.SectionName).Bind(options);
+		Apply(options, settings);
+		return options.IsConfigured && !string.IsNullOrWhiteSpace(options.FromAddress);
+	}
+
+	/// <summary>The settings saved in Configuration &gt; Mail win over the appsettings section.</summary>
+	private void Apply(BasslineMailOptions o, MailSettings? settings)
+	{
+		if (settings is null || string.IsNullOrWhiteSpace(settings.FromAddress))
+			return;
+		var secret = secrets.Unprotect(settings.EncryptedPassword) ?? string.Empty;
+		o.FromAddress = settings.FromAddress;
+		o.FromName = settings.FromName ?? string.Empty;
+		if (settings.Provider == MailProvider.Microsoft365)
+		{
+			o.Provider = "Graph";
+			o.TenantId = settings.TenantId ?? string.Empty;
+			o.ClientId = settings.ClientId ?? string.Empty;
+			o.ClientSecret = secret;
+		}
+		else
+		{
+			o.Provider = "Smtp";
+			o.SmtpHost = settings.Host ?? string.Empty;
+			o.SmtpPort = settings.Port;
+			o.SmtpUseSsl = settings.UseTls;
+			o.SmtpUser = settings.User ?? string.Empty;
+			o.SmtpPassword = secret;
+		}
 	}
 }
 

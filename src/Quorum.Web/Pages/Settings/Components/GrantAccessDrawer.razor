@@ -1,0 +1,119 @@
+@inject IUsersApi UsersApi
+@inject IRolesApi RolesApi
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Gives a person access to Quorum (System.Users): creates the user linked to the person, with the name, mail and a suggested user name. *@
+<QDrawer Open="Open" OpenChanged="OpenChanged" Title="@L["GrantAccess"]" Icon="@Icons.Material.Outlined.PersonAdd">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@string.Format(CultureInfo.CurrentCulture, L["GrantAccessTextFmt"].Value, PersonName)</MudText>
+                <div class="q-form-grid">
+                    <MudTextField @bind-Value="_user.UserName" Label="@L["User"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]"
+                                  HelperText="@L["UserNameHelp"]" InputId="access-user-name" />
+                    <MudTextField @bind-Value="_user.DisplayName" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" InputId="access-display" />
+                    <MudTextField @bind-Value="_user.Email" Label="@L["Mail"]" Variant="Variant.Outlined" InputType="InputType.Email" InputId="access-mail" />
+                </div>
+                <MudSelect T="Guid" Label="@L["Roles"]" Variant="Variant.Outlined" MultiSelection="true" SelectedValues="_user.RoleIds"
+                           SelectedValuesChanged="v => _user.RoleIds = v.ToList()" ToStringFunc="RoleName" data-testid="access-roles">
+                    @foreach (var role in _roles)
+                    {
+                        <MudSelectItem Value="role.Id">@RoleLabel(role.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudTextField @bind-Value="_user.InitialPassword" Label="@L["InitialPassword"]" Variant="Variant.Outlined" InputType="InputType.Password"
+                              HelperText="@L["InitialPasswordHelp"]" autocomplete="new-password" InputId="access-password" />
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => OpenChanged.InvokeAsync(false)">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="access-save">@L["GrantAccess"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter] public Guid PersonId { get; set; }
+    [Parameter] public string FirstName { get; set; } = string.Empty;
+    [Parameter] public string LastName { get; set; } = string.Empty;
+    [Parameter] public string? Email { get; set; }
+
+    /// <summary>Raised once the user exists (and the administrator saw where the password went).</summary>
+    [Parameter] public EventCallback<UserDto> Created { get; set; }
+
+    private string PersonName => $"{FirstName} {LastName}".Trim();
+
+    private MudForm? _form;
+    private SaveUserRequest _user = new();
+    private IReadOnlyList<RoleDto> _roles = [];
+    private bool _saving;
+    private bool _wasOpen;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Open && !_wasOpen)
+        {
+            _user = new SaveUserRequest
+            {
+                UserName = UserNameSuggestion.From(FirstName, LastName),
+                DisplayName = PersonName,
+                Email = Email,
+                PersonId = PersonId,
+                IsActive = true,
+            };
+            await LoadRolesAsync();
+        }
+        _wasOpen = Open;
+    }
+
+    private async Task LoadRolesAsync()
+    {
+        try
+        {
+            if (_roles.Count == 0)
+                _roles = await RolesApi.ListAsync();
+            if (_user.RoleIds.Count == 0 && _roles.FirstOrDefault(r => r.Name == QuorumPermissions.Roles.Collaborator) is { } collaborator)
+                _user.RoleIds = [collaborator.Id];
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private string RoleName(Guid id) => _roles.FirstOrDefault(r => r.Id == id) is { } role ? RoleLabel(role.Name) : string.Empty;
+
+    private string RoleLabel(string name) => L["Role_" + name] is { ResourceNotFound: false } text ? text.Value : name;
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid)
+            return;
+        _saving = true;
+        try
+        {
+            _user.PersonId = PersonId;
+            var created = await UsersApi.CreateAsync(_user);
+            await OpenChanged.InvokeAsync(false);
+            await PasswordNotice.ShowAsync(Dialogs, Snackbar, L, L["UserCreated"], created.User.UserName, created.GeneratedPassword, created.EmailQueued, L["UserCreated"]);
+            await Created.InvokeAsync(created.User);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}
