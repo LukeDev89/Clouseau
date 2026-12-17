@@ -19,7 +19,7 @@
                 <QFilterPill Text="@L["Status_" + status]" Active="_status == status" OnClick="() => SetStatusAsync(status, false)" />
             }
             <QFilterPill Text="@C["All"]" Active="_status is null && _includeClosed" OnClick="() => SetStatusAsync(null, true)" />
-            @if (_canEdit)
+            @if (_canEdit && _hasPerson)
             {
                 <span class="q-toolbar-divider"></span>
                 <QFilterPill Text="@L["ManagedByMe"]" Icon="@Icons.Material.Outlined.Person" Active="_mine" OnClick="ToggleMineAsync" />
@@ -129,6 +129,7 @@
     private string? _status;
     private bool _includeClosed;
     private bool _mine;
+    private bool _hasPerson;
     private bool _canEdit;
     private bool _form;
     private string? _search;
@@ -148,7 +149,12 @@
     protected override async Task OnInitializedAsync()
     {
         if (AuthTask is not null)
-            _canEdit = (await AuthTask).User.Has(QuorumPermissions.Projects.Edit);
+        {
+            var user = (await AuthTask).User;
+            _canEdit = user.Has(QuorumPermissions.Projects.Edit);
+            // Only a person manages projects: a user that is not one has no "managed by me".
+            _hasPerson = user.HasPerson();
+        }
         await LoadCardsAsync();
     }
 

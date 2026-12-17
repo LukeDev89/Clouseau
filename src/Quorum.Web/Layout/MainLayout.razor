@@ -106,7 +106,10 @@
                             <MudText Typo="Typo.caption" Color="Color.Secondary">@_user.FindFirst("username")?.Value</MudText>
                         </div>
                         <MudDivider />
-                        <MudMenuItem Icon="@Icons.Material.Outlined.Person" Href="/profile">@L["MyProfile"]</MudMenuItem>
+                        @if (_user.HasPerson())
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Person" Href="/profile">@L["MyProfile"]</MudMenuItem>
+                        }
                         <MudMenuItem Icon="@Icons.Material.Outlined.NotificationsActive" Href="/profile/notifications">@L["NotificationPreferences"]</MudMenuItem>
                         <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="/change-password">@L["ChangePassword"]</MudMenuItem>
                         <MudMenuItem Icon="@Icons.Material.Outlined.Translate" OnClick="ChangeLanguageAsync">@L["ChangeLanguage"]</MudMenuItem>

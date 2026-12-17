@@ -1,13 +1,21 @@
 @page "/"
 
-@* Home: wall (Communication), my week (TimeTracking) and my pending items (TimeTracking and Absences). Each block is a component of the owning module. *@
-<QPageHeader Title="@string.Format(CultureInfo.CurrentCulture, L["Hello"].Value, _name)" Subtitle="@L["HomeSubtitle"]" />
+@* Home: wall (Communication), my week (TimeTracking) and my pending items (TimeTracking and Absences). Each block is a component of the owning module.
+   A user that is not a person has no week of its own: it sees the shortcuts to what it manages instead. *@
+<QPageHeader Title="@string.Format(CultureInfo.CurrentCulture, L["Hello"].Value, _name)" Subtitle="@(_user.HasPerson() ? L["HomeSubtitle"] : L["AdminHomeSubtitle"])" />
 
 <QPageShell>
     <div class="q-columns">
         <Quorum.Web.Pages.Communication.WallHome />
         <div class="q-stack">
-            <Quorum.Web.Pages.TimeTracking.MyWeekHome />
+            @if (_user.HasPerson())
+            {
+                <Quorum.Web.Pages.TimeTracking.MyWeekHome />
+            }
+            else
+            {
+                <AdminHome User="_user" />
+            }
             <Quorum.Web.Pages.TimeTracking.PendingHoursHome />
             <Quorum.Web.Pages.Absences.PendingAbsencesHome />
         </div>
@@ -19,10 +27,12 @@
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     private string _name = string.Empty;
+    private System.Security.Claims.ClaimsPrincipal _user = new();
 
     protected override async Task OnInitializedAsync()
     {
         if (AuthTask is not null)
-            _name = (await AuthTask).User.Name().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+            _user = (await AuthTask).User;
+        _name = _user.Name().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
     }
 }

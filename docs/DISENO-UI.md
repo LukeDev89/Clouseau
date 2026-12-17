@@ -57,6 +57,7 @@ máximos: si falta algo, se agrega una clase a la base, no a la página.
 | `QInfoList` / `QInfoItem` | Datos de solo lectura como filas etiqueta / valor. |
 | `QStatGrid` + `QKpi` | Fila de indicadores del mismo alto. `MinWidth` (px, 200 por defecto) y `MobileColumns` (2 en el celular, 1 para montos con moneda). `QKpi IconColor` pinta el ícono (semáforo RAG). |
 | `QEmptyState` | Sin datos. `Compact` dentro de una tabla o tarjeta; `Fill` sola en la página (centrada en el alto visible). Acciones como contenido. |
+| `QNoPerson` | Sección personal (mis horas, mis equipos, mi perfil) abierta por un usuario que no es una persona (`user.HasPerson()` falso): explica por qué no hay nada y la página no llama a la API. El menú las oculta con `RequiresPerson`. |
 | `QLoading` | Cargando. `Fill` sola en la página; `Compact` dentro de una tarjeta. |
 | `QAuthHeader` | Título y subtítulo de las pantallas de acceso (`LoginLayout`); `Secondary` para recuperar y restablecer la contraseña. |
 

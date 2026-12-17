@@ -10,7 +10,7 @@
 <QPageShell>
     @if (_noPerson)
     {
-        <QEmptyState Icon="@Icons.Material.Outlined.NoAccounts" Title="@L["NoProfile"]" Text="@L["NoProfileText"]" Fill="true" />
+        <QNoPerson />
     }
     else if (_profile is null)
     {
@@ -94,8 +94,16 @@
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
     private async Task LoadAsync()
     {
+        // A user that is not a person has no profile: the page says so without asking the API.
+        if (AuthTask is not null && !(await AuthTask).User.HasPerson())
+        {
+            _noPerson = true;
+            return;
+        }
         try
         {
             _profile = await Api.ProfileAsync();

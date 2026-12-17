@@ -4,8 +4,11 @@ using Quorum.Web.Services;
 
 namespace Quorum.Web.Layout;
 
-/// <summary>Side menu item. Shown if the user has any of <see cref="Permissions"/> (empty = any user).</summary>
-public sealed record ItemMenu(string Key, string Icon, string Route, string[] Permissions, bool Exact = false)
+/// <summary>
+/// Side menu item. Shown if the user has any of <see cref="Permissions"/> (empty = any user) and, with <see cref="RequiresPerson"/>, only to a
+/// user linked to a person (a personal section: my hours, my equipment).
+/// </summary>
+public sealed record ItemMenu(string Key, string Icon, string Route, string[] Permissions, bool Exact = false, bool RequiresPerson = false)
 {
 	public IReadOnlyList<ItemMenu> Children { get; init; } = [];
 }
@@ -21,7 +24,7 @@ public static class Menu
 		[
 			new("Home", Icons.Material.Outlined.Home, "/", [], Exact: true),
 			new("Wall", Icons.Material.Outlined.Forum, "/wall", []),
-			new("MyHours", Icons.Material.Outlined.Schedule, "/hours", [QuorumPermissions.TimeTracking.Log]),
+			new("MyHours", Icons.Material.Outlined.Schedule, "/hours", [QuorumPermissions.TimeTracking.Log], RequiresPerson: true),
 			new("HoursClosing", Icons.Material.Outlined.LockClock, "/hours/closing", [QuorumPermissions.TimeTracking.ClosePeriod]),
 			new("ImportHours", Icons.Material.Outlined.UploadFile, "/hours/import", [QuorumPermissions.TimeTracking.Import]),
 			new("Absences", Icons.Material.Outlined.BeachAccess, "/absences", [QuorumPermissions.Absences.Request, QuorumPermissions.Absences.Approve]),
@@ -37,7 +40,7 @@ public static class Menu
 				[QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure]),
 			new("Incidents", Icons.Material.Outlined.ReportProblem, "/incidents", [QuorumPermissions.Incidents.Report, QuorumPermissions.Incidents.Manage]),
 			new("Inventory", Icons.Material.Outlined.Inventory2, "/inventory", [QuorumPermissions.Inventory.View]),
-			new("MyEquipment", Icons.Material.Outlined.Laptop, "/inventory/my-equipment", []),
+			new("MyEquipment", Icons.Material.Outlined.Laptop, "/inventory/my-equipment", [], RequiresPerson: true),
 		],
 		[
 			new("Settings", Icons.Material.Outlined.Settings, "/settings", [])
@@ -62,7 +65,7 @@ public static class Menu
 	public static bool Visible(ItemMenu item, System.Security.Claims.ClaimsPrincipal user) =>
 		item.Children.Count > 0
 			? item.Children.Any(h => Visible(h, user))
-			: item.Permissions.Length == 0 || user.HasAny(item.Permissions);
+			: (!item.RequiresPerson || user.HasPerson()) && (item.Permissions.Length == 0 || user.HasAny(item.Permissions));
 
 	/// <summary>
 	/// Route of the single menu item to highlight: the longest route that is the current one or a prefix of it ("/hours/closing" marks

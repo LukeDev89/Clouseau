@@ -1005,6 +1005,11 @@ html, body {
     min-height: calc(100vh - var(--q-topbar-height) - var(--q-page-pad-top) - var(--q-page-pad-bottom));
 }
 
+/* QNoPerson: only marks the empty state (data-testid), without a box of its own. */
+.q-no-person {
+    display: contents;
+}
+
 .q-empty-actions {
     display: flex;
     flex-wrap: wrap;

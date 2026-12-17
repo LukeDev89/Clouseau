@@ -11,6 +11,7 @@ public sealed class JwtAuthStateProvider(AuthSession session) : AuthenticationSt
 	public const string NameClaim = "name";
 	public const string RoleClaim = "role";
 	public const string MustChangeClaim = "mcp";
+	public const string PersonClaim = "pid";
 
 	private static readonly ClaimsPrincipal Anonymous = new(new ClaimsIdentity());
 
@@ -67,6 +68,12 @@ public static class PermissionExtensions
 	public static bool Has(this ClaimsPrincipal? user, string permission) => user?.HasClaim(QuorumPermissions.ClaimType, permission) == true;
 
 	public static bool HasAny(this ClaimsPrincipal? user, params string[] permissions) => permissions.Any(user.Has);
+
+	/// <summary>
+	/// The user is a person of the company (claim <c>pid</c>). A user that is not (the seed administrator, a service account) has no hours,
+	/// absences, equipment or profile of its own: the web hides those sections and the API answers them with a "no person" error.
+	/// </summary>
+	public static bool HasPerson(this ClaimsPrincipal? user) => !string.IsNullOrEmpty(user?.FindFirst(JwtAuthStateProvider.PersonClaim)?.Value);
 
 	public static bool MustChangePassword(this ClaimsPrincipal? user) => user?.HasClaim(JwtAuthStateProvider.MustChangeClaim, "1") == true;
 

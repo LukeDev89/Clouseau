@@ -112,7 +112,7 @@ public sealed class ServerLicenseUiTests(LicenseUiFixture fixture) : IAsyncLifet
 		var page = await AdminInTheAppAsync(watchSeconds: 0);
 
 		await _api.BreakServerLicenseAsync(ServerLicenseCase.Expired);
-		await page.Locator("nav.q-nav a[href='/hours']").ClickAsync();
+		await page.Locator("nav.q-nav a[href='/hours/closing']").ClickAsync();
 		await ExpectServerLicenseScreenAsync(page, "expired");
 		await Expect(page.Locator("nav.q-nav")).ToHaveCountAsync(0);
 

@@ -74,8 +74,6 @@
   <data name="NoMembers" xml:space="preserve"><value>No members</value></data>
   <data name="NoPeople" xml:space="preserve"><value>No people</value></data>
   <data name="NoPeopleText" xml:space="preserve"><value>Try other filters or add a new person.</value></data>
-  <data name="NoProfile" xml:space="preserve"><value>Your user has no linked person</value></data>
-  <data name="NoProfileText" xml:space="preserve"><value>Ask an administrator to link your user to your person record.</value></data>
   <data name="NoSeniorities" xml:space="preserve"><value>No seniorities</value></data>
   <data name="NoTeams" xml:space="preserve"><value>No teams</value></data>
   <data name="NoTeamsForPerson" xml:space="preserve"><value>Not a member of any team.</value></data>

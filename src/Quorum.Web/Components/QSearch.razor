@@ -1,6 +1,6 @@
 @* Search box of the design (grey background, radius 14, magnifier, 300 ms debounce). *@
 <MudTextField T="string" Value="Value" ValueChanged="ValueChanged" DebounceInterval="DebounceInterval" Clearable="true" Placeholder="@(Placeholder ?? C["Search"])"
-              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="q-search" Underline="false" UserAttributes="Attributes" />
+              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="q-search" Underline="false" UserAttributes="@(Attributes ?? new())" />
 
 @code {
     [Inject] private IStringLocalizer<Common> C { get; set; } = default!;

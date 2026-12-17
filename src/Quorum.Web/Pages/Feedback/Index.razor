@@ -87,6 +87,7 @@
     private FeedbackSummaryDto? _summary;
     private bool _ready;
     private bool _own;
+    private bool _hasPerson;
     private bool _reviewer;
     private bool _seesTeam;
     private bool _configure;
@@ -106,7 +107,7 @@
     {
         <ReviewList @ref="_reviews" Scope="_scope" ShowReviewer="@(_scope != FeedbackReviewScope.ToReview)" EmptyTitle="@L["NoToReview"]" EmptyText="@L["NoToReviewText"]">
             <ScopeFilters>
-                @if (_seesTeam)
+                @if (_seesTeam && _hasPerson)
                 {
                     <QFilterPill Text="@L["AssignedToMe"]" Icon="@Icons.Material.Outlined.Person" Active="_scope == FeedbackReviewScope.ToReview" OnClick="() => _scope = FeedbackReviewScope.ToReview" />
                     <QFilterPill Text="@(_configure ? L["AllReviews"] : L["MyTeam"])" Icon="@Icons.Material.Outlined.Groups" Active="_scope == FeedbackReviewScope.Visible" OnClick="() => _scope = FeedbackReviewScope.Visible" />
@@ -121,9 +122,13 @@
         if (AuthTask is not null)
         {
             var user = (await AuthTask).User;
-            _own = user.Has(QuorumPermissions.Feedback.Own);
+            // A user that is not a person has no reviews of its own nor assigned to it: it only sees and manages the others'.
+            _hasPerson = user.HasPerson();
+            _own = _hasPerson && user.Has(QuorumPermissions.Feedback.Own);
             _configure = user.Has(QuorumPermissions.Feedback.Configure);
             _seesTeam = _configure || user.Has(QuorumPermissions.Feedback.Evaluate);
+            if (!_hasPerson && _seesTeam)
+                _scope = FeedbackReviewScope.Visible;
             _myPersonId = Guid.TryParse(user.FindFirst("pid")?.Value, out var pid) ? pid : null;
         }
         await LoadSummaryAsync();

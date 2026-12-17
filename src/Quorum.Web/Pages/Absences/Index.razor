@@ -62,7 +62,8 @@
         if (AuthTask is not null)
         {
             var user = (await AuthTask).User;
-            _canRequest = user.Has(QuorumPermissions.Absences.Request);
+            // Requesting (my requests and balances) is for a person: a user that is not one only sees the calendar and approves.
+            _canRequest = user.Has(QuorumPermissions.Absences.Request) && user.HasPerson();
             _canApprove = user.Has(QuorumPermissions.Absences.Approve);
         }
         var offset = _canRequest ? 1 : 0;

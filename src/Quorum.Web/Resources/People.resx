@@ -74,8 +74,6 @@
   <data name="NoMembers" xml:space="preserve"><value>Sin miembros</value></data>
   <data name="NoPeople" xml:space="preserve"><value>No hay personas</value></data>
   <data name="NoPeopleText" xml:space="preserve"><value>Probá con otros filtros o cargá una persona nueva.</value></data>
-  <data name="NoProfile" xml:space="preserve"><value>Tu usuario no tiene una persona vinculada</value></data>
-  <data name="NoProfileText" xml:space="preserve"><value>Pedile a un administrador que vincule tu usuario con tu legajo.</value></data>
   <data name="NoSeniorities" xml:space="preserve"><value>Sin seniorities</value></data>
   <data name="NoTeams" xml:space="preserve"><value>Sin equipos</value></data>
   <data name="NoTeamsForPerson" xml:space="preserve"><value>No integra ningún equipo.</value></data>

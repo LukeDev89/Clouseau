@@ -50,11 +50,12 @@ public class ShellTests(UiFixture fixture)
 		await page.Locator("#repeat").FillAsync("Interfaz2026x");
 		await page.GetByTestId("change-save").ClickAsync();
 
-		// Home with the administrator's full menu.
+		// Home with the administrator's menu: everything it manages, but not "my hours" (this user is not a person).
 		await Expect(page).ToHaveURLAsync(new Regex("/$"));
 		var menu = page.Locator("nav.q-nav");
 		await Expect(menu.Locator("a[href='/projects']")).ToBeVisibleAsync();
-		await Expect(menu.Locator("a[href='/hours']")).ToBeVisibleAsync();
+		await Expect(menu.Locator("a[href='/hours/closing']")).ToBeVisibleAsync();
+		await Expect(menu.Locator("a[href='/hours']")).ToHaveCountAsync(0);
 		await Expect(page.GetByTestId("avatar")).ToHaveTextAsync("AI");
 
 		// A module still under construction.
@@ -83,7 +84,7 @@ public class ShellTests(UiFixture fixture)
 	[Fact]
 	public async Task Collaborator_does_not_see_settings_in_menu()
 	{
-		var user = await fixture.Api.WithDbAsync(db => TestData.UserAsync(db, roles: Quorum.Contracts.Security.QuorumPermissions.Roles.Collaborator));
+		var user = await fixture.Api.WithDbAsync(async db => (await TestData.PersonWithUserAsync(db)).User);
 		var page = await fixture.NewPageAsync();
 		await SignInAsync(page, user.UserName, TestData.DefaultPassword);
 		await Expect(page).ToHaveURLAsync(new Regex("/$"));
@@ -96,7 +97,7 @@ public class ShellTests(UiFixture fixture)
 	[Fact]
 	public async Task Reloading_with_a_session_returns_to_the_same_page()
 	{
-		var user = await fixture.Api.WithDbAsync(db => TestData.UserAsync(db, roles: Quorum.Contracts.Security.QuorumPermissions.Roles.Collaborator));
+		var user = await fixture.Api.WithDbAsync(async db => (await TestData.PersonWithUserAsync(db)).User);
 		var page = await fixture.NewPageAsync();
 		var console = new List<string>();
 		page.Console += (_, m) => console.Add($"{m.Type}: {m.Text}");

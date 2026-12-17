@@ -1,0 +1,9 @@
+@* A personal section (my hours, my equipment, my profile) opened by a user that is not a person: says why there is nothing and does not
+   call the API. Pages check user.HasPerson() before loading. *@
+<div class="q-no-person" data-testid="no-person">
+    <QEmptyState Icon="@Icons.Material.Outlined.NoAccounts" Title="@L["NoPersonTitle"]" Text="@L["NoPersonText"]" Fill="true" />
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Shell> L { get; set; } = default!;
+}

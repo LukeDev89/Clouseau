@@ -48,4 +48,9 @@
   <data name="ImportHours" xml:space="preserve"><value>Importar horas</value></data>
   <data name="MyEquipment" xml:space="preserve"><value>Mis equipos</value></data>
   <data name="NotificationPreferences" xml:space="preserve"><value>Preferencias de notificación</value></data>
+  <data name="NoPersonTitle" xml:space="preserve"><value>Tu usuario no está vinculado a una persona</value></data>
+  <data name="NoPersonText" xml:space="preserve"><value>Esta sección es personal: horas, ausencias, equipos y perfil son de una persona de la empresa. Si tenés que usarla, pedí que vinculen tu usuario a una persona en Configuración, Usuarios.</value></data>
+  <data name="AdminHomeTitle" xml:space="preserve"><value>Administración</value></data>
+  <data name="AdminHomeText" xml:space="preserve"><value>Tu usuario no es una persona de la empresa: no carga horas ni pide ausencias. Desde acá llegás a lo que administra.</value></data>
+  <data name="AdminHomeSubtitle" xml:space="preserve"><value>Accesos a la gestión y la configuración</value></data>
 </root>

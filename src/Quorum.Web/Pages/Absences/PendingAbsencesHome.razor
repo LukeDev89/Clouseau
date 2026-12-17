@@ -2,7 +2,12 @@
 @using Quorum.Web.Pages.Absences.Components
 @inject IAbsencesApi Api
 
-@* Home widget (used by Home: keep the name): absences to approve, my pending requests and my next absence. *@
+@* Home widget (used by Home: keep the name): absences to approve, my pending requests and my next absence. A user that is not a person
+   only sees what it approves (and nothing when it does not approve). *@
+@if (_data is not null && !_hasPerson && !_data.CanApprove)
+{
+    return;
+}
 <QSection Title="@L["PendingAbsencesHomeTitle"]" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="PendingAbsencesHome">
     @if (_data is null)
     {
@@ -19,11 +24,14 @@
                 <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
             </a>
         }
-        <a class="q-list-row pah-link" href="/absences">
-            <div class="q-list-row-main q-list-row-title">@L["MyPending"]</div>
-            <MudChip T="string" Size="Size.Small" Color="@(_data.MyPending > 0 ? Color.Info : Color.Default)">@_data.MyPending.ToString("N0", CultureInfo.CurrentCulture)</MudChip>
-            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
-        </a>
+        @if (_hasPerson)
+        {
+            <a class="q-list-row pah-link" href="/absences">
+                <div class="q-list-row-main q-list-row-title">@L["MyPending"]</div>
+                <MudChip T="string" Size="Size.Small" Color="@(_data.MyPending > 0 ? Color.Info : Color.Default)">@_data.MyPending.ToString("N0", CultureInfo.CurrentCulture)</MudChip>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+            </a>
+        }
         @if (_data.NextAbsence is { } next)
         {
             <div class="q-list-row">
@@ -39,10 +47,15 @@
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
 
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
     private AbsenceHomeSummaryDto? _data;
+    private bool _hasPerson = true;
 
     protected override async Task OnInitializedAsync()
     {
+        if (AuthTask is not null)
+            _hasPerson = (await AuthTask).User.HasPerson();
         try
         {
             _data = await Api.HomeSummaryAsync();

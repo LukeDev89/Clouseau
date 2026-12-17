@@ -48,4 +48,9 @@
   <data name="ImportHours" xml:space="preserve"><value>Import hours</value></data>
   <data name="MyEquipment" xml:space="preserve"><value>My equipment</value></data>
   <data name="NotificationPreferences" xml:space="preserve"><value>Notification preferences</value></data>
+  <data name="NoPersonTitle" xml:space="preserve"><value>Your user is not linked to a person</value></data>
+  <data name="NoPersonText" xml:space="preserve"><value>This section is personal: hours, absences, equipment and profile belong to a person of the company. If you need it, ask to link your user to a person in Settings, Users.</value></data>
+  <data name="AdminHomeTitle" xml:space="preserve"><value>Administration</value></data>
+  <data name="AdminHomeText" xml:space="preserve"><value>Your user is not a person of the company: it does not log hours or request absences. From here you reach what it manages.</value></data>
+  <data name="AdminHomeSubtitle" xml:space="preserve"><value>Shortcuts to management and settings</value></data>
 </root>
