@@ -20,8 +20,10 @@
     {
         <ReportKpis Short="true">
             <QKpi Title="@L["AverageOccupancy"]" Value="@ReportFormat.Percent(_data.OccupancyPercent)" Icon="@Icons.Material.Outlined.Speed" Detail="@L["OccupancyDetail"]" />
-            <QKpi Title="@L["Capacity"]" Value="@ReportFormat.Hours(_data.CapacityHours)" Icon="@Icons.Material.Outlined.EventAvailable" />
+            <QKpi Title="@C["HoursWorked"]" Value="@ReportFormat.Hours(_data.Hours)" Icon="@Icons.Material.Outlined.WorkHistory" Detail="@C["HoursWorkedHelp"]" />
             <QKpi Title="@L["Billable"]" Value="@ReportFormat.Hours(_data.BillableHours)" Icon="@Icons.Material.Outlined.Paid" />
+            <QKpi Title="@C["HoursAbsence"]" Value="@ReportFormat.Hours(_data.AbsenceHours)" Icon="@Icons.Material.Outlined.BeachAccess" Detail="@L["AbsenceKpiDetail"]" />
+            <QKpi Title="@C["HoursExpected"]" Value="@ReportFormat.Hours(_data.CapacityHours)" Icon="@Icons.Material.Outlined.EventAvailable" Detail="@L["ExpectedKpiDetail"]" />
             <QKpi Title="@L["People"]" Value="@ReportFormat.Count(_people.Count)" Icon="@Icons.Material.Outlined.Groups" />
         </ReportKpis>
         <QSection Title="@L["OccupancyByPerson"]" Subtitle="@L["OccupancyLegend"]" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
@@ -44,7 +46,7 @@
                             <MudTd DataLabel="@ReportFormat.Month(m)" Class="q-col-num">
                                 @if (context.Cells.TryGetValue(m, out var cell))
                                 {
-                                    <MudTooltip Text="@($"{ReportFormat.Hours(cell.BillableHours)} / {ReportFormat.Hours(cell.CapacityHours)} h")">
+                                    <MudTooltip Text="@CellTooltip(cell)">
                                         <QStatusChip Text="@ReportFormat.Percent(cell.OccupancyPercent)" Tone="@Tone(cell.OccupancyPercent)" Point="true" />
                                     </MudTooltip>
                                 }
@@ -64,6 +66,10 @@
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
     [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    private string CellTooltip(OccupancyRowDto cell) => string.Format(CultureInfo.CurrentCulture, L["OccupancyCellFmt"].Value,
+        ReportFormat.Hours(cell.BillableHours), ReportFormat.Hours(cell.Hours), ReportFormat.Hours(cell.AbsenceHours), ReportFormat.Hours(cell.CapacityHours));
 
     [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
 

@@ -16,11 +16,20 @@ public interface IPeriodCloseService
 	Task<PeriodDto> ReopenAsync(int year, int month, CancellationToken cancellationToken = default);
 }
 
-public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentUser, IAuditLogger audit, TimeEntryEngine engine, TimeProvider clock) : IPeriodCloseService
+public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentUser, IAuditLogger audit, TimeEntryEngine engine, IWorkCalendar calendar, TimeProvider clock) : IPeriodCloseService
 {
 	private sealed record WeekState(Guid PersonId, DateOnly WeekStart, TimesheetStatus Status, decimal Hours);
 
-	private sealed record Loader(int Year, List<WeekState> Weeks, List<(Guid Id, string Name, DateOnly Hire, DateOnly? End)> People, List<PeriodClose> Closes, Dictionary<Guid, string> UserNames);
+	/// <param name="WorkedByMonth">Hours logged with a date in each month (1..12): a week that spans two months splits its hours.</param>
+	/// <param name="Calendars">Calendar of each person for every week that touches the year (holidays and approved absences).</param>
+	private sealed record Loader(
+		int Year,
+		List<WeekState> Weeks,
+		List<(Guid Id, string Name, DateOnly Hire, DateOnly? End)> People,
+		List<PeriodClose> Closes,
+		Dictionary<Guid, string> UserNames,
+		Dictionary<int, decimal> WorkedByMonth,
+		IReadOnlyDictionary<Guid, PersonCalendar> Calendars);
 
 	private static void Check(int year, int month)
 	{
@@ -44,8 +53,19 @@ public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentU
 		var closes = await db.Set<PeriodClose>().AsNoTracking().Where(p => p.Year == year).ToListAsync(cancellationToken);
 		var userIds = closes.Where(c => c.ClosedById != null).Select(c => c.ClosedById!.Value).Distinct().ToList();
 		var userNames = await db.Set<User>().AsNoTracking().Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken);
-		return new Loader(year, weeks, people, closes, userNames);
+		var yearStart = new DateOnly(year, 1, 1);
+		var worked = await db.Set<TimeEntry>().AsNoTracking().Where(e => e.Date >= yearStart && e.Date <= last)
+			.GroupBy(e => e.Date.Month).Select(g => new { Month = g.Key, Hours = g.Sum(e => e.Hours) })
+			.ToDictionaryAsync(g => g.Month, g => g.Hours, cancellationToken);
+		var calendars = await calendar.GetAsync(people.Select(p => p.Id).ToList(), first, HoursRules.WeekStartOf(last).AddDays(6), cancellationToken);
+		return new Loader(year, weeks, people, closes, userNames, worked, calendars);
 	}
+
+	/// <summary>Hours the person had to log in the week (0 when the whole week is holidays, absences or out of contract).</summary>
+	private static decimal ExpectedInWeek(Loader data, Guid personId, DateOnly weekStart) =>
+		data.Calendars.TryGetValue(personId, out var personCalendar)
+			? personCalendar.Days.Where(d => d.Date >= weekStart && d.Date <= weekStart.AddDays(6)).Sum(d => d.ExpectedHours)
+			: 0m;
 
 	/// <summary>Weeks that touch the month and already started (they could have hours).</summary>
 	private static List<DateOnly> WeeksOf(int year, int month, DateOnly today)
@@ -84,6 +104,9 @@ public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentU
 						pending.Add(new PeriodPendingDto(person.Id, person.Name, week, state.Status.ToString(), state.Hours));
 						break;
 					default:
+						// A week without anything to log (vacation, holidays) is not missing: absences are not logged.
+						if (ExpectedInWeek(data, person.Id, week) <= 0)
+							break;
 						missing++;
 						pending.Add(new PeriodPendingDto(person.Id, person.Name, week, TimesheetStates.Missing, 0));
 						break;
@@ -91,11 +114,14 @@ public sealed class PeriodCloseService(QuorumDbContext db, ICurrentUser currentU
 			}
 		}
 		var close = data.Closes.FirstOrDefault(c => c.Month == month);
-		var monthWeeks = data.Weeks.Where(w => w.WeekStart <= last && w.WeekStart.AddDays(6) >= first);
+		var monthDays = data.People.Where(p => data.Calendars.ContainsKey(p.Id))
+			.SelectMany(p => data.Calendars[p.Id].Days.Where(d => d.Date >= first && d.Date <= last))
+			.ToList();
 		var period = new PeriodDto(
 			data.Year, month, close is { ReopenedAt: null }, close?.ClosedAt,
 			close?.ClosedById is { } by ? data.UserNames.GetValueOrDefault(by) : null, close?.ReopenedAt,
-			monthWeeks.Sum(w => w.Hours), draft, submitted, approved, missing);
+			data.WorkedByMonth.GetValueOrDefault(month), draft, submitted, approved, missing,
+			monthDays.Sum(d => d.ExpectedHours), monthDays.Sum(d => d.AbsenceHours));
 		return (period, pending.OrderBy(p => p.PersonName).ThenBy(p => p.WeekStart).ToList());
 	}
 

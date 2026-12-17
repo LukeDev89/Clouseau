@@ -1,6 +1,9 @@
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using Quorum.DemoSeed;
+using Quorum.Model.Absences;
+using Quorum.Model.Security;
 using Quorum.UiE2E.Infrastructure;
 using static Microsoft.Playwright.Assertions;
 
@@ -61,7 +64,8 @@ public class ScreenCaptureTests(UiAuditFixture fixture)
 				await CaptureAsync(anonymous, route, Path.Combine(folder, $"anon-{Slug(route)}.jpg"), shell: false);
 			await anonymous.Context.CloseAsync();
 
-			foreach (var (role, user, routes) in new[] { ("admin", DemoData.AdminUser, AdminRoutes()), ("colab", DemoData.CollaboratorUser, CollaboratorRoutes) })
+			var collaboratorRoutes = CollaboratorRoutes.Concat(await AbsenceWeekRoutesAsync()).ToList();
+			foreach (var (role, user, routes) in new[] { ("admin", DemoData.AdminUser, AdminRoutes()), ("colab", DemoData.CollaboratorUser, (IReadOnlyList<string>)collaboratorRoutes) })
 			{
 				var page = await fixture.NewPageAsync(width, height);
 				await page.GotoAsync("/login");
@@ -74,6 +78,15 @@ public class ScreenCaptureTests(UiAuditFixture fixture)
 				await page.Context.CloseAsync();
 			}
 		}
+	}
+
+	/// <summary>"My hours" on the week of the collaborator's approved absence: the grid with the absences strip.</summary>
+	private async Task<IReadOnlyList<string>> AbsenceWeekRoutesAsync()
+	{
+		var date = await fixture.Api.WithDbAsync(db => db.Set<AbsenceRequest>()
+			.Where(a => a.Status == AbsenceStatus.Approved && db.Set<User>().Any(u => u.PersonId == a.PersonId && u.UserName == DemoData.CollaboratorUser))
+			.OrderByDescending(a => a.StartDate).Select(a => (DateOnly?)a.StartDate).FirstOrDefaultAsync());
+		return date is { } d ? [$"/hours?week={d:yyyy-MM-dd}"] : [];
 	}
 
 	private async Task CaptureAsync(IPage page, string route, string file, bool shell)
@@ -117,6 +130,8 @@ public class ScreenCaptureTests(UiAuditFixture fixture)
 	private static string Slug(string route)
 	{
 		var path = route.Split('?')[0].Trim('/');
+		if (route.Contains("?week=", StringComparison.Ordinal))
+			path += "_absence-week";
 		path = Regex.Replace(path, "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "id");
 		return path.Length == 0 ? "home" : path.Replace('/', '_');
 	}

@@ -128,7 +128,8 @@ public sealed class ServerLicenseUiTests(LicenseUiFixture fixture) : IAsyncLifet
 	public async Task License_suspended_after_signing_out_replaces_the_login_with_the_license_screen()
 	{
 		var page = await AdminInTheAppAsync();
-		await page.Locator(".q-nav-logout").ClickAsync();
+		await page.GetByTestId("avatar").ClickAsync();
+		await page.GetByTestId("logout").ClickAsync();
 		await Expect(page.Locator(LicenseUi.LoginUser)).ToBeVisibleAsync();
 
 		await _api.BreakServerLicenseAsync(ServerLicenseCase.Suspended);

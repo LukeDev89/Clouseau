@@ -60,6 +60,33 @@
                 </tr>
             </thead>
             <tbody>
+                @if (Week.AbsenceHours > 0)
+                {
+                    @* Absences and holidays in their own strip: they are not logged, they discount the expected hours of the day. *@
+                    <tr class="q-habs-row" data-testid="row-absences">
+                        <td class="q-hrow">
+                            <div class="q-hrow-line">
+                                <MudIcon Icon="@Icons.Material.Outlined.BeachAccess" Size="Size.Small" Class="q-habs-icon" />
+                                <div class="q-hrow-text">
+                                    <div class="q-hrow-title">@L["AbsenceRowTitle"]</div>
+                                    <div class="q-hrow-sub">@L["AbsenceRowSub"]</div>
+                                </div>
+                            </div>
+                        </td>
+                        @for (var c = 0; c < 7; c++)
+                        {
+                            var day = Week.Days[c];
+                            <td class="q-habs @DayClass(day)" title="@AbsenceTitle(day)" data-testid="@($"absence-day-{c}")">
+                                @if (day.AbsenceHours > 0)
+                                {
+                                    <div class="q-habs-hours">@HoursUi.Hours(day.AbsenceHours) h</div>
+                                    <div class="q-habs-type">@(day.Detail ?? L["Day" + day.Kind].Value)</div>
+                                }
+                            </td>
+                        }
+                        <td class="q-htot q-habs-total" title="@C["HoursAbsenceHelp"]" data-testid="total-absences">@HoursUi.Hours(Week.AbsenceHours) h</td>
+                    </tr>
+                }
                 @for (var r = 0; r < _rows.Count; r++)
                 {
                     var ri = r;
@@ -163,13 +190,13 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <td class="q-hrow">@L["TotalDay"]</td>
+                    <td class="q-hrow" title="@C["HoursWorkedHelp"]">@L["WorkedOfExpected"]</td>
                     @for (var c = 0; c < 7; c++)
                     {
                         var day = Week.Days[c];
                         var total = DayTotal(c);
                         <td class="q-hfoot @DayClass(day) @(IsLow(day, total) ? "low" : null) @(total > day.ExpectedHours && day.ExpectedHours > 0 ? "over" : null)"
-                            data-testid="@($"total-day-{c}")">
+                            title="@FootTitle(total, day.ExpectedHours)" data-testid="@($"total-day-{c}")">
                             <b>@(total == 0 ? "0" : HoursUi.Hours(total))</b>
                             @if (day.ExpectedHours > 0)
                             {
@@ -177,7 +204,7 @@
                             }
                         </td>
                     }
-                    <td class="q-htot" data-testid="total-week">
+                    <td class="q-htot" title="@FootTitle(WeekTotal, Week.ExpectedHours)" data-testid="total-week">
                         <b>@HoursUi.Hours(WeekTotal)</b><span>/@HoursUi.Hours(Week.ExpectedHours)</span>
                     </td>
                 </tr>
@@ -188,6 +215,15 @@
     {
         <QEmptyState Icon="@Icons.Material.Outlined.TableRows" Title="@L["EmptyGridTitle"]" Text="@(ReadOnly ? L["EmptyGridReadOnly"] : L["EmptyGridText"])" Compact="true" />
     }
+    <div class="q-hgrid-summary" data-testid="week-balance">
+        <QHoursBalance Worked="WeekTotal" Absence="Week.AbsenceHours" Expected="Week.ExpectedHours" ExpectedToDate="ExpectedToDate" AbsenceDetail="@AbsenceDetail" />
+        <div class="q-hours-legend">
+            <span><i class="absence"></i>@L["LegendAbsence"]</span>
+            <span><i class="holiday"></i>@C["HoursHoliday"]</span>
+            <span><i class="weekend"></i>@C["HoursNonWorking"]</span>
+            <span><i class="missing"></i>@L["LegendMissing"]</span>
+        </div>
+    </div>
 </div>
 
 @code {
@@ -260,12 +296,41 @@
         day.IsClosed ? "closed" : null,
     }.Where(c => c is not null));
 
+    /// <summary>Week in progress: expected hours up to today (the days to come are not missing yet).</summary>
+    private decimal? ExpectedToDate
+    {
+        get
+        {
+            if (Week.Today >= Week.WeekStart.AddDays(6))
+                return null;
+            return Week.Days.Where(d => d.Date <= Week.Today).Sum(d => d.ExpectedHours);
+        }
+    }
+
+    private string FootTitle(decimal worked, decimal expected) =>
+        string.Format(CultureInfo.CurrentCulture, C["HoursOfExpectedFmt"].Value, HoursUi.Hours(worked), HoursUi.Hours(expected)) + ". " + C["HoursWorkedHelp"];
+
+    private string AbsenceTitle(WeekDayDto day) => day.AbsenceHours <= 0
+        ? string.Empty
+        : string.Format(CultureInfo.CurrentCulture, L["AbsenceDayTitleFmt"].Value, day.Detail ?? L["Day" + day.Kind].Value, HoursUi.Hours(day.AbsenceHours));
+
+    /// <summary>Absence hours of the week by holiday or absence type: "Vacaciones 16 h · Día del Trabajador 8 h".</summary>
+    private string? AbsenceDetail => Week.AbsenceHours <= 0
+        ? null
+        : string.Join(" · ", Week.Days.Where(d => d.AbsenceHours > 0)
+            .GroupBy(d => d.Detail ?? L["Day" + d.Kind].Value)
+            .Select(g => $"{g.Key} {HoursUi.Hours(g.Sum(d => d.AbsenceHours))} h"));
+
     private string DayTitle(WeekDayDto day)
     {
         var parts = new List<string> { day.Date.ToString("D", CultureInfo.CurrentCulture) };
         if (day.Detail is { Length: > 0 } detail)
             parts.Add(detail);
         parts.Add(L["Day" + day.Kind].Value);
+        if (day.AbsenceHours > 0)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["AbsenceHoursFmt"].Value, HoursUi.Hours(day.AbsenceHours)));
+        if (day.ExpectedHours > 0)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["ExpectedHoursFmt"].Value, HoursUi.Hours(day.ExpectedHours)));
         if (day.IsClosed)
             parts.Add(L["MonthClosed"].Value);
         return string.Join(" · ", parts);

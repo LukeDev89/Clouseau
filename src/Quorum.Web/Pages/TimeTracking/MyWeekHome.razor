@@ -25,9 +25,10 @@
             <div class="mwh-body">
                 <div class="mwh-hours">
                     <span class="mwh-value" data-testid="my-week-hours">@HoursUi.Hours(_data.LoggedHours)</span>
-                    <span class="mwh-expected">/ @HoursUi.Hours(_data.ExpectedHours) h</span>
+                    <span class="mwh-expected">@string.Format(CultureInfo.CurrentCulture, L["WorkedOfExpectedFmt"].Value, HoursUi.Hours(_data.ExpectedHours))</span>
                 </div>
                 <MudProgressLinear Value="percent" Color="@(percent >= 100 ? Color.Success : Color.Primary)" Rounded="true" Size="Size.Medium" />
+                <QHoursBalance Worked="_data.LoggedHours" Absence="_data.AbsenceHours" Expected="_data.ExpectedHours" ShowDifference="false" Dense="true" data-testid="my-week-balance" />
                 @if (_data.RejectionReason is { Length: > 0 } reason && _data.Status == TimesheetStates.Rejected)
                 {
                     <MudAlert Severity="Severity.Error" Dense="true">@L["WeekRejected"] @reason</MudAlert>

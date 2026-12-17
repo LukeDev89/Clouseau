@@ -56,7 +56,7 @@
                   Detail="@OfTotal(_data.TotalHours - _data.BillableHours)" />
         </ReportKpis>
         <QSection Title="@string.Format(CultureInfo.CurrentCulture, L["HoursByFmt"].Value, L["Group_" + _data.GroupBy].Value.ToLower(CultureInfo.CurrentCulture))"
-                  Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+                  Subtitle="@L["HoursReportNote"]" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
             <Actions>
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
             </Actions>
@@ -68,7 +68,7 @@
                         {
                             <MudTh>@L[Column2]</MudTh>
                         }
-                        <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                        <MudTh Class="q-col-num"><span title="@C["HoursWorkedHelp"]">@C["HoursWorked"]</span></MudTh>
                         <MudTh Class="q-col-num">@L["Billable"]</MudTh>
                         <MudTh Class="report-col-share">@L["OfTotal"]</MudTh>
                     </Columns>
@@ -78,7 +78,7 @@
                         {
                             <MudTd DataLabel="@L[Column2]">@context.SecondaryLabel</MudTd>
                         }
-                        <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
+                        <MudTd DataLabel="@C["HoursWorked"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
                         <MudTd DataLabel="@L["Billable"]" Class="q-col-num">@ReportFormat.Hours(context.BillableHours)</MudTd>
                         <MudTd DataLabel="@L["OfTotal"]" Class="report-col-share"><ShareBar Percent="context.SharePercent" /></MudTd>
                     </Row>
@@ -88,7 +88,7 @@
                         {
                             <MudTd DataLabel="@L[Column2]"></MudTd>
                         }
-                        <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(_data.TotalHours)</MudTd>
+                        <MudTd DataLabel="@C["HoursWorked"]" Class="q-col-num">@ReportFormat.Hours(_data.TotalHours)</MudTd>
                         <MudTd DataLabel="@L["Billable"]" Class="q-col-num">@ReportFormat.Hours(_data.BillableHours)</MudTd>
                         <MudTd DataLabel="@L["OfTotal"]" Class="report-col-share"><ShareBar Percent="100" /></MudTd>
                     </Footer>
@@ -101,6 +101,7 @@
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
     [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
 
     [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
 

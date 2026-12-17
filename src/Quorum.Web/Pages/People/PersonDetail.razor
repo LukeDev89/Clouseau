@@ -82,7 +82,7 @@
                                 <QInfoItem Label="@L["Manager"]">@Text(_person.ManagerName)</QInfoItem>
                                 <QInfoItem Label="@L["HireDate"]">@_person.HireDate.ToString("d", CultureInfo.CurrentCulture)</QInfoItem>
                                 <QInfoItem Label="@L["TerminationDate"]">@Text(_person.TerminationDate?.ToString("d", CultureInfo.CurrentCulture))</QInfoItem>
-                                <QInfoItem Label="@L["WorkdayHours"]">@(_person.WorkdayHours is { } h ? h.ToString("0.##", CultureInfo.CurrentCulture) + " h" : L["CompanyWorkday"])</QInfoItem>
+                                <QInfoItem Label="@C["HoursWorkday"]"><span title="@C["HoursWorkdayHelp"]">@(_person.WorkdayHours is { } h ? string.Format(CultureInfo.CurrentCulture, L["WorkdayPerDayFmt"].Value, h.ToString("0.##", CultureInfo.CurrentCulture)) : L["CompanyWorkday"])</span></QInfoItem>
                             </QInfoList>
                         </QSection>
                     </div>

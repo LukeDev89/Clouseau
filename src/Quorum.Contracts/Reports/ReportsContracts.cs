@@ -236,9 +236,19 @@ public sealed record HoursRowDto(Guid? Id, string Label, Guid? SecondaryId, stri
 
 public sealed record HoursReportDto(string GroupBy, IReadOnlyList<HoursRowDto> Rows, decimal TotalHours, decimal BillableHours);
 
-public sealed record OccupancyRowDto(Guid PersonId, string PersonName, DateOnly Month, decimal CapacityHours, decimal Hours, decimal BillableHours, decimal? OccupancyPercent);
+/// <param name="CapacityHours">Expected hours: workday of the working days minus holidays and approved absences.</param>
+/// <param name="Hours">Worked hours (logged).</param>
+/// <param name="AbsenceHours">Hours of the workday covered by holidays and approved absences (not part of the capacity).</param>
+public sealed record OccupancyRowDto(Guid PersonId, string PersonName, DateOnly Month, decimal CapacityHours, decimal Hours, decimal BillableHours, decimal? OccupancyPercent, decimal AbsenceHours = 0m);
 
-public sealed record OccupancyReportDto(IReadOnlyList<DateOnly> Months, IReadOnlyList<OccupancyRowDto> Rows, decimal CapacityHours, decimal BillableHours, decimal? OccupancyPercent);
+public sealed record OccupancyReportDto(IReadOnlyList<DateOnly> Months, IReadOnlyList<OccupancyRowDto> Rows, decimal CapacityHours, decimal BillableHours, decimal? OccupancyPercent)
+{
+	/// <summary>Hours covered by holidays and approved absences.</summary>
+	public decimal AbsenceHours => Rows.Sum(r => r.AbsenceHours);
+
+	/// <summary>Worked hours (logged).</summary>
+	public decimal Hours => Rows.Sum(r => r.Hours);
+}
 
 /// <summary>DayType: Working, HalfDay, NonWorking, Holiday, Absence or OutOfContract.</summary>
 public sealed record OvertimeDayDto(DateOnly Date, string DayType, decimal ExpectedHours, decimal Hours, decimal OvertimeHours);

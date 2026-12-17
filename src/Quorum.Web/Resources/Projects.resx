@@ -25,7 +25,7 @@
   <data name="BudgetTab" xml:space="preserve"><value>Presupuesto</value></data>
   <data name="ByMonth" xml:space="preserve"><value>Horas por mes</value></data>
   <data name="ByPerson" xml:space="preserve"><value>Horas por persona</value></data>
-  <data name="Capacity" xml:space="preserve"><value>Capacidad</value></data>
+  <data name="Capacity" xml:space="preserve"><value>Esperadas (h)</value></data>
   <data name="Client" xml:space="preserve"><value>Cliente</value></data>
   <data name="CodeHelp" xml:space="preserve"><value>Único. Letras, números, punto, guion y guion bajo.</value></data>
   <data name="Consumed" xml:space="preserve"><value>Consumido</value></data>
@@ -44,9 +44,9 @@
   <data name="IsInternal" xml:space="preserve"><value>Proyecto interno</value></data>
   <data name="ListView" xml:space="preserve"><value>Lista</value></data>
   <data name="LoadMoreFmt" xml:space="preserve"><value>Cargar más ({0} de {1})</value></data>
-  <data name="Loaded" xml:space="preserve"><value>Cargado</value></data>
+  <data name="Loaded" xml:space="preserve"><value>Trabajado</value></data>
   <data name="LoadedHours" xml:space="preserve"><value>Horas cargadas</value></data>
-  <data name="LoadedOccupancy" xml:space="preserve"><value>Ocupación cargada</value></data>
+  <data name="LoadedOccupancy" xml:space="preserve"><value>Ocupación trabajada</value></data>
   <data name="ManagedByMe" xml:space="preserve"><value>Mis proyectos</value></data>
   <data name="Month" xml:space="preserve"><value>Mes</value></data>
   <data name="NearBudget" xml:space="preserve"><value>Cerca del límite</value></data>
@@ -63,7 +63,7 @@
   <data name="NoTeamPeople" xml:space="preserve"><value>No hay personas para mostrar</value></data>
   <data name="NoTeamPeopleText" xml:space="preserve"><value>No tenés personas visibles activas en el mes.</value></data>
   <data name="NotCurrent" xml:space="preserve"><value>No vigente</value></data>
-  <data name="OccupancyHelp" xml:space="preserve"><value>Capacidad según el calendario laboral (feriados, ausencias y jornada). Planificado según el porcentaje de cada asignación.</value></data>
+  <data name="OccupancyHelp" xml:space="preserve"><value>Esperadas: la jornada de los días hábiles menos feriados y ausencias aprobadas. Trabajado: horas cargadas. Planificado: según el porcentaje de cada asignación.</value></data>
   <data name="OnlyOverallocated" xml:space="preserve"><value>Sobreasignados</value></data>
   <data name="Open" xml:space="preserve"><value>abierta</value></data>
   <data name="OpenProjects" xml:space="preserve"><value>Abiertos</value></data>

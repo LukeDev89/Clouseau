@@ -33,7 +33,9 @@
                     }
                     <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="Person">@C["Person"]</MudTableSortLabel></MudTh>
                     <MudTh><MudTableSortLabel T="TimesheetSummaryDto" SortLabel="WeekStart">@L["Week"]</MudTableSortLabel></MudTh>
-                    <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                    <MudTh Class="q-col-num"><span title="@C["HoursWorkedHelp"]">@C["HoursWorked"]</span></MudTh>
+                    <MudTh Class="q-col-num"><span title="@C["HoursAbsenceHelp"]">@C["HoursAbsence"]</span></MudTh>
+                    <MudTh Class="q-col-num"><span title="@C["HoursExpectedHelp"]">@C["HoursExpected"]</span></MudTh>
                     <MudTh>@C["Status"]</MudTh>
                     <MudTh>@L["Sent"]</MudTh>
                     <MudTh Class="q-col-actions">@C["Actions"]</MudTh>
@@ -50,7 +52,13 @@
                     }
                     <MudTd DataLabel="@C["Person"]"><b>@context.PersonName</b></MudTd>
                     <MudTd DataLabel="@L["Week"]">@HoursUi.WeekRange(context.WeekStart, L)</MudTd>
-                    <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@HoursUi.Hours(context.TotalHours) h</MudTd>
+                    <MudTd DataLabel="@C["HoursWorked"]" Class="q-col-num">
+                        <b class="@(context.TotalHours < context.ExpectedHours ? "ha-short" : null)" data-testid="approval-worked">@HoursUi.Hours(context.TotalHours) h</b>
+                    </MudTd>
+                    <MudTd DataLabel="@C["HoursAbsence"]" Class="q-col-num">
+                        <span class="ha-absence" data-testid="approval-absence">@(context.AbsenceHours > 0 ? HoursUi.Hours(context.AbsenceHours) + " h" : "-")</span>
+                    </MudTd>
+                    <MudTd DataLabel="@C["HoursExpected"]" Class="q-col-num">@HoursUi.Hours(context.ExpectedHours) h</MudTd>
                     <MudTd DataLabel="@C["Status"]">
                         <div class="ha-status">
                             <QStatusChip Text="@L["Status" + context.Status]" Tone="@HoursUi.StatusTone(context.Status)" Point="true" />
@@ -97,7 +105,7 @@
             <div class="ha-detail">
                 <div class="ha-detail-head">
                     <QStatusChip Text="@L["Status" + _detail.Status]" Tone="@HoursUi.StatusTone(_detail.Status)" Point="true" />
-                    <span>@string.Format(CultureInfo.CurrentCulture, L["ProgressWeekFmt"].Value, HoursUi.Hours(_detail.TotalHours), HoursUi.Hours(_detail.ExpectedHours))</span>
+                    <span>@string.Format(CultureInfo.CurrentCulture, C["HoursOfExpectedFmt"].Value, HoursUi.Hours(_detail.TotalHours), HoursUi.Hours(_detail.ExpectedHours))</span>
                 </div>
                 @if (_detail.RejectionReason is { Length: > 0 } reason)
                 {

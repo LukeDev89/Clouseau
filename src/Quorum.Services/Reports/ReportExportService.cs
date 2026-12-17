@@ -47,8 +47,9 @@ public sealed class ReportExportService(IReportsService reports, IOverheadCostSe
 		using var book = new ExcelWorkbook().Sheet("Ocupación", Title("Ocupación", query), report.Rows,
 			new ExcelColumn<OccupancyRowDto>("Persona", r => r.PersonName),
 			new("Mes", r => r.Month.ToString("yyyy-MM")),
-			new("Capacidad", r => r.CapacityHours, ExcelWorkbook.Hours),
-			new("Horas", r => r.Hours, ExcelWorkbook.Hours),
+			new("Esperadas", r => r.CapacityHours, ExcelWorkbook.Hours),
+			new("Ausencias", r => r.AbsenceHours, ExcelWorkbook.Hours),
+			new("Trabajadas", r => r.Hours, ExcelWorkbook.Hours),
 			new("Facturables", r => r.BillableHours, ExcelWorkbook.Hours),
 			new("Ocupación %", r => r.OccupancyPercent, ExcelWorkbook.Percent));
 		return File("ocupacion", query, book);
@@ -69,7 +70,7 @@ public sealed class ReportExportService(IReportsService reports, IOverheadCostSe
 				new("Fecha", r => r.Day.Date),
 				new("Tipo de día", r => DayTypeText(r.Day.DayType)),
 				new("Esperadas", r => r.Day.ExpectedHours, ExcelWorkbook.Hours),
-				new("Cargadas", r => r.Day.Hours, ExcelWorkbook.Hours),
+				new("Trabajadas", r => r.Day.Hours, ExcelWorkbook.Hours),
 				new("Extra", r => r.Day.OvertimeHours, ExcelWorkbook.Hours));
 		return File("horas-extra", query, book);
 	}

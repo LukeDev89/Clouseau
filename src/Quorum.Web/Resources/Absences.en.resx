@@ -156,4 +156,5 @@
   <data name="BalancesOfFmt" xml:space="preserve"><value>{0} balances {1}</value></data>
   <data name="NoLimit" xml:space="preserve"><value>No limit</value></data>
   <data name="HolidaysOfFmt" xml:space="preserve"><value>Holidays {0}</value></data>
+  <data name="AbsenceHoursNote" xml:space="preserve"><value>Approved absences and holidays are not logged in My hours: each day discounts its workday from your expected hours and shows in the grid as «Absences and holidays», apart from the worked hours.</value></data>
 </root>

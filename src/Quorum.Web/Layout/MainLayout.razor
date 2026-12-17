@@ -68,11 +68,6 @@
                 }
             }
         </nav>
-        <div class="q-nav-sep"></div>
-        <button type="button" class="q-nav-item q-nav-logout" @onclick="LogoutAsync">
-            <MudIcon Icon="@Icons.Material.Outlined.Logout" />
-            <span>@L["Logout"]</span>
-        </button>
     </aside>
 
     <div class="q-main">
@@ -114,7 +109,7 @@
                         <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="/change-password">@L["ChangePassword"]</MudMenuItem>
                         <MudMenuItem Icon="@Icons.Material.Outlined.Translate" OnClick="ChangeLanguageAsync">@L["ChangeLanguage"]</MudMenuItem>
                         <MudDivider />
-                        <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="LogoutAsync">@L["Logout"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="LogoutAsync" data-testid="logout">@L["Logout"]</MudMenuItem>
                     </ChildContent>
                 </MudMenu>
             </div>

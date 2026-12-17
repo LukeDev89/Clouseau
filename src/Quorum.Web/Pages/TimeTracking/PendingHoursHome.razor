@@ -27,7 +27,7 @@
                             <div class="q-list-row-title">@item.PersonName</div>
                             <div class="q-list-row-meta">@HoursUi.WeekRange(item.WeekStart, L)</div>
                         </div>
-                        <span class="q-list-row-meta">@HoursUi.Hours(item.TotalHours) h</span>
+                        <span class="q-list-row-meta" title="@C["HoursWorkedHelp"]">@string.Format(CultureInfo.CurrentCulture, C["HoursOfExpectedFmt"].Value, HoursUi.Hours(item.TotalHours), HoursUi.Hours(item.ExpectedHours))</span>
                     </div>
                 }
                 <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/team" EndIcon="@Icons.Material.Filled.ArrowForward">@L["GoToApprove"]</MudButton>
@@ -38,6 +38,7 @@
 
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
 
     private PendingApprovalsDto? _data;

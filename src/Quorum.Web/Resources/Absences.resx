@@ -156,4 +156,5 @@
   <data name="BalancesOfFmt" xml:space="preserve"><value>Saldos de {0} {1}</value></data>
   <data name="NoLimit" xml:space="preserve"><value>Sin tope</value></data>
   <data name="HolidaysOfFmt" xml:space="preserve"><value>Feriados {0}</value></data>
+  <data name="AbsenceHoursNote" xml:space="preserve"><value>Las ausencias aprobadas y los feriados no se cargan en Mis horas: cada día descuenta su jornada de tus horas esperadas y se ve en la grilla como «Ausencias y feriados», separado de las horas trabajadas.</value></data>
 </root>

@@ -42,8 +42,8 @@
                         @if (context.Day is { } d)
                         {
                             <MudTd DataLabel="@L["Day"]" Class="q-subrow q-subrow-first">@ReportFormat.Date(d.Date) · @L["Day_" + d.DayType]</MudTd>
-                            <MudTd DataLabel="@L["Expected"]" Class="q-subrow q-col-num">@L["Expected"]: @ReportFormat.Hours(d.ExpectedHours)</MudTd>
-                            <MudTd DataLabel="@L["LoggedDays"]" Class="q-subrow q-col-num">@L["LoggedDays"]: @ReportFormat.Hours(d.Hours)</MudTd>
+                            <MudTd DataLabel="@C["HoursExpected"]" Class="q-subrow q-col-num">@C["HoursExpected"]: @ReportFormat.Hours(d.ExpectedHours)</MudTd>
+                            <MudTd DataLabel="@C["HoursWorked"]" Class="q-subrow q-col-num">@C["HoursWorked"]: @ReportFormat.Hours(d.Hours)</MudTd>
                             <MudTd DataLabel="@L["Total"]" Class="q-subrow q-col-num">+@ReportFormat.Hours(d.OvertimeHours)</MudTd>
                             <MudTd Class="q-subrow q-col-actions"></MudTd>
                         }
@@ -76,6 +76,7 @@
 @code {
     [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
     [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
 
     private readonly ReportQuery _query = new()
     {

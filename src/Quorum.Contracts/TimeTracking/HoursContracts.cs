@@ -32,6 +32,10 @@ public class TimeRowKey
 	public Guid? ActivityTypeId { get; set; }
 }
 
+/// <param name="ExpectedHours">Hours to log that day: the workday minus <paramref name="AbsenceHours"/> (0 on weekends).</param>
+/// <param name="Detail">Name of the holiday or of the absence type.</param>
+/// <param name="LoggedHours">Worked hours: logged in projects and activities (absences are never logged).</param>
+/// <param name="AbsenceHours">Hours of the workday covered by a holiday or an approved absence (workday, half workday or 0).</param>
 public sealed record WeekDayDto(
 	DateOnly Date,
 	string Kind,
@@ -40,7 +44,8 @@ public sealed record WeekDayDto(
 	bool IsFuture,
 	bool IsClosed,
 	decimal LoggedHours,
-	bool IsIncomplete);
+	bool IsIncomplete,
+	decimal AbsenceHours = 0m);
 
 public sealed record WeekCellDto(DateOnly Date, decimal Hours, string? Comment, Guid? EntryId);
 
@@ -84,7 +89,11 @@ public sealed record WeekGridDto(
 	bool AllowFutureDays,
 	DateOnly Today,
 	IReadOnlyList<WeekDayDto> Days,
-	IReadOnlyList<WeekRowDto> Rows);
+	IReadOnlyList<WeekRowDto> Rows)
+{
+	/// <summary>Hours of the week covered by holidays and approved absences (not logged, discounted from <see cref="ExpectedHours"/>).</summary>
+	public decimal AbsenceHours => Days.Sum(d => d.AbsenceHours);
+}
 
 public sealed class SaveCellRequest : TimeRowKey
 {
@@ -138,9 +147,13 @@ public sealed record ActivityOptionDto(Guid Id, string Name, bool RequiresCommen
 
 public sealed record EntryOptionsDto(IReadOnlyList<ProjectOptionDto> Projects, IReadOnlyList<ActivityOptionDto> Activities);
 
-public sealed record MonthDayDto(DateOnly Date, string Kind, decimal ExpectedHours, decimal LoggedHours, string? Detail, string? WeekStatus, bool IsFuture);
+public sealed record MonthDayDto(DateOnly Date, string Kind, decimal ExpectedHours, decimal LoggedHours, string? Detail, string? WeekStatus, bool IsFuture, decimal AbsenceHours = 0m);
 
-public sealed record MonthCalendarDto(int Year, int Month, decimal ExpectedHours, decimal LoggedHours, bool IsClosed, IReadOnlyList<MonthDayDto> Days);
+public sealed record MonthCalendarDto(int Year, int Month, decimal ExpectedHours, decimal LoggedHours, bool IsClosed, IReadOnlyList<MonthDayDto> Days)
+{
+	/// <summary>Hours of the month covered by holidays and approved absences.</summary>
+	public decimal AbsenceHours => Days.Sum(d => d.AbsenceHours);
+}
 
 public sealed record TimerDto(
 	Guid ProjectId,
@@ -169,6 +182,10 @@ public sealed class StopTimerRequest
 
 public sealed record StopTimerResponse(decimal HoursAdded, DateOnly Date);
 
+/// <param name="LoggedHours">Worked hours of the week.</param>
+/// <param name="ExpectedHours">Hours to log: workday of the working days minus <paramref name="AbsenceHours"/>.</param>
+/// <param name="MissingHours">Missing hours of the past working days only.</param>
+/// <param name="AbsenceHours">Hours covered by holidays and approved absences.</param>
 public sealed record MyWeekSummaryDto(
 	DateOnly WeekStart,
 	string Status,
@@ -177,8 +194,12 @@ public sealed record MyWeekSummaryDto(
 	decimal MissingHours,
 	IReadOnlyList<DateOnly> IncompleteDates,
 	string? RejectionReason,
-	DateOnly? PendingPreviousWeek);
+	DateOnly? PendingPreviousWeek,
+	decimal AbsenceHours = 0m);
 
+/// <param name="TotalHours">Worked hours of the week.</param>
+/// <param name="ExpectedHours">Hours the person had to log that week (absences discounted).</param>
+/// <param name="AbsenceHours">Hours covered by holidays and approved absences.</param>
 public sealed record TimesheetSummaryDto(
 	Guid Id,
 	Guid PersonId,
@@ -189,7 +210,9 @@ public sealed record TimesheetSummaryDto(
 	DateTimeOffset? SubmittedAt,
 	string? RejectionReason,
 	DateTimeOffset? DecidedAt,
-	string? DecidedByName);
+	string? DecidedByName,
+	decimal ExpectedHours = 0m,
+	decimal AbsenceHours = 0m);
 
 public sealed record PendingApprovalsDto(int Count, IReadOnlyList<TimesheetSummaryDto> Latest);
 
@@ -219,6 +242,10 @@ public sealed record BatchItemError(Guid Id, string Code);
 
 public sealed record BatchDecisionResult(int Processed, IReadOnlyList<BatchItemError> Errors);
 
+/// <param name="LoggedHours">Worked hours with a date in the month (a week that spans two months splits its hours).</param>
+/// <param name="MissingWeeks">Weeks without a timesheet that had hours to log (weeks of vacation or holidays only are not missing).</param>
+/// <param name="ExpectedHours">Hours the people who log hours had to log in the month (absences discounted).</param>
+/// <param name="AbsenceHours">Hours of the month covered by holidays and approved absences.</param>
 public sealed record PeriodDto(
 	int Year,
 	int Month,
@@ -230,7 +257,9 @@ public sealed record PeriodDto(
 	int DraftWeeks,
 	int SubmittedWeeks,
 	int ApprovedWeeks,
-	int MissingWeeks);
+	int MissingWeeks,
+	decimal ExpectedHours = 0m,
+	decimal AbsenceHours = 0m);
 
 public sealed record PeriodPendingDto(Guid PersonId, string PersonName, DateOnly WeekStart, string Status, decimal Hours);
 

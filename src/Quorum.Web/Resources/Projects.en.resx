@@ -25,7 +25,7 @@
   <data name="BudgetTab" xml:space="preserve"><value>Budget</value></data>
   <data name="ByMonth" xml:space="preserve"><value>Hours by month</value></data>
   <data name="ByPerson" xml:space="preserve"><value>Hours by person</value></data>
-  <data name="Capacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="Capacity" xml:space="preserve"><value>Expected (h)</value></data>
   <data name="Client" xml:space="preserve"><value>Client</value></data>
   <data name="CodeHelp" xml:space="preserve"><value>Unique. Letters, digits, dot, dash and underscore.</value></data>
   <data name="Consumed" xml:space="preserve"><value>Consumed</value></data>
@@ -44,9 +44,9 @@
   <data name="IsInternal" xml:space="preserve"><value>Internal project</value></data>
   <data name="ListView" xml:space="preserve"><value>List</value></data>
   <data name="LoadMoreFmt" xml:space="preserve"><value>Load more ({0} of {1})</value></data>
-  <data name="Loaded" xml:space="preserve"><value>Logged</value></data>
+  <data name="Loaded" xml:space="preserve"><value>Worked</value></data>
   <data name="LoadedHours" xml:space="preserve"><value>Logged hours</value></data>
-  <data name="LoadedOccupancy" xml:space="preserve"><value>Logged occupancy</value></data>
+  <data name="LoadedOccupancy" xml:space="preserve"><value>Worked occupancy</value></data>
   <data name="ManagedByMe" xml:space="preserve"><value>My projects</value></data>
   <data name="Month" xml:space="preserve"><value>Month</value></data>
   <data name="NearBudget" xml:space="preserve"><value>Near the limit</value></data>
@@ -63,7 +63,7 @@
   <data name="NoTeamPeople" xml:space="preserve"><value>No people to show</value></data>
   <data name="NoTeamPeopleText" xml:space="preserve"><value>You have no visible active people this month.</value></data>
   <data name="NotCurrent" xml:space="preserve"><value>Not current</value></data>
-  <data name="OccupancyHelp" xml:space="preserve"><value>Capacity from the working calendar (holidays, absences and workday). Planned from each assignment's percentage.</value></data>
+  <data name="OccupancyHelp" xml:space="preserve"><value>Expected: workday of the working days minus holidays and approved absences. Worked: logged hours. Planned: from each assignment's percentage.</value></data>
   <data name="OnlyOverallocated" xml:space="preserve"><value>Over-allocated</value></data>
   <data name="Open" xml:space="preserve"><value>open</value></data>
   <data name="OpenProjects" xml:space="preserve"><value>Open</value></data>

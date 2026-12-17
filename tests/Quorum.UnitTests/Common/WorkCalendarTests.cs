@@ -58,6 +58,37 @@ public class WorkCalendarTests
 	}
 
 	[Fact]
+	public void Absences_and_holidays_are_absence_hours_never_expected_hours()
+	{
+		var absences = new[]
+		{
+			new AbsenceCalendar(Monday, Monday, false, "Vacaciones"),
+			new AbsenceCalendar(Monday.AddDays(3), Monday.AddDays(3), true, "Examen"),
+			// An absence over the weekend takes no hours of the workday.
+			new AbsenceCalendar(Sunday, Sunday, false, "Vacaciones"),
+		};
+		var holidays = new[] { new CalendarHoliday(Monday.AddDays(2), "Feriado") };
+		var days = WorkCalendarCalculation.Calculate(Monday, Sunday, WorkDays.MondayToFriday, 8m, holidays, absences);
+		var calendar = new PersonCalendar(Guid.NewGuid(), 8m, days);
+
+		Assert.Equal([8m, 0m, 8m, 4m, 0m, 0m, 0m], days.Select(d => d.AbsenceHours));
+		Assert.Equal(20m, calendar.ExpectedHours);
+		Assert.Equal(20m, calendar.AbsenceHours);
+		// The workday of the week is always expected plus absences: nothing is counted twice or lost.
+		Assert.Equal(40m, calendar.ContractHours);
+	}
+
+	[Fact]
+	public void Out_of_contract_days_are_neither_expected_nor_absence()
+	{
+		var days = WorkCalendarCalculation.Calculate(Monday, Sunday, WorkDays.MondayToFriday, 8m, [], [new AbsenceCalendar(Monday, Sunday, false, "Licencia")],
+			hire: Monday.AddDays(2));
+		var calendar = new PersonCalendar(Guid.NewGuid(), 8m, days);
+		Assert.Equal(0m, calendar.ExpectedHours);
+		Assert.Equal(24m, calendar.AbsenceHours);
+	}
+
+	[Fact]
 	public void Holiday_wins_over_absence()
 	{
 		var days = WorkCalendarCalculation.Calculate(Monday, Monday, WorkDays.MondayToFriday, 8m,

@@ -19,6 +19,9 @@
             }
         </QStatGrid>
     }
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="absences-hours-note">
+        @L["AbsenceHoursNote"]
+    </MudAlert>
 
     <QToolbar>
         <QFilterPill Text="@C["All"]" Active="_status is null" OnClick="() => FilterAsync(null)" />

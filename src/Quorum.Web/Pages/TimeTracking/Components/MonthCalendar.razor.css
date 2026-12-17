@@ -1,14 +1,4 @@
 /* Calendario mensual de Mis horas: grilla de 7 columnas dentro de una QSection; cada día es un botón que abre su semana. */
-.q-month-total {
-    font-size: var(--q-fs-base);
-    color: var(--q-text-2);
-    white-space: nowrap;
-}
-
-.q-month-total b {
-    color: var(--q-text);
-}
-
 .q-month-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -58,11 +48,11 @@
 }
 
 .q-month-cell.holiday {
-    background: #f5f3ff;
+    background: var(--q-hours-holiday-bg);
 }
 
 .q-month-cell.absence {
-    background: #eff8fd;
+    background: var(--q-hours-absence-bg);
 }
 
 .q-month-cell.future {
@@ -138,8 +128,8 @@
 
 .q-month-legend i.ok { background: var(--q-success); }
 .q-month-legend i.low { background: var(--q-error); }
-.q-month-legend i.holiday { background: #ddd6fe; }
-.q-month-legend i.absence { background: #bfe3f6; }
+.q-month-legend i.holiday { background: var(--q-hours-holiday-bg); border: 1px solid var(--q-hours-holiday); }
+.q-month-legend i.absence { background: var(--q-hours-absence-bg); border: 1px solid var(--q-hours-absence); }
 .q-month-legend i.weekend { background: #e5e7eb; }
 
 /* Celular: celdas compactas (número y horas), sin el detalle del día. */
@@ -167,4 +157,14 @@
     .q-month-cell {
         transition: none;
     }
+}
+
+.q-month-absence {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-hours-absence);
+}
+
+.q-month-cell.holiday .q-month-absence {
+    color: var(--q-hours-holiday);
 }

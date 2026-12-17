@@ -46,4 +46,23 @@
   <data name="PageNotFound" xml:space="preserve"><value>Página no encontrada</value></data>
   <data name="PageNotFoundTitle" xml:space="preserve"><value>No encontramos esta página</value></data>
   <data name="PageNotFoundText" xml:space="preserve"><value>La dirección no existe o se movió.</value></data>
+  <data name="HoursWorked" xml:space="preserve"><value>Trabajadas</value></data>
+  <data name="HoursWorkedHelp" xml:space="preserve"><value>Horas trabajadas: las que cargaste en proyectos y actividades.</value></data>
+  <data name="HoursAbsence" xml:space="preserve"><value>Ausencias</value></data>
+  <data name="HoursAbsenceHelp" xml:space="preserve"><value>Horas de ausencia: licencias, vacaciones, enfermedad y feriados aprobados, a razón de la jornada del día. No se cargan en la grilla: se descuentan de las esperadas.</value></data>
+  <data name="HoursExpected" xml:space="preserve"><value>Esperadas</value></data>
+  <data name="HoursExpectedHelp" xml:space="preserve"><value>Horas esperadas: la jornada de los días hábiles menos las ausencias. Es lo que corresponde cargar como trabajadas.</value></data>
+  <data name="HoursWorkday" xml:space="preserve"><value>Jornada</value></data>
+  <data name="HoursWorkdayHelp" xml:space="preserve"><value>Jornada: horas de contrato por día hábil, antes de descontar ausencias.</value></data>
+  <data name="HoursDifference" xml:space="preserve"><value>Diferencia</value></data>
+  <data name="HoursDifferenceHelp" xml:space="preserve"><value>Diferencia: trabajadas menos esperadas. Negativa es faltante (horas sin cargar); positiva es excedente.</value></data>
+  <data name="HoursMissing" xml:space="preserve"><value>Faltante</value></data>
+  <data name="HoursExtra" xml:space="preserve"><value>Excedente</value></data>
+  <data name="HoursHoliday" xml:space="preserve"><value>Feriado</value></data>
+  <data name="HoursNonWorking" xml:space="preserve"><value>No laborable</value></data>
+  <data name="HoursUnitFmt" xml:space="preserve"><value>{0} h</value></data>
+  <data name="HoursBalanceLabel" xml:space="preserve"><value>Resumen de horas</value></data>
+  <data name="HoursOfExpectedFmt" xml:space="preserve"><value>{0} de {1} h esperadas</value></data>
+  <data name="HoursDifferenceToDate" xml:space="preserve"><value>Diferencia a hoy</value></data>
+  <data name="HoursDifferenceToDateFmt" xml:space="preserve"><value>Semana en curso: se compara con las {0} esperadas hasta hoy.</value></data>
 </root>

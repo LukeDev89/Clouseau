@@ -27,7 +27,11 @@ public enum DayType
 
 /// <param name="ExpectedHours">Hours expected to be logged (workday, half workday or 0).</param>
 /// <param name="Detail">Name of the holiday or of the absence type.</param>
-public sealed record CalendarDay(DateOnly Date, DayType Type, decimal ExpectedHours, string? Detail = null)
+/// <param name="AbsenceHours">
+/// Hours of the workday covered by a holiday or an approved absence (workday, half workday or 0). They are never logged: they are what the
+/// workday loses, so <c>ExpectedHours + AbsenceHours</c> is the workday of a working-week day.
+/// </param>
+public sealed record CalendarDay(DateOnly Date, DayType Type, decimal ExpectedHours, string? Detail = null, decimal AbsenceHours = 0m)
 {
 	/// <summary>How much it counts as a working day (1, 0.5 or 0).</summary>
 	public decimal WorkingFraction => Type switch
@@ -50,8 +54,14 @@ public sealed class PersonCalendar(Guid personId, decimal workdayHours, IReadOnl
 	/// <summary>Working days (a half-day absence counts 0.5).</summary>
 	public decimal WorkingDays => Days.Sum(d => d.WorkingFraction);
 
-	/// <summary>Capacity in hours: working days times workday.</summary>
+	/// <summary>Capacity in hours: working days times workday (absences and holidays already discounted).</summary>
 	public decimal ExpectedHours => Days.Sum(d => d.ExpectedHours);
+
+	/// <summary>Hours of the workday covered by holidays and approved absences.</summary>
+	public decimal AbsenceHours => Days.Sum(d => d.AbsenceHours);
+
+	/// <summary>Contract hours of the working-week days before discounting absences: expected plus absence hours.</summary>
+	public decimal ContractHours => ExpectedHours + AbsenceHours;
 
 	public CalendarDay? Day(DateOnly date) => Days.FirstOrDefault(d => d.Date == date);
 
@@ -117,7 +127,7 @@ public static class WorkCalendarCalculation
 			}
 			if (holidaysApplicable.TryGetValue(date, out var holiday))
 			{
-				days.Add(new CalendarDay(date, DayType.Holiday, 0m, holiday));
+				days.Add(new CalendarDay(date, DayType.Holiday, 0m, holiday, workday));
 				continue;
 			}
 			var absence = listAbsences.FirstOrDefault(a => a.From <= date && date <= a.To && !a.HalfDay)
@@ -125,9 +135,9 @@ public static class WorkCalendarCalculation
 			if (absence is null)
 				days.Add(new CalendarDay(date, DayType.Working, workday));
 			else if (absence.HalfDay)
-				days.Add(new CalendarDay(date, DayType.HalfDay, workday / 2m, absence.Type));
+				days.Add(new CalendarDay(date, DayType.HalfDay, workday / 2m, absence.Type, workday / 2m));
 			else
-				days.Add(new CalendarDay(date, DayType.Absence, 0m, absence.Type));
+				days.Add(new CalendarDay(date, DayType.Absence, 0m, absence.Type, workday));
 		}
 		return days;
 	}
