@@ -60,6 +60,7 @@ internal static class Program
 		}
 
 		var configuration = BuildConfiguration();
+		var ownConnection = connection is not null;
 		connection ??= configuration["Database:PostgreSQLConnectionString"] is { Length: > 0 } configured ? configured : configuration.GetConnectionString("DefaultConnection");
 		if (string.IsNullOrWhiteSpace(connection))
 		{
@@ -73,9 +74,13 @@ internal static class Program
 		services.AddLogging(l => l.AddSimpleConsole(o => o.SingleLine = true).SetMinimumLevel(LogLevel.Warning));
 		services.AddQuorumPersistence(connection);
 		services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
-		// Only on an empty database (without administrator): its initial password goes to the current folder, never to the data folder of the
-		// API (where the file of the development installation may be).
-		services.PostConfigure<SeedOptions>(o => o.AdminPasswordFile = Path.GetFullPath($"initial-admin-{target.Database}.txt"));
+		// Only on an empty database (without administrator). Never inside the repository: for the API's own database it is the same file the API
+		// writes (the previous one belonged to an administrator that no longer exists); for another database (--connection) it is named after it.
+		var dataDirectory = configuration["Quorum:DataDirectory"] is { Length: > 0 } configuredDirectory
+			? Path.GetFullPath(configuredDirectory)
+			: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Bassline", "Quorum");
+		var adminPasswordFile = Path.Combine(dataDirectory, ownConnection ? $"initial-admin-{target.Database}.txt" : "initial-admin.txt");
+		services.PostConfigure<SeedOptions>(o => o.AdminPasswordFile = adminPasswordFile);
 		services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
 		await using var provider = services.BuildServiceProvider();
 		await using var scope = provider.CreateAsyncScope();

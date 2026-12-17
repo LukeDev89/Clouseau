@@ -23,3 +23,6 @@ coverage*.xml
 ## Secretos locales
 appsettings.*.local.json
 *.pfx
+
+# Contraseña inicial del admin que generan la API o Quorum.DemoSeed
+initial-admin*.txt
