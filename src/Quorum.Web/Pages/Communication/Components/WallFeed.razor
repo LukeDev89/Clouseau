@@ -1,0 +1,442 @@
+@implements IAsyncDisposable
+@inject ICommunicationApi Api
+@inject IJSRuntime JS
+@inject IServiceProvider Services
+@inject ISnackbar Snackbar
+@inject Microsoft.Extensions.Logging.ILogger<WallFeed> Logger
+
+@* Feed of the wall (a channel or everything the user sees): the HR pinned announcements on top (newest first), then the rest newest first.
+   Only the last WallLimits.RecentDays days load by default ("see more" pages on scroll); older posts on demand. Real time refreshes. *@
+<div class="q-feed" data-testid="wall-feed">
+    @if (ShowPinned && _pinned.Count > 0)
+    {
+        <div class="q-feed-pinned" data-testid="wall-pinned">
+            @foreach (var post in _pinned)
+            {
+                <PostCard @key="post.Id" Post="post" ShowChannel="ShowChannel" Compact="Compact" Highlight="@(post.Id == HighlightPostId)"
+                          OpenComments="@(post.Id == HighlightPostId)" CommentsVersion="@_commentVersions.GetValueOrDefault(post.Id)"
+                          OnChanged="Replace" OnDeleted="Remove" />
+            }
+        </div>
+    }
+    @if (_newCount > 0)
+    {
+        <button type="button" class="q-feed-new" @onclick="ShowNewAsync" data-testid="wall-new">
+            <MudIcon Icon="@Icons.Material.Outlined.ArrowUpward" Size="Size.Small" />
+            @L.Plural(_newCount, "NewPostsOneFmt", "NewPostsFmt")
+        </button>
+    }
+    @if (_posts.Count == 0 && _loading && _pinned.Count == 0)
+    {
+        @for (var i = 0; i < 3; i++)
+        {
+            <div class="q-feed-skeleton">
+                <div class="d-flex gap-3 align-center mb-3">
+                    <MudSkeleton SkeletonType="SkeletonType.Circle" Width="40px" Height="40px" />
+                    <div class="flex-grow-1"><MudSkeleton Width="40%" /><MudSkeleton Width="20%" /></div>
+                </div>
+                <MudSkeleton Width="90%" /><MudSkeleton Width="70%" />
+            </div>
+        }
+    }
+    else if (_posts.Count == 0 && _pinned.Count == 0 && !_hasOlder)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Forum" Title="@L["EmptyFeedTitle"]" Text="@(EmptyText ?? L["EmptyFeedText"])" Compact="Compact" />
+    }
+    else
+    {
+        @foreach (var post in _posts)
+        {
+            <PostCard @key="post.Id" Post="post" ShowChannel="ShowChannel" Compact="Compact" Highlight="@(post.Id == HighlightPostId)"
+                      OpenComments="@(post.Id == HighlightPostId)" CommentsVersion="@_commentVersions.GetValueOrDefault(post.Id)"
+                      OnChanged="Replace" OnDeleted="Remove" />
+        }
+        @if (Compact)
+        {
+            @if (_total > _posts.Count && MoreHref is not null)
+            {
+                <a class="q-feed-more" href="@MoreHref">@L["SeeMoreInWall"]</a>
+            }
+        }
+        else if (_posts.Count < _total)
+        {
+            <div @ref="_sentinel" class="q-feed-sentinel">
+                @if (_loading)
+                {
+                    <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Primary" />
+                }
+                else
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="LoadPageAsync">@L["LoadMore"]</MudButton>
+                }
+            </div>
+        }
+        else if (_hasOlder)
+        {
+            <div class="q-feed-sentinel q-feed-history">
+                <span class="q-feed-end">@string.Format(CultureInfo.CurrentCulture, L["HistoryHintFmt"].Value, WallLimits.RecentDays)</span>
+                <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.History" OnClick="LoadHistoryAsync"
+                           Disabled="_loading" data-testid="wall-history">@L["SeeHistory"]</MudButton>
+            </div>
+        }
+        else if (_posts.Count > PageSize)
+        {
+            <div class="q-feed-end">@L["FeedEnd"]</div>
+        }
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    /// <summary>Channel to show; null: everything the user can see.</summary>
+    [Parameter] public Guid? ChannelId { get; set; }
+    [Parameter] public int PageSize { get; set; } = FeedQuery.DefaultPageSize;
+    [Parameter] public bool ShowChannel { get; set; }
+    /// <summary>Summary (home): no infinite scroll, only the first page and a link to the wall.</summary>
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public string? MoreHref { get; set; }
+    [Parameter] public Guid? HighlightPostId { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
+    /// <summary>Shows the pinned HR announcements on top.</summary>
+    [Parameter] public bool ShowPinned { get; set; } = true;
+
+    private readonly List<PostDto> _posts = [];
+    private List<PostDto> _pinned = [];
+    private bool _hasOlder;
+    private bool _includeHistory;
+    private readonly Dictionary<Guid, int> _commentVersions = [];
+    private int _total;
+    private bool _loadedOnce;
+    private int _newCount;
+    private bool _loading;
+    private Guid? _loadedChannel = Guid.NewGuid();
+    private ElementReference _sentinel;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _observer;
+    private DotNetObjectReference<WallFeed>? _self;
+    private RealtimeClient? _realtime;
+    private CancellationTokenSource? _refreshDebounce;
+
+    protected override void OnInitialized()
+    {
+        _realtime = RealtimeClient.Get(Services);
+        _realtime.WallEventReceived += OnWallEvent;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedChannel == ChannelId)
+            return;
+        _loadedChannel = ChannelId;
+        _posts.Clear();
+        _pinned = [];
+        _commentVersions.Clear();
+        _total = 0;
+        _loadedOnce = false;
+        _hasOlder = false;
+        _includeHistory = false;
+        _newCount = 0;
+        await LoadPinnedAsync();
+        await LoadPageAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Compact)
+            return;
+        if (firstRender)
+        {
+            try
+            {
+                _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/Communication/Components/WallFeed.razor.js");
+            }
+            catch (JSException ex)
+            {
+                // Without the module the "load more" button still works: a warning in the log, not the error banner.
+                Logger.LogWarning(ex, "The wall feed script could not be loaded");
+            }
+        }
+        try
+        {
+            if (_module is not null && _observer is null && _posts.Count < _total && _sentinel.Context is not null)
+            {
+                _self ??= DotNetObjectReference.Create(this);
+                _observer = await _module.InvokeAsync<IJSObjectReference>("observe", _sentinel, _self);
+            }
+            if (HighlightPostId is { } id && _module is not null && _posts.Any(p => p.Id == id) && !_scrolled)
+            {
+                _scrolled = true;
+                await _module.InvokeVoidAsync("scrollToPost", id);
+            }
+        }
+        catch (JSException)
+        {
+            // Without the observer the "load more" button still works.
+        }
+    }
+
+    private bool _scrolled;
+
+    /// <summary>Called by the scroll observer (JS).</summary>
+    [JSInvokable]
+    public async Task LoadMoreAsync()
+    {
+        await LoadPageAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadPinnedAsync()
+    {
+        if (!ShowPinned)
+            return;
+        try
+        {
+            _pinned = (await Api.PinnedAsync(ChannelId)).ToList();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // The feed below still loads.
+            _pinned = [];
+        }
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        _includeHistory = true;
+        _hasOlder = false;
+        await LoadPageAsync(force: true);
+    }
+
+    private async Task LoadPageAsync() => await LoadPageAsync(force: false);
+
+    private async Task LoadPageAsync(bool force)
+    {
+        if (_loading || (!force && _loadedOnce && _posts.Count >= _total))
+            return;
+        _loading = true;
+        try
+        {
+            var result = await Api.FeedAsync(new FeedQuery { ChannelId = ChannelId, Skip = _posts.Count, PageSize = PageSize, IncludeHistory = _includeHistory });
+            _loadedOnce = true;
+            _total = result.Total;
+            _hasOlder = result.HasOlder;
+            foreach (var post in result.Items.Where(p => _posts.All(x => x.Id != p.Id)))
+                _posts.Add(post);
+            await ResetObserverAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    /// <summary>Adds a post just published by this user at the top (with the pinned ones if it was pinned).</summary>
+    public void Prepend(PostDto post)
+    {
+        if (_posts.Any(p => p.Id == post.Id) || _pinned.Any(p => p.Id == post.Id) || (ChannelId is { } id && post.ChannelId != id))
+            return;
+        if (post.IsPinned)
+        {
+            if (ShowPinned)
+                _pinned.Insert(0, post);
+        }
+        else
+        {
+            _posts.Insert(0, post);
+            _total++;
+        }
+        StateHasChanged();
+    }
+
+    /// <summary>Reloads the first page (new posts first).</summary>
+    public async Task RefreshTopAsync(bool showNow)
+    {
+        try
+        {
+            var result = await Api.FeedAsync(new FeedQuery { ChannelId = ChannelId, PageSize = PageSize, IncludeHistory = _includeHistory });
+            var fresh = result.Items.Where(p => _posts.All(x => x.Id != p.Id)).ToList();
+            _total = Math.Max(_total, result.Total);
+            if (fresh.Count == 0)
+                return;
+            if (showNow || _posts.Count == 0)
+            {
+                _posts.InsertRange(0, fresh);
+                _newCount = 0;
+            }
+            else
+            {
+                _pending.AddRange(fresh.Where(f => _pending.All(p => p.Id != f.Id)));
+                _newCount = _pending.Count;
+            }
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // Real time refresh is best effort.
+        }
+    }
+
+    private readonly List<PostDto> _pending = [];
+
+    private async Task ShowNewAsync()
+    {
+        _posts.InsertRange(0, _pending.Where(p => _posts.All(x => x.Id != p.Id)).OrderByDescending(p => p.CreatedAt));
+        _pending.Clear();
+        _newCount = 0;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Puts the fresh version of a post in its place: pinning moves it to the top, unpinning back into the feed by date.</summary>
+    private void Replace(PostDto post)
+    {
+        var inPinned = _pinned.FindIndex(p => p.Id == post.Id);
+        var inFeed = _posts.FindIndex(p => p.Id == post.Id);
+        if (post.IsPinned && ShowPinned)
+        {
+            if (inFeed >= 0)
+            {
+                _posts.RemoveAt(inFeed);
+                _total--;
+            }
+            if (inPinned >= 0)
+                _pinned[inPinned] = post;
+            else
+                _pinned = _pinned.Append(post).OrderByDescending(p => p.CreatedAt).ToList();
+            return;
+        }
+        if (inPinned >= 0)
+        {
+            // Unpinned: it goes back to its place in the feed (newest first); an old one only if the history is shown.
+            _pinned.RemoveAt(inPinned);
+            if (!_includeHistory && post.CreatedAt < DateTimeOffset.UtcNow.AddDays(-WallLimits.RecentDays))
+            {
+                _hasOlder = true;
+                return;
+            }
+            var at = _posts.FindIndex(p => p.CreatedAt < post.CreatedAt);
+            if (at >= 0 || _posts.Count >= _total)
+            {
+                _posts.Insert(at >= 0 ? at : _posts.Count, post);
+                _total++;
+            }
+            return;
+        }
+        if (inFeed >= 0)
+            _posts[inFeed] = post;
+    }
+
+    private void Remove(Guid postId)
+    {
+        _pinned.RemoveAll(p => p.Id == postId);
+        if (_posts.RemoveAll(p => p.Id == postId) > 0)
+            _total--;
+    }
+
+    private void OnWallEvent(string name, WallEvent wallEvent)
+    {
+        if (ChannelId is { } channel && wallEvent.ChannelId != channel)
+            return;
+        _ = InvokeAsync(() => HandleAsync(name, wallEvent));
+    }
+
+    private async Task HandleAsync(string name, WallEvent wallEvent)
+    {
+        switch (name)
+        {
+            case RealtimeHub.PostChanged when wallEvent.PostId is { } pinnedNow:
+                // Pinned by HR in another session: it shows up on top.
+                await ReloadPostAsync(pinnedNow, false);
+                break;
+            case RealtimeHub.PostCreated or RealtimeHub.ChannelActivity:
+                // Several signals for the same post (group + activity) end in a single refresh.
+                if (_refreshDebounce is not null)
+                    await _refreshDebounce.CancelAsync();
+                _refreshDebounce = new CancellationTokenSource();
+                var token = _refreshDebounce.Token;
+                try
+                {
+                    await Task.Delay(400, token);
+                    await RefreshTopAsync(showNow: Compact);
+                }
+                catch (OperationCanceledException)
+                {
+                    // A newer signal will refresh.
+                }
+                break;
+            case RealtimeHub.PostDeleted when wallEvent.PostId is { } deleted:
+                Remove(deleted);
+                StateHasChanged();
+                break;
+            case RealtimeHub.PostChanged or RealtimeHub.ReactionsChanged or RealtimeHub.CommentsChanged when wallEvent.PostId is { } changed && (_posts.Any(p => p.Id == changed) || _pinned.Any(p => p.Id == changed)):
+                await ReloadPostAsync(changed, name == RealtimeHub.CommentsChanged);
+                break;
+        }
+    }
+
+    private async Task ReloadPostAsync(Guid postId, bool comments)
+    {
+        try
+        {
+            var post = await Api.PostAsync(postId);
+            if (_posts.All(p => p.Id != post.Id) && _pinned.All(p => p.Id != post.Id) && !post.IsPinned)
+                return;
+            if (ChannelId is { } channel && post.ChannelId != channel)
+                return;
+            Replace(post);
+            if (comments)
+                _commentVersions[postId] = _commentVersions.GetValueOrDefault(postId) + 1;
+        }
+        catch (Refit.ApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Forbidden)
+        {
+            Remove(postId);
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // Best effort.
+        }
+        StateHasChanged();
+    }
+
+    private async Task ResetObserverAsync()
+    {
+        if (_observer is not null)
+        {
+            try
+            {
+                await _observer.InvokeVoidAsync("dispose");
+                await _observer.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Page closing.
+            }
+            _observer = null;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_realtime is not null)
+            _realtime.WallEventReceived -= OnWallEvent;
+        _refreshDebounce?.Dispose();
+        await ResetObserverAsync();
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Page closing.
+            }
+        }
+        _self?.Dispose();
+    }
+}

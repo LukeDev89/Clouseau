@@ -1,0 +1,249 @@
+@page "/reports/service-report"
+@attribute [RequirePermission(QuorumPermissions.Reports.Hours)]
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject IJSRuntime JS
+
+<QPageHeader Title="@L["SheetTitle"]" Subtitle="@L["SheetSubtitle"]" Back="/reports">
+    <Actions>
+        @if (_data is not null)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PictureAsPdf" OnClick="PdfAsync" data-testid="sheet-pdf">PDF</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Send" OnClick="SendAsync" Disabled="_sending"
+                       data-testid="sheet-send">@L["SendToContacts"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <ReportToolbar>
+        <MudSelect T="Guid?" Value="_contract" ValueChanged="ChangeContractAsync" Label="@L["Contract"]" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   Class="report-filter report-filter--wide" data-testid="sheet-contract">
+            @foreach (var c in _filters?.Contracts ?? [])
+            {
+                <MudSelectItem T="Guid?" Value="c.Id">@c.Text · @c.Secondary</MudSelectItem>
+            }
+        </MudSelect>
+        <MudDatePicker Date="_month.ToDateTime(TimeOnly.MinValue)" DateChanged="ChangeMonthAsync" Label="@L["Month"]" OpenTo="OpenTo.Month" FixDay="1" DateFormat="MM/yyyy"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter report-filter--date" />
+    </ReportToolbar>
+
+    @if (_filters is { Contracts.Count: 0 })
+    {
+        <div class="sheet-empty">
+            <QEmptyState Icon="@Icons.Material.Outlined.Handshake" Title="@L["NoContracts"]" Text="@L["NoContractsSheetText"]" Fill="true" />
+        </div>
+    }
+    else if (_contract is null)
+    {
+        <div class="sheet-empty">
+            <QEmptyState Icon="@Icons.Material.Outlined.Description" Title="@L["ChooseContract"]" Text="@L["ChooseContractText"]" Fill="true" />
+        </div>
+    }
+    else if (_data is null)
+    {
+        <QLoading />
+    }
+    else
+    {
+        <ReportKpis Short="true">
+            <QKpi Title="@L["Contracted"]" Value="@(_data.ContractedHours is { } c ? ReportFormat.Hours(c) : "-")" Icon="@Icons.Material.Outlined.EventAvailable"
+                  Detail="@L["Mode_" + _data.BillingMode]" />
+            <QKpi Title="@L["Logged"]" Value="@ReportFormat.Hours(_data.Hours)" Icon="@Icons.Material.Outlined.Schedule"
+                  Detail="@($"{L["Consumed"]}: {ReportFormat.Percent(_data.ConsumedPercent)}")" />
+            <QKpi Title="@L["Remaining"]" Value="@(_data.RemainingHours is { } r ? ReportFormat.Hours(r) : "-")" Icon="@Icons.Material.Outlined.HourglassBottom" Negative="@(_data.RemainingHours < 0)"
+                  Detail="@($"{L["WorkingDays"]}: {_data.BusinessDaysElapsed.ToString("0.#", CultureInfo.CurrentCulture)} / {_data.BusinessDays.ToString("0.#", CultureInfo.CurrentCulture)}")" />
+            <QKpi Title="@L["Projection"]" Value="@ReportFormat.Hours(_data.ProjectedHours)" Icon="@Icons.Material.Outlined.Insights"
+                  Detail="@($"{L["OfContracted"]}: {ReportFormat.Percent(_data.ProjectedPercent)}")" />
+        </ReportKpis>
+
+        <QSection Title="@L["WeeklyProgress"]" Subtitle="@($"{_data.ClientName} · {_data.ContractName} · {ReportFormat.MonthLong(_data.Month)}")"
+                  Icon="@Icons.Material.Outlined.DateRange" Flush="true">
+            <QDataTable TItem="ServiceWeekDto" Items="_data.Weeks" Bare="true">
+                <Columns>
+                    <MudTh>@L["Week"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                    <MudTh Class="q-col-num">@L["AccumulatedAmount"]</MudTh>
+                    <MudTh Class="q-col-num">@L["ExpectedPace"]</MudTh>
+                    <MudTh>@L["AgainstContract"]</MudTh>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Week"]" data-testid="sheet-week">
+                        @context.From.ToString("dd/MM", CultureInfo.CurrentCulture) - @context.To.ToString("dd/MM", CultureInfo.CurrentCulture)
+                    </MudTd>
+                    <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
+                    <MudTd DataLabel="@L["AccumulatedAmount"]" Class="q-col-num">@ReportFormat.Hours(context.CumulativeHours)</MudTd>
+                    <MudTd DataLabel="@L["ExpectedPace"]" Class="q-col-num">@(context.ExpectedCumulativeHours is { } e ? ReportFormat.Hours(e) : "-")</MudTd>
+                    <MudTd DataLabel="@L["AgainstContract"]">
+                        @if (context.CumulativePercent is { } p)
+                        {
+                            <ShareBar Percent="p" Over="true" />
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </MudTd>
+                </Row>
+            </QDataTable>
+        </QSection>
+
+        <div class="q-columns q-columns--even">
+            <QSection Title="@L["HoursPerPerson"]" Icon="@Icons.Material.Outlined.Groups" Flush="true">
+                <QDataTable TItem="ServicePersonDto" Items="_data.People" Bare="true" EmptyTitle="@L["NoHours"]">
+                    <Columns>
+                        <MudTh>@L["Person"]</MudTh>
+                        <MudTh>@L["Role"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Person"]">@context.Person</MudTd>
+                        <MudTd DataLabel="@L["Role"]">@context.Role</MudTd>
+                        <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
+                    </Row>
+                </QDataTable>
+            </QSection>
+            <div class="q-stack">
+                <QSection Title="@L["HoursPerRole"]" Icon="@Icons.Material.Outlined.Badge" Flush="true">
+                    <QDataTable TItem="ServiceRoleDto" Items="_data.Roles" Bare="true" EmptyTitle="@L["NoHours"]">
+                        <Columns>
+                            <MudTh>@L["Role"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                            <MudTh Class="q-col-num">@L["OfTotal"]</MudTh>
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@L["Role"]">@context.Role</MudTd>
+                            <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
+                            <MudTd DataLabel="@L["OfTotal"]" Class="q-col-num">@ReportFormat.Percent(context.SharePercent)</MudTd>
+                        </Row>
+                    </QDataTable>
+                </QSection>
+                <QSection Title="@L["Recipients"]" Subtitle="@L["RecipientsHelp"]" Icon="@Icons.Material.Outlined.Mail">
+                    @if (_data.Contacts.Count == 0)
+                    {
+                        <QEmptyState Icon="@Icons.Material.Outlined.ContactMail" Title="@L["NoContacts"]" Compact="true" />
+                    }
+                    @foreach (var c in _data.Contacts)
+                    {
+                        <div class="q-list-row">
+                            <MudIcon Icon="@(c.ReceivesServiceReport ? Icons.Material.Outlined.MarkEmailRead : Icons.Material.Outlined.Unsubscribe)"
+                                     Color="@(c.ReceivesServiceReport ? Color.Success : Color.Default)" Size="Size.Small" />
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@c.Name</div>
+                                <div class="q-list-row-meta">@(c.Email ?? L["NoMail"])@(c.Role is null ? null : " · " + c.Role)</div>
+                            </div>
+                            @if (!c.ReceivesServiceReport)
+                            {
+                                <QStatusChip Text="@L["DoesNotReceive"]" />
+                            }
+                        </div>
+                    }
+                </QSection>
+            </div>
+        </div>
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private ReportFiltersDto? _filters;
+    private Guid? _contract;
+    private DateOnly _month = ReportFormat.MonthStart(ReportFormat.Today);
+    private ServiceReportDto? _data;
+    private bool _sending;
+
+    private ServiceReportQuery Query => new() { ContractId = _contract ?? Guid.Empty, Month = _month };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _filters = await Api.FiltersAsync();
+            // The sheet opens with the first contract: there is always something to look at.
+            if (_filters.Contracts.Count > 0)
+                await ChangeContractAsync(_filters.Contracts[0].Id);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ChangeContractAsync(Guid? contract)
+    {
+        _contract = contract;
+        await LoadAsync();
+    }
+
+    private async Task ChangeMonthAsync(DateTime? date)
+    {
+        if (date is null)
+            return;
+        _month = ReportFormat.MonthStart(DateOnly.FromDateTime(date.Value));
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _data = null;
+        if (_contract is null)
+            return;
+        try
+        {
+            _data = await Api.ServiceReportAsync(Query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task PdfAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.ServiceReportPdfAsync(Query), "planilla.pdf");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.ServiceReportExcelAsync(Query), "planilla.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        var recipients = _data!.Contacts.Count(c => c.ReceivesServiceReport && !string.IsNullOrWhiteSpace(c.Email));
+        if (!await Dialogs.ConfirmAsync(L["SendTitle"], string.Format(CultureInfo.CurrentCulture, L["SendTextFmt"].Value, recipients), L["Send"]))
+            return;
+        _sending = true;
+        try
+        {
+            var result = await Api.ServiceReportSendAsync(Query);
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["SentFmt"].Value, result.Recipients), Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+}

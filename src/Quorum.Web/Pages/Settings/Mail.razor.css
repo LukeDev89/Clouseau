@@ -1,0 +1,9 @@
+.mail-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.mail-page {
+    display: contents;
+}

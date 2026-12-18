@@ -1,0 +1,15 @@
+.q-wall-avatar {
+    --q-wall-avatar-size: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--q-wall-avatar-size);
+    height: var(--q-wall-avatar-size);
+    border-radius: 50%;
+    background: var(--q-primary);
+    color: #fff;
+    font-size: calc(var(--q-wall-avatar-size) * .4);
+    font-weight: var(--q-fw-semibold);
+    user-select: none;
+}

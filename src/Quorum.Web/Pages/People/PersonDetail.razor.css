@@ -1,0 +1,17 @@
+.person-chips,
+.person-team {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.person-name {
+    font-weight: var(--q-fw-semibold);
+}
+
+.person-meta {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}

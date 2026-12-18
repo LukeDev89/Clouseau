@@ -1,0 +1,22 @@
+/* Puntos de color de las últimas semanas. */
+.rag-kpi-dot {
+    display: inline-block;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--q-border-header);
+}
+
+.rag-green { background: var(--q-success); }
+.rag-amber { background: var(--q-warning); }
+.rag-red { background: var(--q-error); }
+.rag-none { background: var(--q-text-3); }
+
+.rag-trend,
+.rag-recent {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+    white-space: nowrap;
+}

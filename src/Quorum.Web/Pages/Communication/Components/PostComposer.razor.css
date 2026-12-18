@@ -1,0 +1,77 @@
+.q-composer {
+    background: #fff;
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
+    box-shadow: var(--q-shadow-card);
+    padding: 16px;
+}
+
+.q-composer.compact { padding: 12px; box-shadow: none; }
+
+.q-composer-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--q-primary-hover-bg);
+    color: var(--q-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.q-composer-preview {
+    min-height: 84px;
+    border: 1px dashed var(--q-border-input);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.q-composer-files { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.q-composer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.q-composer-attach {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: var(--q-text-2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+}
+
+.q-composer-attach:hover { background: var(--q-primary-hover-bg); color: var(--q-primary); }
+.q-composer-attach ::deep .q-hidden-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.q-composer-row { display: flex; gap: var(--q-space-3); }
+.q-composer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--q-space-2); }
+
+/* Anuncio, canal y Publicar viajan juntos a la derecha; si no entran, bajan juntos y en el celular ocupan la fila. */
+.q-composer-send {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--q-space-2);
+    margin-left: auto;
+}
+
+.q-composer ::deep .q-composer-channel { width: 220px; flex: 0 1 220px; margin: 0; }
+.q-composer ::deep .q-composer-publish { min-width: 120px; }
+
+@media (max-width: 600px) {
+    .q-composer-row .q-composer-avatar { display: none; }
+    /* El interruptor de anuncio en su propio renglón; canal y Publicar juntos debajo, sin salirse de la tarjeta. */
+    .q-composer-send { width: 100%; flex-wrap: wrap; }
+    .q-composer-send ::deep .mud-input-control-boolean-input { flex: 1 1 100%; }
+    .q-composer ::deep .q-composer-channel { flex: 1 1 auto; width: auto; }
+}
+.q-composer ::deep .q-composer-title input { font-weight: 600; font-size: 1.05rem; }

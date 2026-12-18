@@ -1,0 +1,5 @@
+.cost-person {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}

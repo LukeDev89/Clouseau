@@ -1,0 +1,131 @@
+@page "/settings/audit"
+@attribute [RequirePermission(QuorumPermissions.System.Audit)]
+@using Quorum.Contracts.Settings
+@inject IAuditApi Api
+
+<QPageHeader Title="@L["AuditTitle"]" Subtitle="@L["AuditSubtitle"]" Back="/settings" />
+
+<QPageShell>
+    @* display: contents: keeps the page rhythm and scopes the classes of the blocks. *@
+    <div class="audit-page">
+    <QToolbar>
+        <QSearch Value="@_search" ValueChanged="v => FilterAsync(() => _search = v)" Placeholder="@L["SearchAudit"]" data-testid="audit-search" />
+        <MudSelect T="string" Value="_area" ValueChanged="v => FilterAsync(() => _area = v)" Label="@L["AuditArea"]" Variant="Variant.Outlined"
+                   Margin="Margin.Dense" Clearable="true" data-testid="audit-area">
+            @foreach (var area in Areas)
+            {
+                <MudSelectItem T="string" Value="area">@L["AuditArea_" + area]</MudSelectItem>
+            }
+        </MudSelect>
+        <div class="audit-period">
+            <MudDateRangePicker DateRange="_range" DateRangeChanged="r => FilterAsync(() => _range = r)" Label="@L["Period"]" Variant="Variant.Outlined"
+                                Margin="Margin.Dense" Clearable="true" />
+        </div>
+    </QToolbar>
+
+    <QSection Title="@L["AuditLog"]" Subtitle="@L["AuditLogText"]" Icon="@Icons.Material.Outlined.History" Flush="true">
+        <QTable @ref="_table" TItem="AuditLogDto" Load="LoadAsync" Searchable="false" Bare="true" OnClick="a => _detail = a">
+            <Columns>
+                <MudTh><MudTableSortLabel T="AuditLogDto" SortLabel="At" InitialDirection="SortDirection.Descending">@C["Date"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["User"]</MudTh>
+                <MudTh><MudTableSortLabel T="AuditLogDto" SortLabel="Action">@L["Action"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["Entity"]</MudTh>
+                <MudTh>@L["Ip"]</MudTh>
+                <MudTh Class="q-col-actions" />
+            </Columns>
+            <Row>
+                <MudTd DataLabel="@C["Date"]">@context.At.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
+                <MudTd DataLabel="@L["User"]">@(context.UserName ?? "-")</MudTd>
+                <MudTd DataLabel="@L["Action"]"><QStatusChip Text="@ActionText(context.Action)" Tone="@ActionTone(context.Action)" Point="true" /></MudTd>
+                <MudTd DataLabel="@L["Entity"]">@(context.EntityType is null ? "-" : EntityText(context.EntityType))</MudTd>
+                <MudTd DataLabel="@L["Ip"]">@(context.IpAddress ?? "-")</MudTd>
+                <MudTd Class="q-col-actions">
+                    @if (!string.IsNullOrEmpty(context.Data))
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.DataObject" Size="Size.Small" OnClick="() => _detail = context" aria-label="@L["ViewData"]" title="@L["ViewData"]" />
+                    }
+                </MudTd>
+            </Row>
+            <EmptyState>
+                <QEmptyState Icon="@Icons.Material.Outlined.History" Title="@C["NoResults"]" Text="@C["NoResultsText"]" Compact="true" />
+            </EmptyState>
+        </QTable>
+    </QSection>
+    </div>
+</QPageShell>
+
+<QDrawer Open="_detail is not null" OpenChanged="a => { if (!a) _detail = null; }" Title="@(_detail is null ? null : ActionText(_detail.Action))" Icon="@Icons.Material.Outlined.History">
+    @if (_detail is { } d)
+    {
+        <div class="audit-detail">
+            <QInfoList>
+                <QInfoItem Label="@C["Date"]">@d.At.ToLocalTime().ToString("G", CultureInfo.CurrentCulture)</QInfoItem>
+                <QInfoItem Label="@L["User"]">@(d.UserName ?? "-")</QInfoItem>
+                <QInfoItem Label="@L["Action"]"><code class="audit-code">@d.Action</code></QInfoItem>
+                <QInfoItem Label="@L["Entity"]">@(d.EntityType is null ? "-" : EntityText(d.EntityType))</QInfoItem>
+                <QInfoItem Label="@L["EntityId"]"><code class="audit-code">@(d.EntityId ?? "-")</code></QInfoItem>
+                <QInfoItem Label="@L["Ip"]">@(d.IpAddress ?? "-")</QInfoItem>
+            </QInfoList>
+            @if (!string.IsNullOrEmpty(d.Data))
+            {
+                <div>
+                    <h3 class="q-subheading">@L["AuditData"]</h3>
+                    <pre class="audit-data">@d.Data</pre>
+                </div>
+            }
+        </div>
+    }
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    private QTable<AuditLogDto>? _table;
+    private string? _area;
+    private string? _search;
+
+    /// <summary>Prefixes of the actions by area (the API filters the action with StartsWith).</summary>
+    private static readonly string[] Areas =
+    [
+        "auth.", "users.", "roles.", "system.", "people.", "clients.", "contracts.", "projects.", "timesheets.", "absences.", "feedback.",
+        "incidents.", "inventory.", "wall.", "Boards.", "rag.", "reports.",
+    ];
+    private DateRange? _range;
+    private AuditLogDto? _detail;
+
+    private Task<PagedResult<AuditLogDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
+        Api.ListAsync(WithSearch(new AuditLogQuery
+        {
+            Action = _area,
+            From = _range?.Start is { } s ? DateOnly.FromDateTime(s) : null,
+            To = _range?.End is { } e ? DateOnly.FromDateTime(e) : null,
+        }.With(q)), ct);
+
+    private AuditLogQuery WithSearch(AuditLogQuery query)
+    {
+        query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+        return query;
+    }
+
+    /// <summary>Action in words; an action without text shows its code.</summary>
+    private string ActionText(string action) => L["AuditAction_" + action] is { ResourceNotFound: false } text ? text.Value : action;
+
+    private string EntityText(string entity) => L["AuditEntity_" + entity] is { ResourceNotFound: false } text ? text.Value : entity;
+
+    private static string ActionTone(string action)
+    {
+        if (action is "auth.loginFailed" or "auth.userLocked" or "auth.refreshReused")
+            return "error";
+        if (action.EndsWith("Deleted", StringComparison.Ordinal) || action.EndsWith(".deleted", StringComparison.Ordinal) || action.EndsWith(".delete", StringComparison.Ordinal))
+            return "warning";
+        return action.StartsWith("auth.", StringComparison.Ordinal) ? "default" : "info";
+    }
+
+    private async Task FilterAsync(Action apply)
+    {
+        apply();
+        if (_table is not null)
+            await _table.ReloadAsync(firstPage: true);
+    }
+}

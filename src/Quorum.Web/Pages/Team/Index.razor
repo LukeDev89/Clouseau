@@ -1,0 +1,43 @@
+@page "/team"
+@attribute [RequirePermission(QuorumPermissions.TimeTracking.ViewTeam, QuorumPermissions.TimeTracking.Approve, QuorumPermissions.Absences.Approve)]
+
+@* Team: hour approvals (TimeTracking), absence approvals (Absences) and occupancy (Projects). Each tab is a component of the owning module. *@
+<QPageHeader Title="@L["TeamTitle"]" Subtitle="@L["TeamSubtitle"]" />
+
+<QPageShell>
+    <div class="team-tabs-wrap">
+        <MudTabs Elevation="0" Rounded="false" ApplyEffectsToContainer="true">
+            @if (_user.HasAny(QuorumPermissions.TimeTracking.Approve, QuorumPermissions.TimeTracking.ViewTeam))
+            {
+                <MudTabPanel Text="@H["HourApprovalsTitle"]" Icon="@Icons.Material.Outlined.AccessTime" data-testid="tab-hours">
+                    <Quorum.Web.Pages.TimeTracking.HourApprovals />
+                </MudTabPanel>
+            }
+            @if (_user.Has(QuorumPermissions.Absences.Approve))
+            {
+                <MudTabPanel Text="@A["AbsenceApprovalsTitle"]" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="tab-absences">
+                    <Quorum.Web.Pages.Absences.AbsenceApprovals />
+                </MudTabPanel>
+            }
+            <MudTabPanel Text="@P["TeamOccupancyTitle"]" Icon="@Icons.Material.Outlined.Groups" data-testid="tab-occupancy">
+                <Quorum.Web.Pages.Projects.TeamOccupancy />
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Shell> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> H { get; set; } = default!;
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> A { get; set; } = default!;
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Projects> P { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private System.Security.Claims.ClaimsPrincipal _user = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _user = (await AuthTask).User;
+    }
+}

@@ -1,0 +1,44 @@
+.audit-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-6);
+}
+
+.audit-code {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+    overflow-wrap: anywhere;
+}
+
+.audit-data {
+    margin: 0;
+    padding: var(--q-space-4);
+    border-radius: var(--q-radius);
+    background: var(--q-empty);
+    font-size: var(--q-fs-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.audit-period {
+    width: 260px;
+    max-width: 100%;
+}
+
+.audit-period ::deep .mud-input-control {
+    max-width: none;
+}
+
+.audit-page {
+    display: contents;
+}
+
+/* Celular: filtros a todo el ancho. */
+@media (max-width: 600px) {
+    .audit-page ::deep .q-toolbar .mud-input-control,
+    .audit-period {
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: none;
+    }
+}

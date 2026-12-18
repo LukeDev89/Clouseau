@@ -1,0 +1,68 @@
+/* Ficha del activo: datos en dos columnas, quién lo tiene y línea de tiempo; tarjetas, tabla y columnas vienen de la base. */
+/* Una sola lista en dos pares de columnas: las filas de los dos lados quedan a la misma altura. */
+.asset-facts ::deep .q-info-list {
+    grid-template-columns: minmax(120px, max-content) minmax(0, 1fr) minmax(120px, max-content) minmax(0, 1fr);
+    column-gap: var(--q-space-4);
+}
+
+.asset-texts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-4);
+    margin-top: var(--q-space-6);
+    padding-top: var(--q-space-4);
+    border-top: 1px solid var(--q-border-header);
+}
+
+.asset-texts .q-subheading {
+    margin-bottom: var(--q-space-1);
+}
+
+.asset-prose {
+    margin: 0;
+    font-size: var(--q-fs-base);
+    color: var(--q-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.asset-holder {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-3);
+    padding: var(--q-space-2) var(--q-space-6) var(--q-space-4);
+}
+
+.asset-composer {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    margin-bottom: var(--q-space-4);
+}
+
+.asset-timeline ::deep .mud-timeline {
+    padding: 0;
+}
+
+.asset-composer ::deep .mud-input-control {
+    flex: 1 1 auto;
+}
+
+@media (max-width: 760px) {
+    .asset-facts ::deep .q-info-list {
+        grid-template-columns: minmax(120px, 40%) minmax(0, 1fr);
+    }
+
+    .asset-holder {
+        padding: var(--q-space-2) var(--q-space-4) var(--q-space-4);
+    }
+
+    .asset-composer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.asset-page {
+    display: contents;
+}

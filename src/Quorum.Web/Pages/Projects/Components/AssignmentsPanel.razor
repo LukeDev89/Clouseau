@@ -1,0 +1,208 @@
+@using Quorum.Contracts.People
+@using Quorum.Contracts.Projects
+@using Quorum.Web.Pages.People.Components
+@inject IProjectsApi Api
+@inject IOrganizationCatalogsApi Catalogs
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Assignments of a project: role, period, sold % vs planned %, rate override and hours loaded in the period. *@
+<div class="q-stack">
+    <QToolbar>
+        <ChildContent>
+            <QFilterPill Text="@L["CurrentAssignments"]" Active="_onlyCurrent" OnClick="() => _onlyCurrent = true" />
+            <QFilterPill Text="@C["All"]" Active="!_onlyCurrent" OnClick="() => _onlyCurrent = false" />
+        </ChildContent>
+        <Actions>
+            @if (CanAssign)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="() => OpenDrawer(null)" data-testid="assignment-new">@L["NewAssignment"]</MudButton>
+            }
+        </Actions>
+    </QToolbar>
+    <QSection Title="@L["AssignmentsTab"]" Subtitle="@L["SoldVsPlannedHelp"]" Icon="@Icons.Material.Outlined.People" Flush="true">
+        <QDataTable TItem="AssignmentDto" Items="@(_items is null ? null : Visible())" Bare="true" data-testid="assignments">
+            <Columns>
+                <MudTh>@C["Person"]</MudTh>
+                <MudTh>@L["JobRole"]</MudTh>
+                <MudTh>@L["Period"]</MudTh>
+                <MudTh Class="assignment-col-alloc">@L["SoldVsPlanned"]</MudTh>
+                <MudTh Class="q-col-num">@L["BillRateOverride"]</MudTh>
+                <MudTh Class="q-col-num">@L["LoadedHours"]</MudTh>
+                @if (CanAssign)
+                {
+                    <MudTh Class="q-col-actions" />
+                }
+            </Columns>
+            <Row>
+                <MudTd DataLabel="@C["Person"]">
+                    <div class="assignment-person">@context.PersonName</div>
+                    @if (!context.IsCurrent)
+                    {
+                        <div class="assignment-meta">@L["NotCurrent"]</div>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["JobRole"]">@(context.JobRoleName ?? "-")</MudTd>
+                <MudTd DataLabel="@L["Period"]">@context.From.ToString("d", CultureInfo.CurrentCulture) - @(context.To?.ToString("d", CultureInfo.CurrentCulture) ?? L["Open"])</MudTd>
+                <MudTd DataLabel="@L["SoldVsPlanned"]">
+                    <div class="assignment-alloc">
+                        <span>@L["Sold"]</span>
+                        <MudProgressLinear Value="(double)context.SoldAllocationPercent" Color="Color.Info" Rounded="true" Size="Size.Small" />
+                        <span class="assignment-alloc-value">@context.SoldAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</span>
+                        <span>@L["Planned"]</span>
+                        <MudProgressLinear Value="(double)context.PlannedAllocationPercent" Color="@(context.PlannedAllocationPercent > context.SoldAllocationPercent ? Color.Warning : Color.Primary)" Rounded="true" Size="Size.Small" />
+                        <span class="assignment-alloc-value">@context.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</span>
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="@L["BillRateOverride"]" Class="q-col-num">@(context.BillRateOverride is { } rate ? $"{Currency} {rate.ToString("N2", CultureInfo.CurrentCulture)}" : "-")</MudTd>
+                <MudTd DataLabel="@L["LoadedHours"]" Class="q-col-num">@context.LoadedHours.ToString("N1", CultureInfo.CurrentCulture) h</MudTd>
+                @if (CanAssign)
+                {
+                    <MudTd Class="q-col-actions">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => OpenDrawer(context)" aria-label="@C["Edit"]" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
+                    </MudTd>
+                }
+            </Row>
+            <EmptyState>
+                <QEmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L["NoAssignments"]" Text="@L["NoAssignmentsText"]" Compact="true" />
+            </EmptyState>
+        </QDataTable>
+    </QSection>
+</div>
+
+<QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewAssignment"] : _editing.PersonName)" Icon="@Icons.Material.Outlined.PersonAdd">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <QPersonPicker @bind-Value="_person" Label="@C["Person"]" Required="true" Disabled="_editing is not null" />
+            <MudSelect T="Guid?" @bind-Value="_model.JobRoleId" Label="@L["JobRole"]" Variant="Variant.Outlined" Clearable="true" HelperText="@L["AssignmentRoleHelp"]"
+                       ToStringFunc="@(id => _roles.FirstOrDefault(r => r.Id == id)?.Name ?? string.Empty)">
+                @foreach (var role in _roles)
+                {
+                    <MudSelectItem T="Guid?" Value="role.Id">@role.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <div class="q-form-grid">
+                <DateField @bind-Value="_from" Label="@C["From"]" Required="true" />
+                <DateField @bind-Value="_model.To" Label="@C["To"]" Clearable="true" />
+                <MudNumericField T="decimal" @bind-Value="_model.SoldAllocationPercent" Label="@L["SoldPercent"]" Variant="Variant.Outlined" Min="0" Max="100" Adornment="Adornment.End" AdornmentText="%" Culture="CultureInfo.CurrentCulture" />
+                <MudNumericField T="decimal" @bind-Value="_model.PlannedAllocationPercent" Label="@L["PlannedPercent"]" Variant="Variant.Outlined" Min="0" Max="100" Adornment="Adornment.End" AdornmentText="%" Culture="CultureInfo.CurrentCulture" />
+                <MudNumericField T="decimal?" @bind-Value="_model.BillRateOverride" Label="@L["BillRateOverride"]" Variant="Variant.Outlined" Min="0" Format="N2" Clearable="true"
+                                 HelperText="@L["BillRateOverrideHelp"]" Adornment="Adornment.Start" AdornmentText="@Currency" Culture="CultureInfo.CurrentCulture" />
+            </div>
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="assignment-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Projects> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public Guid ProjectId { get; set; }
+    [Parameter] public bool CanAssign { get; set; }
+    [Parameter] public string Currency { get; set; } = "ARS";
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<AssignmentDto>? _items;
+    private IReadOnlyList<JobRoleDto> _roles = [];
+    private bool _onlyCurrent = true;
+    private bool _drawer;
+    private AssignmentDto? _editing;
+    private SaveAssignmentRequest _model = new();
+    private LookupItem? _person;
+    private DateOnly? _from;
+
+    private List<AssignmentDto> Visible() => (_items ?? []).Where(a => !_onlyCurrent || a.IsCurrent || a.From > DateOnly.FromDateTime(DateTime.Today)).ToList();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+        if (CanAssign && _roles.Count == 0)
+        {
+            try
+            {
+                _roles = await Catalogs.JobRolesAsync();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Show(ex, E);
+            }
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _items = await Api.AssignmentsAsync(ProjectId);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _items = [];
+        }
+    }
+
+    private void OpenDrawer(AssignmentDto? assignment)
+    {
+        _editing = assignment;
+        _person = assignment is null ? null : new LookupItem(assignment.PersonId, assignment.PersonName);
+        _from = assignment?.From ?? DateOnly.FromDateTime(DateTime.Today);
+        _model = assignment is null
+            ? new SaveAssignmentRequest()
+            : new SaveAssignmentRequest
+            {
+                PersonId = assignment.PersonId, JobRoleId = assignment.JobRoleId, From = assignment.From, To = assignment.To,
+                SoldAllocationPercent = assignment.SoldAllocationPercent, PlannedAllocationPercent = assignment.PlannedAllocationPercent, BillRateOverride = assignment.BillRateOverride,
+            };
+        _drawer = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_person is null || _from is null)
+        {
+            Snackbar.Add(L["ChoosePersonAndDate"], Severity.Warning);
+            return;
+        }
+        try
+        {
+            _model.PersonId = _person.Id;
+            _model.From = _from.Value;
+            if (_editing is null)
+                await Api.AddAssignmentAsync(ProjectId, _model);
+            else
+                await Api.UpdateAssignmentAsync(ProjectId, _editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            await LoadAsync();
+            await Changed.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync(AssignmentDto assignment)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteAssignmentText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteAssignmentAsync(ProjectId, assignment.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadAsync();
+            await Changed.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

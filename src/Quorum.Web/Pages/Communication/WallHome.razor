@@ -1,0 +1,60 @@
+@implements IDisposable
+@inject ICommunicationApi Api
+@inject IServiceProvider Services
+
+@* Wall on the home page: the pinned HR announcements, the box to publish (HR and team leads) and the latest posts (summary). *@
+<QSection Title="@L["WallHomeTitle"]" Icon="@Icons.Material.Outlined.Forum" data-testid="WallHome">
+    <Actions>
+        <MudButton Href="@WallRoutes.Wall" Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Outlined.ArrowForward" Size="Size.Small"
+                   data-testid="wall-ir">@L["GoToWall"]</MudButton>
+    </Actions>
+    <ChildContent>
+        <div class="q-home-wall">
+            @foreach (var announcement in _announcements)
+            {
+                <a class="q-home-announcement" href="@WallRoutes.Post(announcement.ChannelId, announcement.Id)" data-testid="wall-home-pinned">
+                    <MudIcon Icon="@Icons.Material.Outlined.Campaign" Size="Size.Small" />
+                    <span class="text"><b>@(announcement.Title ?? L["Announcement"])</b> @SafeMarkdown.ToPlainText(announcement.Body, 120)</span>
+                </a>
+            }
+
+            @if (_channels.Any(c => c.CanPost))
+            {
+                <PostComposer Channels="_channels" Compact="true" OnPublished="Published" Placeholder="@L["HomeComposerPlaceholder"]" />
+            }
+
+            <WallFeed @ref="_feed" PageSize="5" Compact="true" ShowChannel="true" ShowPinned="false" MoreHref="@WallRoutes.Wall" EmptyText="@L["HomeEmptyText"]" />
+        </div>
+    </ChildContent>
+</QSection>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+
+    private IReadOnlyList<ChannelDto> _channels = [];
+    private IReadOnlyList<PostDto> _announcements = [];
+    private WallFeed? _feed;
+    private RealtimeClient? _realtime;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _realtime = RealtimeClient.Get(Services);
+        await _realtime.EnsureStartedAsync();
+        try
+        {
+            _channels = await Api.ChannelsAsync();
+            _announcements = (await Api.PinnedAsync()).Take(3).ToList();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // The feed shows its own error; the home page keeps working.
+        }
+    }
+
+    private void Published(PostDto post) => _feed?.Prepend(post);
+
+    public void Dispose()
+    {
+        // The real time connection is shared by the whole app: it keeps running for the bell and the wall.
+    }
+}

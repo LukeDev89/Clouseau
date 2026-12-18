@@ -1,0 +1,30 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = tab
+indent_size = 4
+insert_final_newline = true
+
+[*.{json,yml,yaml,xml,csproj,props,slnx,resx}]
+indent_style = space
+indent_size = 2
+
+[*.{cs,razor}]
+# Las constantes de permisos repiten nombres de grupos a propósito (QuorumPermissions.Reportes.Horas).
+dotnet_diagnostic.S3218.severity = none
+# "todo"/"todos" en castellano dispara la regla de TODO pendientes.
+dotnet_diagnostic.S1135.severity = none
+# URLs por defecto de servicios conocidos (DolarApi) y rutas de la API.
+dotnet_diagnostic.S1075.severity = none
+# Rutas de la web ("/" + ruta relativa) en componentes Razor.
+dotnet_diagnostic.S3220.severity = none
+
+# Clases marcadoras vacías de los .resx (IStringLocalizer<Modulo>).
+[**/Resources/*.cs]
+dotnet_diagnostic.S2094.severity = none
+
+# Migraciones generadas por EF.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.S101.severity = none

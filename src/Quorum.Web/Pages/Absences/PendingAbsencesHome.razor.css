@@ -1,0 +1,14 @@
+/* Inicio > Ausencias: filas con contador que llevan a la pantalla de ausencias. */
+.pah-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--q-radius);
+    transition: background .2s;
+    padding-left: var(--q-space-2);
+    padding-right: var(--q-space-2);
+    margin: 0 calc(-1 * var(--q-space-2));
+}
+
+.pah-link:hover {
+    background: var(--q-primary-hover-bg);
+}

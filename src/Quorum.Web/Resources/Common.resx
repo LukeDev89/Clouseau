@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="New" xml:space="preserve"><value>Nuevo</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar...</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="Yes" xml:space="preserve"><value>Sí</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="Actions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="All" xml:space="preserve"><value>Todos</value></data>
+  <data name="Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="From" xml:space="preserve"><value>Desde</value></data>
+  <data name="To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="Required" xml:space="preserve"><value>Campo obligatorio</value></data>
+  <data name="Person" xml:space="preserve"><value>Persona</value></data>
+  <data name="Project" xml:space="preserve"><value>Proyecto</value></data>
+  <data name="Update" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Sin resultados</value></data>
+  <data name="NoResultsText" xml:space="preserve"><value>No hay registros que coincidan con la búsqueda.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Cargando...</value></data>
+  <data name="Saved" xml:space="preserve"><value>Cambios guardados.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Eliminado.</value></data>
+  <data name="UnderConstruction" xml:space="preserve"><value>En construcción</value></data>
+  <data name="UnderConstructionText" xml:space="preserve"><value>Esta pantalla llega en una próxima etapa de Quorum.</value></data>
+  <data name="ConfirmDeleteTitle" xml:space="preserve"><value>¿Eliminar?</value></data>
+  <data name="ConfirmDeleteText" xml:space="preserve"><value>Esta acción no se puede deshacer.</value></data>
+  <data name="PaginationFmt" xml:space="preserve"><value>{0}-{1} de {2} · Página {3} de {4}</value></data>
+  <data name="RowsPerPage" xml:space="preserve"><value>Filas por página</value></data>
+  <data name="Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Next" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="NoPermissionTitle" xml:space="preserve"><value>No tenés permiso para ver esta pantalla</value></data>
+  <data name="NoPermissionText" xml:space="preserve"><value>Si lo necesitás, pedile a un administrador que te asigne el rol correspondiente.</value></data>
+  <data name="GoHome" xml:space="preserve"><value>Ir al inicio</value></data>
+  <data name="PageNotFound" xml:space="preserve"><value>Página no encontrada</value></data>
+  <data name="PageNotFoundTitle" xml:space="preserve"><value>No encontramos esta página</value></data>
+  <data name="PageNotFoundText" xml:space="preserve"><value>La dirección no existe o se movió.</value></data>
+  <data name="HoursWorked" xml:space="preserve"><value>Trabajadas</value></data>
+  <data name="HoursWorkedHelp" xml:space="preserve"><value>Horas trabajadas: las que cargaste en proyectos y actividades.</value></data>
+  <data name="HoursAbsence" xml:space="preserve"><value>Ausencias</value></data>
+  <data name="HoursAbsenceHelp" xml:space="preserve"><value>Horas de ausencia: licencias, vacaciones, enfermedad y feriados aprobados, a razón de la jornada del día. No se cargan en la grilla: se descuentan de las esperadas.</value></data>
+  <data name="HoursExpected" xml:space="preserve"><value>Esperadas</value></data>
+  <data name="HoursExpectedHelp" xml:space="preserve"><value>Horas esperadas: la jornada de los días hábiles menos las ausencias. Es lo que corresponde cargar como trabajadas.</value></data>
+  <data name="HoursWorkday" xml:space="preserve"><value>Jornada</value></data>
+  <data name="HoursWorkdayHelp" xml:space="preserve"><value>Jornada: horas de contrato por día hábil, antes de descontar ausencias.</value></data>
+  <data name="HoursDifference" xml:space="preserve"><value>Diferencia</value></data>
+  <data name="HoursDifferenceHelp" xml:space="preserve"><value>Diferencia: trabajadas menos esperadas. Negativa es faltante (horas sin cargar); positiva es excedente.</value></data>
+  <data name="HoursMissing" xml:space="preserve"><value>Faltante</value></data>
+  <data name="HoursExtra" xml:space="preserve"><value>Excedente</value></data>
+  <data name="HoursHoliday" xml:space="preserve"><value>Feriado</value></data>
+  <data name="HoursNonWorking" xml:space="preserve"><value>No laborable</value></data>
+  <data name="HoursUnitFmt" xml:space="preserve"><value>{0} h</value></data>
+  <data name="HoursBalanceLabel" xml:space="preserve"><value>Resumen de horas</value></data>
+  <data name="HoursOfExpectedFmt" xml:space="preserve"><value>{0} de {1} h esperadas</value></data>
+  <data name="HoursDifferenceToDate" xml:space="preserve"><value>Diferencia a hoy</value></data>
+  <data name="HoursDifferenceToDateFmt" xml:space="preserve"><value>Semana en curso: se compara con las {0} esperadas hasta hoy.</value></data>
+</root>

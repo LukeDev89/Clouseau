@@ -1,0 +1,105 @@
+/* Proyectos: solo la grilla de tarjetas; el resto (toolbar, tabla, estados) viene de la base (quorum.css). */
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--q-space-4);
+}
+
+::deep .project-card-skeleton {
+    border-radius: var(--q-radius-card);
+}
+
+.project-card {
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.project-card-bar {
+    height: 4px;
+    width: 100%;
+}
+
+.project-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-1);
+    padding: var(--q-space-4);
+    flex: 1;
+}
+
+.project-card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    min-height: 28px;
+}
+
+.project-card-code {
+    flex: 1;
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-bold);
+    letter-spacing: .5px;
+    color: var(--q-table-head);
+}
+
+.project-card-name {
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    line-height: 1.3;
+    color: var(--q-text);
+}
+
+.project-card-client,
+.project-card-manager {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.project-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--q-space-2);
+    margin-top: var(--q-space-2);
+}
+
+.project-card-people {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.project-card-progress {
+    margin-top: var(--q-space-2);
+}
+
+.project-card-manager {
+    margin-top: auto;
+    padding-top: var(--q-space-2);
+}
+
+.project-name {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+::deep .project-col-progress {
+    min-width: 180px;
+}
+
+::deep .project-progress-text {
+    display: block;
+    margin-top: var(--q-space-1);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.project-more {
+    display: flex;
+    justify-content: center;
+}

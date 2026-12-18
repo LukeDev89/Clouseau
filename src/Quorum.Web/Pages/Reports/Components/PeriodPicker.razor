@@ -1,0 +1,63 @@
+@* Period of a report: two date pickers (whole months or exact days) and the shortcuts as pills (the active one marks the current
+   period). Goes inside a ReportToolbar; raises Changed with the new period. *@
+<MudDatePicker Date="FromDate" DateChanged="d => ChangeAsync(d, ToDate)" Label="@L["From"]" OpenTo="@(Months ? OpenTo.Month : OpenTo.Date)"
+               FixDay="@(Months ? 1 : null)" DateFormat="@(Months ? "MM/yyyy" : null)" Variant="Variant.Outlined" Margin="Margin.Dense"
+               Class="report-filter report-filter--date" data-testid="period-from" />
+<MudDatePicker Date="ToDate" DateChanged="d => ChangeAsync(FromDate, d)" Label="@L["To"]" OpenTo="@(Months ? OpenTo.Month : OpenTo.Date)"
+               FixDay="@(Months ? 1 : null)" DateFormat="@(Months ? "MM/yyyy" : null)" Variant="Variant.Outlined" Margin="Margin.Dense"
+               Class="report-filter report-filter--date" data-testid="period-to" />
+<QFilterPill Text="@L["ThisMonth"]" Active="IsMonth(0)" OnClick="() => ShortcutAsync(0)" />
+<QFilterPill Text="@L["PreviousMonth"]" Active="IsMonth(-1)" OnClick="() => ShortcutAsync(-1)" />
+@if (Months)
+{
+    <QFilterPill Text="@L["ThisYear"]" Active="IsYear" OnClick="YearAsync" />
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+
+    [Parameter] public DateOnly From { get; set; }
+    [Parameter] public DateOnly To { get; set; }
+    [Parameter] public bool Months { get; set; } = true;
+    [Parameter] public EventCallback<(DateOnly From, DateOnly To)> Changed { get; set; }
+
+    private DateTime? FromDate => From.ToDateTime(TimeOnly.MinValue);
+    private DateTime? ToDate => To.ToDateTime(TimeOnly.MinValue);
+
+    private bool IsMonth(int offset)
+    {
+        var month = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(offset);
+        return From == month && To == ReportFormat.MonthEnd(month);
+    }
+
+    private bool IsYear => From == new DateOnly(ReportFormat.Today.Year, 1, 1) && To == ReportFormat.MonthEnd(ReportFormat.Today);
+
+    private Task ChangeAsync(DateTime? fromValue, DateTime? toValue)
+    {
+        if (fromValue is null || toValue is null)
+            return Task.CompletedTask;
+        var from = DateOnly.FromDateTime(fromValue.Value);
+        var to = DateOnly.FromDateTime(toValue.Value);
+        if (Months)
+        {
+            from = ReportFormat.MonthStart(from);
+            to = ReportFormat.MonthEnd(to);
+            if (to < from)
+                to = ReportFormat.MonthEnd(from);
+        }
+        else if (to < from)
+        {
+            to = from;
+        }
+        return Changed.InvokeAsync((from, to));
+    }
+
+    private Task ShortcutAsync(int months)
+    {
+        var month = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(months);
+        return Changed.InvokeAsync((month, ReportFormat.MonthEnd(month)));
+    }
+
+    private Task YearAsync() =>
+        Changed.InvokeAsync((new DateOnly(ReportFormat.Today.Year, 1, 1), ReportFormat.MonthEnd(ReportFormat.Today)));
+}

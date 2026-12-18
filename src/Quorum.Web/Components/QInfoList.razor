@@ -1,0 +1,10 @@
+@* Read only data as label / value rows (detail of a person, an asset, a project). Items: <QInfoItem Label="...">value</QInfoItem>. *@
+<dl class="q-info-list @Class" @attributes="Attributes">
+    @ChildContent
+</dl>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

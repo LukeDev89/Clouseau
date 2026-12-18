@@ -1,0 +1,135 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* Overtime: excess over the workday on working days + everything charged on non-working days. Each row opens the day detail. *@
+<div class="q-stack overtime-tab">
+    <ReportToolbar>
+        <PeriodPicker From="_query.From" To="_query.To" Months="false" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" Margin="Margin.Dense" /></div>
+    </ReportToolbar>
+
+    @if (_data is null)
+    {
+        <QSection><QLoading Compact="true" /></QSection>
+    }
+    else if (_data.Rows.Count == 0)
+    {
+        <QSection><QEmptyState Icon="@Icons.Material.Outlined.MoreTime" Title="@L["NoHoursExtra"]" Text="@L["NoHoursExtraText"]" Compact="true" /></QSection>
+    }
+    else
+    {
+        <ReportKpis Short="true">
+            <QKpi Title="@L["TotalOvertime"]" Value="@ReportFormat.Hours(_data.TotalOvertime)" Icon="@Icons.Material.Outlined.MoreTime" />
+            <QKpi Title="@L["WorkingDayExcess"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.WorkingDayExcess))" Icon="@Icons.Material.Outlined.WorkHistory" />
+            <QKpi Title="@L["NonWorkingDays"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.NonWorkingDayHours))" Icon="@Icons.Material.Outlined.Weekend" />
+            <QKpi Title="@L["People"]" Value="@ReportFormat.Count(_data.Rows.Count)" Icon="@Icons.Material.Outlined.Groups" />
+        </ReportKpis>
+        <QSection Title="@L["OvertimeByPerson"]" Subtitle="@L["OvertimeDetail"]" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="Line" Items="Lines" Bare="true" OnClick="Toggle">
+                    <Columns>
+                        <MudTh>@L["Person"]</MudTh>
+                        <MudTh Class="q-col-num">@L["WorkingDayExcess"]</MudTh>
+                        <MudTh Class="q-col-num">@L["NonWorkingDays"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Total"]</MudTh>
+                        <MudTh Class="q-col-actions"></MudTh>
+                    </Columns>
+                    <Row>
+                        @if (context.Day is { } d)
+                        {
+                            <MudTd DataLabel="@L["Day"]" Class="q-subrow q-subrow-first">@ReportFormat.Date(d.Date) · @L["Day_" + d.DayType]</MudTd>
+                            <MudTd DataLabel="@C["HoursExpected"]" Class="q-subrow q-col-num">@C["HoursExpected"]: @ReportFormat.Hours(d.ExpectedHours)</MudTd>
+                            <MudTd DataLabel="@C["HoursWorked"]" Class="q-subrow q-col-num">@C["HoursWorked"]: @ReportFormat.Hours(d.Hours)</MudTd>
+                            <MudTd DataLabel="@L["Total"]" Class="q-subrow q-col-num">+@ReportFormat.Hours(d.OvertimeHours)</MudTd>
+                            <MudTd Class="q-subrow q-col-actions"></MudTd>
+                        }
+                        else
+                        {
+                            var r = context.Person;
+                            <MudTd DataLabel="@L["Person"]">@r.PersonName</MudTd>
+                            <MudTd DataLabel="@L["WorkingDayExcess"]" Class="q-col-num">@ReportFormat.Hours(r.WorkingDayExcess)</MudTd>
+                            <MudTd DataLabel="@L["NonWorkingDays"]" Class="q-col-num">@ReportFormat.Hours(r.NonWorkingDayHours)</MudTd>
+                            <MudTd DataLabel="@L["Total"]" Class="q-col-num"><b>@ReportFormat.Hours(r.TotalOvertime)</b></MudTd>
+                            <MudTd Class="q-col-actions">
+                                <MudIcon Icon="@(_open.Contains(r.PersonId) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small"
+                                         Title="@(_open.Contains(r.PersonId) ? L["HideDays"] : L["ShowDays"])" />
+                            </MudTd>
+                        }
+                    </Row>
+                    <Footer>
+                        <MudTd DataLabel="@L["Person"]">@L["Total"]</MudTd>
+                        <MudTd DataLabel="@L["WorkingDayExcess"]" Class="q-col-num">@ReportFormat.Hours(_data.Rows.Sum(r => r.WorkingDayExcess))</MudTd>
+                        <MudTd DataLabel="@L["NonWorkingDays"]" Class="q-col-num">@ReportFormat.Hours(_data.Rows.Sum(r => r.NonWorkingDayHours))</MudTd>
+                        <MudTd DataLabel="@L["Total"]" Class="q-col-num">@ReportFormat.Hours(_data.TotalOvertime)</MudTd>
+                        <MudTd Class="q-col-actions"></MudTd>
+                    </Footer>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+    };
+    private LookupItem? _person;
+    private OvertimeReportDto? _data;
+    private readonly HashSet<Guid> _open = [];
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private sealed record Line(OvertimeRowDto Person, OvertimeDayDto? Day);
+
+    private IEnumerable<Line> Lines => _data!.Rows.SelectMany(r =>
+        new[] { new Line(r, null) }.Concat(_open.Contains(r.PersonId) ? r.Days.Select(d => new Line(r, d)) : []));
+
+    private void Toggle(Line line)
+    {
+        if (line.Day is not null)
+            return;
+        if (!_open.Remove(line.Person.PersonId))
+            _open.Add(line.Person.PersonId);
+    }
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.OvertimeAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _data = new OvertimeReportDto([], 0);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.OvertimeExcelAsync(_query), "horas-extra.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

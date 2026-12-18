@@ -1,0 +1,207 @@
+@page "/settings/rag"
+@attribute [RequirePermission(QuorumPermissions.Rag.Configure)]
+@inject IRagApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<QPageHeader Title="@L["RagFactorsTitle"]" Subtitle="@L["RagFactorsSubtitle"]" Back="/settings">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="factor-new">@L["NewFactor"]</MudButton>
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <QSection Title="@L["Factors"]" Subtitle="@L["FactorsHelp"]" Icon="@Icons.Material.Outlined.Traffic" Flush="true">
+        <div class="rag-factors">
+            <QDataTable TItem="RagFactorDto" Items="_factors" Bare="true" OnClick="Edit" EmptyTitle="@L["NoFactors"]" EmptyText="@L["NoFactorsText"]">
+                <Columns>
+                    <MudTh Class="q-col-num">@L["Order"]</MudTh>
+                    <MudTh>@L["Factor"]</MudTh>
+                    <MudTh>@L["Type"]</MudTh>
+                    <MudTh>@L["Thresholds"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Weight"]</MudTh>
+                    <MudTh>@L["Status"]</MudTh>
+                    <MudTh Class="q-col-actions"></MudTh>
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Order"]" Class="q-col-num">@context.Order</MudTd>
+                    <MudTd DataLabel="@L["Factor"]" data-testid="factor-row">
+                        <div class="report-cell-stack">
+                            <div class="q-list-row-title">@context.Name</div>
+                            @if (!string.IsNullOrWhiteSpace(context.Description))
+                            {
+                                <div class="factor-description">@context.Description</div>
+                            }
+                        </div>
+                    </MudTd>
+                    <MudTd DataLabel="@L["Type"]" Class="factor-nowrap">@(context.Kind == "Manual" ? L["Manual"] : L["Metric_" + context.MetricCode])</MudTd>
+                    <MudTd DataLabel="@L["Thresholds"]" Class="factor-nowrap">
+                        @(context.Kind == "Manual" ? "-" : string.Format(CultureInfo.CurrentCulture, "{0} {1:0.##} · {2} {3:0.##}", L["Rag_Amber"], context.AmberThreshold, L["Rag_Red"], context.RedThreshold))
+                    </MudTd>
+                    <MudTd DataLabel="@L["Weight"]" Class="q-col-num">@context.Weight.ToString("0.##", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@L["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
+                    <MudTd Class="q-col-actions">
+                        <span @onclick:stopPropagation="true">
+                            <MudTooltip Text="@C["Delete"]">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
+                            </MudTooltip>
+                        </span>
+                    </MudTd>
+                </Row>
+            </QDataTable>
+        </div>
+    </QSection>
+</QPageShell>
+
+<QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewFactor"] : L["EditFactor"])" Icon="@Icons.Material.Outlined.Traffic">
+    <ChildContent>
+        <QFormLayout Columns="2">
+            <div class="q-form-full">
+                <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" MaxLength="150" data-testid="factor-name" />
+            </div>
+            <div class="q-form-full">
+                <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="2" MaxLength="1000" />
+            </div>
+            <MudSelect T="string" Value="_model.Kind" ValueChanged="ChangeType" Label="@L["Type"]" Variant="Variant.Outlined">
+                <MudSelectItem T="string" Value="@("Automatic")">@L["Automatic"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Manual")">@L["Manual"]</MudSelectItem>
+            </MudSelect>
+            @if (_model.Kind == "Automatic")
+            {
+                <MudSelect T="string" Value="_model.MetricCode" ValueChanged="ChangeMetric" Label="@L["Metric"]" Variant="Variant.Outlined">
+                    @foreach (var m in Metrics)
+                    {
+                        <MudSelectItem T="string" Value="m">@L["Metric_" + m]</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (_model.MetricCode is not null)
+                {
+                    <div class="q-form-full">
+                        <MudAlert Severity="Severity.Info" Dense="true">@L["MetricHelp_" + _model.MetricCode]</MudAlert>
+                    </div>
+                }
+                <MudNumericField @bind-Value="_model.AmberThreshold" Label="@L["AmberThreshold"]" Variant="Variant.Outlined" />
+                <MudNumericField @bind-Value="_model.RedThreshold" Label="@L["RedThreshold"]" Variant="Variant.Outlined" />
+            }
+            else
+            {
+                <div></div>
+            }
+            <MudNumericField @bind-Value="_model.Weight" Label="@L["Weight"]" Variant="Variant.Outlined" Min="0" Max="100" Step="0.5m" HelperText="@L["WeightHelp"]" />
+            <MudNumericField @bind-Value="_model.Order" Label="@L["Order"]" Variant="Variant.Outlined" Min="0" />
+            <div class="q-form-full">
+                <MudSwitch T="bool" @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" />
+            </div>
+        </QFormLayout>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false" Style="min-width:140px">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="factor-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private static readonly string[] Metrics = ["HoursDeviation", "ContractConsumption", "SprintProgress", "Margin", "OverdueItems"];
+
+    private static readonly Dictionary<string, (decimal Amber, decimal Red)> Defaults = new()
+    {
+        ["HoursDeviation"] = (10, 25),
+        ["ContractConsumption"] = (10, 25),
+        ["SprintProgress"] = (-15, -30),
+        ["Margin"] = (20, 10),
+        ["OverdueItems"] = (1, 5),
+    };
+
+    private IReadOnlyList<RagFactorDto>? _factors;
+    private bool _drawer;
+    private RagFactorDto? _editing;
+    private SaveRagFactorRequest _model = new();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _factors = await Api.FactorsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _factors = [];
+        }
+    }
+
+    private void New()
+    {
+        _editing = null;
+        _model = new SaveRagFactorRequest { Order = (_factors?.Count ?? 0) + 1 };
+        _drawer = true;
+    }
+
+    private void Edit(RagFactorDto f)
+    {
+        _editing = f;
+        _model = new SaveRagFactorRequest
+        {
+            Name = f.Name, Description = f.Description, Kind = f.Kind, MetricCode = f.MetricCode, AmberThreshold = f.AmberThreshold,
+            RedThreshold = f.RedThreshold, Weight = f.Weight, IsActive = f.IsActive, Order = f.Order,
+        };
+        _drawer = true;
+    }
+
+    private void ChangeType(string type)
+    {
+        _model.Kind = type;
+        if (type == "Manual")
+        {
+            _model.MetricCode = null;
+            _model.AmberThreshold = null;
+            _model.RedThreshold = null;
+        }
+    }
+
+    private void ChangeMetric(string metric)
+    {
+        _model.MetricCode = metric;
+        (_model.AmberThreshold, _model.RedThreshold) = Defaults[metric];
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            if (_editing is null)
+                await Api.CreateFactorAsync(_model);
+            else
+                await Api.UpdateFactorAsync(_editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync(RagFactorDto f)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteFactorText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteFactorAsync(f.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

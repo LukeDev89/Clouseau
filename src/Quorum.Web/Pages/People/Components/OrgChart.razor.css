@@ -1,0 +1,158 @@
+/* Top-down org chart with connectors (classic ul/li tree). */
+.org-scroll {
+    overflow-x: auto;
+    padding: 8px 0 24px;
+}
+
+.org-tree,
+.org-tree ul {
+    display: flex;
+    justify-content: center;
+    padding-top: 20px;
+    position: relative;
+    margin: 0;
+    padding-left: 0;
+}
+
+.org-tree {
+    padding-top: 0;
+    min-width: max-content;
+}
+
+.org-tree li {
+    list-style: none;
+    position: relative;
+    padding: 20px 8px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.org-tree > li {
+    padding-top: 0;
+}
+
+.org-tree li::before,
+.org-tree li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 50%;
+    width: 50%;
+    height: 20px;
+    border-top: 1px solid var(--q-border-table);
+}
+
+.org-tree li::after {
+    right: auto;
+    left: 50%;
+    border-left: 1px solid var(--q-border-table);
+}
+
+.org-tree > li::before,
+.org-tree > li::after,
+.org-tree li:only-child::before {
+    display: none;
+}
+
+.org-tree li:only-child::after {
+    border-top: 0;
+}
+
+.org-tree li:first-child::before,
+.org-tree li:last-child::after {
+    border: 0 none;
+}
+
+.org-tree li:last-child::before {
+    border-right: 1px solid var(--q-border-table);
+    border-radius: 0 6px 0 0;
+}
+
+.org-tree li:first-child::after {
+    border-radius: 6px 0 0 0;
+}
+
+.org-tree ul::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 20px;
+    border-left: 1px solid var(--q-border-table);
+}
+
+.org-node {
+    position: relative;
+    background: var(--q-paper);
+    border: 1px solid var(--q-border-header);
+    border-top: 3px solid var(--q-primary);
+    border-radius: var(--q-radius-card);
+    padding: 10px 12px 14px;
+    min-width: 190px;
+    max-width: 240px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.org-node:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .1);
+    transform: translateY(-1px);
+}
+
+.org-node.match {
+    outline: 2px solid var(--q-warning);
+}
+
+.org-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--q-nav-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.org-role {
+    font-size: 12px;
+    color: var(--q-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.org-toggle {
+    position: absolute;
+    bottom: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    border: 1px solid var(--q-border-table);
+    background: var(--q-paper);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--q-table-head);
+    cursor: pointer;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .org-node {
+        transition: none;
+    }
+}
+
+.org-node-main {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    cursor: pointer;
+}
+
+.org-node-text {
+    min-width: 0;
+    text-align: left;
+}

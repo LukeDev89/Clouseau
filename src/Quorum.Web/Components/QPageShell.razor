@@ -1,0 +1,19 @@
+@* Root of every page in Pages/: full width of the content area, uniform padding and a fixed vertical rhythm between blocks
+   (no mb-* between sections). Width="PageWidth.Narrow" only for simple forms (change password, profile data). *@
+<div class="q-page @WidthClass @Class" @attributes="Attributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public PageWidth Width { get; set; } = PageWidth.Full;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private string? WidthClass => Width switch
+    {
+        PageWidth.Narrow => "q-page--narrow",
+        PageWidth.Medium => "q-page--medium",
+        _ => null,
+    };
+}

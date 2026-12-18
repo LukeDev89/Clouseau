@@ -1,0 +1,170 @@
+/* Calendario mensual de Mis horas: grilla de 7 columnas dentro de una QSection; cada día es un botón que abre su semana. */
+.q-month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--q-space-2);
+}
+
+.q-month-dow {
+    text-align: center;
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
+    text-transform: uppercase;
+    color: var(--q-table-head);
+    letter-spacing: .5px;
+    padding: var(--q-space-1) 0;
+}
+
+.q-month-cell {
+    min-height: 88px;
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius);
+    background: #fff;
+    padding: var(--q-space-2);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: box-shadow .2s, transform .2s;
+    min-width: 0;
+}
+
+.q-month-cell:hover:not(.empty) {
+    box-shadow: var(--q-shadow-card-hover);
+    transform: translateY(-1px);
+}
+
+.q-month-cell.empty {
+    border: 0;
+    background: transparent;
+    cursor: default;
+}
+
+.q-month-cell.weekend {
+    background: var(--q-empty);
+}
+
+.q-month-cell.holiday {
+    background: var(--q-hours-holiday-bg);
+}
+
+.q-month-cell.absence {
+    background: var(--q-hours-absence-bg);
+}
+
+.q-month-cell.future {
+    opacity: .7;
+}
+
+.q-month-num {
+    font-weight: var(--q-fw-bold);
+    color: var(--q-text);
+}
+
+.q-month-detail {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.q-month-hours {
+    margin-top: auto;
+    font-size: var(--q-fs-sm);
+}
+
+.q-month-hours span {
+    color: var(--q-text-3);
+}
+
+.q-month-cell.low .q-month-hours b {
+    color: var(--q-error);
+}
+
+.q-month-cell.ok .q-month-hours b {
+    color: var(--q-success);
+}
+
+.q-month-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--q-border-header);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.q-month-bar span {
+    display: block;
+    height: 100%;
+    background: var(--q-success);
+}
+
+.q-month-cell.low .q-month-bar span {
+    background: var(--q-error);
+}
+
+.q-month-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-2) var(--q-space-4);
+    margin-top: var(--q-space-4);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.q-month-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+
+.q-month-legend i.ok { background: var(--q-success); }
+.q-month-legend i.low { background: var(--q-error); }
+.q-month-legend i.holiday { background: var(--q-hours-holiday-bg); border: 1px solid var(--q-hours-holiday); }
+.q-month-legend i.absence { background: var(--q-hours-absence-bg); border: 1px solid var(--q-hours-absence); }
+.q-month-legend i.weekend { background: #e5e7eb; }
+
+/* Celular: celdas compactas (número y horas), sin el detalle del día. */
+@media (max-width: 600px) {
+    .q-month-grid {
+        gap: var(--q-space-1);
+    }
+
+    .q-month-cell {
+        min-height: 60px;
+        padding: var(--q-space-1);
+    }
+
+    .q-month-detail,
+    .q-month-hours span {
+        display: none;
+    }
+
+    .q-month-hours {
+        font-size: var(--q-fs-xs);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .q-month-cell {
+        transition: none;
+    }
+}
+
+.q-month-absence {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-hours-absence);
+}
+
+.q-month-cell.holiday .q-month-absence {
+    color: var(--q-hours-holiday);
+}

@@ -1,0 +1,154 @@
+@inject IHoursApi Api
+@inject Quorum.Contracts.Boards.IBoardsApi Boards
+@inject ISnackbar Snackbar
+
+@* Side panel "My tasks": assigned work items (current sprint first) and recent/pinned rows; one click adds the row to the week. *@
+<div class="q-tasks" data-testid="my-tasks">
+<QSection Title="@L["MyTasks"]" Icon="@Icons.Material.Outlined.AssignmentInd">
+    <Actions>
+        @if (CanEdit)
+        {
+            <MudTooltip Text="@L["AddManualRow"]">
+                <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" Color="Color.Primary" OnClick="OnAddManual" aria-label="@L["AddManualRow"]"
+                               data-testid="add-row" />
+            </MudTooltip>
+        }
+    </Actions>
+    <ChildContent>
+    <MudTextField T="string" Value="_search" ValueChanged="SearchAsync" DebounceInterval="300" Immediate="false" Clearable="true"
+                  Placeholder="@L["SearchTask"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                  Class="q-search q-tasks-search" Underline="false" data-testid="search-task" />
+    @if (_data is null)
+    {
+        @for (var i = 0; i < 4; i++)
+        {
+            <MudSkeleton Height="44px" />
+        }
+    }
+    else
+    {
+        var sprint = _tasks.Where(t => t.InCurrentSprint).ToList();
+        var others = _tasks.Where(t => !t.InCurrentSprint).ToList();
+        @if (_tasks.Count == 0 && _data.Count == 0)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.AssignmentTurnedIn" Title="@(string.IsNullOrEmpty(_search) ? L["NoTasks"] : C["NoResults"])" Compact="true" />
+        }
+        @if (sprint.Count > 0)
+        {
+            <div class="q-tasks-group">@L["OfSprint"]</div>
+            @foreach (var task in sprint)
+            {
+                @TaskItem(task)
+            }
+        }
+        @if (others.Count > 0)
+        {
+            <div class="q-tasks-group">@L["OtherAssigned"]</div>
+            @foreach (var task in others)
+            {
+                @TaskItem(task)
+            }
+        }
+        @if (_data.Count > 0)
+        {
+            <div class="q-tasks-group">@L["RecentAndPinned"]</div>
+            @foreach (var recent in _data)
+            {
+                var added = InWeek(recent.ProjectId, recent.WorkItemId, recent.ActivityTypeId);
+                <button type="button" class="q-task @(added ? "added" : null)" disabled="@(!CanEdit || added)"
+                        @onclick="() => AddAsync(recent.ProjectId, recent.WorkItemId, recent.ActivityTypeId)" data-testid="task-reciente">
+                    <MudIcon Icon="@(recent.IsPinned ? Icons.Material.Filled.PushPin : Icons.Material.Outlined.History)" Size="Size.Small" Class="q-task-icon" />
+                    <span class="q-task-text">
+                        <span class="q-task-title">@HoursUi.Title(recent.WorkItemKey, recent.WorkItemTitle, recent.ActivityName, L)</span>
+                        <span class="q-task-sub">@recent.ProjectCode · @recent.ProjectName</span>
+                    </span>
+                    <MudIcon Icon="@(added ? Icons.Material.Filled.Check : Icons.Material.Filled.Add)" Size="Size.Small" Class="q-task-add" />
+                </button>
+            }
+        }
+    }
+    </ChildContent>
+</QSection>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public WeekGridDto Week { get; set; } = default!;
+    [Parameter] public EventCallback<TimeRowKey> OnAdd { get; set; }
+    [Parameter] public EventCallback OnAddManual { get; set; }
+
+    private IReadOnlyList<RecentRowDto>? _data;
+    private IReadOnlyList<Quorum.Contracts.Boards.MyTaskDto> _tasks = [];
+    private string? _search;
+
+    private bool CanEdit => Week.CanEdit;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    /// <summary>Reloads (for example after pinning a row).</summary>
+    public Task ReloadAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+            var tasks = Boards.MyTasksAsync(new Quorum.Contracts.Boards.MyTasksQuery { Search = search, PageSize = 60 });
+            var recent = Api.GetRecentRowsAsync(search);
+            _tasks = (await tasks).Items;
+            _data = await recent;
+        }
+        catch (Exception ex)
+        {
+            _tasks = [];
+            _data = [];
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SearchAsync(string? value)
+    {
+        _search = value;
+        await LoadAsync();
+    }
+
+    /// <summary>State of the work item as the board names it; the usual ones of Jira and Azure DevOps in the language of the user.</summary>
+    private string StateText(string state)
+    {
+        var text = L["TaskState_" + state.Replace(" ", string.Empty, StringComparison.Ordinal)];
+        return text.ResourceNotFound ? state : text.Value;
+    }
+
+    private bool InWeek(Guid projectId, Guid? workItemId, Guid? activityTypeId) =>
+        Week.Rows.Any(r => r.ProjectId == projectId && r.WorkItemId == workItemId && r.ActivityTypeId == activityTypeId);
+
+    private Task AddAsync(Guid projectId, Guid? workItemId, Guid? activityTypeId) =>
+        OnAdd.InvokeAsync(new TimeRowKey { ProjectId = projectId, WorkItemId = workItemId, ActivityTypeId = activityTypeId });
+
+    private RenderFragment TaskItem(Quorum.Contracts.Boards.MyTaskDto task) => __builder =>
+    {
+        var added = InWeek(task.ProjectId, task.Id, null);
+        <button type="button" class="q-task @(added ? "added" : null)" disabled="@(!CanEdit || added)" title="@task.Title"
+                @onclick="() => AddAsync(task.ProjectId, task.Id, null)" data-testid="task">
+            <span class="q-dot q-task-icon" style="background:@HoursUi.SourceColor(task.Source)"></span>
+            <span class="q-task-text">
+                <span class="q-task-title">@(task.ExternalKey is { } k ? k + " · " : null)@task.Title</span>
+                <span class="q-task-sub">
+                    @task.ProjectCode
+                    @if (task.State is { } state)
+                    {
+                        <span> · @StateText(state)</span>
+                    }
+                    @if (task.RemainingHours is { } rest)
+                    {
+                        <span> · @string.Format(CultureInfo.CurrentCulture, L["RemainingFmt"].Value, HoursUi.Hours(rest))</span>
+                    }
+                </span>
+            </span>
+            <MudIcon Icon="@(added ? Icons.Material.Filled.Check : Icons.Material.Filled.Add)" Size="Size.Small" Class="q-task-add" />
+        </button>
+    };
+}

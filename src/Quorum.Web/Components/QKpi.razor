@@ -1,0 +1,40 @@
+@* Indicator: #eeeeee background, body2 600 title, h4 700 value and green/red variation. IconColor paints the icon (for example the
+   RAG traffic light). *@
+<div class="q-kpi" data-testid="kpi">
+    <div class="q-kpi-head">
+        <div class="q-kpi-title">@Title</div>
+        @if (Icon is not null)
+        {
+            <MudIcon Icon="@Icon" Color="IconColor" />
+        }
+    </div>
+    <div class="q-kpi-value @(Negative ? "q-kpi-value--negative" : null)">@Value</div>
+    @if (Variation is { } v)
+    {
+        <div class="q-kpi-delta @(v >= 0 == !LessIsBetter ? "up" : "down")">
+            @(v >= 0 ? "+" : string.Empty)@v.ToString("0.#", CultureInfo.CurrentCulture)% @VariationText
+        </div>
+    }
+    else if (Detail is not null)
+    {
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@Detail</MudText>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public decimal? Variation { get; set; }
+    [Parameter] public string? VariationText { get; set; }
+    [Parameter] public string? Detail { get; set; }
+    [Parameter] public string? Icon { get; set; }
+
+    /// <summary>Color of the icon (grey by default).</summary>
+    [Parameter] public Color IconColor { get; set; } = Color.Secondary;
+
+    /// <summary>The value is bad news (a negative balance, hours over the contract): painted red.</summary>
+    [Parameter] public bool Negative { get; set; }
+
+    /// <summary>If true, a negative variation is painted green (for example, costs).</summary>
+    [Parameter] public bool LessIsBetter { get; set; }
+}

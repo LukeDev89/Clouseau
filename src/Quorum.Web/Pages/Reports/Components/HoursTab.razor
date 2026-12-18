@@ -1,0 +1,166 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* Hours by project, person or activity (and combinations) with filters. *@
+<div class="q-stack">
+    <ReportToolbar>
+        <PeriodPicker From="_query.From" To="_query.To" Months="false" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+        <MudSelect T="string" Value="_query.GroupBy" ValueChanged="v => ChangeAsync(() => _query.GroupBy = v)" Label="@L["GroupBy"]" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter" data-testid="hours-group">
+            @foreach (var g in new[] { "Project", "Person", "Activity", "ProjectPerson", "PersonActivity" })
+            {
+                <MudSelectItem T="string" Value="g">@L["Group_" + g]</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => ChangeAsync(() => _query.ClientId = v)" Label="@L["Client"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
+            @foreach (var c in Filters.Clients)
+            {
+                <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="Guid?" Value="_query.ProjectId" ValueChanged="v => ChangeAsync(() => _query.ProjectId = v)" Label="@L["Project"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
+            @foreach (var p in Filters.Projects)
+            {
+                <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="Guid?" Value="_query.ActivityTypeId" ValueChanged="v => ChangeAsync(() => _query.ActivityTypeId = v)" Label="@L["Activity"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
+            @foreach (var a in Filters.ActivityTypes)
+            {
+                <MudSelectItem T="Guid?" Value="a.Id">@a.Text</MudSelectItem>
+            }
+        </MudSelect>
+        <div class="report-filter"><QPersonPicker Value="_person" ValueChanged="p => ChangeAsync(() => { _person = p; _query.PersonId = p?.Id; })" Dense="true" Margin="Margin.Dense" /></div>
+    </ReportToolbar>
+
+    @if (_data is null)
+    {
+        <QSection><QLoading Compact="true" /></QSection>
+    }
+    else if (_data.Rows.Count == 0)
+    {
+        <QSection><QEmptyState Icon="@Icons.Material.Outlined.Schedule" Title="@L["NoHours"]" Text="@L["NoHoursText"]" Compact="true" /></QSection>
+    }
+    else
+    {
+        <ReportKpis Short="true">
+            <QKpi Title="@L["TotalHours"]" Value="@ReportFormat.Hours(_data.TotalHours)" Icon="@Icons.Material.Outlined.Schedule"
+                  Detail="@string.Format(CultureInfo.CurrentCulture, L["PeriodFmt"].Value, ReportFormat.Date(_query.From), ReportFormat.Date(_query.To))" />
+            <QKpi Title="@L["Billable"]" Value="@ReportFormat.Hours(_data.BillableHours)" Icon="@Icons.Material.Outlined.Paid"
+                  Detail="@OfTotal(_data.BillableHours)" />
+            <QKpi Title="@L["NonBillable"]" Value="@ReportFormat.Hours(_data.TotalHours - _data.BillableHours)" Icon="@Icons.Material.Outlined.MoneyOff"
+                  Detail="@OfTotal(_data.TotalHours - _data.BillableHours)" />
+        </ReportKpis>
+        <QSection Title="@string.Format(CultureInfo.CurrentCulture, L["HoursByFmt"].Value, L["Group_" + _data.GroupBy].Value.ToLower(CultureInfo.CurrentCulture))"
+                  Subtitle="@L["HoursReportNote"]" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="HoursRowDto" Items="_data.Rows" Bare="true">
+                    <Columns>
+                        <MudTh>@L[Column1]</MudTh>
+                        @if (Column2 is not null)
+                        {
+                            <MudTh>@L[Column2]</MudTh>
+                        }
+                        <MudTh Class="q-col-num"><span title="@C["HoursWorkedHelp"]">@C["HoursWorked"]</span></MudTh>
+                        <MudTh Class="q-col-num">@L["Billable"]</MudTh>
+                        <MudTh Class="report-col-share">@L["OfTotal"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L[Column1]" data-testid="hours-row">@context.Label</MudTd>
+                        @if (Column2 is not null)
+                        {
+                            <MudTd DataLabel="@L[Column2]">@context.SecondaryLabel</MudTd>
+                        }
+                        <MudTd DataLabel="@C["HoursWorked"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
+                        <MudTd DataLabel="@L["Billable"]" Class="q-col-num">@ReportFormat.Hours(context.BillableHours)</MudTd>
+                        <MudTd DataLabel="@L["OfTotal"]" Class="report-col-share"><ShareBar Percent="context.SharePercent" /></MudTd>
+                    </Row>
+                    <Footer>
+                        <MudTd DataLabel="@L[Column1]">@L["Total"]</MudTd>
+                        @if (Column2 is not null)
+                        {
+                            <MudTd DataLabel="@L[Column2]"></MudTd>
+                        }
+                        <MudTd DataLabel="@C["HoursWorked"]" Class="q-col-num">@ReportFormat.Hours(_data.TotalHours)</MudTd>
+                        <MudTd DataLabel="@L["Billable"]" Class="q-col-num">@ReportFormat.Hours(_data.BillableHours)</MudTd>
+                        <MudTd DataLabel="@L["OfTotal"]" Class="report-col-share"><ShareBar Percent="100" /></MudTd>
+                    </Footer>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+        GroupBy = "Project",
+    };
+    private LookupItem? _person;
+    private HoursReportDto? _data;
+
+    private string OfTotal(decimal hours) => string.Format(CultureInfo.CurrentCulture, L["OfTotalFmt"].Value,
+        ReportFormat.Percent(_data!.TotalHours == 0 ? null : Math.Round(hours / _data.TotalHours * 100, 1)));
+
+    private string Column1 => _data?.GroupBy switch
+    {
+        "Person" or "PersonActivity" => "Person",
+        "Activity" => "Activity",
+        _ => "Project",
+    };
+
+    private string? Column2 => _data?.GroupBy switch
+    {
+        "ProjectPerson" => "Person",
+        "PersonActivity" => "Activity",
+        _ => null,
+    };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.HoursAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _data = new HoursReportDto("Project", [], 0, 0);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.HoursExcelAsync(_query), "horas.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

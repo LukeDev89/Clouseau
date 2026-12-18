@@ -1,0 +1,188 @@
+@typeparam TItem
+@inject ISnackbar Snackbar
+
+@* Server-side table with the InfinityWizard style: uppercase header, sorting by column (MudTableSortLabel with SortLabel = API field),
+   search with a 300 ms debounce, "1-10 de 1.234 · Página X de Y" pagination and empty state. Usage:
+   <QTable TItem="UserListItemDto" Load="LoadAsync" Searchable="true">
+       <Columns><MudTh><MudTableSortLabel T="UserListItemDto" SortLabel="UserName">User</MudTableSortLabel></MudTh></Columns>
+       <Row><MudTd>@context.UserName</MudTd></Row>
+   </QTable>
+   Load receives PageQuery (Page, PageSize, Search, Sort, Desc); for queries with filters: new UserQuery { Active = ... }.With(q).
+   External search (a QSearch in the page's QToolbar): Searchable="false" and Search="@_search"; when it changes the table goes back
+   to the first page and reloads. After changing other filters: ReloadAsync(firstPage: true). *@
+<div class="q-table-paper @(Bare ? "q-table-paper--bare" : null)">
+    @if (Searchable || Tools is not null)
+    {
+        <div class="q-table-toolbar">
+            @if (Searchable)
+            {
+                <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@SearchPlaceholder" data-testid="qtable-search" />
+            }
+            <MudSpacer />
+            @Tools
+        </div>
+    }
+    <MudTable @ref="_table" T="TItem" ServerData="LoadDataAsync" Hover="true" Elevation="0" Class="@(_loaded && _total == 0 ? "q-table q-table--empty" : "q-table")" RowsPerPage="@PageSize"
+              Breakpoint="Breakpoint.Sm" OnRowClick="OnRowClickAsync" RowClass="@(OnClick.HasDelegate ? "cursor-pointer" : null)"
+              LoadingProgressColor="Color.Primary">
+        <HeaderContent>@Columns</HeaderContent>
+        <RowTemplate>@Row(context)</RowTemplate>
+        <NoRecordsContent>
+            @if (EmptyState is not null)
+            {
+                @EmptyState
+            }
+            else
+            {
+                <QEmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@C["NoResults"]" Text="@C["NoResultsText"]" Compact="true" />
+            }
+        </NoRecordsContent>
+        <LoadingContent>
+            @for (var i = 0; i < 3; i++)
+            {
+                <MudSkeleton Class="q-table-skeleton" Height="28px" />
+            }
+        </LoadingContent>
+        <PagerContent>
+            @if (_total > 0)
+            {
+                <div class="q-table-pager">
+                    <span class="q-table-pager-label">@C["RowsPerPage"]</span>
+                    <MudSelect T="int" Value="_pageSize" ValueChanged="ChangeSizeAsync" Dense="true" Underline="false" Class="q-table-pager-size">
+                        @foreach (var size in PageSizes)
+                        {
+                            <MudSelectItem Value="size">@size</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <span data-testid="qtable-pagination">@string.Format(CultureInfo.CurrentCulture, C["PaginationFmt"].Value, First, Last, _total.ToString("N0", CultureInfo.CurrentCulture), _page + 1, TotalPages)</span>
+                    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" Disabled="@(_page == 0)" OnClick="() => IrAAsync(_page - 1)" aria-label="@C["Previous"]" />
+                    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Disabled="@(_page + 1 >= TotalPages)" OnClick="() => IrAAsync(_page + 1)" aria-label="@C["Next"]" />
+                </div>
+            }
+        </PagerContent>
+    </MudTable>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    /// <summary>Loads a page from the API.</summary>
+    [Parameter, EditorRequired] public Func<PageQuery, CancellationToken, Task<PagedResult<TItem>>> Load { get; set; } = default!;
+    [Parameter] public RenderFragment? Columns { get; set; }
+    [Parameter, EditorRequired] public RenderFragment<TItem> Row { get; set; } = default!;
+    [Parameter] public RenderFragment? Tools { get; set; }
+    [Parameter] public RenderFragment? EmptyState { get; set; }
+    [Parameter] public bool Searchable { get; set; } = true;
+
+    /// <summary>Search text from outside the table (with Searchable="false"); a change reloads from the first page.</summary>
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public string? SearchPlaceholder { get; set; }
+    [Parameter] public int PageSize { get; set; } = 20;
+    [Parameter] public int[] PageSizes { get; set; } = [10, 20, 50, 100];
+    [Parameter] public EventCallback<TItem> OnClick { get; set; }
+
+    /// <summary>Without its own border and radius (inside a QSection with Flush).</summary>
+    [Parameter] public bool Bare { get; set; }
+
+    private MudTable<TItem>? _table;
+    private string? _search;
+    private string? _externalSearch;
+    private bool _externalSearchSet;
+    private int _total;
+    private bool _loaded;
+    private int _page;
+    private int _pageSize;
+
+    private int TotalPages => _pageSize <= 0 ? 1 : Math.Max(1, (int)Math.Ceiling(_total / (double)_pageSize));
+    private int First => _total == 0 ? 0 : _page * _pageSize + 1;
+    private int Last => Math.Min(_total, (_page + 1) * _pageSize);
+
+    protected override void OnInitialized() => _pageSize = PageSize;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Searchable)
+            return;
+        var search = string.IsNullOrWhiteSpace(Search) ? null : Search.Trim();
+        if (!_externalSearchSet)
+        {
+            _externalSearchSet = true;
+            _externalSearch = search;
+            _search = search;
+            return;
+        }
+        if (string.Equals(search, _externalSearch, StringComparison.Ordinal))
+            return;
+        _externalSearch = search;
+        await SearchAsync(search);
+    }
+
+    /// <summary>Reloads the current page (after creating, editing or deleting) or, with firstPage, from the first page (after changing a filter).</summary>
+    public Task ReloadAsync(bool firstPage = false)
+    {
+        if (_table is null)
+            return Task.CompletedTask;
+        if (firstPage)
+            _table.NavigateTo(0);
+        return _table.ReloadServerData();
+    }
+
+    private async Task<TableData<TItem>> LoadDataAsync(TableState state, CancellationToken cancellationToken)
+    {
+        _page = state.Page;
+        _pageSize = state.PageSize;
+        var query = new PageQuery
+        {
+            Page = state.Page + 1,
+            PageSize = state.PageSize,
+            Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim(),
+            Sort = state.SortDirection == SortDirection.None ? null : state.SortLabel,
+            Desc = state.SortDirection == SortDirection.Descending,
+        };
+        try
+        {
+            var result = await Load(query, cancellationToken);
+            _total = result.Total;
+            _loaded = true;
+            return new TableData<TItem> { Items = result.Items, TotalItems = result.Total };
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return new TableData<TItem> { Items = [], TotalItems = _total };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _total = 0;
+            return new TableData<TItem> { Items = [], TotalItems = 0 };
+        }
+    }
+
+    private async Task SearchAsync(string? value)
+    {
+        _search = value;
+        if (_table is null)
+            return;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+
+    private async Task ChangeSizeAsync(int size)
+    {
+        _pageSize = size;
+        if (_table is null)
+            return;
+        _table.SetRowsPerPage(size);
+        await Task.CompletedTask;
+    }
+
+    private Task IrAAsync(int page)
+    {
+        _table?.NavigateTo(page);
+        return Task.CompletedTask;
+    }
+
+    private Task OnRowClickAsync(TableRowClickEventArgs<TItem> args) =>
+        OnClick.HasDelegate && args.Item is not null ? OnClick.InvokeAsync(args.Item) : Task.CompletedTask;
+}

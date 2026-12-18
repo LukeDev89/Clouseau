@@ -1,0 +1,95 @@
+@page "/absences"
+@attribute [RequirePermission(QuorumPermissions.Absences.Request, QuorumPermissions.Absences.Approve)]
+@using Quorum.Contracts.Absences
+@using Quorum.Web.Pages.Absences.Components
+@inject IAbsencesApi Api
+@inject ISnackbar Snackbar
+
+@* Absences: my requests and balances, team calendar and (with Absences.Approve) approvals. ?tab=calendar | approvals opens that tab. *@
+<QPageHeader Title="@L["AbsencesTitle"]" Subtitle="@L["AbsencesSubtitle"]">
+    <Actions>
+        @if (_canRequest)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _drawer = true" data-testid="absence-new">
+                @L["NewRequest"]
+            </MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <div class="abs-tabs-wrap">
+        <MudTabs Elevation="0" Rounded="false" @bind-ActivePanelIndex="_tab">
+            @if (_canRequest)
+            {
+                <MudTabPanel Text="@L["TabMyAbsences"]" Icon="@Icons.Material.Outlined.BeachAccess" data-testid="tab-my-absences">
+                    <MyAbsences @ref="_mine" />
+                </MudTabPanel>
+            }
+            <MudTabPanel Text="@L["TabCalendar"]" Icon="@Icons.Material.Outlined.CalendarMonth" data-testid="tab-calendar">
+                <TeamCalendar />
+            </MudTabPanel>
+            @if (_canApprove)
+            {
+                <MudTabPanel Text="@L["AbsenceApprovalsTitle"]" Icon="@Icons.Material.Outlined.FactCheck" data-testid="tab-approvals">
+                    <AbsenceApprovals />
+                </MudTabPanel>
+            }
+        </MudTabs>
+    </div>
+</QPageShell>
+
+@if (_canRequest)
+{
+    <AbsenceRequestDrawer @bind-Open="_drawer" Types="_types" OnCreate="CreatedAsync" />
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    private bool _canRequest;
+    private bool _canApprove;
+    private int _tab;
+    private bool _drawer;
+    private IReadOnlyList<AbsenceTypeDto> _types = [];
+    private MyAbsences? _mine;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            // Requesting (my requests and balances) is for a person: a user that is not one only sees the calendar and approves.
+            _canRequest = user.Has(QuorumPermissions.Absences.Request) && user.HasPerson();
+            _canApprove = user.Has(QuorumPermissions.Absences.Approve);
+        }
+        var offset = _canRequest ? 1 : 0;
+        _tab = Tab?.ToLowerInvariant() switch
+        {
+            "calendar" => offset,
+            "approvals" when _canApprove => offset + 1,
+            _ => 0,
+        };
+        if (_canRequest)
+        {
+            try
+            {
+                _types = await Api.TypesAsync();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Show(ex, E);
+            }
+        }
+    }
+
+    private async Task CreatedAsync(AbsenceRequestDto _)
+    {
+        _tab = 0;
+        if (_mine is not null)
+            await _mine.ReloadAsync();
+    }
+}

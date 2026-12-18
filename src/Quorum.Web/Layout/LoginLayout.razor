@@ -1,0 +1,19 @@
+@inherits LayoutComponentBase
+
+@* Split screen (login, recover and reset password): form on the left, illustrated panel on the right. *@
+<div class="q-login">
+    <div class="q-login-form">
+        <div class="q-login-form-inner">
+            <img class="q-login-mobile-logo" src="img/quorum-logo.svg" alt="Quorum" />
+            @Body
+        </div>
+    </div>
+    <div class="q-login-panel" aria-hidden="true">
+        <img src="img/quorum-logo-blanco.svg" alt="" />
+        <p>@L["PanelText"]</p>
+    </div>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Access> L { get; set; } = default!;
+}

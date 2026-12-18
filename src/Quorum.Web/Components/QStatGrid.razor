@@ -1,0 +1,17 @@
+@* Row of QKpi: as many columns as fit (min. MinWidth px, 200 by default), same height. On the phone two per row
+   (MobileColumns="1" for long values such as amounts with their currency). *@
+<div class="q-stat-grid @(MobileColumns == 1 ? "q-stat-grid--mobile-1" : null) @Class" style="@(MinWidth != 200 ? $"--q-stat-min: {MinWidth}px" : null)" @attributes="Attributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Minimum width of a column in px.</summary>
+    [Parameter] public int MinWidth { get; set; } = 200;
+
+    /// <summary>Columns on the phone: 2 (default) or 1.</summary>
+    [Parameter] public int MobileColumns { get; set; } = 2;
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

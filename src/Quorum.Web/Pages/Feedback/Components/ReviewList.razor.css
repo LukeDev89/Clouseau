@@ -1,0 +1,9 @@
+.review-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-4);
+}
+
+::deep .review-cycle {
+    min-width: 220px;
+}

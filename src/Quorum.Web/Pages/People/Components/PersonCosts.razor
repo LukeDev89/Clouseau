@@ -1,0 +1,185 @@
+@using Quorum.Contracts.People
+@inject IPeopleApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Cost history (People.ViewCosts): each cost is valid from its date until the next one. Editing needs People.EditCosts. *@
+@if (_rates is null)
+{
+    <QLoading />
+}
+else
+{
+    <div class="q-stack">
+        @if (Current is { } current)
+        {
+            <QStatGrid>
+                <QKpi Title="@L["CurrentMonthlyCost"]" Value="@Money(current.MonthlyCost, current.Currency)" Icon="@Icons.Material.Outlined.Payments" />
+                <QKpi Title="@L["HourlyCost"]" Value="@Money(current.HourlyCost, current.Currency)" Detail="@string.Format(CultureInfo.CurrentCulture, L["MonthlyHoursFmt"].Value, current.MonthlyHours.ToString("0.##", CultureInfo.CurrentCulture))" Icon="@Icons.Material.Outlined.Timer" />
+                <QKpi Title="@L["ValidSince"]" Value="@current.ValidFrom.ToString("d", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Event" />
+            </QStatGrid>
+        }
+        <QSection Title="@L["CostsTab"]" Icon="@Icons.Material.Outlined.Payments" Flush="true">
+            <Actions>
+                @if (CanEdit)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Open(null)" data-testid="cost-new">@L["NewCost"]</MudButton>
+                }
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="PersonCostRateDto" Items="_rates" Bare="true" data-testid="costs">
+                    <Columns>
+                        <MudTh>@L["ValidFrom"]</MudTh>
+                        <MudTh>@L["ValidTo"]</MudTh>
+                        <MudTh Class="q-col-num">@L["MonthlyCost"]</MudTh>
+                        <MudTh Class="q-col-num">@L["MonthlyHours"]</MudTh>
+                        <MudTh Class="q-col-num">@L["HourlyCost"]</MudTh>
+                        <MudTh>@C["Status"]</MudTh>
+                        @if (CanEdit)
+                        {
+                            <MudTh Class="q-col-actions" />
+                        }
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["ValidFrom"]">@context.ValidFrom.ToString("d", CultureInfo.CurrentCulture)</MudTd>
+                        <MudTd DataLabel="@L["ValidTo"]">@(context.ValidTo?.ToString("d", CultureInfo.CurrentCulture) ?? "-")</MudTd>
+                        <MudTd DataLabel="@L["MonthlyCost"]" Class="q-col-num">@Money(context.MonthlyCost, context.Currency)</MudTd>
+                        <MudTd DataLabel="@L["MonthlyHours"]" Class="q-col-num">@context.MonthlyHours.ToString("N2", CultureInfo.CurrentCulture)</MudTd>
+                        <MudTd DataLabel="@L["HourlyCost"]" Class="q-col-num">@Money(context.HourlyCost, context.Currency)</MudTd>
+                        <MudTd DataLabel="@C["Status"]">
+                            @if (context.IsCurrent)
+                            {
+                                <QStatusChip Text="@L["Current"]" Tone="success" Point="true" />
+                            }
+                            else if (context.ValidFrom > DateOnly.FromDateTime(DateTime.Today))
+                            {
+                                <QStatusChip Text="@L["Future"]" Tone="info" Point="true" />
+                            }
+                            else
+                            {
+                                <QStatusChip Text="@L["Past"]" Point="true" />
+                            }
+                        </MudTd>
+                        @if (CanEdit)
+                        {
+                            <MudTd Class="q-col-actions">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => Open(context)" aria-label="@C["Edit"]" />
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
+                            </MudTd>
+                        }
+                    </Row>
+                    <EmptyState>
+                        <QEmptyState Icon="@Icons.Material.Outlined.MoneyOff" Title="@L["NoCosts"]" Text="@L["NoCostsText"]" Compact="true" />
+                    </EmptyState>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
+    </div>
+}
+
+<QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewCost"] : L["EditCost"])" Icon="@Icons.Material.Outlined.Payments">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <DateField @bind-Value="_validFrom" Label="@L["ValidFrom"]" Required="true" HelperText="@L["ValidFromHelp"]" />
+            <div class="q-form-grid">
+                <MudNumericField T="decimal" @bind-Value="_model.MonthlyCost" Label="@L["MonthlyCost"]" Variant="Variant.Outlined" Min="0" Format="N2" Immediate="true" Culture="CultureInfo.CurrentCulture" />
+                <MudSelect T="string" @bind-Value="_model.Currency" Label="@L["Currency"]" Variant="Variant.Outlined">
+                    <MudSelectItem Value="@("ARS")">ARS</MudSelectItem>
+                    <MudSelectItem Value="@("USD")">USD</MudSelectItem>
+                    <MudSelectItem Value="@("EUR")">EUR</MudSelectItem>
+                </MudSelect>
+                <MudNumericField T="decimal?" @bind-Value="_model.MonthlyHours" Label="@L["MonthlyHours"]" Variant="Variant.Outlined" Min="0" Max="744" Clearable="true"
+                                 HelperText="@L["MonthlyHoursHelp"]" Immediate="true" Culture="CultureInfo.CurrentCulture" />
+            </div>
+            @if (_model.MonthlyHours is > 0)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true">@string.Format(CultureInfo.CurrentCulture, L["HourlyPreviewFmt"].Value, Money(Math.Round(_model.MonthlyCost / _model.MonthlyHours.Value, 2), _model.Currency))</MudAlert>
+            }
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="cost-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.People> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public Guid PersonId { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+
+    private IReadOnlyList<PersonCostRateDto>? _rates;
+    private bool _drawer;
+    private PersonCostRateDto? _editing;
+    private SaveCostRateRequest _model = new();
+    private DateOnly? _validFrom;
+
+    private PersonCostRateDto? Current => _rates?.FirstOrDefault(r => r.IsCurrent);
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _rates = await Api.CostRatesAsync(PersonId);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _rates = [];
+        }
+    }
+
+    private static string Money(decimal value, string currency) => $"{currency} {value.ToString("N2", CultureInfo.CurrentCulture)}";
+
+    private void Open(PersonCostRateDto? rate)
+    {
+        _editing = rate;
+        _model = rate is null
+            ? new SaveCostRateRequest { Currency = Current?.Currency ?? "ARS" }
+            : new SaveCostRateRequest { MonthlyCost = rate.MonthlyCost, Currency = rate.Currency, MonthlyHours = rate.MonthlyHours };
+        _validFrom = rate?.ValidFrom ?? new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1);
+        _drawer = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_validFrom is null)
+            return;
+        try
+        {
+            _model.ValidFrom = _validFrom.Value;
+            if (_editing is null)
+                await Api.AddCostRateAsync(PersonId, _model);
+            else
+                await Api.UpdateCostRateAsync(PersonId, _editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync(PersonCostRateDto rate)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteCostRateAsync(PersonId, rate.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

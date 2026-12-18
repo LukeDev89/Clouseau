@@ -1,0 +1,238 @@
+@inject IInventoryApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Software subscription: data, renewal and seats assigned to people. *@
+<QDrawer Open="Open" OpenChanged="OpenChanged" Title="@(_current?.Name ?? L["NewSubscription"])" Icon="@Icons.Material.Outlined.AppRegistration">
+    <ChildContent>
+        @if (_loading)
+        {
+            <QLoading />
+        }
+        else
+        {
+            <MudStack Spacing="3">
+                @if (_current is { } s)
+                {
+                    <div class="subscription-chips">
+                        <QStatusChip Text="@(s.IsActive ? C["Active"] : L["Ended"])" Tone="@(s.IsActive ? "success" : "default")" Point="true" />
+                        @if (s.RenewalSoon)
+                        {
+                            <QStatusChip Text="@RenewalText(s.DaysToRenewal)" Tone="warning" Point="true" />
+                        }
+                        <span class="subscription-meta">@string.Format(CultureInfo.CurrentCulture, L["SeatsFmt"].Value, s.UsedSeats, s.Seats) · @L["MonthlyCost"]: @InventoryTexts.Money(s.MonthlyCost, s.Currency)</span>
+                    </div>
+                }
+                <MudForm @ref="_form" ReadOnly="!CanEdit">
+                    <MudStack Spacing="3">
+                        <div class="q-form-grid">
+                            <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" InputId="subscription-name" />
+                            <MudTextField @bind-Value="_model.Vendor" Label="@L["Vendor"]" Variant="Variant.Outlined" />
+                            <MudNumericField @bind-Value="_model.Seats" Label="@L["Seats"]" Variant="Variant.Outlined" Min="1" />
+                            <MudSelect T="SubscriptionBillingPeriod" @bind-Value="_model.BillingPeriod" Label="@L["BillingPeriod"]" Variant="Variant.Outlined">
+                                @foreach (var p in Enum.GetValues<SubscriptionBillingPeriod>())
+                                {
+                                    <MudSelectItem Value="p">@InventoryTexts.Period(L, p)</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudNumericField @bind-Value="_model.Cost" Label="@L["Cost"]" Variant="Variant.Outlined" Min="0m" Format="N2" HelperText="@L["CostHelp"]" />
+                            <MudSelect T="string" @bind-Value="_model.Currency" Label="@L["Currency"]" Variant="Variant.Outlined">
+                                @foreach (var currency in AssetForm.Currencies)
+                                {
+                                    <MudSelectItem Value="currency">@currency</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <DateOnlyPicker Value="_start" ValueChanged="v => _start = v" Label="@L["StartDate"]" Required="true" RequiredError="@C["Required"]" Disabled="!CanEdit" />
+                            <DateOnlyPicker Value="_model.RenewalDate" ValueChanged="v => _model.RenewalDate = v" Label="@L["RenewalDate"]" Clearable="true" Disabled="!CanEdit" />
+                            <DateOnlyPicker Value="_model.EndDate" ValueChanged="v => _model.EndDate = v" Label="@L["EndDate"]" Clearable="true" Disabled="!CanEdit" HelperText="@L["EndDateHelp"]" />
+                        </div>
+                        <MudTextField @bind-Value="_model.Notes" Label="@L["Notes"]" Variant="Variant.Outlined" Lines="2" />
+                    </MudStack>
+                </MudForm>
+
+                @if (_current is { } sub)
+                {
+                    <MudDivider />
+                    <h3 class="q-subheading">@L["SeatAssignments"]</h3>
+                    @if (CanEdit && sub.IsActive)
+                    {
+                        <div class="subscription-seat">
+                            <div class="subscription-seat-picker"><QPersonPicker @bind-Value="_seatPerson" Label="@L["AssignSeatTo"]" /></div>
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PersonAdd" OnClick="AssignSeatAsync" Disabled="_seatPerson is null">@L["AssignSeat"]</MudButton>
+                        </div>
+                    }
+                    <QDataTable TItem="SubscriptionSeatDto" Items="sub.SeatAssignments" EmptyTitle="@L["NoSeats"]" Dense="true">
+                        <Columns>
+                            <MudTh>@C["Person"]</MudTh>
+                            <MudTh>@C["From"]</MudTh>
+                            <MudTh>@C["To"]</MudTh>
+                            <MudTh Class="q-col-actions" />
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@C["Person"]"><span class="@SeatClass(context)">@context.PersonName</span></MudTd>
+                            <MudTd DataLabel="@C["From"]"><span class="@SeatClass(context)">@InventoryTexts.Date(context.From)</span></MudTd>
+                            <MudTd DataLabel="@C["To"]"><span class="@SeatClass(context)">@InventoryTexts.Date(context.To)</span></MudTd>
+                            <MudTd Class="q-col-actions">
+                                @if (CanEdit && context.To is null)
+                                {
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => ReleaseAsync(context)">@L["Release"]</MudButton>
+                                }
+                            </MudTd>
+                        </Row>
+                    </QDataTable>
+                }
+            </MudStack>
+        }
+    </ChildContent>
+    <Actions>
+        @if (CanEdit && _current is not null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteAsync" Class="mr-auto">@C["Delete"]</MudButton>
+            @if (_current.RenewalDate is not null && _current.IsActive)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Autorenew" OnClick="RenewAsync">@L["Renew"]</MudButton>
+            }
+        }
+        <MudButton Variant="Variant.Outlined" OnClick="() => OpenChanged.InvokeAsync(false)">@C["Close"]</MudButton>
+        @if (CanEdit)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_busy" Style="min-width:140px" data-testid="subscription-save">@C["Save"]</MudButton>
+        }
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventory> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>Subscription to show; null = new.</summary>
+    [Parameter] public Guid? SubscriptionId { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+
+    private static string? SeatClass(SubscriptionSeatDto seat) => seat.To is null ? null : "subscription-ended";
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private IStringLocalizer Errs => E;
+    private MudForm? _form;
+    private SubscriptionDto? _current;
+    private SaveSubscriptionRequest _model = new();
+    private DateOnly? _start;
+    private LookupItem? _seatPerson;
+    private bool _loading;
+    private bool _busy;
+    private (bool, Guid?) _loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Open || _loaded == (Open, SubscriptionId))
+        {
+            if (!Open)
+                _loaded = default;
+            return;
+        }
+        _loaded = (Open, SubscriptionId);
+        _seatPerson = null;
+        if (SubscriptionId is { } id)
+        {
+            _loading = true;
+            try
+            {
+                Set(await Api.SubscriptionAsync(id));
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Show(ex, Errs);
+            }
+            finally
+            {
+                _loading = false;
+            }
+        }
+        else
+        {
+            _current = null;
+            _model = new SaveSubscriptionRequest();
+            _start = DateOnly.FromDateTime(DateTime.Today);
+        }
+    }
+
+    private void Set(SubscriptionDto s)
+    {
+        _current = s;
+        _model = new SaveSubscriptionRequest
+        {
+            Name = s.Name, Vendor = s.Vendor, Seats = s.Seats, Cost = s.Cost, Currency = s.Currency, BillingPeriod = s.BillingPeriod,
+            StartDate = s.StartDate, EndDate = s.EndDate, RenewalDate = s.RenewalDate, Notes = s.Notes,
+        };
+        _start = s.StartDate;
+    }
+
+    private string RenewalText(int? days) => days switch
+    {
+        null => string.Empty,
+        < 0 => string.Format(CultureInfo.CurrentCulture, L["RenewalOverdueFmt"].Value, -days.Value),
+        0 => L["RenewalToday"],
+        _ => string.Format(CultureInfo.CurrentCulture, L["RenewalInFmt"].Value, days.Value),
+    };
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid || _start is null)
+            return;
+        _model.StartDate = _start.Value;
+        await RunAsync(async () =>
+        {
+            Set(_current is null ? await Api.CreateSubscriptionAsync(_model) : await Api.UpdateSubscriptionAsync(_current.Id, _model));
+            Snackbar.Add(C["Saved"], Severity.Success);
+        });
+    }
+
+    private Task AssignSeatAsync() => _current is null || _seatPerson is null ? Task.CompletedTask : RunAsync(async () =>
+    {
+        Set(await Api.AssignSeatAsync(_current.Id, new AssignSeatRequest { PersonId = _seatPerson.Id, From = DateOnly.FromDateTime(DateTime.Today) }));
+        _seatPerson = null;
+    });
+
+    private Task ReleaseAsync(SubscriptionSeatDto seat) => _current is null ? Task.CompletedTask : RunAsync(async () =>
+        Set(await Api.ReleaseSeatAsync(_current.Id, seat.Id, new ReleaseSeatRequest { To = DateOnly.FromDateTime(DateTime.Today) })));
+
+    private Task RenewAsync() => _current is null ? Task.CompletedTask : RunAsync(async () =>
+    {
+        Set(await Api.RenewSubscriptionAsync(_current.Id));
+        Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["RenewedFmt"].Value, InventoryTexts.Date(_current?.RenewalDate)), Severity.Success);
+    });
+
+    private async Task DeleteAsync()
+    {
+        if (_current is null || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.DeleteSubscriptionAsync(_current.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await OpenChanged.InvokeAsync(false);
+        });
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

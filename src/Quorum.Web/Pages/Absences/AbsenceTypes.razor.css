@@ -1,0 +1,22 @@
+.at-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    white-space: nowrap;
+}
+
+.at-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-1);
+}
+
+.at-subheading {
+    margin: var(--q-space-2) 0 0;
+}
+
+@media (max-width: 600px) {
+    .at-rules {
+        justify-content: flex-end;
+    }
+}

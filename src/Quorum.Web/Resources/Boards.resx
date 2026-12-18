@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BoardsTitle" xml:space="preserve"><value>Tableros</value></data>
+  <data name="BoardsSubtitle" xml:space="preserve"><value>Conexiones con Azure DevOps y Jira: sincronización de tareas y publicación de horas</value></data>
+  <data name="KpiConnections" xml:space="preserve"><value>Conexiones</value></data>
+  <data name="KpiActiveFmt" xml:space="preserve"><value>{0} activas</value></data>
+  <data name="KpiItems" xml:space="preserve"><value>Tareas sincronizadas</value></data>
+  <data name="KpiLinksFmt" xml:space="preserve"><value>en {0} vínculos</value></data>
+  <data name="KpiLastSync" xml:space="preserve"><value>Última sincronización</value></data>
+  <data name="KpiWithErrors" xml:space="preserve"><value>Hay conexiones con errores</value></data>
+  <data name="Connections" xml:space="preserve"><value>Conexiones</value></data>
+  <data name="InternalTasks" xml:space="preserve"><value>Tareas internas</value></data>
+  <data name="Team" xml:space="preserve"><value>Equipo</value></data>
+  <data name="TeamHelp" xml:space="preserve"><value>El equipo dueño de la conexión: solo sus integrantes la ven y su líder la configura.</value></data>
+  <data name="NoTeam" xml:space="preserve"><value>Sin equipo</value></data>
+  <data name="NewConnection" xml:space="preserve"><value>Nueva conexión</value></data>
+  <data name="NoConnections" xml:space="preserve"><value>Sin conexiones</value></data>
+  <data name="NoConnectionsText" xml:space="preserve"><value>Conectá Quorum con Azure DevOps o Jira para traer las tareas de cada proyecto y cargar horas sobre ellas.</value></data>
+  <data name="LinksFmt" xml:space="preserve"><value>{0} vínculos</value></data>
+  <data name="ActiveItemsFmt" xml:space="preserve"><value>{0} tareas activas</value></data>
+  <data name="PushesHours" xml:space="preserve"><value>Publica horas</value></data>
+  <data name="NeverSynced" xml:space="preserve"><value>Todavía no se sincronizó</value></data>
+  <data name="Syncing" xml:space="preserve"><value>Sincronizando...</value></data>
+  <data name="SyncNow" xml:space="preserve"><value>Sincronizar ahora</value></data>
+  <data name="Links" xml:space="preserve"><value>Vínculos</value></data>
+  <data name="History" xml:space="preserve"><value>Historial</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Provider" xml:space="preserve"><value>Proveedor</value></data>
+  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="UrlHelpAzure" xml:space="preserve"><value>Organización: https://dev.azure.com/mi-organizacion</value></data>
+  <data name="UrlHelpJira" xml:space="preserve"><value>Sitio: https://mi-empresa.atlassian.net</value></data>
+  <data name="UserEmail" xml:space="preserve"><value>Correo de la cuenta</value></data>
+  <data name="UserEmailHelp" xml:space="preserve"><value>El correo de la cuenta de Atlassian dueña del token</value></data>
+  <data name="TokenAzure" xml:space="preserve"><value>Token de acceso personal (PAT)</value></data>
+  <data name="TokenJira" xml:space="preserve"><value>Token de API</value></data>
+  <data name="TokenAzureHelp" xml:space="preserve"><value>Permisos: Work Items (lectura, y escritura si se publican horas) y Project and Team (lectura)</value></data>
+  <data name="TokenJiraHelp" xml:space="preserve"><value>Se crea en id.atlassian.com &gt; Seguridad &gt; Tokens de API</value></data>
+  <data name="TokenStored" xml:space="preserve"><value>Hay un token guardado (cifrado). Dejalo vacío para conservarlo.</value></data>
+  <data name="SprintField" xml:space="preserve"><value>Campo de sprint</value></data>
+  <data name="StoryPointsField" xml:space="preserve"><value>Campo de story points</value></data>
+  <data name="OptionalField" xml:space="preserve"><value>Opcional: el id del campo personalizado</value></data>
+  <data name="PushHoursBack" xml:space="preserve"><value>Publicar las horas cargadas en el tablero</value></data>
+  <data name="PushHoursHelpAzure" xml:space="preserve"><value>Suma a Completed Work y descuenta de Remaining Work (sin bajar de cero).</value></data>
+  <data name="PushHoursHelpJira" xml:space="preserve"><value>Crea un worklog por cada carga, con su fecha y comentario.</value></data>
+  <data name="Testing" xml:space="preserve"><value>Probando...</value></data>
+  <data name="TestConnection" xml:space="preserve"><value>Probar conexión</value></data>
+  <data name="TestOkFmt" xml:space="preserve"><value>Conexión correcta: {0}, {1} proyectos visibles</value></data>
+  <data name="HistoryFmt" xml:space="preserve"><value>Historial de {0}</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>Sin sincronizaciones</value></data>
+  <data name="NoHistoryText" xml:space="preserve"><value>Todavía no se sincronizó esta conexión.</value></data>
+  <data name="Started" xml:space="preserve"><value>Inicio</value></data>
+  <data name="Upserted" xml:space="preserve"><value>Actualizadas</value></data>
+  <data name="Deactivated" xml:space="preserve"><value>Desactivadas</value></data>
+  <data name="Trigger" xml:space="preserve"><value>Origen</value></data>
+  <data name="DurationFmt" xml:space="preserve"><value>{0:0.#} s</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automática</value></data>
+  <data name="SyncOk" xml:space="preserve"><value>Correcta</value></data>
+  <data name="SyncError" xml:space="preserve"><value>Con error</value></data>
+  <data name="SyncRunning" xml:space="preserve"><value>En curso</value></data>
+  <data name="SyncOkFmt" xml:space="preserve"><value>Sincronización terminada: {0} tareas actualizadas, {1} desactivadas</value></data>
+  <data name="UnknownError" xml:space="preserve"><value>Error desconocido</value></data>
+  <data name="DeleteConnectionTitle" xml:space="preserve"><value>Eliminar conexión</value></data>
+  <data name="DeleteConnectionText" xml:space="preserve"><value>Se eliminan la conexión, sus vínculos y las tareas sin horas. Las tareas con horas cargadas quedan inactivas para no perder el historial.</value></data>
+  <data name="LinksTitle" xml:space="preserve"><value>Vínculos</value></data>
+  <data name="LinksTitleFmt" xml:space="preserve"><value>Vínculos de {0}</value></data>
+  <data name="LinksSubtitle" xml:space="preserve"><value>Qué proyecto externo alimenta cada proyecto de Quorum</value></data>
+  <data name="LinksHelpAzure" xml:space="preserve"><value>Opcional: limitá por área (Area Path) para separar equipos que comparten un proyecto de Azure DevOps.</value></data>
+  <data name="LinksHelpJira" xml:space="preserve"><value>Opcional: agregá una condición JQL (por ejemplo component = Backend) para separar equipos que comparten un proyecto de Jira.</value></data>
+  <data name="LinksCountFmt" xml:space="preserve"><value>{0} vínculos</value></data>
+  <data name="NewLink" xml:space="preserve"><value>Nuevo vínculo</value></data>
+  <data name="EditLink" xml:space="preserve"><value>Editar vínculo</value></data>
+  <data name="NoLinks" xml:space="preserve"><value>Sin vínculos</value></data>
+  <data name="NoLinksText" xml:space="preserve"><value>Vinculá un proyecto de Quorum con un proyecto del tablero para empezar a sincronizar sus tareas.</value></data>
+  <data name="QuorumProject" xml:space="preserve"><value>Proyecto de Quorum</value></data>
+  <data name="ExternalProject" xml:space="preserve"><value>Proyecto externo</value></data>
+  <data name="FilterAzure" xml:space="preserve"><value>Área (Area Path)</value></data>
+  <data name="FilterJira" xml:space="preserve"><value>JQL adicional</value></data>
+  <data name="FilterAzureHelp" xml:space="preserve"><value>Ejemplo: MiProyecto\Equipo A. Incluye las áreas hijas.</value></data>
+  <data name="FilterJiraHelp" xml:space="preserve"><value>Se agrega con AND a la consulta del proyecto.</value></data>
+  <data name="ClosedDays" xml:space="preserve"><value>Días de cerradas</value></data>
+  <data name="ClosedDaysHelp" xml:space="preserve"><value>Las tareas cerradas hace menos de estos días también se traen (0: solo abiertas).</value></data>
+  <data name="ActiveItems" xml:space="preserve"><value>Tareas activas</value></data>
+  <data name="LastChange" xml:space="preserve"><value>Último cambio</value></data>
+  <data name="LoadingRemote" xml:space="preserve"><value>Cargando proyectos del tablero...</value></data>
+  <data name="RemoteCountFmt" xml:space="preserve"><value>{0} proyectos disponibles</value></data>
+  <data name="Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="DeleteLinkTitle" xml:space="preserve"><value>Eliminar vínculo</value></data>
+  <data name="DeleteLinkText" xml:space="preserve"><value>Las tareas del vínculo sin horas se eliminan; las que tienen horas quedan inactivas.</value></data>
+  <data name="ActivityTypesTitle" xml:space="preserve"><value>Tipos de actividad</value></data>
+  <data name="ActivityTypesSubtitle" xml:space="preserve"><value>Clasifican las horas cargadas: desarrollo, reunión, soporte...</value></data>
+  <data name="ShowInactive" xml:space="preserve"><value>Mostrar inactivos</value></data>
+  <data name="NewActivityType" xml:space="preserve"><value>Nuevo tipo</value></data>
+  <data name="NoActivityTypes" xml:space="preserve"><value>Sin tipos de actividad</value></data>
+  <data name="NoActivityTypesText" xml:space="preserve"><value>Creá los tipos de actividad con los que las personas clasifican sus horas.</value></data>
+  <data name="RequiresComment" xml:space="preserve"><value>Exige comentario</value></data>
+  <data name="BillableDefault" xml:space="preserve"><value>Facturable por defecto</value></data>
+  <data name="EntryCount" xml:space="preserve"><value>Cargas</value></data>
+  <data name="Color" xml:space="preserve"><value>Color</value></data>
+  <data name="ActivityInUseHint" xml:space="preserve"><value>Tiene horas cargadas: desactivalo en lugar de eliminarlo</value></data>
+  <data name="ActivityInUseFmt" xml:space="preserve"><value>Este tipo tiene {0} cargas de horas. Si ya no se usa, desactivalo.</value></data>
+  <data name="DeleteActivityTitle" xml:space="preserve"><value>Eliminar tipo de actividad</value></data>
+  <data name="DeleteActivityFmt" xml:space="preserve"><value>¿Eliminar "{0}"?</value></data>
+  <data name="InternalTasksTitle" xml:space="preserve"><value>Tareas internas</value></data>
+  <data name="InternalTasksSubtitle" xml:space="preserve"><value>Tareas propias de cada proyecto, para cargar horas fuera de un tablero externo</value></data>
+  <data name="NewTask" xml:space="preserve"><value>Nueva tarea</value></data>
+  <data name="PickProject" xml:space="preserve"><value>Elegí un proyecto</value></data>
+  <data name="PickProjectText" xml:space="preserve"><value>Las tareas internas se administran por proyecto.</value></data>
+  <data name="SearchTasks" xml:space="preserve"><value>Buscar tareas</value></data>
+  <data name="NoTasks" xml:space="preserve"><value>Sin tareas internas</value></data>
+  <data name="NoTasksText" xml:space="preserve"><value>Creá tareas para que el equipo pueda cargar horas sobre ellas.</value></data>
+  <data name="TaskTitle" xml:space="preserve"><value>Título</value></data>
+  <data name="TaskType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="TaskTypePlaceholder" xml:space="preserve"><value>Tarea, capacitación, guardia...</value></data>
+  <data name="TaskState" xml:space="preserve"><value>Estado</value></data>
+  <data name="StateToDo" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="StateInProgress" xml:space="preserve"><value>En curso</value></data>
+  <data name="StateDone" xml:space="preserve"><value>Terminada</value></data>
+  <data name="Assignee" xml:space="preserve"><value>Asignada a</value></data>
+  <data name="AssigneeHelp" xml:space="preserve"><value>Sin asignar: la ven todas las personas asignadas al proyecto.</value></data>
+  <data name="AnyoneInProject" xml:space="preserve"><value>Todo el equipo</value></data>
+  <data name="Estimate" xml:space="preserve"><value>Estimado</value></data>
+  <data name="EstimateHours" xml:space="preserve"><value>Horas estimadas</value></data>
+  <data name="Completed" xml:space="preserve"><value>Cargado</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="DeleteTaskTitle" xml:space="preserve"><value>Eliminar tarea</value></data>
+  <data name="DeleteTaskFmt" xml:space="preserve"><value>¿Eliminar "{0}"?</value></data>
+  <data name="LinksCountOneFmt" xml:space="preserve"><value>{0} vínculo</value></data>
+  <data name="KpiActiveOneFmt" xml:space="preserve"><value>{0} activa</value></data>
+  <data name="KpiLinksOneFmt" xml:space="preserve"><value>en {0} vínculo</value></data>
+  <data name="LinksOneFmt" xml:space="preserve"><value>{0} vínculo</value></data>
+  <data name="ActiveItemsOneFmt" xml:space="preserve"><value>{0} tarea activa</value></data>
+  <data name="KpiNoErrors" xml:space="preserve"><value>Sin errores</value></data>
+</root>

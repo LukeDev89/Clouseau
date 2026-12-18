@@ -1,0 +1,1765 @@
+/* Quorum: sistema visual tomado de InfinityWizard (docs/DISENO-UI.md). Lo que MudBlazor no cubre con el MudTheme (App.razor). */
+
+/* Inter servida por la propia web (fuente variable 400 a 700, licencia SIL OFL): la misma letra desde la primera pantalla (acceso)
+   sin depender de Google Fonts ni de que la descarga termine antes de pintar. */
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/inter-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root {
+    --q-primary: #2563eb;
+    --q-primary-light: #60a5fa;
+    --q-primary-dark: #1d4ed8;
+    --q-primary-hover-bg: #eff6ff;
+    --q-primary-active-bg: #dbeafe;
+    --q-secondary: #6b7280;
+    --q-bg: #F7FAFC;
+    --q-paper: #ffffff;
+    --q-sidebar: #F8F9FA;
+    --q-empty: #f8f9fa;
+    --q-text: #1f2937;
+    --q-text-2: #6b7280;
+    --q-text-3: #9ca3af;
+    --q-text-disabled: #94a3b8;
+    --q-nav-text: #0D141C;
+    --q-border-header: #e5e8f0;
+    --q-border-input: #E5E7EB;
+    --q-border-input-focus: #3B82F6;
+    --q-border-table: #D0DBE7;
+    --q-table-head: #4F7396;
+    --q-success: #10B981;
+    --q-warning: #F59E0B;
+    --q-error: #EF4444;
+    --q-info: #0288d1;
+    /* Horas: el mismo color para cada concepto en todas las pantallas (QHoursBalance, grilla, calendario, reportes). */
+    --q-hours-worked: #2563eb;
+    --q-hours-absence: #0288d1;
+    --q-hours-absence-bg: #e6f4fb;
+    --q-hours-holiday: #8b5cf6;
+    --q-hours-holiday-bg: #f5f3ff;
+    --q-hours-expected: #6b7280;
+    --q-pill: #293829;
+    --q-pill-hover: #233023;
+    --q-radius: 8px;
+    --q-radius-card: 12px;
+    --q-shadow-card: 0 1px 3px rgba(0, 0, 0, .06);
+    --q-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, .1);
+    --q-shadow-btn-hover: 0 4px 12px rgba(37, 99, 235, .3);
+    --q-sidebar-width: 230px;
+    --q-topbar-height: 85px;
+
+    /* Tipografía: una familia y una escala. */
+    --q-font: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --q-fs-xs: 12px;
+    --q-fs-sm: 13px;
+    --q-fs-base: 14px;
+    --q-fs-md: 16px;
+    --q-fs-lg: 18px;
+    --q-fs-xl: 20px;
+    --q-fs-2xl: 24px;
+    --q-fw-regular: 400;
+    --q-fw-medium: 500;
+    --q-fw-semibold: 600;
+    --q-fw-bold: 700;
+    /* Espaciado (múltiplos de 4). */
+    --q-space-1: 4px;
+    --q-space-2: 8px;
+    --q-space-3: 12px;
+    --q-space-4: 16px;
+    --q-space-5: 20px;
+    --q-space-6: 24px;
+    --q-space-8: 32px;
+    --q-space-10: 40px;
+    --q-space-12: 48px;
+    /* Página: padding del área de contenido y separación entre bloques. */
+    --q-page-pad-x: 32px;
+    --q-page-pad-top: 24px;
+    --q-page-pad-bottom: 48px;
+    --q-page-gap: 24px;
+    --q-radius-kpi: 16px;
+    --q-radius-search: 14px;
+    --q-radius-pill: 20px;
+    --q-control-height: 40px;
+}
+
+/* bassline-auth.css (SDK) pinta h1, h2 y h3 con Space Grotesk en toda la página: en la app (shell, acceso, diálogos, drawers, menús)
+   todos los títulos van en Inter. La pantalla de licencia del SDK (.bl-auth-shell) conserva la suya. */
+.q-shell :is(h1, h2, h3, h4, h5, h6),
+.q-login :is(h1, h2, h3, h4, h5, h6),
+.mud-dialog :is(h1, h2, h3, h4, h5, h6),
+.mud-drawer :is(h1, h2, h3, h4, h5, h6),
+.mud-popover :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--q-font);
+    letter-spacing: 0;
+}
+
+/* FocusOnNavigate (App.razor) lleva el foco al título al cambiar de página para los lectores de pantalla: sin el recuadro del foco. */
+h1:focus,
+h1:focus-visible {
+    outline: none;
+}
+
+html, body {
+    font-family: var(--q-font);
+    background: var(--q-bg);
+    color: var(--q-text);
+}
+
+.q-arranque {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: var(--q-sidebar);
+}
+
+#blazor-error-ui {
+    background: #fff7ed;
+    color: var(--q-text);
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, .2);
+    display: none;
+    left: 0;
+    padding: .6rem 1.25rem .7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 2000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: .75rem;
+    top: .5rem;
+}
+
+/* ---------- Shell ---------- */
+.q-shell {
+    display: flex;
+    min-height: 100vh;
+    background: var(--q-bg);
+}
+
+.q-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--q-sidebar-width);
+    background: var(--q-sidebar);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px 16px;
+    overflow-y: auto;
+    z-index: 1200;
+    transition: transform .2s ease;
+}
+
+.q-sidebar-logo {
+    display: block;
+    width: 180px;
+    margin: 0 auto 20px 8px;
+}
+
+.q-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 0 auto;
+}
+
+.q-nav-sep {
+    height: 1px;
+    background: var(--q-border-header);
+    margin: 10px 8px;
+}
+
+.q-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: var(--q-radius);
+    color: var(--q-nav-text);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: left;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.q-nav-item .mud-icon-root {
+    font-size: 24px;
+    color: var(--q-nav-text);
+}
+
+.q-nav-item:hover:not(.active) {
+    background: rgba(255, 255, 255, .5);
+}
+
+.q-nav-item.active {
+    background: #FFFFFF;
+}
+
+.q-nav-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: 24px;
+}
+
+.q-nav-sub .q-nav-item {
+    font-size: 13px;
+    padding: 6px 12px;
+}
+
+.q-nav-chevron {
+    margin-left: auto;
+    transition: transform .2s ease;
+}
+
+.q-nav-chevron.open {
+    transform: rotate(180deg);
+}
+
+.q-main {
+    flex: 1;
+    margin-left: var(--q-sidebar-width);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.q-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    min-height: var(--q-topbar-height);
+    background: #fff;
+    border-bottom: 1px solid var(--q-border-header);
+    padding: var(--q-space-4) var(--q-page-pad-x);
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-3);
+}
+
+/* Acciones de la página (QPageHeader Actions) a la derecha del título, centradas verticalmente. */
+.q-topbar-page:empty {
+    display: none;
+}
+
+.q-page-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--q-space-2);
+}
+
+.q-topbar-page:not(:empty) + .q-topbar-actions {
+    padding-left: var(--q-space-3);
+    border-left: 1px solid var(--q-border-header);
+}
+
+.q-user-menu-header {
+    padding: var(--q-space-2) var(--q-space-4);
+}
+
+.q-topbar-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.q-topbar-title h1 {
+    font-size: var(--q-fs-2xl);
+    font-weight: var(--q-fw-bold);
+    margin: 0;
+    line-height: 1.25;
+    color: var(--q-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.q-topbar-title p {
+    font-size: var(--q-fs-base);
+    color: var(--q-text-2);
+    margin: 2px 0 0;
+}
+
+.q-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.q-avatar-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: 50%;
+}
+
+.q-avatar-btn:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.q-avatar {
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+}
+
+.q-content {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--q-page-pad-top) var(--q-page-pad-x) var(--q-page-pad-bottom);
+    animation: q-fade-in .6s ease;
+}
+
+/* Una página migrada (QPageShell) usa todo el ancho del área de contenido; las que faltan migrar conservan la columna de 1200px. */
+.q-content:has(> .q-page) {
+    max-width: none;
+    margin: 0;
+}
+
+.q-menu-mobile {
+    display: none !important;
+}
+
+.q-sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 960px) {
+    .q-sidebar {
+        transform: translateX(-100%);
+    }
+
+    /* La sombra solo con el menú abierto: cerrado dejaba una franja gris en el borde izquierdo. */
+    .q-sidebar.open {
+        transform: translateX(0);
+        box-shadow: 0 0 24px rgba(0, 0, 0, .15);
+    }
+
+    .q-sidebar-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .3);
+        z-index: 1150;
+    }
+
+    .q-main {
+        margin-left: 0;
+    }
+
+    .q-menu-mobile {
+        display: inline-flex !important;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --q-page-pad-x: 16px;
+        --q-page-pad-top: 16px;
+        --q-page-pad-bottom: 32px;
+        --q-page-gap: 16px;
+        --q-topbar-height: 64px;
+    }
+
+    .q-topbar {
+        flex-wrap: wrap;
+        row-gap: var(--q-space-2);
+        padding-top: var(--q-space-3);
+        padding-bottom: var(--q-space-3);
+    }
+
+    /* Títulos largos ("Planilla de servicio", "AUS-HB · Home banking Austral"): hasta dos renglones en vez de cortarse. */
+    .q-topbar-title h1 {
+        font-size: var(--q-fs-lg);
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .q-topbar-title p {
+        display: none;
+    }
+
+    /* En el celular las acciones de la página van en una segunda fila, de ancho completo. */
+    .q-topbar-page {
+        order: 10;
+        flex-basis: 100%;
+    }
+
+    .q-page-actions {
+        justify-content: stretch;
+    }
+
+    .q-page-actions > * {
+        flex: 1 1 auto;
+    }
+
+    .q-topbar-page:not(:empty) + .q-topbar-actions {
+        padding-left: 0;
+        border-left: 0;
+    }
+}
+
+/* ---------- Notificaciones ---------- */
+.q-notif-popover {
+    width: 360px;
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.q-notif-item {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--q-border-header);
+    cursor: pointer;
+}
+
+.q-notif-item:hover {
+    background: var(--q-primary-hover-bg);
+}
+
+.q-notif-item.unread {
+    background: #f8fbff;
+}
+
+.q-notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--q-primary);
+    margin-top: 6px;
+    flex: none;
+}
+
+/* ---------- Login ---------- */
+.q-login {
+    display: flex;
+    min-height: 100vh;
+}
+
+.q-login-form {
+    flex: 1;
+    background: var(--q-sidebar);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+}
+
+.q-login-form-inner {
+    width: 100%;
+    max-width: 550px;
+    animation: q-fade-in .6s ease;
+}
+
+.q-login-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0 0 12px;
+    color: var(--q-text);
+}
+
+.q-login-subtitle {
+    font-size: var(--q-fs-xl);
+    color: var(--q-text-2);
+    margin: 0;
+}
+
+.q-login-header {
+    margin-bottom: var(--q-space-8);
+}
+
+.q-login-title--secondary {
+    font-size: 3.5rem;
+}
+
+.q-login-subtitle {
+    text-wrap: balance;
+}
+
+.q-login-alert {
+    margin-bottom: var(--q-space-4);
+}
+
+.q-login-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--q-space-2);
+}
+
+.q-login-footer {
+    margin-top: var(--q-space-6);
+}
+
+/* Logo arriba del formulario solo cuando el panel ilustrado no se ve (celular). */
+.q-login-mobile-logo {
+    display: none;
+    width: 150px;
+    margin-bottom: var(--q-space-8);
+}
+
+.q-login-form .mud-input-outlined .mud-input-slot {
+    height: 56px;
+    box-sizing: border-box;
+}
+
+/* El botón de ingresar es el primario de la app (mismo azul que el resto); solo es más alto. */
+.q-login-btn.mud-button-root {
+    height: 56px;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    border-radius: var(--q-radius);
+}
+
+.q-login-panel {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    color: #fff;
+    padding: 48px;
+    background:
+        radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .35) 100%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.08'/></svg>"),
+        linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #60a5fa 100%);
+}
+
+.q-login-panel img {
+    width: 260px;
+}
+
+.q-login-panel p {
+    max-width: 420px;
+    text-align: center;
+    font-size: 1.1rem;
+    opacity: .9;
+}
+
+@media (max-width: 768px) {
+    .q-login-panel {
+        display: none;
+    }
+
+    .q-login-form {
+        padding: var(--q-space-6) var(--q-space-5);
+    }
+
+    .q-login-mobile-logo {
+        display: block;
+    }
+
+    .q-login-title {
+        font-size: 2rem;
+    }
+
+    .q-login-title--secondary {
+        font-size: 2rem;
+    }
+
+    .q-login-subtitle {
+        font-size: var(--q-fs-md);
+    }
+
+    .q-login-header {
+        margin-bottom: var(--q-space-6);
+    }
+}
+
+/* ---------- Tabla (QTabla) ---------- */
+.q-table-paper {
+    border: 1px solid var(--q-border-table);
+    border-radius: var(--q-radius-card);
+    overflow: hidden;
+    background: #fff;
+}
+
+.q-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 16px;
+}
+
+.q-table-paper--bare {
+    border: 0;
+    border-radius: 0;
+}
+
+.q-table-skeleton {
+    margin: var(--q-space-2) var(--q-space-4);
+}
+
+.q-table-pager-size {
+    max-width: 70px;
+}
+
+.q-table-pager .q-table-pager-size .mud-input,
+.q-table-pager .q-table-pager-size .mud-select-input {
+    font-size: var(--q-fs-sm);
+    font-weight: var(--q-fw-regular);
+}
+
+/* Sin filas: solo el estado vacío, sin la cabecera de columnas encima. */
+.q-table--empty .mud-table-head {
+    display: none;
+}
+
+.q-col-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right !important;
+}
+
+.q-col-num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.q-content .mud-table-head .mud-table-cell,
+.q-content .mud-simple-table thead th,
+.q-table .mud-table-head .mud-table-cell {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--q-table-head);
+    background: var(--q-sidebar);
+    border-bottom: 2px solid var(--q-border-table);
+}
+
+.q-content .mud-table-body .mud-table-cell,
+.q-content .mud-simple-table tbody td,
+.q-table .mud-table-body .mud-table-cell {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--q-nav-text);
+    border-bottom: 1px solid var(--q-border-table);
+}
+
+.q-table .mud-table-body .mud-table-cell .mud-icon-button {
+    color: var(--q-secondary);
+}
+
+.q-content .mud-table-foot .mud-table-cell {
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-nav-text);
+    background: var(--q-sidebar);
+}
+
+.q-table-pager {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--q-text-2);
+    border-top: 1px solid var(--q-border-table);
+}
+
+/* Filas hijas (detalle debajo de una fila: proyectos de una persona, días, meses): fondo gris, texto secundario y sangría. */
+.q-table .mud-table-body .mud-table-cell.q-subrow {
+    background: var(--q-empty);
+    color: var(--q-text-2);
+    font-size: var(--q-fs-sm);
+}
+
+.q-table .mud-table-body .mud-table-cell.q-subrow-first {
+    padding-left: var(--q-space-8);
+}
+
+/* Celular (MudTable con Breakpoint.Sm): cada fila es una tarjeta, separada de la siguiente por una franja del fondo de la página;
+   sin líneas entre sus campos, sin el selector de orden vacío y con la fila de totales visible. */
+@media (max-width: 959.98px) {
+    .q-table.mud-sm-table .mud-table-smalldevices-sortselect {
+        display: none;
+    }
+
+    .q-table.mud-sm-table .mud-table-body {
+        border-top: 0;
+    }
+
+    .q-content .q-table.mud-sm-table .mud-table-body .mud-table-cell,
+    .q-table.mud-sm-table .mud-table-body .mud-table-cell {
+        border-bottom: 0;
+        padding-top: var(--q-space-1);
+        padding-bottom: var(--q-space-1);
+        min-height: 32px;
+        text-align: right !important;
+    }
+
+    .q-table.mud-sm-table .mud-table-body .mud-table-cell::before {
+        color: var(--q-table-head);
+        font-size: var(--q-fs-xs);
+        font-weight: var(--q-fw-semibold);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        text-align: left;
+        flex: none;
+    }
+
+    .q-table.mud-sm-table .mud-table-body .mud-table-cell:first-child {
+        padding-top: var(--q-space-3);
+    }
+
+    .q-content .q-table.mud-sm-table .mud-table-body .mud-table-row .mud-table-cell:last-child,
+    .q-table.mud-sm-table .mud-table-body .mud-table-row .mud-table-cell:last-child {
+        padding-bottom: var(--q-space-3);
+        border-bottom: var(--q-space-2) solid var(--q-bg);
+    }
+
+    .q-content .q-table.mud-sm-table .mud-table-body .mud-table-row:last-child .mud-table-cell:last-child,
+    .q-table.mud-sm-table .mud-table-body .mud-table-row:last-child .mud-table-cell:last-child {
+        border-bottom: 0;
+    }
+
+    /* Acciones: a la derecha; con etiqueta, etiqueta a la izquierda y botones a la derecha. Sin botones no ocupan lugar. */
+    .q-table.mud-sm-table .mud-table-cell.q-col-actions {
+        width: auto;
+        justify-content: flex-end;
+    }
+
+    .q-table.mud-sm-table .mud-table-cell.q-col-actions[data-label]:not([data-label=""]) {
+        justify-content: space-between;
+    }
+
+    /* Sin botones: no ocupa lugar, pero conserva la separación con la fila siguiente. */
+    .q-table.mud-sm-table .mud-table-body .mud-table-cell.q-col-actions:empty {
+        min-height: 0;
+        padding: 0;
+    }
+
+    .q-table.mud-sm-table .mud-table-cell.q-subrow-first {
+        padding-left: var(--q-space-4);
+    }
+
+    .q-table.mud-sm-table .mud-table-root .mud-table-foot {
+        display: block;
+        border-top: 2px solid var(--q-border-table);
+    }
+
+    .q-table.mud-sm-table .mud-table-foot .mud-table-row {
+        display: block;
+    }
+
+    .q-table.mud-sm-table .mud-table-foot .mud-table-cell {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 0;
+        padding: var(--q-space-1) var(--q-space-4);
+        text-align: right !important;
+    }
+
+    .q-table.mud-sm-table .mud-table-foot .mud-table-cell::before {
+        content: attr(data-label);
+        padding-right: var(--q-space-4);
+        color: var(--q-table-head);
+        font-size: var(--q-fs-xs);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .q-table.mud-sm-table .mud-table-foot .mud-table-cell:empty {
+        display: none;
+    }
+}
+
+/* Celular: el paginado en una sola fila (sin "Filas por página"). */
+@media (max-width: 600px) {
+    .q-table-pager {
+        flex-wrap: nowrap;
+        gap: var(--q-space-2);
+        padding: var(--q-space-2) var(--q-space-3);
+    }
+
+    .q-table-pager-label,
+    .q-table-pager .q-table-pager-size {
+        display: none;
+    }
+
+    .q-table-pager .mud-table-pagination-toolbar {
+        flex-wrap: nowrap;
+        padding: 0;
+    }
+}
+
+.q-search {
+    background: #f5f5f5;
+    border-radius: var(--q-radius-search);
+    padding: 0 12px;
+    min-height: var(--q-control-height);
+    justify-content: center;
+    min-width: 260px;
+    max-width: 420px;
+    flex: 1 1 260px;
+}
+
+@media (max-width: 600px) {
+    .q-search {
+        min-width: 0;
+        max-width: none;
+        flex-basis: 100%;
+    }
+}
+
+.q-search .mud-input.mud-input-text {
+    margin-top: 0;
+}
+
+/* Texto del buscador a 14px como el resto de los filtros: el placeholder entra completo. */
+.q-search .mud-input > input.mud-input-root {
+    font-size: var(--q-fs-base);
+}
+
+.q-search .mud-input-underline::before,
+.q-search .mud-input-underline::after {
+    display: none;
+}
+
+/* ---------- Cards, KPI, pills, estados ---------- */
+.q-card {
+    border-radius: var(--q-radius-card);
+    border: 1px solid var(--q-border-header);
+    box-shadow: var(--q-shadow-card);
+    background: #fff;
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.q-card:hover {
+    box-shadow: var(--q-shadow-card-hover);
+    transform: translateY(-1px);
+}
+
+.q-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+/* Resumen de horas (QHoursBalance): Trabajadas · Ausencias · Esperadas · Diferencia, con el color de cada concepto. */
+.q-hours-balance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-2) var(--q-space-5);
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.q-hb-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--q-space-1);
+    white-space: nowrap;
+    cursor: help;
+}
+
+.q-hb-item b {
+    color: var(--q-text);
+    font-weight: var(--q-fw-bold);
+    font-size: var(--q-fs-base);
+}
+
+.q-hb-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    align-self: center;
+    flex: none;
+}
+
+.q-hb-worked .q-hb-dot {
+    background: var(--q-hours-worked);
+}
+
+.q-hb-absence .q-hb-dot {
+    background: var(--q-hours-absence);
+}
+
+.q-hb-expected .q-hb-dot {
+    background: transparent;
+    border: 2px solid var(--q-hours-expected);
+}
+
+.q-hb-diff .q-hb-dot {
+    display: none;
+}
+
+.q-hb-diff--missing b,
+.q-hb-diff--missing .q-hb-note {
+    color: var(--q-error);
+}
+
+.q-hb-diff--extra b,
+.q-hb-diff--extra .q-hb-note {
+    color: #b45309;
+}
+
+.q-hb-diff--even b {
+    color: var(--q-success);
+}
+
+.q-hb-note {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
+}
+
+.q-hours-balance--dense {
+    gap: var(--q-space-1) var(--q-space-4);
+    font-size: var(--q-fs-xs);
+}
+
+.q-hours-balance--dense .q-hb-item b {
+    font-size: var(--q-fs-sm);
+}
+
+/* Leyenda de colores de horas (grilla y calendario). */
+.q-hours-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-2) var(--q-space-4);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.q-hours-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.q-hours-legend i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--q-border-table);
+}
+
+.q-hours-legend i.worked {
+    background: var(--q-hours-worked);
+    border-color: var(--q-hours-worked);
+}
+
+.q-hours-legend i.absence {
+    background: var(--q-hours-absence-bg);
+    border-color: var(--q-hours-absence);
+}
+
+.q-hours-legend i.holiday {
+    background: var(--q-hours-holiday-bg);
+    border-color: var(--q-hours-holiday);
+}
+
+.q-hours-legend i.weekend {
+    background: var(--q-empty);
+}
+
+.q-hours-legend i.missing {
+    background: #fff;
+    border: 2px solid var(--q-error);
+}
+
+.q-kpi {
+    background: #eeeeee;
+    padding: var(--q-space-6);
+    border-radius: var(--q-radius-kpi);
+    transition: transform .2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 120px;
+}
+
+.q-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--q-stat-min, 200px), 1fr));
+    gap: var(--q-space-4);
+}
+
+/* Celular: KPI de a dos (o de a uno con MobileColumns="1", para montos largos), más compactos. */
+@media (max-width: 600px) {
+    .q-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--q-space-3);
+    }
+
+    .q-stat-grid--mobile-1 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .q-kpi {
+        padding: var(--q-space-4);
+        min-height: 0;
+    }
+
+    .q-kpi-value {
+        font-size: var(--q-fs-xl);
+        white-space: normal;
+    }
+
+    /* Con un número impar de KPI la última ocupa la fila entera (no queda sola a media pantalla). */
+    .q-stat-grid:not(.q-stat-grid--mobile-1) > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+.q-kpi:hover {
+    transform: translateY(-2px);
+}
+
+.q-kpi-title {
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--q-text-2);
+}
+
+.q-kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--q-text);
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+.q-kpi-value--negative {
+    color: var(--q-error);
+}
+
+.q-kpi-head {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.q-kpi-head .q-kpi-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.q-kpi-delta.up {
+    color: var(--q-success);
+}
+
+.q-kpi-delta.down {
+    color: var(--q-error);
+}
+
+.q-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--q-pill);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 0;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+.q-pill:hover {
+    background: var(--q-pill-hover);
+}
+
+.q-pill.inactive {
+    background: #e5e7eb;
+    color: var(--q-text);
+}
+
+.q-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px;
+    background: var(--q-empty);
+    border-radius: var(--q-radius-card);
+}
+
+.q-empty--compact {
+    padding: 40px 24px;
+    background: transparent;
+}
+
+.q-empty--compact > .mud-icon-root {
+    font-size: 56px;
+}
+
+/* Sola en la página: ocupa el alto visible debajo de la barra superior y se centra ahí. */
+.q-empty--fill,
+.q-loading--fill {
+    min-height: calc(100vh - var(--q-topbar-height) - var(--q-page-pad-top) - var(--q-page-pad-bottom));
+}
+
+/* QNoPerson: only marks the empty state (data-testid), without a box of its own. */
+.q-no-person {
+    display: contents;
+}
+
+.q-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--q-space-2);
+    margin-top: var(--q-space-4);
+}
+
+.q-empty-actions .mud-button-root {
+    min-width: 140px;
+}
+
+/* Solo el ícono propio del estado vacío (no los de los botones de sus acciones). */
+.q-empty > .mud-icon-root {
+    font-size: 80px;
+    color: var(--q-text-3);
+}
+
+.q-empty-title {
+    font-size: var(--q-fs-lg);
+    font-weight: var(--q-fw-semibold);
+    margin: 12px 0 4px;
+}
+
+.q-empty-text {
+    font-size: 14px;
+    color: var(--q-text-2);
+    max-width: 400px;
+}
+
+.q-loading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--q-space-3);
+    padding: 48px;
+}
+
+.q-loading--compact {
+    padding: var(--q-space-6);
+}
+
+.q-loading-spinner.mud-progress-circular {
+    width: 56px;
+    height: 56px;
+}
+
+.q-loading--compact .q-loading-spinner.mud-progress-circular {
+    width: 32px;
+    height: 32px;
+}
+
+.q-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.q-rag-green { color: var(--q-success); border-color: var(--q-success) !important; }
+.q-rag-amber { color: var(--q-warning); border-color: var(--q-warning) !important; }
+.q-rag-red { color: var(--q-error); border-color: var(--q-error) !important; }
+
+/* ---------- Diálogos y drawer ---------- */
+.mud-dialog .mud-dialog-title,
+.q-dialog .mud-dialog-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    border-bottom: 1px solid var(--q-border-header);
+}
+
+.mud-dialog .mud-dialog-actions,
+.q-dialog .mud-dialog-actions {
+    border-top: 1px solid var(--q-border-header);
+    padding: 12px 24px;
+}
+
+.mud-dialog .mud-dialog-actions .mud-button-root,
+.q-dialog .mud-dialog-actions .mud-button-root {
+    min-width: 140px;
+}
+
+.q-confirm.mud-dialog {
+    border-radius: 20px;
+    max-width: 500px;
+}
+
+.q-drawer.mud-drawer {
+    width: 750px !important;
+    max-width: 100vw;
+}
+
+/* Un drawer cerrado queda a la derecha, fuera de la pantalla: fijo al viewport para que no ensanche la página
+   (sin esto toda pantalla con un QDrawer tiene 750px de más y barra horizontal). */
+.q-drawer.mud-drawer {
+    position: fixed !important;
+}
+
+.q-drawer-frame {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.q-drawer-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--q-fs-xl);
+    font-weight: var(--q-fw-bold);
+    line-height: 1.35;
+}
+
+.q-drawer-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--q-border-header);
+}
+
+.q-drawer-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.q-drawer-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 24px;
+    border-top: 1px solid var(--q-border-header);
+}
+
+.q-drawer-actions .mud-button-root {
+    min-width: 140px;
+}
+
+@media (max-width: 600px) {
+    .q-drawer-actions {
+        padding: 12px 16px;
+    }
+
+    .q-drawer-actions .mud-button-root {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+/* ---------- Componentes de layout (QPageShell, QSection, QToolbar, QFormLayout, QInfoList) ---------- */
+.q-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-page-gap);
+    width: 100%;
+    min-width: 0;
+}
+
+.q-page--medium {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.q-page--narrow {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.q-section {
+    background: var(--q-paper);
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
+    box-shadow: var(--q-shadow-card);
+    min-width: 0;
+}
+
+.q-section--plain {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+/* El título queda a la misma altura con o sin subtítulo (arriba); ícono y acciones, alineados al título. */
+.q-section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--q-space-3);
+    padding: var(--q-space-5) var(--q-space-6) 0;
+}
+
+.q-section-header > .q-section-icon {
+    flex: none;
+}
+
+.q-section-header > .q-section-actions {
+    margin-top: calc(-1 * var(--q-space-2));
+}
+
+.q-section--plain .q-section-header {
+    padding: 0 0 var(--q-space-3);
+}
+
+.q-section-icon.mud-icon-root {
+    color: var(--q-primary);
+}
+
+.q-section-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.q-section-title {
+    margin: 0;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    line-height: 1.4;
+    color: var(--q-text);
+}
+
+.q-section-subtitle {
+    margin: 2px 0 0;
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.q-section-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-2);
+}
+
+.q-section-body {
+    padding: var(--q-space-4) var(--q-space-6) var(--q-space-6);
+}
+
+.q-section--plain .q-section-body {
+    padding: 0;
+}
+
+.q-section-body--flush {
+    padding: var(--q-space-3) 0 0;
+}
+
+.q-section-body--flush > .q-table-paper:last-child {
+    border-radius: 0 0 var(--q-radius-card) var(--q-radius-card);
+}
+
+.q-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-3);
+    min-height: var(--q-control-height);
+}
+
+.q-toolbar-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-2);
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.q-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-2);
+    margin-left: auto;
+}
+
+.q-toolbar .mud-input-control,
+.q-toolbar .mud-select {
+    margin-top: 0;
+}
+
+.q-toolbar .mud-input-control:not(.q-search) {
+    max-width: 240px;
+}
+
+.q-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-6);
+}
+
+.q-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--q-space-4);
+    align-items: start;
+}
+
+.q-form--cols-1 .q-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.q-form--cols-2 .q-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.q-form--cols-3 .q-form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.q-form-full {
+    grid-column: 1 / -1;
+}
+
+.q-form-grid .mud-input-control {
+    margin-top: 0;
+}
+
+.q-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-3);
+    padding-top: var(--q-space-4);
+    border-top: 1px solid var(--q-border-header);
+}
+
+.q-form-actions .mud-button-root {
+    min-width: 140px;
+}
+
+@media (max-width: 760px) {
+    .q-form--cols-2 .q-form-grid,
+    .q-form--cols-3 .q-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .q-form-actions .mud-button-root {
+        flex: 1 1 auto;
+    }
+
+    .q-section-header {
+        padding: var(--q-space-4) var(--q-space-4) 0;
+        flex-wrap: wrap;
+    }
+
+    .q-section-body {
+        padding: var(--q-space-3) var(--q-space-4) var(--q-space-4);
+    }
+
+    .q-section-body--flush {
+        padding: var(--q-space-3) 0 0;
+    }
+}
+
+.q-info-list {
+    display: grid;
+    grid-template-columns: minmax(120px, 40%) 1fr;
+    margin: 0;
+}
+
+.q-info-item {
+    display: contents;
+}
+
+.q-info-item dt,
+.q-info-item dd {
+    margin: 0;
+    padding: var(--q-space-2) 0;
+    font-size: var(--q-fs-base);
+    border-bottom: 1px solid #f1f3f7;
+    min-width: 0;
+}
+
+.q-info-item dt {
+    color: var(--q-text-2);
+    padding-right: var(--q-space-4);
+}
+
+.q-info-item dd {
+    color: var(--q-text);
+    font-weight: var(--q-fw-medium);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.q-info-item:last-child dt,
+.q-info-item:last-child dd {
+    border-bottom: 0;
+}
+
+/* Lista de filas dentro de una sección (proyectos del perfil, últimos movimientos). */
+.q-list-row {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-3);
+    padding: var(--q-space-3) 0;
+    border-bottom: 1px solid #f1f3f7;
+}
+
+.q-list-row:last-child {
+    border-bottom: 0;
+}
+
+.q-list-row-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.q-list-row-title {
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.q-list-row-meta {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+/* Columnas de página: principal + lateral (detalle con resumen al costado). */
+.q-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: var(--q-page-gap);
+    align-items: start;
+}
+
+.q-columns--even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.q-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-page-gap);
+    min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .q-columns,
+    .q-columns--even {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+b, strong {
+    font-weight: var(--q-fw-semibold);
+}
+
+.mud-button-filled.mud-button-filled-primary:hover {
+    box-shadow: var(--q-shadow-btn-hover);
+}
+
+.mud-snackbar {
+    min-width: 300px;
+}
+
+@keyframes q-fade-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes q-slide-in {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.q-slide-in {
+    animation: q-slide-in .3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ---------- Títulos dentro de una sección y perfil ---------- */
+.q-subheading {
+    margin: 0 0 var(--q-space-4);
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.q-profile-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-5);
+    flex-wrap: wrap;
+}
+
+.q-profile-avatar.mud-avatar {
+    width: 88px;
+    height: 88px;
+    font-size: 1.75rem;
+}
+
+.q-profile-identity-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--q-space-1);
+    min-width: 0;
+}
+
+.q-profile-name {
+    margin: 0;
+    font-size: var(--q-fs-xl);
+    font-weight: var(--q-fw-bold);
+    line-height: 1.3;
+}
+
+.q-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-1) var(--q-space-4);
+}
+
+.q-switch-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-1);
+}
+
+.q-toolbar-divider {
+    align-self: stretch;
+    width: 1px;
+    margin: var(--q-space-1) var(--q-space-1);
+    background: var(--q-border-header);
+}
+
+/* Pestañas como los botones: sin mayúsculas, peso 500. */
+.mud-tab {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: var(--q-fw-medium);
+}
+
+/* MudTabs dentro de una página: tira sin fondo con una línea abajo y cada panel separado con el espaciado de la página.
+   Los bloques de un panel se apilan con el mismo ritmo que en QPageShell. */
+.q-page .mud-tabs-tabbar,
+.q-page .mud-tabs-tabbar-inner {
+    background: transparent;
+}
+
+.q-page .mud-tabs-tabbar {
+    border-bottom: 1px solid var(--q-border-header);
+}
+
+.q-page .mud-tab {
+    min-width: 0;
+    padding: var(--q-space-3) var(--q-space-4);
+}
+
+.q-page .mud-tabs-panels {
+    padding-top: var(--q-page-gap);
+}
+
+.q-tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-page-gap);
+    min-width: 0;
+}
+
+/* En el celular las pestañas se acomodan en renglones (sin flechas de desplazamiento) y sin íconos. */
+@media (max-width: 600px) {
+    .q-page .mud-tabs-tabbar-wrapper {
+        flex-wrap: wrap;
+        width: 100%;
+        transform: none !important;
+    }
+
+    .q-page .mud-tabs-scroll-button,
+    .q-page .mud-tab-slider {
+        display: none;
+    }
+
+    .q-page .mud-tab {
+        flex: 1 1 auto;
+        width: auto;
+        min-height: 40px;
+        padding: var(--q-space-2) var(--q-space-3);
+        border-bottom: 2px solid transparent;
+    }
+
+    .q-page .mud-tab.mud-tab-active {
+        border-bottom-color: var(--q-primary);
+    }
+
+    .q-page .mud-tab .mud-icon-root {
+        display: none;
+    }
+}
+
+.q-toolbar-actions .q-search {
+    min-width: 320px;
+}
+
+@media (max-width: 600px) {
+    .q-toolbar-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .q-toolbar-actions .q-search {
+        min-width: 0;
+    }
+
+    .q-toolbar-actions .mud-input-control:not(.q-search) {
+        flex: 1 1 140px;
+        max-width: none;
+    }
+
+    /* El separador vertical no tiene sentido cuando la barra se parte en renglones. */
+    .q-toolbar-divider {
+        display: none;
+    }
+}

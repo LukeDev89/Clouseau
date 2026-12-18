@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="InventoryTitle" xml:space="preserve"><value>Inventory</value></data>
+  <data name="InventorySubtitle" xml:space="preserve"><value>Equipment, software subscriptions and assignments</value></data>
+  <data name="KpiAssets" xml:space="preserve"><value>Assets</value></data>
+  <data name="KpiAssetsFmt" xml:space="preserve"><value>Assigned: {0} · available: {1}</value></data>
+  <data name="KpiRepair" xml:space="preserve"><value>In repair</value></data>
+  <data name="KpiSeats" xml:space="preserve"><value>Seats in use</value></data>
+  <data name="KpiSubscriptionsFmt" xml:space="preserve"><value>Active subscriptions: {0}</value></data>
+  <data name="KpiRenewals" xml:space="preserve"><value>To renew</value></data>
+  <data name="KpiRenewalsDetail" xml:space="preserve"><value>Within 30 days or overdue</value></data>
+  <data name="KpiMonthlyCost" xml:space="preserve"><value>Cost this month</value></data>
+  <data name="KpiMonthlyCostDetail" xml:space="preserve"><value>Subscriptions + equipment depreciation</value></data>
+  <data name="TabAssets" xml:space="preserve"><value>Assets</value></data>
+  <data name="TabSubscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="MyEquipment" xml:space="preserve"><value>My equipment</value></data>
+  <data name="MyEquipmentSubtitle" xml:space="preserve"><value>What the company assigned to you</value></data>
+  <data name="SearchAssets" xml:space="preserve"><value>Search asset or person</value></data>
+  <data name="SearchSubscriptions" xml:space="preserve"><value>Search by name or vendor</value></data>
+  <data name="Asset" xml:space="preserve"><value>Asset</value></data>
+  <data name="AssetNotFound" xml:space="preserve"><value>Asset not found</value></data>
+  <data name="Assets" xml:space="preserve"><value>Equipment</value></data>
+  <data name="Subscriptions" xml:space="preserve"><value>Software subscriptions</value></data>
+  <data name="NewAsset" xml:space="preserve"><value>New asset</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="CodeHelp" xml:space="preserve"><value>Unique identifier (for example, NB-0042)</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Model" xml:space="preserve"><value>Model</value></data>
+  <data name="BrandModel" xml:space="preserve"><value>Brand and model</value></data>
+  <data name="Serial" xml:space="preserve"><value>Serial number</value></data>
+  <data name="Specs" xml:space="preserve"><value>Specifications</value></data>
+  <data name="SpecsHelp" xml:space="preserve"><value>Processor, memory, storage, display...</value></data>
+  <data name="Purchase" xml:space="preserve"><value>Purchase</value></data>
+  <data name="PurchaseDate" xml:space="preserve"><value>Purchase date</value></data>
+  <data name="PurchaseCost" xml:space="preserve"><value>Purchase cost</value></data>
+  <data name="Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="UsefulLife" xml:space="preserve"><value>Useful life</value></data>
+  <data name="UsefulLifeHelp" xml:space="preserve"><value>Months over which the cost is depreciated</value></data>
+  <data name="MonthsFmt" xml:space="preserve"><value>{0} months</value></data>
+  <data name="MonthlyDepreciation" xml:space="preserve"><value>Monthly depreciation</value></data>
+  <data name="BookValue" xml:space="preserve"><value>Book value</value></data>
+  <data name="Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="AssignedTo" xml:space="preserve"><value>Assigned to</value></data>
+  <data name="SinceFmt" xml:space="preserve"><value>Since {0}</value></data>
+  <data name="NoAssets" xml:space="preserve"><value>No assets</value></data>
+  <data name="NoAssetsText" xml:space="preserve"><value>Add the company's laptops, monitors and phones to know who has what.</value></data>
+  <data name="CurrentHolder" xml:space="preserve"><value>Current holder</value></data>
+  <data name="NotAssigned" xml:space="preserve"><value>Not assigned to anyone.</value></data>
+  <data name="Current" xml:space="preserve"><value>Current</value></data>
+  <data name="Assign" xml:space="preserve"><value>Assign</value></data>
+  <data name="AssignNotesHelp" xml:space="preserve"><value>Accessories handed over, condition...</value></data>
+  <data name="AssignedOk" xml:space="preserve"><value>Asset assigned.</value></data>
+  <data name="Return" xml:space="preserve"><value>Register return</value></data>
+  <data name="ReturnFromFmt" xml:space="preserve"><value>Return from {0}</value></data>
+  <data name="StatusAfterReturn" xml:space="preserve"><value>Status after the return</value></data>
+  <data name="ReturnNotesHelp" xml:space="preserve"><value>Condition when received, missing items...</value></data>
+  <data name="ReturnedOk" xml:space="preserve"><value>Return registered.</value></data>
+  <data name="ChangeStatus" xml:space="preserve"><value>Change status</value></data>
+  <data name="ChangeStatusAssignedConfirm" xml:space="preserve"><value>The asset is assigned: changing the status registers the return. Continue?</value></data>
+  <data name="DeleteAssetConfirm" xml:space="preserve"><value>Only an asset that was never assigned can be deleted; otherwise mark it as Retired.</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="AddNote" xml:space="preserve"><value>Add</value></data>
+  <data name="AddNotePlaceholder" xml:space="preserve"><value>Add a note</value></data>
+  <data name="EventCreated" xml:space="preserve"><value>Created</value></data>
+  <data name="EventUpdated" xml:space="preserve"><value>Data updated</value></data>
+  <data name="EventAssigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="EventReturned" xml:space="preserve"><value>Returned</value></data>
+  <data name="EventStatusChanged" xml:space="preserve"><value>Status change</value></data>
+  <data name="EventNote" xml:space="preserve"><value>Note</value></data>
+  <data name="KindLaptop" xml:space="preserve"><value>Laptop</value></data>
+  <data name="KindMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="KindPhone" xml:space="preserve"><value>Phone</value></data>
+  <data name="KindPeripheral" xml:space="preserve"><value>Peripheral</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Other</value></data>
+  <data name="StateAvailable" xml:space="preserve"><value>Available</value></data>
+  <data name="StateAssigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="StateRepair" xml:space="preserve"><value>In repair</value></data>
+  <data name="StateLost" xml:space="preserve"><value>Lost</value></data>
+  <data name="StateRetired" xml:space="preserve"><value>Retired</value></data>
+  <data name="PeriodMonthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="PeriodAnnual" xml:space="preserve"><value>Annual</value></data>
+  <data name="PeriodOneTime" xml:space="preserve"><value>One-time</value></data>
+  <data name="NewSubscription" xml:space="preserve"><value>New subscription</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Vendor" xml:space="preserve"><value>Vendor</value></data>
+  <data name="Seats" xml:space="preserve"><value>Seats</value></data>
+  <data name="SeatsFmt" xml:space="preserve"><value>{0} of {1} seats in use</value></data>
+  <data name="BillingPeriod" xml:space="preserve"><value>Billing</value></data>
+  <data name="Cost" xml:space="preserve"><value>Cost</value></data>
+  <data name="CostHelp" xml:space="preserve"><value>Total for the period, all seats</value></data>
+  <data name="MonthlyCost" xml:space="preserve"><value>Monthly cost</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Start</value></data>
+  <data name="RenewalDate" xml:space="preserve"><value>Renewal</value></data>
+  <data name="EndDate" xml:space="preserve"><value>Cancelled on</value></data>
+  <data name="EndDateHelp" xml:space="preserve"><value>Last paid day</value></data>
+  <data name="Ended" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="RenewalSoon" xml:space="preserve"><value>Renewing soon</value></data>
+  <data name="IncludeEnded" xml:space="preserve"><value>Include cancelled</value></data>
+  <data name="RenewalInFmt" xml:space="preserve"><value>Renews in {0} days</value></data>
+  <data name="RenewalToday" xml:space="preserve"><value>Renews today</value></data>
+  <data name="RenewalOverdueFmt" xml:space="preserve"><value>Renewal overdue by {0} days</value></data>
+  <data name="Renew" xml:space="preserve"><value>Register renewal</value></data>
+  <data name="RenewedFmt" xml:space="preserve"><value>Next renewal: {0}.</value></data>
+  <data name="SeatAssignments" xml:space="preserve"><value>Assigned seats</value></data>
+  <data name="AssignSeatTo" xml:space="preserve"><value>Assign a seat to</value></data>
+  <data name="AssignSeat" xml:space="preserve"><value>Assign</value></data>
+  <data name="Release" xml:space="preserve"><value>Release</value></data>
+  <data name="NoSeats" xml:space="preserve"><value>No seats assigned.</value></data>
+  <data name="NoSubscriptions" xml:space="preserve"><value>No subscriptions</value></data>
+  <data name="NoSubscriptionsText" xml:space="preserve"><value>Register what the company pays for (Office, IDEs, tools) to track seats, costs and renewals.</value></data>
+  <data name="NoEquipment" xml:space="preserve"><value>No equipment assigned</value></data>
+  <data name="NoEquipmentMine" xml:space="preserve"><value>When the company assigns you equipment or a subscription you will see it here.</value></data>
+  <data name="NoEquipmentText" xml:space="preserve"><value>This person has no equipment or subscriptions assigned.</value></data>
+  <data name="EquipmentHelp" xml:space="preserve"><value>If something does not match what you have, let HR know.</value></data>
+  <data name="Unassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="KpiRepairDetail" xml:space="preserve"><value>Out of use until they come back</value></data>
+  <data name="NoEvents" xml:space="preserve"><value>No events yet</value></data>
+  <data name="NoEventsText" xml:space="preserve"><value>Assignments, returns, status changes and notes show up here.</value></data>
+</root>

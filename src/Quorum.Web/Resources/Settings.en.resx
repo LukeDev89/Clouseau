@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CompanyTitle" xml:space="preserve"><value>Company</value></data>
+  <data name="CompanySubtitle" xml:space="preserve"><value>Company details, currencies and working hours</value></data>
+  <data name="CompanyData" xml:space="preserve"><value>Company details</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="LegalName" xml:space="preserve"><value>Legal name</value></data>
+  <data name="TaxId" xml:space="preserve"><value>Tax ID</value></data>
+  <data name="Currencies" xml:space="preserve"><value>Currencies</value></data>
+  <data name="DefaultCurrency" xml:space="preserve"><value>Default currency</value></data>
+  <data name="ReportsCurrency" xml:space="preserve"><value>Reporting currency</value></data>
+  <data name="Workday" xml:space="preserve"><value>Working hours</value></data>
+  <data name="HoursPerDay" xml:space="preserve"><value>Hours per day</value></data>
+  <data name="WeekStarts" xml:space="preserve"><value>Week starts on</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="WorkingDays" xml:space="preserve"><value>Working days</value></data>
+  <data name="RulesHours" xml:space="preserve"><value>Time entry rules</value></data>
+  <data name="MaxHoursPerDay" xml:space="preserve"><value>Max hours per day</value></data>
+  <data name="AllowFuture" xml:space="preserve"><value>Allow logging time on future days</value></data>
+  <data name="OvertimeComment" xml:space="preserve"><value>Require a comment on overtime</value></data>
+  <data name="LockApproved" xml:space="preserve"><value>Lock approved time</value></data>
+  <data name="MailTitle" xml:space="preserve"><value>Email</value></data>
+  <data name="MailSubtitle" xml:space="preserve"><value>Outgoing server for notifications and password recovery</value></data>
+  <data name="Provider" xml:space="preserve"><value>Provider</value></data>
+  <data name="Sender" xml:space="preserve"><value>Sender address</value></data>
+  <data name="SenderName" xml:space="preserve"><value>Sender name</value></data>
+  <data name="TenantId" xml:space="preserve"><value>Tenant ID</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="SecretSaved" xml:space="preserve"><value>A secret is stored: leave it empty to keep it.</value></data>
+  <data name="Server" xml:space="preserve"><value>SMTP server</value></data>
+  <data name="Port" xml:space="preserve"><value>Port</value></data>
+  <data name="SmtpUser" xml:space="preserve"><value>User</value></data>
+  <data name="SmtpPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="UseTls" xml:space="preserve"><value>Use TLS</value></data>
+  <data name="TestRecipient" xml:space="preserve"><value>Send test to</value></data>
+  <data name="SendTest" xml:space="preserve"><value>Test mail</value></data>
+  <data name="TestRecipientRequired" xml:space="preserve"><value>Enter the address to send the test to.</value></data>
+  <data name="TestSent" xml:space="preserve"><value>Test email sent.</value></data>
+  <data name="TestFailedFmt" xml:space="preserve"><value>Could not send: {0}</value></data>
+  <data name="Queue" xml:space="preserve"><value>Outbox</value></data>
+  <data name="SearchQueue" xml:space="preserve"><value>Search by recipient or subject</value></data>
+  <data name="ToLabel" xml:space="preserve"><value>To</value></data>
+  <data name="MailSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Attempts" xml:space="preserve"><value>Attempts</value></data>
+  <data name="ExchangeRatesTitle" xml:space="preserve"><value>Exchange rates</value></data>
+  <data name="ExchangeRatesSubtitle" xml:space="preserve"><value>Official dollar (sell) from DolarApi and manual entries</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Update now</value></data>
+  <data name="ManualLoad" xml:space="preserve"><value>Manual entry</value></data>
+  <data name="Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="ExchangeRate" xml:space="preserve"><value>Rate</value></data>
+  <data name="ExchangeRateInArs" xml:space="preserve"><value>Rate in ARS</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="UpdatedFmt" xml:space="preserve"><value>Rates updated: {0}.</value></data>
+  <data name="AuditTitle" xml:space="preserve"><value>Audit log</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Who did what and when</value></data>
+  <data name="SearchAudit" xml:space="preserve"><value>Search by user, entity or data</value></data>
+  <data name="Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Period" xml:space="preserve"><value>Period</value></data>
+  <data name="User" xml:space="preserve"><value>User</value></data>
+  <data name="Entity" xml:space="preserve"><value>Entity</value></data>
+  <data name="Ip" xml:space="preserve"><value>IP</value></data>
+  <data name="ViewData" xml:space="preserve"><value>View data</value></data>
+  <data name="UsersTitle" xml:space="preserve"><value>Users and roles</value></data>
+  <data name="UsersSubtitle" xml:space="preserve"><value>Access, roles and permissions</value></data>
+  <data name="TabUsers" xml:space="preserve"><value>Users</value></data>
+  <data name="TabRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="SearchUsers" xml:space="preserve"><value>Search by user, name or email</value></data>
+  <data name="NewUser" xml:space="preserve"><value>New user</value></data>
+  <data name="EditUser" xml:space="preserve"><value>Edit user</value></data>
+  <data name="Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="LastLogin" xml:space="preserve"><value>Last sign-in</value></data>
+  <data name="Locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="Mail" xml:space="preserve"><value>Email</value></data>
+  <data name="LinkedPerson" xml:space="preserve"><value>Linked person</value></data>
+  <data name="InitialPassword" xml:space="preserve"><value>Initial password</value></data>
+  <data name="InitialPasswordHelp" xml:space="preserve"><value>Empty: one is generated. It is emailed if the user has an email and mail is set up; otherwise you see it when saving. It must be changed on first sign-in.</value></data>
+  <data name="Security" xml:space="preserve"><value>Security</value></data>
+  <data name="LockedUntilFmt" xml:space="preserve"><value>Locked until {0}.</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset password</value></data>
+  <data name="ResetConfirm" xml:space="preserve"><value>A new password is generated and the user is signed out everywhere.</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Unlocked" xml:space="preserve"><value>User unlocked.</value></data>
+  <data name="CloseSessions" xml:space="preserve"><value>Sign out everywhere</value></data>
+  <data name="SessionsClosed" xml:space="preserve"><value>Sessions closed.</value></data>
+  <data name="NewRole" xml:space="preserve"><value>New role</value></data>
+  <data name="Factory" xml:space="preserve"><value>Built-in</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="RoleSummaryFmt" xml:space="preserve"><value>{0} permissions · {1} users</value></data>
+  <data name="FactoryRoleHelp" xml:space="preserve"><value>Built-in roles cannot be edited: create a new role to combine permissions.</value></data>
+  <data name="Role_Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role_ProjectManager" xml:space="preserve"><value>Project manager</value></data>
+  <data name="Role_HumanResources" xml:space="preserve"><value>Human resources</value></data>
+  <data name="Role_Finance" xml:space="preserve"><value>Finance</value></data>
+  <data name="Role_Collaborator" xml:space="preserve"><value>Collaborator</value></data>
+  <data name="SettingsGroup_Organization" xml:space="preserve"><value>Organization</value></data>
+  <data name="SettingsGroup_Organization_Text" xml:space="preserve"><value>Company data, access and change log</value></data>
+  <data name="SettingsGroup_Modules" xml:space="preserve"><value>Modules</value></data>
+  <data name="SettingsGroup_Modules_Text" xml:space="preserve"><value>Catalogs and rules for hours, absences and projects</value></data>
+  <data name="SettingsGroup_Integrations" xml:space="preserve"><value>Integrations</value></data>
+  <data name="SettingsGroup_Integrations_Text" xml:space="preserve"><value>External services used by Quorum</value></data>
+  <data name="SettingsItem_ConfigCompany" xml:space="preserve"><value>Name, currencies, workday and working days</value></data>
+  <data name="SettingsItem_ConfigUsers" xml:space="preserve"><value>Users, roles and access permissions</value></data>
+  <data name="SettingsItem_ConfigAudit" xml:space="preserve"><value>Who did what and when</value></data>
+  <data name="SettingsItem_ConfigActivities" xml:space="preserve"><value>Activity types to log hours</value></data>
+  <data name="SettingsItem_ConfigAbsences" xml:space="preserve"><value>Vacations, leaves and their rules</value></data>
+  <data name="SettingsItem_ConfigHolidays" xml:space="preserve"><value>National and company holidays</value></data>
+  <data name="SettingsItem_ConfigRag" xml:space="preserve"><value>Weights and thresholds of the project traffic light</value></data>
+  <data name="SettingsItem_ConfigMail" xml:space="preserve"><value>Mail server and outgoing queue</value></data>
+  <data name="SettingsItem_ConfigExchangeRates" xml:space="preserve"><value>USD and EUR rates in pesos</value></data>
+  <data name="SettingsItem_ConfigBoards" xml:space="preserve"><value>Connections to Azure DevOps and other boards</value></data>
+  <data name="MailServer" xml:space="preserve"><value>Sending server</value></data>
+  <data name="MailServerText" xml:space="preserve"><value>Provider, sender and credentials of outgoing mail</value></data>
+  <data name="SendTestText" xml:space="preserve"><value>Save the changes and send a mail to check the settings</value></data>
+  <data name="SendTestButton" xml:space="preserve"><value>Send test</value></data>
+  <data name="QueueText" xml:space="preserve"><value>Latest mails queued by Quorum and their status</value></data>
+  <data name="QueueEmpty" xml:space="preserve"><value>The queue is empty</value></data>
+  <data name="QueueEmptyText" xml:space="preserve"><value>When Quorum sends notifications by mail you will see them here.</value></data>
+  <data name="MailStatus_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="MailStatus_Sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="MailStatus_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="LoadedRates" xml:space="preserve"><value>Loaded rates</value></data>
+  <data name="LoadedRatesText" xml:space="preserve"><value>Value of each currency in pesos per day; reports use the one of the day or the closest previous one</value></data>
+  <data name="NoRates" xml:space="preserve"><value>No rates yet</value></data>
+  <data name="NoRatesText" xml:space="preserve"><value>Get today's rates from DolarApi or enter one by hand.</value></data>
+  <data name="RateSource_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="RateSource_DolarApi" xml:space="preserve"><value>DolarApi</value></data>
+  <data name="AuditAction_auth.login" xml:space="preserve"><value>Sign-in</value></data>
+  <data name="AuditAction_auth.loginFailed" xml:space="preserve"><value>Failed sign-in</value></data>
+  <data name="AuditAction_auth.logout" xml:space="preserve"><value>Sign-out</value></data>
+  <data name="AuditAction_auth.passwordChanged" xml:space="preserve"><value>Password changed</value></data>
+  <data name="AuditAction_auth.passwordRestored" xml:space="preserve"><value>Password restored</value></data>
+  <data name="AuditAction_auth.recoveryRequested" xml:space="preserve"><value>Recovery requested</value></data>
+  <data name="AuditAction_auth.refreshReused" xml:space="preserve"><value>Reused session (blocked)</value></data>
+  <data name="AuditAction_auth.sessionRevoked" xml:space="preserve"><value>Session revoked</value></data>
+  <data name="AuditAction_auth.userLocked" xml:space="preserve"><value>User locked by attempts</value></data>
+  <data name="AuditAction_users.created" xml:space="preserve"><value>User created</value></data>
+  <data name="AuditAction_users.updated" xml:space="preserve"><value>User updated</value></data>
+  <data name="AuditAction_users.passwordReset" xml:space="preserve"><value>Password reset</value></data>
+  <data name="AuditAction_users.sessionsRevoked" xml:space="preserve"><value>Sessions revoked</value></data>
+  <data name="AuditAction_users.unlocked" xml:space="preserve"><value>User unlocked</value></data>
+  <data name="AuditAction_roles.created" xml:space="preserve"><value>Role created</value></data>
+  <data name="AuditAction_roles.updated" xml:space="preserve"><value>Role updated</value></data>
+  <data name="AuditAction_roles.deleted" xml:space="preserve"><value>Role deleted</value></data>
+  <data name="AuditAction_system.companyUpdated" xml:space="preserve"><value>Company data updated</value></data>
+  <data name="AuditAction_system.mailUpdated" xml:space="preserve"><value>Mail settings updated</value></data>
+  <data name="AuditAction_system.exchangeRateLoaded" xml:space="preserve"><value>Exchange rate loaded</value></data>
+  <data name="AuditAction_system.exchangeRateDeleted" xml:space="preserve"><value>Exchange rate deleted</value></data>
+  <data name="AuditAction_people.created" xml:space="preserve"><value>Person created</value></data>
+  <data name="AuditAction_people.updated" xml:space="preserve"><value>Person updated</value></data>
+  <data name="AuditAction_people.profileUpdated" xml:space="preserve"><value>Profile updated</value></data>
+  <data name="AuditAction_people.avatarChanged" xml:space="preserve"><value>Photo changed</value></data>
+  <data name="AuditAction_people.catalogSaved" xml:space="preserve"><value>Catalog saved</value></data>
+  <data name="AuditAction_people.catalogDeleted" xml:space="preserve"><value>Catalog deleted</value></data>
+  <data name="AuditAction_people.costSaved" xml:space="preserve"><value>Cost saved</value></data>
+  <data name="AuditAction_people.costDeleted" xml:space="preserve"><value>Cost deleted</value></data>
+  <data name="AuditAction_people.externalAccountSaved" xml:space="preserve"><value>External account saved</value></data>
+  <data name="AuditAction_people.externalAccountDeleted" xml:space="preserve"><value>External account deleted</value></data>
+  <data name="AuditAction_people.teamSaved" xml:space="preserve"><value>Team saved</value></data>
+  <data name="AuditAction_people.teamDeleted" xml:space="preserve"><value>Team deleted</value></data>
+  <data name="AuditAction_people.memberSaved" xml:space="preserve"><value>Member saved</value></data>
+  <data name="AuditAction_people.memberDeleted" xml:space="preserve"><value>Member removed</value></data>
+  <data name="AuditAction_clients.saved" xml:space="preserve"><value>Client saved</value></data>
+  <data name="AuditAction_clients.deleted" xml:space="preserve"><value>Client deleted</value></data>
+  <data name="AuditAction_clients.contactSaved" xml:space="preserve"><value>Contact saved</value></data>
+  <data name="AuditAction_clients.contactDeleted" xml:space="preserve"><value>Contact deleted</value></data>
+  <data name="AuditAction_contracts.saved" xml:space="preserve"><value>Contract saved</value></data>
+  <data name="AuditAction_contracts.deleted" xml:space="preserve"><value>Contract deleted</value></data>
+  <data name="AuditAction_contracts.rateSaved" xml:space="preserve"><value>Rate saved</value></data>
+  <data name="AuditAction_contracts.rateDeleted" xml:space="preserve"><value>Rate deleted</value></data>
+  <data name="AuditAction_projects.saved" xml:space="preserve"><value>Project saved</value></data>
+  <data name="AuditAction_projects.deleted" xml:space="preserve"><value>Project deleted</value></data>
+  <data name="AuditAction_projects.assignmentSaved" xml:space="preserve"><value>Assignment saved</value></data>
+  <data name="AuditAction_projects.assignmentDeleted" xml:space="preserve"><value>Assignment deleted</value></data>
+  <data name="AuditAction_timesheets.submit" xml:space="preserve"><value>Hours submitted</value></data>
+  <data name="AuditAction_timesheets.import" xml:space="preserve"><value>Hours imported</value></data>
+  <data name="AuditAction_timesheets.closePeriod" xml:space="preserve"><value>Period closed</value></data>
+  <data name="AuditAction_timesheets.reopenPeriod" xml:space="preserve"><value>Period reopened</value></data>
+  <data name="AuditAction_absences.requestCreated" xml:space="preserve"><value>Absence requested</value></data>
+  <data name="AuditAction_absences.requestApproved" xml:space="preserve"><value>Absence approved</value></data>
+  <data name="AuditAction_absences.requestRejected" xml:space="preserve"><value>Absence rejected</value></data>
+  <data name="AuditAction_absences.requestCancelled" xml:space="preserve"><value>Absence cancelled</value></data>
+  <data name="AuditAction_absences.typeCreated" xml:space="preserve"><value>Absence type created</value></data>
+  <data name="AuditAction_absences.typeUpdated" xml:space="preserve"><value>Absence type updated</value></data>
+  <data name="AuditAction_absences.typeDeleted" xml:space="preserve"><value>Absence type deleted</value></data>
+  <data name="AuditAction_absences.allowanceLoaded" xml:space="preserve"><value>Allowance loaded</value></data>
+  <data name="AuditAction_absences.balanceAdjusted" xml:space="preserve"><value>Balance adjusted</value></data>
+  <data name="AuditAction_absences.yearClosed" xml:space="preserve"><value>Year closed</value></data>
+  <data name="AuditAction_absences.holidaySaved" xml:space="preserve"><value>Holiday saved</value></data>
+  <data name="AuditAction_absences.holidayDeleted" xml:space="preserve"><value>Holiday deleted</value></data>
+  <data name="AuditAction_absences.holidaysImported" xml:space="preserve"><value>Holidays imported</value></data>
+  <data name="AuditAction_feedback.cycleOpened" xml:space="preserve"><value>Feedback cycle opened</value></data>
+  <data name="AuditAction_feedback.cycleClosed" xml:space="preserve"><value>Feedback cycle closed</value></data>
+  <data name="AuditAction_feedback.cycleReopened" xml:space="preserve"><value>Feedback cycle reopened</value></data>
+  <data name="AuditAction_feedback.reviewShared" xml:space="preserve"><value>Review shared</value></data>
+  <data name="AuditAction_feedback.reviewAcknowledged" xml:space="preserve"><value>Review acknowledged</value></data>
+  <data name="AuditAction_feedback.reviewReassigned" xml:space="preserve"><value>Reviewer changed</value></data>
+  <data name="AuditAction_feedback.reviewDeleted" xml:space="preserve"><value>Review deleted</value></data>
+  <data name="AuditAction_incidents.created" xml:space="preserve"><value>Incident reported</value></data>
+  <data name="AuditAction_incidents.updated" xml:space="preserve"><value>Incident updated</value></data>
+  <data name="AuditAction_incidents.stateChanged" xml:space="preserve"><value>Incident state changed</value></data>
+  <data name="AuditAction_incidents.note" xml:space="preserve"><value>Follow-up note</value></data>
+  <data name="AuditAction_inventory.assetAssigned" xml:space="preserve"><value>Asset assigned</value></data>
+  <data name="AuditAction_inventory.assetReturned" xml:space="preserve"><value>Asset returned</value></data>
+  <data name="AuditAction_inventory.assetDeleted" xml:space="preserve"><value>Asset deleted</value></data>
+  <data name="AuditAction_inventory.subscriptionDeleted" xml:space="preserve"><value>Subscription deleted</value></data>
+  <data name="AuditAction_wall.channelArchived" xml:space="preserve"><value>Channel archived</value></data>
+  <data name="AuditAction_wall.channelRestored" xml:space="preserve"><value>Channel restored</value></data>
+  <data name="AuditAction_wall.postDeletedByModerator" xml:space="preserve"><value>Post removed by moderator</value></data>
+  <data name="AuditAction_wall.commentDeletedByModerator" xml:space="preserve"><value>Comment removed by moderator</value></data>
+  <data name="AuditAction_Boards.ConnectionCreated" xml:space="preserve"><value>Board connection created</value></data>
+  <data name="AuditAction_Boards.ConnectionUpdated" xml:space="preserve"><value>Board connection updated</value></data>
+  <data name="AuditAction_Boards.ConnectionDeleted" xml:space="preserve"><value>Board connection deleted</value></data>
+  <data name="AuditAction_Boards.LinkCreated" xml:space="preserve"><value>Board link created</value></data>
+  <data name="AuditAction_Boards.LinkUpdated" xml:space="preserve"><value>Board link updated</value></data>
+  <data name="AuditAction_Boards.LinkDeleted" xml:space="preserve"><value>Board link deleted</value></data>
+  <data name="AuditAction_Boards.InternalTaskCreated" xml:space="preserve"><value>Internal task created</value></data>
+  <data name="AuditAction_Boards.InternalTaskDeleted" xml:space="preserve"><value>Internal task deleted</value></data>
+  <data name="AuditAction_Boards.ActivityTypeCreated" xml:space="preserve"><value>Activity type created</value></data>
+  <data name="AuditAction_Boards.ActivityTypeUpdated" xml:space="preserve"><value>Activity type updated</value></data>
+  <data name="AuditAction_Boards.ActivityTypeDeleted" xml:space="preserve"><value>Activity type deleted</value></data>
+  <data name="AuditAction_rag.publish" xml:space="preserve"><value>RAG published</value></data>
+  <data name="AuditAction_rag.override" xml:space="preserve"><value>RAG overridden</value></data>
+  <data name="AuditAction_rag.factor.create" xml:space="preserve"><value>RAG factor created</value></data>
+  <data name="AuditAction_rag.factor.update" xml:space="preserve"><value>RAG factor updated</value></data>
+  <data name="AuditAction_rag.factor.delete" xml:space="preserve"><value>RAG factor deleted</value></data>
+  <data name="AuditAction_reports.serviceReport.send" xml:space="preserve"><value>Service report sent</value></data>
+  <data name="AuditAction_reports.overhead.create" xml:space="preserve"><value>Overhead cost created</value></data>
+  <data name="AuditAction_reports.overhead.update" xml:space="preserve"><value>Overhead cost updated</value></data>
+  <data name="AuditAction_reports.overhead.delete" xml:space="preserve"><value>Overhead cost deleted</value></data>
+  <data name="AuditArea_auth." xml:space="preserve"><value>Sign-ins</value></data>
+  <data name="AuditArea_users." xml:space="preserve"><value>Users</value></data>
+  <data name="AuditArea_roles." xml:space="preserve"><value>Roles</value></data>
+  <data name="AuditArea_system." xml:space="preserve"><value>System</value></data>
+  <data name="AuditArea_people." xml:space="preserve"><value>People</value></data>
+  <data name="AuditArea_clients." xml:space="preserve"><value>Clients</value></data>
+  <data name="AuditArea_contracts." xml:space="preserve"><value>Contracts</value></data>
+  <data name="AuditArea_projects." xml:space="preserve"><value>Projects</value></data>
+  <data name="AuditArea_timesheets." xml:space="preserve"><value>Hours</value></data>
+  <data name="AuditArea_absences." xml:space="preserve"><value>Absences</value></data>
+  <data name="AuditArea_feedback." xml:space="preserve"><value>Feedback</value></data>
+  <data name="AuditArea_incidents." xml:space="preserve"><value>Incidents</value></data>
+  <data name="AuditArea_inventory." xml:space="preserve"><value>Inventory</value></data>
+  <data name="AuditArea_wall." xml:space="preserve"><value>Wall</value></data>
+  <data name="AuditArea_Boards." xml:space="preserve"><value>Boards</value></data>
+  <data name="AuditArea_rag." xml:space="preserve"><value>RAG</value></data>
+  <data name="AuditArea_reports." xml:space="preserve"><value>Reports</value></data>
+  <data name="AuditEntity_AbsenceBalance" xml:space="preserve"><value>Absence balance</value></data>
+  <data name="AuditEntity_AbsenceRequest" xml:space="preserve"><value>Absence request</value></data>
+  <data name="AuditEntity_AbsenceType" xml:space="preserve"><value>Absence type</value></data>
+  <data name="AuditEntity_ActivityType" xml:space="preserve"><value>Activity type</value></data>
+  <data name="AuditEntity_Asset" xml:space="preserve"><value>Asset</value></data>
+  <data name="AuditEntity_BoardConnection" xml:space="preserve"><value>Board connection</value></data>
+  <data name="AuditEntity_Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="AuditEntity_Client" xml:space="preserve"><value>Client</value></data>
+  <data name="AuditEntity_ClientContact" xml:space="preserve"><value>Contact</value></data>
+  <data name="AuditEntity_Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="AuditEntity_CompanyProfile" xml:space="preserve"><value>Company</value></data>
+  <data name="AuditEntity_Contract" xml:space="preserve"><value>Contract</value></data>
+  <data name="AuditEntity_ContractRate" xml:space="preserve"><value>Rate</value></data>
+  <data name="AuditEntity_CurrencyRate" xml:space="preserve"><value>Exchange rate</value></data>
+  <data name="AuditEntity_FeedbackCycle" xml:space="preserve"><value>Feedback cycle</value></data>
+  <data name="AuditEntity_FeedbackReview" xml:space="preserve"><value>Review</value></data>
+  <data name="AuditEntity_Holiday" xml:space="preserve"><value>Holiday</value></data>
+  <data name="AuditEntity_HrIncident" xml:space="preserve"><value>Incident</value></data>
+  <data name="AuditEntity_JobRole" xml:space="preserve"><value>Job role</value></data>
+  <data name="AuditEntity_MailSettings" xml:space="preserve"><value>Mail</value></data>
+  <data name="AuditEntity_OverheadCost" xml:space="preserve"><value>Overhead cost</value></data>
+  <data name="AuditEntity_PeriodClose" xml:space="preserve"><value>Period close</value></data>
+  <data name="AuditEntity_Person" xml:space="preserve"><value>Person</value></data>
+  <data name="AuditEntity_PersonCostRate" xml:space="preserve"><value>Person cost</value></data>
+  <data name="AuditEntity_PersonExternalAccount" xml:space="preserve"><value>External account</value></data>
+  <data name="AuditEntity_Post" xml:space="preserve"><value>Post</value></data>
+  <data name="AuditEntity_Project" xml:space="preserve"><value>Project</value></data>
+  <data name="AuditEntity_ProjectAssignment" xml:space="preserve"><value>Assignment</value></data>
+  <data name="AuditEntity_ProjectBoardLink" xml:space="preserve"><value>Board link</value></data>
+  <data name="AuditEntity_RagFactor" xml:space="preserve"><value>RAG factor</value></data>
+  <data name="AuditEntity_RagReport" xml:space="preserve"><value>RAG report</value></data>
+  <data name="AuditEntity_Role" xml:space="preserve"><value>Role</value></data>
+  <data name="AuditEntity_Seniority" xml:space="preserve"><value>Seniority</value></data>
+  <data name="AuditEntity_SoftwareSubscription" xml:space="preserve"><value>Subscription</value></data>
+  <data name="AuditEntity_Team" xml:space="preserve"><value>Team</value></data>
+  <data name="AuditEntity_TeamMember" xml:space="preserve"><value>Member</value></data>
+  <data name="AuditEntity_TimeEntry" xml:space="preserve"><value>Time entry</value></data>
+  <data name="AuditEntity_Timesheet" xml:space="preserve"><value>Timesheet</value></data>
+  <data name="AuditEntity_User" xml:space="preserve"><value>User</value></data>
+  <data name="AuditEntity_UserSession" xml:space="preserve"><value>Session</value></data>
+  <data name="AuditEntity_WorkItem" xml:space="preserve"><value>Work item</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Area</value></data>
+  <data name="AuditLog" xml:space="preserve"><value>Change log</value></data>
+  <data name="AuditLogText" xml:space="preserve"><value>User actions, newest first</value></data>
+  <data name="EntityId" xml:space="preserve"><value>Identifier</value></data>
+  <data name="AuditData" xml:space="preserve"><value>Data</value></data>
+  <data name="RoleSummaryOneUserFmt" xml:space="preserve"><value>{0} permissions · 1 user</value></data>
+  <data name="NeverLoggedIn" xml:space="preserve"><value>Never signed in</value></data>
+  <data name="GeneratedPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="GeneratedPasswordText" xml:space="preserve"><value>It could not be emailed (the user has no email or mail is not set up). Hand over these details: this is the only time the password is shown.</value></data>
+  <data name="GeneratedPasswordHint" xml:space="preserve"><value>They sign in on the login screen with this user name and password, and on first sign-in they are asked to choose their own.</value></data>
+  <data name="CopyPassword" xml:space="preserve"><value>Copy password</value></data>
+  <data name="PasswordCopied" xml:space="preserve"><value>Password copied.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>It could not be copied: select it and copy it by hand.</value></data>
+  <data name="PasswordSentByMail" xml:space="preserve"><value>The user name and password were emailed.</value></data>
+  <data name="UserCreated" xml:space="preserve"><value>User created</value></data>
+  <data name="GrantAccess" xml:space="preserve"><value>Give access</value></data>
+  <data name="GrantAccessTextFmt" xml:space="preserve"><value>Creates the user of {0}, linked to their profile. With the Collaborator role they log hours, request absences and use the wall.</value></data>
+  <data name="UserNameHelp" xml:space="preserve"><value>The name used to sign in. Letters, numbers, dot, hyphen and @.</value></data>
+  <data name="AuditAction_wall.announcementRemoved" xml:space="preserve"><value>Announcement removed</value></data>
+  <data name="AuditAction_wall.formExported" xml:space="preserve"><value>Announcement exported to Excel</value></data>
+  <data name="Role_Management" xml:space="preserve"><value>Management</value></data>
+  <data name="PermissionGroup_People" xml:space="preserve"><value>People</value></data>
+  <data name="PermissionGroup_Clients" xml:space="preserve"><value>Clients</value></data>
+  <data name="PermissionGroup_Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="PermissionGroup_Boards" xml:space="preserve"><value>Boards</value></data>
+  <data name="PermissionGroup_TimeTracking" xml:space="preserve"><value>Hours</value></data>
+  <data name="PermissionGroup_Absences" xml:space="preserve"><value>Absences</value></data>
+  <data name="PermissionGroup_Wall" xml:space="preserve"><value>Wall</value></data>
+  <data name="PermissionGroup_Rag" xml:space="preserve"><value>RAG</value></data>
+  <data name="PermissionGroup_Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="PermissionGroup_Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="PermissionGroup_Incidents" xml:space="preserve"><value>Incidents</value></data>
+  <data name="PermissionGroup_Inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="PermissionGroup_System" xml:space="preserve"><value>System</value></data>
+  <data name="Permission_People.View" xml:space="preserve"><value>View people and teams (those of their teams)</value></data>
+  <data name="Permission_People.ViewAll" xml:space="preserve"><value>View every person and team in the company</value></data>
+  <data name="Permission_People.Edit" xml:space="preserve"><value>Edit people and teams</value></data>
+  <data name="Permission_People.ViewCosts" xml:space="preserve"><value>View people costs</value></data>
+  <data name="Permission_People.EditCosts" xml:space="preserve"><value>Edit people costs</value></data>
+  <data name="Permission_Clients.View" xml:space="preserve"><value>View clients (those of their projects)</value></data>
+  <data name="Permission_Clients.Edit" xml:space="preserve"><value>Manage every client</value></data>
+  <data name="Permission_Contracts.Edit" xml:space="preserve"><value>Edit contracts and rates</value></data>
+  <data name="Permission_Projects.View" xml:space="preserve"><value>View projects (of their teams, managed or assigned)</value></data>
+  <data name="Permission_Projects.Edit" xml:space="preserve"><value>Edit the projects they manage or of the teams they lead</value></data>
+  <data name="Permission_Projects.Assign" xml:space="preserve"><value>Assign people to the projects they manage</value></data>
+  <data name="Permission_Projects.ViewAll" xml:space="preserve"><value>View every project and client</value></data>
+  <data name="Permission_Boards.Configure" xml:space="preserve"><value>Configure the board connections of the teams they lead</value></data>
+  <data name="Permission_Boards.ConfigureAll" xml:space="preserve"><value>Configure the board connections of every team</value></data>
+  <data name="Permission_Boards.Sync" xml:space="preserve"><value>View and sync the board connections of their teams</value></data>
+  <data name="Permission_TimeTracking.Log" xml:space="preserve"><value>Log their hours</value></data>
+  <data name="Permission_TimeTracking.ViewTeam" xml:space="preserve"><value>View the hours of their people</value></data>
+  <data name="Permission_TimeTracking.Approve" xml:space="preserve"><value>Approve the hours of their people</value></data>
+  <data name="Permission_TimeTracking.ClosePeriod" xml:space="preserve"><value>Close hour periods</value></data>
+  <data name="Permission_TimeTracking.Import" xml:space="preserve"><value>Import hours</value></data>
+  <data name="Permission_TimeTracking.ViewAll" xml:space="preserve"><value>View the hours of every person</value></data>
+  <data name="Permission_Absences.Request" xml:space="preserve"><value>Request absences</value></data>
+  <data name="Permission_Absences.Approve" xml:space="preserve"><value>Approve the absences of their people</value></data>
+  <data name="Permission_Absences.Configure" xml:space="preserve"><value>Configure absence types and holidays</value></data>
+  <data name="Permission_Absences.ViewAll" xml:space="preserve"><value>View and decide the absences of every person</value></data>
+  <data name="Permission_Wall.Post" xml:space="preserve"><value>Post and comment on the wall</value></data>
+  <data name="Permission_Wall.Announce" xml:space="preserve"><value>Post announcements</value></data>
+  <data name="Permission_Wall.Moderate" xml:space="preserve"><value>Moderate the wall</value></data>
+  <data name="Permission_Rag.View" xml:space="preserve"><value>View the RAG of the projects of their teams</value></data>
+  <data name="Permission_Rag.Edit" xml:space="preserve"><value>Complete the RAG (of the projects they lead; of all with View every project)</value></data>
+  <data name="Permission_Rag.Configure" xml:space="preserve"><value>Configure the RAG factors</value></data>
+  <data name="Permission_Reports.Hours" xml:space="preserve"><value>Hour reports</value></data>
+  <data name="Permission_Reports.Costs" xml:space="preserve"><value>Cost reports</value></data>
+  <data name="Permission_Reports.Profitability" xml:space="preserve"><value>Profitability reports</value></data>
+  <data name="Permission_Feedback.Own" xml:space="preserve"><value>View their feedback</value></data>
+  <data name="Permission_Feedback.Evaluate" xml:space="preserve"><value>Evaluate their people</value></data>
+  <data name="Permission_Feedback.Configure" xml:space="preserve"><value>Configure feedback cycles and view every review</value></data>
+  <data name="Permission_Incidents.Report" xml:space="preserve"><value>Report incidents</value></data>
+  <data name="Permission_Incidents.Manage" xml:space="preserve"><value>Manage every incident</value></data>
+  <data name="Permission_Inventory.View" xml:space="preserve"><value>View the inventory</value></data>
+  <data name="Permission_Inventory.Edit" xml:space="preserve"><value>Edit the inventory</value></data>
+  <data name="Permission_System.Users" xml:space="preserve"><value>Manage users</value></data>
+  <data name="Permission_System.Roles" xml:space="preserve"><value>Manage roles</value></data>
+  <data name="Permission_System.Settings" xml:space="preserve"><value>System settings</value></data>
+  <data name="Permission_System.Audit" xml:space="preserve"><value>View the audit log</value></data>
+  <data name="SettingsGroup_Support" xml:space="preserve"><value>Support and license</value></data>
+  <data name="SettingsGroup_Support_Text" xml:space="preserve"><value>The Quorum license and the contact with Bassline</value></data>
+  <data name="SettingsItem_ConfigLicense" xml:space="preserve"><value>State of the server license and of this browser</value></data>
+  <data name="SettingsItem_ConfigSupport" xml:space="preserve"><value>Suggestions, errors and questions to the Bassline team</value></data>
+</root>

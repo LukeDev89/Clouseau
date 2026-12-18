@@ -1,0 +1,219 @@
+@using Quorum.Contracts.Absences
+@using Quorum.Web.Pages.Absences.Components
+@inject IAbsencesApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime Js
+
+@* Absence approvals (Absences.Approve over the visible people; HR over everyone). Used by the Team page and the Absences page: keep the
+   name and path. Approve or reject one or many, with comment, warning about teammates absent on the same days. *@
+<div class="q-stack aa-list" data-testid="AbsenceApprovals">
+    <QToolbar>
+        <QFilterPill Text="@L["StatusPending"]" Active="@(_status == AbsenceStatuses.Pending)" OnClick="() => FilterAsync(AbsenceStatuses.Pending)" />
+        <QFilterPill Text="@L["StatusApproved"]" Active="@(_status == AbsenceStatuses.Approved)" OnClick="() => FilterAsync(AbsenceStatuses.Approved)" />
+        <QFilterPill Text="@L["StatusRejected"]" Active="@(_status == AbsenceStatuses.Rejected)" OnClick="() => FilterAsync(AbsenceStatuses.Rejected)" />
+        <QFilterPill Text="@C["All"]" Active="@(_status == All)" OnClick="@(() => FilterAsync(All))" />
+    </QToolbar>
+
+    <QSection Title="@L["RequestsTitle"]" Icon="@Icons.Material.Outlined.FactCheck" Flush="true"
+              Subtitle="@(_status == AbsenceStatuses.Pending && _selection.Count > 0 ? SelectedText : null)">
+        <Actions>
+            @if (_status == AbsenceStatuses.Pending)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Close" Disabled="@(_selection.Count == 0)"
+                           OnClick="() => OpenDecision(false, _selection.ToList())" data-testid="approvals-reject">@L["Reject"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Check" Disabled="@(_selection.Count == 0)"
+                           OnClick="() => OpenDecision(true, _selection.ToList())" data-testid="approvals-approve">@L["Approve"]</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            <QTable @ref="_table" TItem="AbsenceApprovalItemDto" Load="LoadAsync" SearchPlaceholder="@L["SearchPersonOrType"]" Bare="true">
+                <Columns>
+                    @if (_status == AbsenceStatuses.Pending)
+                    {
+                        <MudTh Class="aa-col-check">
+                            <MudCheckBox T="bool" Value="@(_page.Count > 0 && _page.All(_selection.Contains))" ValueChanged="SelectAll" Dense="true" Color="Color.Primary" aria-label="@L["SelectAll"]" />
+                        </MudTh>
+                    }
+                    <MudTh>@C["Person"]</MudTh>
+                    <MudTh>@L["Type"]</MudTh>
+                    <MudTh>@L["Dates"]</MudTh>
+                    <MudTh Class="q-col-num">@L["Days"]</MudTh>
+                    <MudTh>@L["Comment"]</MudTh>
+                    <MudTh>@C["Status"]</MudTh>
+                    <MudTh Class="q-col-actions">@C["Actions"]</MudTh>
+                </Columns>
+                <Row>
+                    @{ var r = context.Request; }
+                    @if (_status == AbsenceStatuses.Pending)
+                    {
+                        <MudTd DataLabel="@L["Select"]" Class="aa-col-check">
+                            <MudCheckBox T="bool" Value="_selection.Contains(r.Id)" ValueChanged="v => Select(r.Id, v)" Dense="true" Color="Color.Primary" aria-label="@L["Select"]" data-testid="approvals-check" />
+                        </MudTd>
+                    }
+                    <MudTd DataLabel="@C["Person"]"><b>@r.PersonName</b></MudTd>
+                    <MudTd DataLabel="@L["Type"]"><span class="aa-type"><span class="q-dot" style="background:@AbsenceUi.Color(r.TypeColor)"></span>@r.TypeName</span></MudTd>
+                    <MudTd DataLabel="@L["Dates"]">
+                        <div>@AbsenceUi.Range(r.StartDate, r.EndDate, r.HalfDay, L)</div>
+                        @if (context.Overlaps.Count > 0)
+                        {
+                            <MudTooltip>
+                                <ChildContent>
+                                    <span class="aa-overlap" data-testid="approvals-overlap">
+                                        <MudIcon Icon="@Icons.Material.Outlined.WarningAmber" Size="Size.Small" />
+                                        @AbsenceUi.Plural(context.Overlaps.Select(o => o.PersonId).Distinct().Count(), L["OverlapOne"], L["OverlapFmt"])
+                                    </span>
+                                </ChildContent>
+                                <TooltipContent>
+                                    @foreach (var o in context.Overlaps)
+                                    {
+                                        <div>@o.PersonName: @o.TypeName, @AbsenceUi.Range(o.StartDate, o.EndDate, false, L) (@AbsenceUi.StatusText(o.Status, L))</div>
+                                    }
+                                </TooltipContent>
+                            </MudTooltip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="@L["Days"]" Class="q-col-num">@AbsenceUi.Days(r.Days)</MudTd>
+                    <MudTd DataLabel="@L["Comment"]">
+                        <div>@(string.IsNullOrEmpty(r.Comment) ? "-" : r.Comment)</div>
+                        @if (!string.IsNullOrEmpty(r.DecisionComment))
+                        {
+                            <div class="aa-note">@r.DecidedByName: @r.DecisionComment</div>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@AbsenceUi.StatusText(r.Status, L)" Tone="@AbsenceUi.StatusTone(r.Status)" Point="true" /></MudTd>
+                    <MudTd DataLabel="@C["Actions"]" Class="q-col-actions">
+                        @if (r.AttachmentFileId is not null)
+                        {
+                            <MudTooltip Text="@r.AttachmentName">
+                                <MudIconButton Icon="@Icons.Material.Outlined.AttachFile" Size="Size.Small" aria-label="@L["DownloadAttachment"]"
+                                               OnClick="() => AttachmentDownload.RunAsync(Api, Js, Snackbar, Errors, r.Id, r.AttachmentName)" />
+                            </MudTooltip>
+                        }
+                        @if (r.Status == AbsenceStatuses.Pending)
+                        {
+                            <MudTooltip Text="@L["Approve"]">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Check" Size="Size.Small" Color="Color.Success" aria-label="@L["Approve"]" OnClick="() => OpenDecision(true, [r.Id])" data-testid="approvals-approve-row" />
+                            </MudTooltip>
+                            <MudTooltip Text="@L["Reject"]">
+                                <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" Color="Color.Error" aria-label="@L["Reject"]" OnClick="() => OpenDecision(false, [r.Id])" />
+                            </MudTooltip>
+                        }
+                    </MudTd>
+                </Row>
+                <EmptyState>
+                    <QEmptyState Icon="@Icons.Material.Outlined.TaskAlt" Title="@L["NoPending"]" Text="@L["NoPendingText"]" Compact="true" />
+                </EmptyState>
+            </QTable>
+        </ChildContent>
+    </QSection>
+</div>
+
+<MudDialog @bind-Visible="_dialog" Options="DialogsExtensions.Form" Class="q-dialog">
+    <TitleContent>
+        <div class="aa-dialog-title">
+            <MudIcon Icon="@(_approve ? Icons.Material.Outlined.Check : Icons.Material.Outlined.Close)" Color="@(_approve ? Color.Success : Color.Error)" />
+            <span>@(_approve ? L["ApproveTitle"] : L["RejectTitle"])</span>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        <p class="aa-dialog-text">@AbsenceUi.Plural(_ids.Count, L["DecisionTextOne"], L["DecisionTextFmt"])</p>
+        <MudTextField @bind-Value="_comment" Label="@(_approve ? L["OptionalComment"] : L["RejectionReason"])" Variant="Variant.Outlined" Lines="3"
+                      Required="@(!_approve)" RequiredError="@C["Required"]" MaxLength="1000" InputId="decision-comment" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _dialog = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="@(_approve ? Color.Primary : Color.Error)" OnClick="DecideAsync" Disabled="_deciding" data-testid="decision-confirm">
+            @(_approve ? L["Approve"] : L["Reject"])
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private const string All = "All";
+    private QTable<AbsenceApprovalItemDto>? _table;
+    private string _status = AbsenceStatuses.Pending;
+    private readonly HashSet<Guid> _selection = [];
+    private List<Guid> _page = [];
+    private bool _dialog;
+    private bool _approve;
+    private bool _deciding;
+    private string? _comment;
+    private List<Guid> _ids = [];
+
+    private IStringLocalizer Errors => E;
+    private string SelectedText => AbsenceUi.Plural(_selection.Count, L["SelectedOne"], L["SelectedFmt"]);
+
+    private async Task<PagedResult<AbsenceApprovalItemDto>> LoadAsync(PageQuery q, CancellationToken ct)
+    {
+        var result = await Api.ApprovalsAsync(new AbsenceApprovalQuery { Status = _status }.With(q), ct);
+        _page = result.Items.Select(i => i.Request.Id).ToList();
+        _selection.IntersectWith(_page);
+        return result;
+    }
+
+    private async Task FilterAsync(string status)
+    {
+        _status = status;
+        _selection.Clear();
+        await _table!.ReloadAsync();
+    }
+
+    private void Select(Guid id, bool value)
+    {
+        if (value)
+            _selection.Add(id);
+        else
+            _selection.Remove(id);
+    }
+
+    private void SelectAll(bool value)
+    {
+        if (value)
+            _selection.UnionWith(_page);
+        else
+            _selection.Clear();
+    }
+
+    private void OpenDecision(bool approve, List<Guid> ids)
+    {
+        if (ids.Count == 0)
+            return;
+        _approve = approve;
+        _ids = ids;
+        _comment = null;
+        _dialog = true;
+    }
+
+    private async Task DecideAsync()
+    {
+        if (!_approve && string.IsNullOrWhiteSpace(_comment))
+        {
+            Snackbar.Add(E["absences.rejectionCommentRequired"], Severity.Warning);
+            return;
+        }
+        _deciding = true;
+        try
+        {
+            var result = await Api.DecideAsync(new DecideAbsencesRequest { Ids = _ids, Approve = _approve, Comment = _comment });
+            if (result.Succeeded > 0)
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, (_approve ? L["ApprovedFmt"] : L["RejectedFmt"]).Value, result.Succeeded), Severity.Success);
+            foreach (var f in result.Failures)
+                Snackbar.Add(Errors[f.Code] is { ResourceNotFound: false } t ? t.Value : f.Message, Severity.Warning);
+            _dialog = false;
+            _selection.Clear();
+            await _table!.ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        finally
+        {
+            _deciding = false;
+        }
+    }
+}

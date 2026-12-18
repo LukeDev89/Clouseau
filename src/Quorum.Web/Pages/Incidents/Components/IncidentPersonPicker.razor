@@ -1,0 +1,36 @@
+@inject IIncidentsApi Api
+
+@* Person the incident is about: any active person of the company (not only the user's team). *@
+<MudAutocomplete T="LookupItem" Value="Value" ValueChanged="ValueChanged" SearchFunc="SearchAsync" ToStringFunc="@(p => p?.Text ?? string.Empty)"
+                 Label="@Label" Variant="Variant.Outlined" Clearable="true" ResetValueOnEmptyText="true" DebounceInterval="300" Required="Required"
+                 RequiredError="@RequiredError" ShowProgressIndicator="true" AdornmentIcon="@Icons.Material.Outlined.Person" InputId="incident-person">
+    <ItemTemplate>
+        <div>
+            <div>@context.Text</div>
+            @if (!string.IsNullOrEmpty(context.Secondary))
+            {
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Secondary</MudText>
+            }
+        </div>
+    </ItemTemplate>
+</MudAutocomplete>
+
+@code {
+    [Parameter] public LookupItem? Value { get; set; }
+    [Parameter] public EventCallback<LookupItem?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public string RequiredError { get; set; } = "Required";
+
+    private async Task<IEnumerable<LookupItem>> SearchAsync(string? text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await Api.PeopleAsync(text, cancellationToken);
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            return [];
+        }
+    }
+}

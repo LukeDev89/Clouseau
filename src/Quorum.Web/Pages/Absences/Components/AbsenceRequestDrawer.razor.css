@@ -1,0 +1,46 @@
+/* Nueva solicitud de ausencia: días calculados en vivo, adjunto y su ayuda. */
+.ard-type,
+.ard-file {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.ard-calc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-3);
+    padding: var(--q-space-4);
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
+    background: var(--q-empty);
+}
+
+.ard-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-6);
+}
+
+.ard-label,
+.ard-help {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.ard-value {
+    font-size: var(--q-fs-xl);
+    font-weight: var(--q-fw-bold);
+    color: var(--q-text);
+}
+
+.ard-attachment {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--q-space-2);
+}
+
+.ard-file {
+    font-size: var(--q-fs-base);
+}

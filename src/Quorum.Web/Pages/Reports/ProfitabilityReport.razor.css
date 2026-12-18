@@ -1,0 +1,8 @@
+/* Margen en verde o rojo según el signo (también en las filas de detalle por mes). */
+.profitability ::deep .mud-table-root .mud-table-cell.money-positive {
+    color: var(--q-success);
+}
+
+.profitability ::deep .mud-table-root .mud-table-cell.money-negative {
+    color: var(--q-error);
+}

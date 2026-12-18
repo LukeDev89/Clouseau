@@ -1,0 +1,241 @@
+@inject ICommunicationApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject IJSRuntime JS
+
+@* A post of the wall: author, channel, title, markdown, images and files, form, reactions, comments and the actions menu. *@
+<article class="q-post @(Post.IsAnnouncement ? "announcement" : null) @(Post.IsPinned ? "pinned" : null) @(Highlight ? "highlight" : null)" data-testid="wall-post" id="@("post-" + Post.Id)">
+    <header class="q-post-head">
+        <UserAvatar UserId="Post.Author.UserId" Initials="@Post.Author.Initials" Name="@Post.Author.DisplayName" />
+        <div class="q-post-meta">
+            <div class="line1">
+                <span class="author">@Post.Author.DisplayName</span>
+                @if (ShowChannel)
+                {
+                    <span class="sep">›</span>
+                    <a class="channel" href="@WallRoutes.Channel(Post.ChannelId)">@ChannelName</a>
+                }
+            </div>
+            <div class="line2">
+                <span title="@Post.CreatedAt.ToLocalTime().ToString("f", CultureInfo.CurrentCulture)">@TimeAgo.Format(Post.CreatedAt, L)</span>
+                @if (Post.EditedAt is not null)
+                {
+                    <span>· @L["Edited"]</span>
+                }
+            </div>
+        </div>
+        <div class="q-post-badges">
+            @if (Post.IsPinned)
+            {
+                <span class="q-post-pinned-label"><MudIcon Icon="@Icons.Material.Filled.PushPin" Size="Size.Small" />@L["Pinned"]</span>
+            }
+            @if (Post.IsAnnouncement)
+            {
+                <span class="q-badge-announcement"><MudIcon Icon="@Icons.Material.Outlined.Campaign" Size="Size.Small" />@L["Announcement"]</span>
+            }
+        </div>
+        @if (Post.CanEdit || Post.CanDelete || Post.CanPin || Post.CanExport)
+        {
+            <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" aria-label="@C["Actions"]">
+                <ActivatorContent Context="menu">
+                    <MudIconButton Icon="@Icons.Material.Outlined.MoreVert" Size="Size.Small" aria-label="@C["Actions"]" data-testid="wall-post-menu"
+                                   OnClick="e => menu.ToggleAsync(e)" />
+                </ActivatorContent>
+                <ChildContent>
+                    @if (Post.CanEdit)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="StartEdit">@C["Edit"]</MudMenuItem>
+                    }
+                    @if (Post.CanPin)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.PushPin" OnClick="TogglePinAsync" data-testid="wall-post-pin">@(Post.IsPinned ? L["Unpin"] : L["Pin"])</MudMenuItem>
+                    }
+                    @if (Post.CanExport)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.FileDownload" OnClick="ExportAsync" data-testid="wall-post-export">@L["ExportExcel"]</MudMenuItem>
+                    }
+                    @if (Post.CanDelete)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Delete" OnClick="DeleteAsync" data-testid="wall-post-borrar">@(Post.IsAnnouncement ? L["RemoveAnnouncement"] : C["Delete"])</MudMenuItem>
+                    }
+                </ChildContent>
+            </MudMenu>
+        }
+        else
+        {
+            <span class="q-post-menu-space" aria-hidden="true"></span>
+        }
+    </header>
+
+    @if (_editing)
+    {
+        <div class="q-post-body">
+            <MudTextField @bind-Value="_editTitle" Placeholder="@L["TitlePlaceholder"]" Variant="Variant.Text" MaxLength="WallLimits.TitleMaxLength" />
+            <MentionTextField @bind-Value="_editBody" ChannelId="Post.ChannelId" Lines="3" />
+            @if (Post.IsAnnouncement && _editQuestions is not null && (_editQuestions.Count > 0 || Post.ResponseCount == 0))
+            {
+                <FormEditor Questions="_editQuestions" Locked="@(Post.ResponseCount > 0)" />
+            }
+            <div class="q-post-edit-actions">
+                <MudButton OnClick="() => _editing = false">@C["Cancel"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(string.IsNullOrWhiteSpace(_editBody) || _saving)" OnClick="SaveEditAsync">@C["Save"]</MudButton>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="q-post-body">
+            @if (!string.IsNullOrEmpty(Post.Title))
+            {
+                <h3 class="q-post-title">@Post.Title</h3>
+            }
+            <MarkdownView Text="@Post.Body" Class="@(Compact ? "q-md-clamp" : null)" />
+        </div>
+    }
+
+    <AttachmentList Attachments="Post.Attachments" />
+
+    @if (Post.Questions.Count > 0)
+    {
+        <PostForm Post="Post" OnChanged="OnChanged" />
+    }
+
+    <footer class="q-post-foot">
+        <ReactionBar Reactions="Post.Reactions" CanReact="Post.CanComment" OnToggle="ToggleReactionAsync" />
+        <div class="flex-grow-1"></div>
+        <button type="button" class="q-post-action @(_showComments ? "active" : null)" @onclick="() => _showComments = !_showComments" data-testid="wall-comentar">
+            <MudIcon Icon="@Icons.Material.Outlined.ChatBubbleOutline" Size="Size.Small" />
+            @CommentsText
+        </button>
+    </footer>
+
+    @if (_showComments)
+    {
+        <CommentThread PostId="Post.Id" ChannelId="Post.ChannelId" CanComment="Post.CanComment" Version="CommentsVersion" OnCountChanged="CountChangedAsync" />
+    }
+</article>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Communication> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public PostDto Post { get; set; } = default!;
+    [Parameter] public bool ShowChannel { get; set; }
+    [Parameter] public bool Highlight { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public bool OpenComments { get; set; }
+    [Parameter] public int CommentsVersion { get; set; }
+    [Parameter] public EventCallback<PostDto> OnChanged { get; set; }
+    [Parameter] public EventCallback<Guid> OnDeleted { get; set; }
+
+    private bool _showComments;
+
+    private string CommentsText => Post.CommentCount switch
+    {
+        0 => L["Comment"],
+        1 => string.Format(CultureInfo.CurrentCulture, L["CommentsOneFmt"].Value, 1),
+        var n => string.Format(CultureInfo.CurrentCulture, L["CommentsFmt"].Value, n),
+    };
+    private bool _editing;
+    private bool _saving;
+    private string? _editTitle;
+    private string? _editBody;
+    private List<PostQuestionInput>? _editQuestions;
+
+    private string ChannelName => Post.ChannelKind == ChannelKinds.Announcements ? L["ChannelAnnouncements"] : Post.ChannelName;
+
+    protected override void OnInitialized() => _showComments = OpenComments;
+
+    private void StartEdit()
+    {
+        _editTitle = Post.Title;
+        _editBody = Post.Body;
+        _editQuestions = FormEditor.From(Post.Questions);
+        _editing = true;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        _saving = true;
+        try
+        {
+            var updated = await Api.UpdatePostAsync(Post.Id, new UpdatePostRequest
+            {
+                Title = _editTitle,
+                Body = _editBody!,
+                Questions = Post.IsAnnouncement && Post.ResponseCount == 0 ? _editQuestions : null,
+            });
+            _editing = false;
+            await OnChanged.InvokeAsync(updated);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task TogglePinAsync()
+    {
+        try
+        {
+            await OnChanged.InvokeAsync(await Api.PinPostAsync(Post.Id, new PinPostRequest { IsPinned = !Post.IsPinned }));
+            Snackbar.Add(Post.IsPinned ? L["PinnedDone"] : L["UnpinnedDone"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ExportAsync()
+    {
+        try
+        {
+            await Quorum.Web.Pages.Reports.Components.ReportDownloads.SaveAsync(JS, await Api.ExportPostAsync(Post.Id), "anuncio.xlsx");
+            Snackbar.Add(L["Exported"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        var confirmed = Post.IsAnnouncement
+            ? await Dialogs.ConfirmAsync(L["RemoveAnnouncementTitle"], L["RemoveAnnouncementText"], L["RemoveAnnouncement"], danger: true)
+            : await Dialogs.ConfirmAsync(L["DeletePostTitle"], L["DeletePostText"], C["Delete"], danger: true);
+        if (!confirmed)
+            return;
+        try
+        {
+            await Api.DeletePostAsync(Post.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await OnDeleted.InvokeAsync(Post.Id);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ToggleReactionAsync(string emoji)
+    {
+        try
+        {
+            var reactions = await Api.TogglePostReactionAsync(Post.Id, new ToggleReactionRequest { Emoji = emoji });
+            await OnChanged.InvokeAsync(Post with { Reactions = reactions });
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private Task CountChangedAsync(int count) => OnChanged.InvokeAsync(Post with { CommentCount = count });
+}

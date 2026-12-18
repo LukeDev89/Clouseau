@@ -1,0 +1,149 @@
+@inject IHoursApi Api
+@inject ISnackbar Snackbar
+
+@* Monthly calendar of "My hours": hours per day against the expected ones; a click opens that week in the grid. *@
+<QSection Title="@HoursUi.MonthName(_year, _month)" Icon="@Icons.Material.Outlined.CalendarMonth" data-testid="calendar-monthly">
+    <Actions>
+        @if (_data is not null)
+        {
+            @if (_data.IsClosed)
+            {
+                <QStatusChip Text="@L["MonthClosed"]" Tone="warning" Point="true" />
+            }
+            <QHoursBalance Worked="_data.LoggedHours" Absence="_data.AbsenceHours" Expected="_data.ExpectedHours" ExpectedToDate="ExpectedToDate" Dense="true"
+                           data-testid="month-balance" />
+        }
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => MoveAsync(-1)" aria-label="@L["PreviousMonth"]" data-testid="month-previous" />
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => MoveAsync(1)" aria-label="@L["NextMonth"]" data-testid="month-next" />
+    </Actions>
+    <ChildContent>
+    @if (_data is null)
+    {
+        <QLoading Compact="true" />
+    }
+    else
+    {
+        <div class="q-month-grid">
+            @for (var i = 0; i < 7; i++)
+            {
+                <div class="q-month-dow">@HoursUi.DayShort(Monday.AddDays(i))</div>
+            }
+            @for (var i = 0; i < Offset; i++)
+            {
+                <div class="q-month-cell empty"></div>
+            }
+            @foreach (var day in _data.Days)
+            {
+                var d = day;
+                <button type="button" class="q-month-cell @Klass(d)" @onclick="() => OnDayClick.InvokeAsync(d.Date)" title="@Title(d)">
+                    <span class="q-month-num">@d.Date.Day</span>
+                    @if (d.Detail is { Length: > 0 } detail)
+                    {
+                        <span class="q-month-detail">@detail</span>
+                    }
+                    @if (d.AbsenceHours > 0)
+                    {
+                        <span class="q-month-absence">@string.Format(CultureInfo.CurrentCulture, L["AbsenceHoursFmt"].Value, HoursUi.Hours(d.AbsenceHours))</span>
+                    }
+                    @if (d.LoggedHours > 0 || d.ExpectedHours > 0)
+                    {
+                        <span class="q-month-hours">
+                            <b>@HoursUi.Hours(d.LoggedHours)</b>
+                            @if (d.ExpectedHours > 0)
+                            {
+                                <span>/@HoursUi.Hours(d.ExpectedHours)</span>
+                            }
+                        </span>
+                    }
+                    @if (d.ExpectedHours > 0)
+                    {
+                        <span class="q-month-bar"><span style="width:@(Math.Min(100, (int)(d.LoggedHours * 100 / d.ExpectedHours)))%"></span></span>
+                    }
+                </button>
+            }
+        </div>
+        <div class="q-month-legend">
+            <span><i class="ok"></i>@L["LegendComplete"]</span>
+            <span><i class="low"></i>@L["LegendIncomplete"]</span>
+            <span><i class="absence"></i>@L["LegendAbsence"]</span>
+            <span><i class="holiday"></i>@C["HoursHoliday"]</span>
+            <span><i class="weekend"></i>@C["HoursNonWorking"]</span>
+        </div>
+    }
+    </ChildContent>
+</QSection>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    [Parameter] public DateOnly Initial { get; set; }
+    [Parameter] public EventCallback<DateOnly> OnDayClick { get; set; }
+
+    private static readonly DateOnly Monday = new(2024, 1, 1);
+    private int _year;
+    private int _month;
+    private MonthCalendarDto? _data;
+
+    /// <summary>Month in progress: expected hours up to today.</summary>
+    private decimal? ExpectedToDate => _data is not null && _data.Days.Any(d => d.IsFuture) ? _data.Days.Where(d => !d.IsFuture).Sum(d => d.ExpectedHours) : null;
+
+    private int Offset => _data is null ? 0 : ((int)_data.Days[0].Date.DayOfWeek + 6) % 7;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _year = Initial.Year;
+        _month = Initial.Month;
+        await LoadAsync();
+    }
+
+    private async Task MoveAsync(int delta)
+    {
+        var date = new DateOnly(_year, _month, 1).AddMonths(delta);
+        (_year, _month) = (date.Year, date.Month);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _data = null;
+        try
+        {
+            _data = await Api.GetMonthAsync(_year, _month);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private static string Klass(MonthDayDto d)
+    {
+        var classes = new List<string>();
+        if (d.Kind is DayKinds.NonWorking or DayKinds.OutOfContract)
+            classes.Add("weekend");
+        if (d.Kind == DayKinds.Holiday)
+            classes.Add("holiday");
+        if (d.Kind is DayKinds.Absence or DayKinds.HalfDay)
+            classes.Add("absence");
+        if (d.ExpectedHours > 0 && !d.IsFuture)
+            classes.Add(d.LoggedHours >= d.ExpectedHours ? "ok" : "low");
+        if (d.IsFuture)
+            classes.Add("future");
+        return string.Join(' ', classes);
+    }
+
+    private string Title(MonthDayDto d)
+    {
+        var parts = new List<string> { d.Date.ToString("D", CultureInfo.CurrentCulture), L["Day" + d.Kind].Value };
+        if (d.Detail is { Length: > 0 } detail)
+            parts.Add(detail);
+        if (d.AbsenceHours > 0)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["AbsenceHoursFmt"].Value, HoursUi.Hours(d.AbsenceHours)));
+        parts.Add(string.Format(CultureInfo.CurrentCulture, C["HoursOfExpectedFmt"].Value, HoursUi.Hours(d.LoggedHours), HoursUi.Hours(d.ExpectedHours)));
+        if (d.WeekStatus is { } status)
+            parts.Add(L["Status" + status].Value);
+        return string.Join(" · ", parts);
+    }
+}

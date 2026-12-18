@@ -1,0 +1,170 @@
+@page "/profile"
+@using Quorum.Contracts.People
+@using Quorum.Web.Pages.People.Components
+@inject IPeopleApi Api
+@inject ISnackbar Snackbar
+
+@* Own profile: contact data, photo, teams and current projects. *@
+<QPageHeader Title="@L["MyProfileTitle"]" Subtitle="@L["MyProfileSubtitle"]" />
+
+<QPageShell>
+    @if (_noPerson)
+    {
+        <QNoPerson />
+    }
+    else if (_profile is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="q-columns">
+            <QSection>
+                <div class="q-profile-identity">
+                    <PersonAvatar Own="true" HasAvatar="_profile.HasAvatar" Name="@_profile.FullName" Version="_avatarVersion" Size="Size.Large" Class="q-profile-avatar" />
+                    <div class="q-profile-identity-text">
+                        <h2 class="q-profile-name" data-testid="profile-name">@_profile.FullName</h2>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@_profile.JobRoleName@(_profile.SeniorityName is null ? null : " · " + _profile.SeniorityName)</MudText>
+                        <AvatarPicker CanRemove="_profile.HasAvatar" Selected="SetAvatarAsync" Removed="RemoveAvatarAsync" />
+                    </div>
+                </div>
+                <MudDivider Class="my-6" />
+                <h3 class="q-subheading">@L["ContactData"]</h3>
+                <QFormLayout Columns="2">
+                    <ChildContent>
+                        <div class="q-form-full">
+                            <MudTextField Value="_profile.Email" Label="@L["Email"]" Variant="Variant.Outlined" ReadOnly="true" HelperText="@L["EmailReadOnlyHelp"]" />
+                        </div>
+                        <MudTextField @bind-Value="_model.Phone" Label="@L["Phone"]" Variant="Variant.Outlined" MaxLength="50" InputId="profile-phone" />
+                        <MudTextField @bind-Value="_model.Location" Label="@L["Location"]" Variant="Variant.Outlined" MaxLength="200" InputId="profile-location" />
+                    </ChildContent>
+                    <Actions>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" data-testid="profile-save">@C["Save"]</MudButton>
+                    </Actions>
+                </QFormLayout>
+            </QSection>
+            <div class="q-stack">
+                <QSection Title="@L["WorkData"]" Icon="@Icons.Material.Outlined.Work">
+                    <QInfoList>
+                        <QInfoItem Label="@L["Manager"]">@(_profile.ManagerName ?? "-")</QInfoItem>
+                        <QInfoItem Label="@L["HireDate"]">@_profile.HireDate.ToString("d", CultureInfo.CurrentCulture)</QInfoItem>
+                        <QInfoItem Label="@L["Teams"]">
+                            @if (_profile.Teams.Count == 0)
+                            {
+                                <span>-</span>
+                            }
+                            @foreach (var team in _profile.Teams)
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@team.TeamName</MudChip>
+                            }
+                        </QInfoItem>
+                    </QInfoList>
+                </QSection>
+                <QSection Title="@L["MyProjects"]" Icon="@Icons.Material.Outlined.FolderOpen">
+                    @if (_profile.Assignments.Count == 0)
+                    {
+                        <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoAssignments"]" Compact="true" />
+                    }
+                    @foreach (var a in _profile.Assignments)
+                    {
+                        <div class="q-list-row">
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@a.ProjectCode · @a.ProjectName</div>
+                                <div class="q-list-row-meta">@(a.ClientName ?? L["Internal"])@(string.IsNullOrEmpty(a.JobRoleName) ? null : " · " + a.JobRoleName)</div>
+                            </div>
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@a.PlannedAllocationPercent.ToString("0.#", CultureInfo.CurrentCulture) %</MudChip>
+                        </div>
+                    }
+                </QSection>
+            </div>
+        </div>
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.People> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private ProfileDto? _profile;
+    private UpdateProfileRequest _model = new();
+    private bool _noPerson;
+    private bool _saving;
+    private int _avatarVersion;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private async Task LoadAsync()
+    {
+        // A user that is not a person has no profile: the page says so without asking the API.
+        if (AuthTask is not null && !(await AuthTask).User.HasPerson())
+        {
+            _noPerson = true;
+            return;
+        }
+        try
+        {
+            _profile = await Api.ProfileAsync();
+            _model = new UpdateProfileRequest { Phone = _profile.Phone, Location = _profile.Location };
+        }
+        catch (Refit.ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            _noPerson = true;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            _profile = await Api.UpdateProfileAsync(_model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task SetAvatarAsync(AvatarDto avatar)
+    {
+        try
+        {
+            await Api.SetProfileAvatarAsync(avatar);
+            PersonAvatar.Forget(null, own: true);
+            _avatarVersion++;
+            await LoadAsync();
+            Snackbar.Add(L["PhotoUpdated"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task RemoveAvatarAsync()
+    {
+        try
+        {
+            await Api.DeleteProfileAvatarAsync();
+            PersonAvatar.Forget(null, own: true);
+            _avatarVersion++;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

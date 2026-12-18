@@ -1,0 +1,51 @@
+/* Preferencias de avisos: las dos columnas de interruptores del mismo ancho y centradas (el resumen diario va en el pie, alineado). */
+.prefs ::deep .prefs-col {
+    width: 140px;
+    text-align: center !important;
+}
+
+.prefs ::deep .prefs-col .mud-switch {
+    justify-content: center;
+    margin: 0;
+}
+
+.prefs-kind {
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-medium);
+    color: var(--q-nav-text);
+}
+
+.prefs-help {
+    font-size: var(--q-fs-sm);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}
+
+/* Celular: cada aviso es una tarjeta; el nombre ocupa todo el ancho (sin la etiqueta "Aviso") y los interruptores van a la derecha de su etiqueta. */
+@media (max-width: 959.98px) {
+    .prefs ::deep .prefs-col {
+        width: auto;
+        text-align: start !important;
+    }
+
+    /* MudTable oculta el pie en celular: el resumen diario tiene que seguir visible. */
+    .prefs ::deep .mud-table-foot {
+        display: table-footer-group !important;
+    }
+
+    .prefs ::deep td.prefs-none {
+        display: none !important;
+    }
+
+    .prefs ::deep td.prefs-kind-cell {
+        display: block !important;
+    }
+
+    .prefs ::deep td.prefs-kind-cell::before {
+        display: none !important;
+    }
+
+    .prefs ::deep .prefs-col .mud-switch {
+        justify-content: flex-end;
+    }
+}

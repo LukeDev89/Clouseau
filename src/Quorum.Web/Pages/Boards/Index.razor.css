@@ -1,0 +1,66 @@
+/* Tableros: grilla de tarjetas de conexión (como la de proyectos) con las acciones en una sola fila. */
+.board-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: var(--q-space-4);
+}
+
+.board-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-2);
+    padding: var(--q-space-4);
+    min-width: 0;
+}
+
+.board-card-top,
+.board-card-sync,
+.board-card-chips,
+.board-card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-2);
+}
+
+.board-card-name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.board-card-url {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+    overflow-wrap: anywhere;
+}
+
+.board-card-meta {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.board-card-actions {
+    flex-wrap: nowrap;
+    margin-top: auto;
+    padding-top: var(--q-space-2);
+    border-top: 1px solid var(--q-border-header);
+}
+
+.board-card-spacer {
+    flex: 1;
+}
+
+.board-run-error {
+    max-width: 260px;
+    font-size: var(--q-fs-xs);
+    color: var(--q-error);
+}
+
+@media (max-width: 600px) {
+    .board-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

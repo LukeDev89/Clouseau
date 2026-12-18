@@ -1,0 +1,70 @@
+/* Cierre de horas: navegador de año y una tarjeta por mes, todas del mismo alto con los botones abajo. */
+.pc-year {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.pc-year-text {
+    min-width: 64px;
+    text-align: center;
+    font-size: var(--q-fs-lg);
+    font-weight: var(--q-fw-bold);
+    color: var(--q-text);
+}
+
+.pc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--q-space-4);
+}
+
+.pc-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-3);
+    padding: var(--q-space-5);
+}
+
+.pc-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.pc-card-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-1);
+}
+
+.pc-closed-by {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.pc-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--q-space-2);
+    margin-top: auto;
+    padding-top: var(--q-space-3);
+    border-top: 1px solid var(--q-border-header);
+}
+
+.pc-actions ::deep .mud-button-root {
+    white-space: nowrap;
+}

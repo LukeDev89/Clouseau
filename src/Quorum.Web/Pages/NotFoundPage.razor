@@ -1,0 +1,13 @@
+@page "/not-found"
+@attribute [AllowAnonymous]
+
+<QPageHeader Title="@C["PageNotFound"]" />
+<QPageShell>
+    <QEmptyState Icon="@Icons.Material.Outlined.TravelExplore" Title="@C["PageNotFoundTitle"]" Text="@C["PageNotFoundText"]" Fill="true">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">@C["GoHome"]</MudButton>
+    </QEmptyState>
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+}

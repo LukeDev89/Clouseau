@@ -1,0 +1,145 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* Contract consumption: billable hours of the month against the contracted hours and the part of the month elapsed. *@
+<div class="q-stack">
+    <ReportToolbar>
+        <MudDatePicker Date="_query.From.ToDateTime(TimeOnly.MinValue)" DateChanged="d => ChangeMonthAsync(d)" Label="@L["Month"]" OpenTo="OpenTo.Month" FixDay="1"
+                       DateFormat="MM/yyyy" Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter report-filter--date" />
+        <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => ChangeAsync(() => _query.ClientId = v)" Label="@L["Client"]" Clearable="true" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
+            @foreach (var c in Filters.Clients)
+            {
+                <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
+            }
+        </MudSelect>
+    </ReportToolbar>
+
+    @if (_data is null)
+    {
+        <QSection><QLoading Compact="true" /></QSection>
+    }
+    else if (_data.Rows.Count == 0)
+    {
+        <QSection><QEmptyState Icon="@Icons.Material.Outlined.Handshake" Title="@L["NoContracts"]" Text="@L["NoContractsText"]" Compact="true" /></QSection>
+    }
+    else
+    {
+        <ReportKpis Short="true">
+            <QKpi Title="@L["Contracts"]" Value="@ReportFormat.Count(_data.Rows.Count)" Icon="@Icons.Material.Outlined.Handshake" />
+            <QKpi Title="@L["Contracted"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.ContractedHours ?? 0))" Icon="@Icons.Material.Outlined.EventAvailable" />
+            <QKpi Title="@L["MonthHours"]" Value="@ReportFormat.Hours(_data.Rows.Sum(r => r.Hours))" Icon="@Icons.Material.Outlined.Schedule" />
+            <QKpi Title="@L["ElapsedMonth"]" Value="@ReportFormat.Percent(_data.Rows[0].MonthElapsedPercent)" Icon="@Icons.Material.Outlined.HourglassBottom" />
+        </ReportKpis>
+        <QSection Title="@string.Format(CultureInfo.CurrentCulture, L["ConsumptionOfFmt"].Value, ReportFormat.MonthLong(_data.Month))" Subtitle="@L["ConsumptionLegend"]"
+                  Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="ContractConsumptionRowDto" Items="_data.Rows" Bare="true">
+                    <Columns>
+                        <MudTh>@L["Contract"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Contracted"]</MudTh>
+                        <MudTh Class="q-col-num">@L["MonthHours"]</MudTh>
+                        <MudTh>@L["Consumed"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Deviation"]</MudTh>
+                        <MudTh>@L["Status"]</MudTh>
+                        <MudTh Class="q-col-num">@L["AccumulatedDays"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Contract"]">
+                            <div class="report-cell-stack">
+                                <div class="q-list-row-title">@context.ContractName</div>
+                                <div class="q-list-row-meta">@context.ClientName · @L["Mode_" + context.BillingMode]</div>
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Contracted"]" Class="q-col-num">@(context.ContractedHours is { } h ? ReportFormat.Hours(h) : "-")</MudTd>
+                        <MudTd DataLabel="@L["MonthHours"]" Class="q-col-num">@ReportFormat.Hours(context.Hours)</MudTd>
+                        <MudTd DataLabel="@L["Consumed"]">
+                            @if (context.ConsumedPercent is { } consumed)
+                            {
+                                <ShareBar Percent="consumed" Over="true" Marker="context.MonthElapsedPercent"
+                                          MarkerText="@($"{L["ElapsedMonth"]}: {ReportFormat.Percent(context.MonthElapsedPercent)}")" />
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["Deviation"]" Class="q-col-num">@ReportFormat.Points(context.DeviationPoints)</MudTd>
+                        <MudTd DataLabel="@L["Status"]">
+                            @if (context.Status is not null)
+                            {
+                                <QStatusChip Text="@L["Rag_" + context.Status]" Rag="@context.Status" />
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["AccumulatedDays"]" Class="q-col-num">
+                            @ReportFormat.Hours(context.AccumulatedHours)@(context.TotalHours is { } t ? $" / {ReportFormat.Hours(t)}" : string.Empty)
+                        </MudTd>
+                    </Row>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+    };
+    private ContractConsumptionReportDto? _data;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task ChangeMonthAsync(DateTime? date)
+    {
+        if (date is null)
+            return Task.CompletedTask;
+        var month = ReportFormat.MonthStart(DateOnly.FromDateTime(date.Value));
+        return ChangeAsync(() => { _query.From = month; _query.To = ReportFormat.MonthEnd(month); });
+    }
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.ContractConsumptionAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _data = new ContractConsumptionReportDto(_query.From, []);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.ContractConsumptionExcelAsync(_query), "consumo-contratos.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

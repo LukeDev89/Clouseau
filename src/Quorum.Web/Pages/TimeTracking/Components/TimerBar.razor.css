@@ -1,0 +1,76 @@
+/* Temporizador de Mis horas: una franja con el mismo borde y radio que las secciones; verde en marcha, ámbar en pausa. */
+.q-timer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-3);
+    padding: var(--q-space-3) var(--q-space-6);
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
+    box-shadow: var(--q-shadow-card);
+    background: var(--q-paper);
+    min-height: 60px;
+}
+
+.q-timer.running {
+    border-color: var(--q-success);
+    background: #f0fdf7;
+}
+
+.q-timer.paused {
+    border-color: var(--q-warning);
+    background: #fffbeb;
+}
+
+.q-timer-idle {
+    flex: 1;
+    min-width: 0;
+    color: var(--q-text-2);
+    font-size: var(--q-fs-base);
+}
+
+.q-timer-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--q-success);
+    animation: q-blink 1.2s infinite;
+}
+
+.q-timer.paused .q-timer-dot {
+    background: var(--q-warning);
+    animation: none;
+}
+
+.q-timer-clock {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--q-fs-xl);
+    font-weight: var(--q-fw-bold);
+    color: var(--q-text);
+}
+
+.q-timer-what {
+    flex: 1;
+    font-size: var(--q-fs-base);
+    color: var(--q-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+@keyframes q-blink {
+    50% { opacity: .3; }
+}
+
+@media (max-width: 600px) {
+    .q-timer {
+        padding: var(--q-space-3) var(--q-space-4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .q-timer-dot {
+        animation: none;
+    }
+}

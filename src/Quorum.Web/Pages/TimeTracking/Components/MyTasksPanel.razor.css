@@ -1,0 +1,85 @@
+/* Mis tareas: columna lateral de Mis horas (fija al desplazar en pantallas anchas) con la lista de tareas para sumar a la semana. */
+.q-tasks {
+    min-width: 0;
+}
+
+@media (min-width: 1440px) {
+    .q-tasks {
+        position: sticky;
+        top: calc(var(--q-topbar-height) + var(--q-space-4));
+    }
+
+    .q-tasks ::deep .q-section-body {
+        max-height: calc(100vh - var(--q-topbar-height) - 140px);
+        overflow-y: auto;
+    }
+}
+
+::deep .q-tasks-search {
+    margin-bottom: var(--q-space-2);
+    max-width: none;
+}
+
+.q-tasks-group {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--q-table-head);
+    margin: var(--q-space-3) var(--q-space-1) var(--q-space-1);
+}
+
+.q-task {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    width: 100%;
+    border: 0;
+    background: transparent;
+    border-radius: var(--q-radius);
+    padding: var(--q-space-2);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    color: var(--q-nav-text);
+    transition: background .2s;
+}
+
+.q-task:hover:not(:disabled) {
+    background: var(--q-primary-hover-bg);
+}
+
+.q-task:focus-visible {
+    outline: 2px solid var(--q-border-input-focus);
+}
+
+.q-task:disabled {
+    cursor: default;
+}
+
+.q-task.added {
+    opacity: .55;
+}
+
+.q-task-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.q-task-title {
+    font-size: var(--q-fs-sm);
+    font-weight: var(--q-fw-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.q-task-sub {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

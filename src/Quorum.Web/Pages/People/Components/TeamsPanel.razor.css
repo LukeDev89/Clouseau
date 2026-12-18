@@ -1,0 +1,58 @@
+/* Equipos: grilla de tarjetas como la de proyectos y la fila para sumar un integrante en el drawer. */
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--q-space-4);
+}
+
+.team-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-1);
+    padding: var(--q-space-4);
+    cursor: pointer;
+}
+
+.team-card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    min-height: 28px;
+}
+
+.team-card-name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.team-card-text {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.team-card-meta {
+    margin-top: auto;
+    padding-top: var(--q-space-2);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+td .team-card-meta {
+    padding-top: 0;
+}
+
+.team-member-add {
+    display: grid;
+    grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(140px, 1fr)) auto;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+@media (max-width: 760px) {
+    .team-member-add {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -1,0 +1,77 @@
+/* Evaluación: filas de criterios, textos largos y conversación; tarjetas, columnas y datos vienen de la base. */
+.review-criterion {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-2);
+    padding: var(--q-space-3) 0;
+    border-bottom: 1px solid var(--q-border-header);
+}
+
+.review-criterion:last-child {
+    border-bottom: 0;
+}
+
+.review-criterion-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-3);
+}
+
+.review-criterion-text {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.review-category-average {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.review-texts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-6);
+}
+
+.review-texts .q-subheading {
+    margin-bottom: var(--q-space-2);
+}
+
+.review-prose {
+    margin: 0;
+    font-size: var(--q-fs-base);
+    color: var(--q-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.review-prose--empty {
+    color: var(--q-text-3);
+}
+
+.review-average {
+    font-size: var(--q-fs-lg);
+    font-weight: var(--q-fw-bold);
+}
+
+.review-comment {
+    align-items: flex-start;
+}
+
+.review-comment-date {
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-3);
+}
+
+.review-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-3);
+    padding-top: var(--q-space-4);
+}
+
+.review-composer-actions {
+    display: flex;
+    justify-content: flex-end;
+}

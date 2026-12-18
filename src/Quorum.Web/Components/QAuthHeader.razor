@@ -1,0 +1,15 @@
+@* Heading of the access screens (LoginLayout): big title, subtitle and the tab title. Secondary: smaller title (recover and reset password). *@
+<PageTitle>@Title · Quorum</PageTitle>
+<header class="q-login-header">
+    <h1 class="q-login-title @(Secondary ? "q-login-title--secondary" : null)">@Title</h1>
+    @if (!string.IsNullOrEmpty(Subtitle))
+    {
+        <p class="q-login-subtitle">@Subtitle</p>
+    }
+</header>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public bool Secondary { get; set; }
+}

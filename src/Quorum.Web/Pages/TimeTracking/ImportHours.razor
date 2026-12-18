@@ -1,0 +1,179 @@
+@page "/hours/import"
+@attribute [RequirePermission(QuorumPermissions.TimeTracking.Import)]
+@inject IHoursApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<QPageHeader Title="@L["ImportTitle"]" Subtitle="@L["ImportSubtitle"]" Back="/hours">
+    <Actions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Download" OnClick="TemplateAsync" data-testid="import-template">@L["DownloadTemplate"]</MudButton>
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <QSection Title="@L["ImportStep1"]" Icon="@Icons.Material.Outlined.UploadFile" Subtitle="@L["ImportFormat"]">
+        <QFormLayout Columns="1">
+            <ChildContent>
+                <div class="q-form-full">
+                    <h3 class="q-subheading">@L["ImportColumnsTitle"]</h3>
+                    <div class="ih-columns">
+                        @foreach (var column in L["ImportColumns"].Value.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@column</MudChip>
+                        }
+                    </div>
+                </div>
+                <div class="q-form-full ih-file">
+                    <MudFileUpload T="IBrowserFile" FilesChanged="FileAsync" Accept=".csv,.txt" MaximumFileCount="1" data-testid="import-file">
+                        <CustomContent Context="upload">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.UploadFile" OnClick="upload.OpenFilePickerAsync">@L["ChooseFile"]</MudButton>
+                        </CustomContent>
+                        <SelectedTemplate Context="selected"></SelectedTemplate>
+                    </MudFileUpload>
+                    @if (_file is not null)
+                    {
+                        <span class="ih-file-name"><MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Small" /> @_file</span>
+                    }
+                </div>
+                <div class="q-form-full">
+                    <MudTextField T="string" @bind-Value="_content" Label="@L["PasteCsv"]" Variant="Variant.Outlined" Lines="6" Immediate="true" data-testid="import-text" />
+                </div>
+            </ChildContent>
+            <Actions>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Preview" OnClick="PreviewAsync"
+                           Disabled="@(string.IsNullOrWhiteSpace(_content) || _working)" data-testid="import-preview">@L["Preview"]</MudButton>
+            </Actions>
+        </QFormLayout>
+    </QSection>
+
+    @if (_result is not null)
+    {
+        <QStatGrid>
+            <QKpi Title="@L["TotalRows"]" Value="@_result.TotalRows.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.TableRows" />
+            <QKpi Title="@L["ValidRows"]" Value="@_result.ValidRows.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.CheckCircle" />
+            <QKpi Title="@L["RowsWithErrors"]" Value="@_result.ErrorRows.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.ErrorOutline" />
+        </QStatGrid>
+        @if (_result.Imported)
+        {
+            <MudAlert Severity="Severity.Success" data-testid="import-ok">@string.Format(CultureInfo.CurrentCulture, L["ImportedRowsFmt"].Value, _result.ImportedRows)</MudAlert>
+        }
+        <QSection Title="@L["Preview"]" Icon="@Icons.Material.Outlined.Preview" Flush="true">
+            <Actions>
+                <MudSwitch T="bool" @bind-Value="_errorsOnly" Label="@L["ErrorsOnly"]" Color="Color.Primary" />
+                @if (!_result.Imported)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CloudUpload" OnClick="ImportAsync"
+                               Disabled="@(_result.ValidRows == 0 || _working)" data-testid="import-confirm">
+                        @string.Format(CultureInfo.CurrentCulture, L["ImportRowsFmt"].Value, _result.ValidRows)
+                    </MudButton>
+                }
+            </Actions>
+            <ChildContent>
+                <div class="ih-list">
+                <QDataTable TItem="ImportRowDto" Items="_result.Rows" Filter="r => !_errorsOnly || r.Errors.Count > 0" Bare="true" PageSize="50">
+                    <Columns>
+                        <MudTh Class="q-col-num">@L["Line"]</MudTh>
+                        <MudTh>@C["Date"]</MudTh>
+                        <MudTh>@C["Person"]</MudTh>
+                        <MudTh>@C["Project"]</MudTh>
+                        <MudTh>@L["Task"]</MudTh>
+                        <MudTh>@L["Activity"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                        <MudTh>@L["Result"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Line"]" Class="q-col-num">@context.Line</MudTd>
+                        <MudTd DataLabel="@C["Date"]">@context.Date?.ToString("d", CultureInfo.CurrentCulture)</MudTd>
+                        <MudTd DataLabel="@C["Person"]">@context.Person</MudTd>
+                        <MudTd DataLabel="@C["Project"]">@context.Project</MudTd>
+                        <MudTd DataLabel="@L["Task"]">@context.Task</MudTd>
+                        <MudTd DataLabel="@L["Activity"]">@context.Activity</MudTd>
+                        <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@(context.Hours is { } h ? HoursUi.Hours(h) : null)</MudTd>
+                        <MudTd DataLabel="@L["Result"]">
+                            <div class="ih-result" data-testid="import-row">
+                                @if (context.Errors.Count == 0)
+                                {
+                                    <QStatusChip Text="@(_result.Imported ? L["Imported"] : L["Valid"])" Tone="success" />
+                                }
+                                else
+                                {
+                                    @foreach (var error in context.Errors)
+                                    {
+                                        <QStatusChip Text="@(ApiErrors.Text(error, E) ?? error)" Tone="error" />
+                                    }
+                                }
+                            </div>
+                        </MudTd>
+                    </Row>
+                </QDataTable>
+                </div>
+            </ChildContent>
+        </QSection>
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private const long MaxBytes = 5_000_000;
+    private string? _content;
+    private string? _file;
+    private ImportResultDto? _result;
+    private bool _errorsOnly;
+    private bool _working;
+
+    private async Task FileAsync(IBrowserFile? file)
+    {
+        try
+        {
+            if (file is null)
+                return;
+            await using var stream = file.OpenReadStream(MaxBytes);
+            using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+            _content = await reader.ReadToEndAsync();
+            _file = file.Name;
+            _result = null;
+        }
+        catch (IOException)
+        {
+            Snackbar.Add(L["FileTooLarge"], Severity.Error);
+        }
+    }
+
+    private async Task TemplateAsync()
+    {
+        var csv = L["ImportColumns"].Value.Replace(" ", string.Empty, StringComparison.Ordinal) + "\n" + L["ImportTemplateRow"].Value + "\n";
+        try
+        {
+            await JS.InvokeVoidAsync("quorum.download", "plantilla-horas.csv", "text/csv", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(csv)));
+        }
+        catch (JSException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private Task PreviewAsync() => RunAsync(() => Api.PreviewImportAsync(new ImportHoursRequest { Content = _content! }));
+
+    private Task ImportAsync() => RunAsync(() => Api.ImportAsync(new ImportHoursRequest { Content = _content! }));
+
+    private async Task RunAsync(Func<Task<ImportResultDto>> action)
+    {
+        _working = true;
+        try
+        {
+            _result = await action();
+            _errorsOnly = _result.ErrorRows > 0 && !_result.Imported;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _working = false;
+        }
+    }
+}

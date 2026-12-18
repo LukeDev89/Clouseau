@@ -1,0 +1,80 @@
+@implements IDisposable
+@using Bassline.Components.Auth
+@using Bassline.AuthSDK.Models
+@inject LocalizationState LocalizationState
+@inject BasslineAppOptions BasslineApp
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="QuorumTheme.Theme" />
+<MudPopoverProvider />
+<MudDialogProvider CloseButton="true" BackdropClick="false" />
+<MudSnackbarProvider />
+
+@if (_visible)
+{
+    @* Startup with the Bassline shell: license validation (delegated client of Quorum.Api), key screen if this browser
+       is not a seat yet, update notice. Then, the app. *@
+    <BasslineAppShell>
+        <CascadingAuthenticationState>
+            <Router AppAssembly="@typeof(App).Assembly" AdditionalAssemblies="new[] { typeof(BasslineLicenseRoute).Assembly }" NotFoundPage="typeof(Pages.NotFoundPage)">
+                <Found Context="routeData">
+                    <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                        <Authorizing>
+                            <QLoading Fill="true" />
+                        </Authorizing>
+                        <NotAuthorized>
+                            @if (context.User.Identity?.IsAuthenticated != true)
+                            {
+                                <RedirectToLogin />
+                            }
+                            else
+                            {
+                                <QPageHeader Title="@L["NoPermissionTitle"]" />
+                                <QPageShell>
+                                    <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@L["NoPermissionTitle"]" Text="@L["NoPermissionText"]" Fill="true">
+                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">@L["GoHome"]</MudButton>
+                                    </QEmptyState>
+                                </QPageShell>
+                            }
+                        </NotAuthorized>
+                    </AuthorizeRouteView>
+                    <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+                </Found>
+            </Router>
+        </CascadingAuthenticationState>
+    </BasslineAppShell>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Common> L { get; set; } = default!;
+
+    private bool _visible = true;
+
+    protected override void OnInitialized()
+    {
+        // After "valid license" the shell navigates to the validated route (/login by default): we go back to the route the app was opened with (a
+        // link from an email, a page reloaded with an active session) so the target is not lost. It is relative to the base (as in Empiria):
+        // the root goes back to "/" (the home decides whether there is a session) and /license still goes to the login.
+        var relative = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        var initialPath = Menu.CurrentRoute(relative.TrimStart('/'));
+        if (!initialPath.StartsWith(BasslineApp.LicenseRoute, StringComparison.OrdinalIgnoreCase))
+            BasslineApp.AnnexLicenseValidatedRoute = relative;
+
+        LocalizationState.SyncThreadCulture();
+        LocalizationState.OnCultureChanged += HandleCultureChanged;
+    }
+
+    protected override void OnParametersSet() => LocalizationState.SyncThreadCulture();
+
+    private async void HandleCultureChanged()
+    {
+        LocalizationState.SyncThreadCulture();
+        _visible = false;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(1);
+        _visible = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => LocalizationState.OnCultureChanged -= HandleCultureChanged;
+}

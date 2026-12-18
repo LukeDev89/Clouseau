@@ -1,0 +1,95 @@
+.users-cell-main {
+    display: block;
+}
+
+.users-cell-meta {
+    display: block;
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--q-space-4);
+}
+
+.role-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-2);
+    padding: var(--q-space-4) var(--q-space-5);
+    cursor: pointer;
+}
+
+.role-card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.role-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--q-radius);
+    background: var(--q-primary-hover-bg);
+    color: var(--q-primary);
+}
+
+.role-card-name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.role-card-desc {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.role-card-meta {
+    margin-top: auto;
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-3);
+}
+
+.users-security {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-2);
+}
+
+.users-permission-group {
+    margin-bottom: var(--q-space-1);
+}
+
+.users-permissions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--q-space-2);
+}
+
+@media (max-width: 600px) {
+    .roles-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.users-page {
+    display: contents;
+}
+
+.users-cell {
+    min-width: 0;
+}
+
+@media (max-width: 959.98px) {
+    .users-cell {
+        text-align: right;
+    }
+}

@@ -1,0 +1,234 @@
+@using Quorum.Contracts.Absences
+@using Microsoft.AspNetCore.Components.Forms
+@inject IAbsencesApi Api
+@inject ISnackbar Snackbar
+
+@* New absence request: type, range, half day, comment and attachment, with the days calculated live by the API (working days with
+   IWorkCalendar or calendar days, depending on the type). *@
+<QDrawer Open="Open" OpenChanged="OpenChanged" Title="@L["NewRequest"]" Icon="@Icons.Material.Outlined.BeachAccess">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudSelect T="Guid?" Value="_typeId" ValueChanged="ChangeTypeAsync" Label="@L["Type"]" Variant="Variant.Outlined" Required="true"
+                       RequiredError="@C["Required"]" data-testid="absence-type" ToStringFunc="@(id => Types.FirstOrDefault(t => t.Id == id)?.Name ?? string.Empty)">
+                @foreach (var type in Types)
+                {
+                    <MudSelectItem T="Guid?" Value="type.Id">
+                        <span class="ard-type"><span class="q-dot" style="background:@AbsenceUi.Color(type.Color)"></span>@type.Name</span>
+                    </MudSelectItem>
+                }
+            </MudSelect>
+            @if (Type?.HelperMessage is { Length: > 0 } help)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true" data-testid="absence-help">@help</MudAlert>
+            }
+            <div class="q-form-grid">
+                <MudDatePicker Date="_from" DateChanged="ChangeFromAsync" Label="@C["From"]" Variant="Variant.Outlined" Required="true"
+                               MinDate="@(Type?.AllowPastDates == true ? null : DateTime.Today)" Editable="true" InputId="absence-from" />
+                <MudDatePicker Date="_to" DateChanged="ChangeToAsync" Label="@C["To"]" Variant="Variant.Outlined" Required="true"
+                               MinDate="_from" Editable="true" InputId="absence-to" />
+            </div>
+            @if (Type?.AllowHalfDay == true && _from is not null && _from == _to)
+            {
+                <MudSwitch T="bool" Value="_halfDay" ValueChanged="ChangeHalfDayAsync" Label="@L["HalfDay"]" Color="Color.Primary" />
+            }
+            @if (_preview is not null)
+            {
+                <div class="ard-calc" data-testid="absence-calculation">
+                    <div class="ard-figures">
+                        <div>
+                            <div class="ard-label">@(Type?.CountsWorkingDaysOnly == false ? L["CalendarDays"] : L["WorkingDays"])</div>
+                            <div class="ard-value" data-testid="absence-days">@AbsenceUi.Days(_preview.Days)</div>
+                        </div>
+                        @if (_preview.Available is { } available)
+                        {
+                            <div>
+                                <div class="ard-label">@L["AvailableDays"]</div>
+                                <div class="ard-value">@AbsenceUi.Days(available)</div>
+                            </div>
+                        }
+                    </div>
+                    @if (_preview.ErrorCode is not null)
+                    {
+                        <MudAlert Severity="Severity.Warning" Dense="true" data-testid="absence-rule">@AbsenceUi.PreviewError(_preview, L)</MudAlert>
+                    }
+                </div>
+            }
+            <MudTextField @bind-Value="_comment" Label="@L["Comment"]" Variant="Variant.Outlined" Lines="3" MaxLength="2000" InputId="absence-comment" />
+
+            <div class="ard-attachment">
+                <MudFileUpload T="IBrowserFile" FilesChanged="ChooseFile" Accept=".pdf,image/png,image/jpeg,image/gif,image/webp" MaximumFileCount="1">
+                    <CustomContent Context="upload">
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AttachFile" OnClick="upload.OpenFilePickerAsync" data-testid="absence-attach">
+                            @(Type?.RequiresAttachment == true ? L["AttachmentRequired"] : L["Attachment"])
+                        </MudButton>
+                    </CustomContent>
+                    <SelectedTemplate Context="seleccionado"></SelectedTemplate>
+                </MudFileUpload>
+                @if (_file is not null)
+                {
+                    <div class="ard-file">
+                        <MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Small" />
+                        <span>@_file.Name (@((_file.Size / 1024d).ToString("N0", CultureInfo.CurrentCulture)) KB)</span>
+                        <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="() => _file = null" aria-label="@C["Delete"]" />
+                    </div>
+                }
+                <div class="ard-help">@L["AttachmentHelp"]</div>
+            </div>
+
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => OpenChanged.InvokeAsync(false)">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SendAsync" Disabled="@(_sending || !CanSend)" Style="min-width:140px" data-testid="absence-send">
+            @L["Send"]
+        </MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public IReadOnlyList<AbsenceTypeDto> Types { get; set; } = [];
+    [Parameter] public EventCallback<AbsenceRequestDto> OnCreate { get; set; }
+
+    private const long MaxBytes = 5 * 1024 * 1024;
+
+    private Guid? _typeId;
+    private DateTime? _from;
+    private DateTime? _to;
+    private bool _halfDay;
+    private string? _comment;
+    private IBrowserFile? _file;
+    private AbsencePreviewDto? _preview;
+    private bool _sending;
+    private bool _wasOpen;
+
+    private AbsenceTypeDto? Type => Types.FirstOrDefault(t => t.Id == _typeId);
+    private bool CanSend => _typeId is not null && _from is not null && _to is not null;
+    private IStringLocalizer Errors => E;
+
+    protected override void OnParametersSet()
+    {
+        // Fresh form every time the drawer opens.
+        if (Open && !_wasOpen)
+        {
+            _typeId = null;
+            _from = _to = null;
+            _halfDay = false;
+            _comment = null;
+            _file = null;
+            _preview = null;
+        }
+        _wasOpen = Open;
+    }
+
+    private async Task ChangeTypeAsync(Guid? id)
+    {
+        _typeId = id;
+        if (Type?.AllowHalfDay != true)
+            _halfDay = false;
+        await CalculateAsync();
+    }
+
+    private async Task ChangeFromAsync(DateTime? date)
+    {
+        _from = date;
+        if (_to is null || _to < date)
+            _to = date;
+        await CalculateAsync();
+    }
+
+    private async Task ChangeToAsync(DateTime? date)
+    {
+        _to = date;
+        if (_from != _to)
+            _halfDay = false;
+        await CalculateAsync();
+    }
+
+    private async Task ChangeHalfDayAsync(bool value)
+    {
+        _halfDay = value;
+        await CalculateAsync();
+    }
+
+    private void ChooseFile(IBrowserFile? file)
+    {
+        if (file is not null && file.Size > MaxBytes)
+        {
+            Snackbar.Add(E["absences.attachmentTooLarge"], Severity.Warning);
+            return;
+        }
+        _file = file;
+    }
+
+    private async Task CalculateAsync()
+    {
+        if (!CanSend)
+        {
+            _preview = null;
+            return;
+        }
+        try
+        {
+            _preview = await Api.PreviewAsync(new AbsencePreviewRequest
+            {
+                AbsenceTypeId = _typeId!.Value,
+                StartDate = DateOnly.FromDateTime(_from!.Value),
+                EndDate = DateOnly.FromDateTime(_to!.Value),
+                HalfDay = _halfDay,
+            });
+        }
+        catch (Exception ex)
+        {
+            _preview = null;
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        if (!CanSend)
+            return;
+        if (Type?.RequiresAttachment == true && _file is null)
+        {
+            Snackbar.Add(E["absences.attachmentRequired"], Severity.Warning);
+            return;
+        }
+        _sending = true;
+        try
+        {
+            Guid? attachment = null;
+            if (_file is not null)
+            {
+                await using var stream = _file.OpenReadStream(MaxBytes);
+                var uploaded = await Api.UploadAttachmentAsync(new Refit.StreamPart(stream, _file.Name, string.IsNullOrEmpty(_file.ContentType) ? "application/octet-stream" : _file.ContentType));
+                attachment = uploaded.Id;
+            }
+            var created = await Api.CreateAsync(new CreateAbsenceRequest
+            {
+                AbsenceTypeId = _typeId!.Value,
+                StartDate = DateOnly.FromDateTime(_from!.Value),
+                EndDate = DateOnly.FromDateTime(_to!.Value),
+                HalfDay = _halfDay,
+                Comment = _comment,
+                AttachmentFileId = attachment,
+            });
+            Snackbar.Add(L["RequestSent"], Severity.Success);
+            await OpenChanged.InvokeAsync(false);
+            await OnCreate.InvokeAsync(created);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+}

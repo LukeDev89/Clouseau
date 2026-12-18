@@ -1,0 +1,131 @@
+@page "/feedback/people/{PersonId:guid}"
+@attribute [RequirePermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
+@inject IFeedbackApi Api
+@inject ISnackbar Snackbar
+
+<QPageHeader Title="@(_history is null ? L["History"] : string.Format(CultureInfo.CurrentCulture, L["HistoryOfFmt"].Value, _history.PersonName))"
+             Subtitle="@L["HistorySubtitle"]" Back="/feedback" />
+
+<QPageShell>
+    @if (_history is null)
+    {
+        @if (_forbidden)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.Lock" Title="@C["NoPermissionTitle"]" Text="@L["HistoryForbidden"]" Fill="true" />
+        }
+        else
+        {
+            <QLoading Fill="true" />
+        }
+    }
+    else if (_history.Items.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Timeline" Title="@L["NoHistory"]" Text="@L["NoHistoryText"]" Fill="true" />
+    }
+    else
+    {
+        var items = _history.Items;
+        @* display: contents: keeps the page rhythm and scopes the classes of the table cells. *@
+        <div class="history">
+        <QSection Title="@L["EvolutionByCategory"]" Subtitle="@L["ScaleHelp"]" Icon="@Icons.Material.Outlined.Timeline" Flush="true">
+            <QDataTable TItem="HistoryRow" Items="_rows" Bare="true">
+                <Columns>
+                    <MudTh>@L["Category"]</MudTh>
+                    @foreach (var item in items)
+                    {
+                        <MudTh Class="q-col-num">@item.CycleName</MudTh>
+                    }
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["Category"]" Class="@(context.Overall ? "history-overall" : null)">@context.Name</MudTd>
+                    @for (var i = 0; i < items.Count; i++)
+                    {
+                        var index = i;
+                        <MudTd DataLabel="@items[index].CycleName" Class="@(context.Overall ? "q-col-num history-overall" : "q-col-num")">@Cell(context.Values[index], context.Previous[index])</MudTd>
+                    }
+                </Row>
+            </QDataTable>
+        </QSection>
+
+        <QSection Title="@L["Reviews"]" Icon="@Icons.Material.Outlined.RateReview">
+            @foreach (var item in items.AsEnumerable().Reverse())
+            {
+                <a class="q-list-row history-review" href="@($"/feedback/reviews/{item.ReviewId}")" data-testid="history-review">
+                    <div class="q-list-row-main">
+                        <div class="q-list-row-title">@item.CycleName</div>
+                        <div class="q-list-row-meta">@item.StartDate.ToString("d", CultureInfo.CurrentCulture) - @item.EndDate.ToString("d", CultureInfo.CurrentCulture) · @item.ReviewerName</div>
+                    </div>
+                    <QStatusChip Text="@FeedbackTexts.State(L, item.State)" Tone="@FeedbackTexts.Tone(item.State)" Point="true" />
+                    <span class="history-average">@FeedbackTexts.Average(item.Average)</span>
+                </a>
+            }
+        </QSection>
+        </div>
+    }
+</QPageShell>
+
+@code {
+    [Parameter] public Guid PersonId { get; set; }
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private FeedbackHistoryDto? _history;
+    private bool _forbidden;
+    private List<HistoryRow> _rows = [];
+
+    /// <summary>One row of the evolution table: the value of each cycle and the last known value before it (for the arrow).</summary>
+    private sealed record HistoryRow(string Name, decimal?[] Values, decimal?[] Previous, bool Overall);
+
+    private static HistoryRow Row(string name, IReadOnlyList<decimal?> values, bool overall)
+    {
+        var previous = new decimal?[values.Count];
+        decimal? last = null;
+        for (var i = 0; i < values.Count; i++)
+        {
+            previous[i] = last;
+            last = values[i] ?? last;
+        }
+        return new HistoryRow(name, values.ToArray(), previous, overall);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _history = await Api.HistoryAsync(PersonId);
+            var items = _history.Items;
+            _rows = items.SelectMany(i => i.Categories).GroupBy(c => c.CategoryId)
+                .Select(g => Row(g.First().Name, items.Select(i => i.Categories.FirstOrDefault(c => c.CategoryId == g.Key)?.Average).ToList(), false))
+                .ToList();
+            _rows.Add(Row(L["Overall"], items.Select(i => i.Average).ToList(), true));
+        }
+        catch (Refit.ApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.NotFound)
+        {
+            _forbidden = true;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    /// <summary>Average with an arrow against the previous cycle (green up, red down).</summary>
+    private static RenderFragment Cell(decimal? value, decimal? previous) => builder =>
+    {
+        if (value is not { } v)
+        {
+            builder.AddContent(0, "-");
+            return;
+        }
+        builder.AddContent(1, v.ToString("0.00", CultureInfo.CurrentCulture));
+        if (previous is { } p && p != v)
+        {
+            builder.OpenElement(2, "span");
+            builder.AddAttribute(3, "class", v > p ? "history-trend history-trend--up" : "history-trend history-trend--down");
+            builder.AddAttribute(4, "aria-label", v > p ? "+" : "-");
+            builder.AddContent(5, v > p ? "▲" : "▼");
+            builder.CloseElement();
+        }
+    };
+}

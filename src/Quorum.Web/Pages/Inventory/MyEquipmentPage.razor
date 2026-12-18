@@ -1,0 +1,30 @@
+@page "/inventory/my-equipment"
+
+@* Any signed-in user that is a person: what the company assigned to them. *@
+<QPageHeader Title="@L["MyEquipment"]" Subtitle="@L["MyEquipmentSubtitle"]" />
+
+<QPageShell>
+    @if (_user is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else if (_user.HasPerson())
+    {
+        <MyEquipment Fill="true" />
+    }
+    else
+    {
+        @* A user that is not a person has no equipment assigned (the menu does not offer this page). *@
+        <QNoPerson />
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Inventory> L { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private System.Security.Claims.ClaimsPrincipal? _user;
+
+    protected override async Task OnInitializedAsync() =>
+        _user = AuthTask is null ? new() : (await AuthTask).User;
+}

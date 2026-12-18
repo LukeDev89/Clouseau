@@ -1,0 +1,11 @@
+/* Descripción del factor debajo del nombre, en el tamaño secundario de la base (no en 11px). */
+.factor-description {
+    margin-top: 2px;
+    font-size: var(--q-fs-sm);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}
+
+.rag-factors ::deep .factor-nowrap {
+    white-space: nowrap;
+}

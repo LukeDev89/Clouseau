@@ -1,0 +1,288 @@
+@page "/feedback/reviews/{Id:guid}"
+@attribute [RequirePermission(QuorumPermissions.Feedback.Own, QuorumPermissions.Feedback.Evaluate, QuorumPermissions.Feedback.Configure)]
+@inject IFeedbackApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<QPageHeader Title="@(_review is null ? L["Review"] : string.Format(CultureInfo.CurrentCulture, L["ReviewOfFmt"].Value, _review.PersonName))"
+             Subtitle="@_review?.CycleName" Back="/feedback">
+    <Actions>
+        @if (_review is { } h)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline" Href="@($"/feedback/people/{h.PersonId}")">@L["SeeHistory"]</MudButton>
+            @if (h.Can.Reassign)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.SwapHoriz" OnClick="() => _reassignOpen = true">@L["ChangeReviewer"]</MudButton>
+            }
+            @if (h.Can.Edit)
+            {
+                <MudButton Variant="Variant.Outlined" OnClick="SaveAsync" Disabled="_busy" StartIcon="@Icons.Material.Outlined.Save" data-testid="review-save">@L["SaveDraft"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ShareAsync" Disabled="_busy" StartIcon="@Icons.Material.Outlined.Send" data-testid="review-share">@L["Share"]</MudButton>
+            }
+            @if (h.Can.Acknowledge)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Outlined.DoneAll" OnClick="AcknowledgeAsync" data-testid="review-acknowledge">@L["Acknowledge"]</MudButton>
+            }
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @if (_review is null)
+    {
+        @if (_notFound)
+        {
+            <QEmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L["ReviewNotFound"]" Text="@L["ReviewNotFoundText"]" Fill="true" />
+        }
+        else
+        {
+            <QLoading Fill="true" />
+        }
+    }
+    else
+    {
+        var r = _review;
+        @if (r.CycleState != FeedbackCycleState.Open && r.State is FeedbackReviewState.Pending or FeedbackReviewState.InProgress)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true">@L["CycleNotOpenHelp"]</MudAlert>
+        }
+        <div class="q-columns">
+            <div class="q-stack">
+                @foreach (var category in r.Categories)
+                {
+                    <QSection Title="@category.Name" Icon="@Icons.Material.Outlined.Checklist">
+                        <Actions>
+                            <span class="review-category-average">@L["Average"]: <b>@FeedbackTexts.Average(CategoryAverage(category))</b></span>
+                        </Actions>
+                        <ChildContent>
+                            @foreach (var criterion in category.Criteria)
+                            {
+                                var score = _scores[criterion.CriterionId];
+                                <div class="review-criterion">
+                                    <div class="review-criterion-head">
+                                        <div class="review-criterion-text">
+                                            <div class="q-list-row-title">@criterion.Name</div>
+                                            @if (!string.IsNullOrEmpty(criterion.Description))
+                                            {
+                                                <div class="q-list-row-meta">@criterion.Description</div>
+                                            }
+                                        </div>
+                                        <RatingSelector Value="score.Rating" ValueChanged="v => score.Rating = v" ReadOnly="!r.Can.Edit" AriaLabel="@criterion.Name" TestId="@criterion.CriterionId.ToString("N")[..8]" />
+                                    </div>
+                                    @if (r.Can.Edit)
+                                    {
+                                        <MudTextField @bind-Value="score.Comment" Placeholder="@L["CriterionCommentPlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    }
+                                    else if (!string.IsNullOrEmpty(score.Comment))
+                                    {
+                                        <p class="review-prose">@score.Comment</p>
+                                    }
+                                </div>
+                            }
+                        </ChildContent>
+                    </QSection>
+                }
+
+                <QSection Title="@L["Synthesis"]" Icon="@Icons.Material.Outlined.Notes">
+                    <div class="review-texts">
+                        @foreach (var (label, help, get, set, testId) in TextSections())
+                        {
+                            <div>
+                                <h3 class="q-subheading">@label</h3>
+                                @if (r.Can.Edit)
+                                {
+                                    <MudTextField T="string" Value="get()" ValueChanged="set" Placeholder="@help" Variant="Variant.Outlined" Lines="3" Sizing="InputSizing.Auto" InputId="@testId" />
+                                }
+                                else if (string.IsNullOrEmpty(get()))
+                                {
+                                    <p class="review-prose review-prose--empty">@L["NothingWritten"]</p>
+                                }
+                                else
+                                {
+                                    <p class="review-prose">@get()</p>
+                                }
+                            </div>
+                        }
+                    </div>
+                </QSection>
+            </div>
+
+            <div class="q-stack">
+                <QSection Title="@L["Summary"]" Icon="@Icons.Material.Outlined.Assignment">
+                    <QInfoList>
+                        <QInfoItem Label="@C["Status"]"><span data-testid="review-state"><QStatusChip Text="@FeedbackTexts.State(L, r.State)" Tone="@FeedbackTexts.Tone(r.State)" Point="true" /></span></QInfoItem>
+                        <QInfoItem Label="@L["Reviewer"]">@r.ReviewerName</QInfoItem>
+                        <QInfoItem Label="@L["Period"]">@r.CycleStartDate.ToString("d", CultureInfo.CurrentCulture) - @r.CycleEndDate.ToString("d", CultureInfo.CurrentCulture)</QInfoItem>
+                        <QInfoItem Label="@L["Average"]"><span class="@(r.Average is null ? "review-prose--empty" : "review-average")" data-testid="review-average">@(r.Average is null ? L["NoAverage"] : FeedbackTexts.Average(r.Average))</span></QInfoItem>
+                        <QInfoItem Label="@L["SharedOn"]">@(r.SharedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</QInfoItem>
+                        <QInfoItem Label="@L["AcknowledgedOn"]">@(r.AcknowledgedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</QInfoItem>
+                    </QInfoList>
+                </QSection>
+
+                <QSection Title="@L["Conversation"]" Icon="@Icons.Material.Outlined.Forum">
+                    @if (r.Comments.Count == 0)
+                    {
+                        <QEmptyState Icon="@Icons.Material.Outlined.ChatBubbleOutline" Title="@L["NoComments"]" Compact="true" />
+                    }
+                    @foreach (var comment in r.Comments)
+                    {
+                        <div class="q-list-row review-comment" data-testid="review-comment">
+                            <MudAvatar Size="Size.Small" Color="@(comment.IsMine ? Color.Primary : Color.Default)">@Initials(comment.AuthorName)</MudAvatar>
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@comment.AuthorName <span class="review-comment-date">· @comment.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</span></div>
+                                <p class="review-prose">@comment.Body</p>
+                            </div>
+                        </div>
+                    }
+                    @if (r.Can.Comment)
+                    {
+                        <div class="review-composer">
+                            <MudTextField @bind-Value="_comment" Placeholder="@L["WriteComment"]" Variant="Variant.Outlined" Lines="2" Sizing="InputSizing.Auto" InputId="review-comment-text" Immediate="true" />
+                            <div class="review-composer-actions">
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Send" OnClick="CommentAsync" Disabled="@(string.IsNullOrWhiteSpace(_comment) || _busy)" data-testid="review-comment-send">@L["Send"]</MudButton>
+                            </div>
+                        </div>
+                    }
+                </QSection>
+            </div>
+        </div>
+    }
+</QPageShell>
+
+<QDrawer @bind-Open="_reassignOpen" Title="@L["ChangeReviewer"]" Icon="@Icons.Material.Outlined.SwapHoriz">
+    <ChildContent>
+        <QPersonPicker @bind-Value="_newReviewer" Label="@L["Reviewer"]" />
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _reassignOpen = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ReassignAsync" Disabled="_newReviewer is null" Style="min-width:140px">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private IStringLocalizer Errs => E;
+    private FeedbackReviewDto? _review;
+    private bool _notFound;
+    private bool _busy;
+    private Dictionary<Guid, SaveFeedbackScore> _scores = [];
+    private string? _strengths;
+    private string? _improvements;
+    private string? _goals;
+    private string? _comment;
+    private bool _reassignOpen;
+    private LookupItem? _newReviewer;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            Set(await Api.ReviewAsync(Id));
+        }
+        catch (Refit.ApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Forbidden)
+        {
+            _notFound = true;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+    }
+
+    private void Set(FeedbackReviewDto review)
+    {
+        _review = review;
+        _scores = review.Categories.SelectMany(c => c.Criteria)
+            .ToDictionary(s => s.CriterionId, s => new SaveFeedbackScore { CriterionId = s.CriterionId, Rating = s.Rating, Comment = s.Comment });
+        _strengths = review.Strengths;
+        _improvements = review.Improvements;
+        _goals = review.Goals;
+    }
+
+    private IEnumerable<(string Label, string Help, Func<string?> Get, Action<string?> Set, string TestId)> TextSections()
+    {
+        yield return (L["Strengths"], L["StrengthsHelp"], () => _strengths, v => _strengths = v, "review-strengths");
+        yield return (L["Improvements"], L["ImprovementsHelp"], () => _improvements, v => _improvements = v, "review-improvements");
+        yield return (L["Goals"], L["GoalsHelp"], () => _goals, v => _goals = v, "review-goals");
+    }
+
+    private decimal? CategoryAverage(FeedbackReviewCategoryDto category)
+    {
+        var ratings = category.Criteria.Select(c => _scores[c.CriterionId].Rating).Where(r => r is not null).Select(r => r!.Value).ToList();
+        return ratings.Count == 0 ? null : Math.Round((decimal)ratings.Sum() / ratings.Count, 2);
+    }
+
+    private SaveFeedbackReviewRequest Request() => new()
+    {
+        Scores = _scores.Values.ToList(),
+        Strengths = _strengths,
+        Improvements = _improvements,
+        Goals = _goals,
+    };
+
+    private Task SaveAsync() => RunAsync(async () =>
+    {
+        Set(await Api.SaveReviewAsync(Id, Request()));
+        Snackbar.Add(L["DraftSaved"], Severity.Success);
+    });
+
+    private async Task ShareAsync()
+    {
+        if (!await Dialogs.ConfirmAsync(L["Share"], L["ShareConfirm"], L["Share"]))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.SaveReviewAsync(Id, Request());
+            Set(await Api.ShareReviewAsync(Id));
+            Snackbar.Add(L["Shared"], Severity.Success);
+        });
+    }
+
+    private Task AcknowledgeAsync() => RunAsync(async () =>
+    {
+        Set(await Api.AcknowledgeReviewAsync(Id));
+        Snackbar.Add(L["Acknowledged"], Severity.Success);
+    });
+
+    private Task CommentAsync() => RunAsync(async () =>
+    {
+        await Api.AddCommentAsync(Id, new AddFeedbackCommentRequest { Body = _comment ?? string.Empty });
+        _comment = null;
+        // Only the thread is refreshed: what the reviewer was typing stays.
+        _review = await Api.ReviewAsync(Id);
+    });
+
+    private Task ReassignAsync() => _newReviewer is null ? Task.CompletedTask : RunAsync(async () =>
+    {
+        Set(await Api.ReassignReviewAsync(Id, new ReassignFeedbackReviewRequest { ReviewerPersonId = _newReviewer.Id }));
+        _reassignOpen = false;
+        _newReviewer = null;
+        Snackbar.Add(C["Saved"], Severity.Success);
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+}

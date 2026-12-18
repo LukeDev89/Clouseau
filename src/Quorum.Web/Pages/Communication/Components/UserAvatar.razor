@@ -1,0 +1,10 @@
+@* Avatar with initials, in the primary color like the avatar of the top bar and the people avatars (same person, same look everywhere).
+   The size goes through a CSS variable (width, height and font follow it). *@
+<span class="q-wall-avatar" style="--q-wall-avatar-size:@(Size)px" title="@Name" aria-hidden="true" data-user="@UserId">@Initials</span>
+
+@code {
+    [Parameter] public Guid UserId { get; set; }
+    [Parameter] public string? Initials { get; set; }
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public int Size { get; set; } = 40;
+}

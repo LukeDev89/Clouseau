@@ -1,0 +1,16 @@
+.cycle-admin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-4);
+}
+
+::deep .cycle-col-progress {
+    min-width: 200px;
+}
+
+::deep .cycle-progress-text {
+    display: block;
+    margin-top: var(--q-space-1);
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}

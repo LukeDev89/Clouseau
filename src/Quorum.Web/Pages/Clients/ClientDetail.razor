@@ -1,0 +1,345 @@
+@page "/clients/{Id:guid}"
+@attribute [RequirePermission(QuorumPermissions.Clients.View)]
+@using Quorum.Contracts.Clients
+@using Quorum.Web.Pages.Clients.Components
+@inject IClientsApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+
+<QPageHeader Title="@(_client?.Name ?? L["ClientsTitle"])" Subtitle="@(_client?.Industry ?? L["ClientCardSubtitle"])" Back="/clients">
+    <Actions>
+        @if (_client is not null && _canEdit)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteAsync" data-testid="client-delete">@C["Delete"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" OnClick="EditClient" data-testid="client-edit">@C["Edit"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @if (_error)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.Business" Title="@L["ClientUnavailable"]" Fill="true">
+            <MudButton Variant="Variant.Outlined" Href="/clients">@C["Back"]</MudButton>
+        </QEmptyState>
+    }
+    else if (_client is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="detail-tabs">
+            <MudTabs Elevation="0" Rounded="false" ApplyEffectsToContainer="true">
+                <MudTabPanel Text="@L["DataTab"]" Icon="@Icons.Material.Outlined.Info">
+                    <div class="q-stack">
+                        <QStatGrid>
+                            <QKpi Title="@L["ActiveContracts"]" Value="@_client.Contracts.Count(c => c.IsActive).ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Description" />
+                            <QKpi Title="@L["Contacts"]" Value="@_client.Contacts.Count.ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.Contacts" />
+                            <QKpi Title="@L["ProjectsWithContract"]" Value="@_client.Contracts.Sum(c => c.Projects).ToString("N0", CultureInfo.CurrentCulture)" Icon="@Icons.Material.Outlined.FolderOpen" />
+                        </QStatGrid>
+                        <div class="q-columns">
+                            <QSection Title="@L["ClientData"]" Icon="@Icons.Material.Outlined.Business" data-testid="client-data">
+                                <QInfoList>
+                                    <QInfoItem Label="@L["Name"]">@_client.Name</QInfoItem>
+                                    <QInfoItem Label="@L["TaxId"]">@(_client.TaxId ?? "-")</QInfoItem>
+                                    <QInfoItem Label="@L["Industry"]">@(_client.Industry ?? "-")</QInfoItem>
+                                    <QInfoItem Label="@C["Status"]"><QStatusChip Text="@(_client.IsActive ? C["Active"] : C["Inactive"])" Tone="@(_client.IsActive ? "success" : "default")" Point="true" /></QInfoItem>
+                                </QInfoList>
+                            </QSection>
+                            <QSection Title="@L["Notes"]" Icon="@Icons.Material.Outlined.Notes">
+                                <p class="client-notes">@(string.IsNullOrWhiteSpace(_client.Notes) ? L["NoNotes"] : _client.Notes)</p>
+                            </QSection>
+                        </div>
+                    </div>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L["ContactsTab"]" Icon="@Icons.Material.Outlined.Contacts">
+                    <QSection Title="@L["ContactsTab"]" Icon="@Icons.Material.Outlined.Contacts" Flush="true">
+                        <Actions>
+                            @if (_canEdit)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenContact(null)" data-testid="contact-new">@L["NewContact"]</MudButton>
+                            }
+                        </Actions>
+                        <ChildContent>
+                            <QDataTable TItem="ClientContactDto" Items="_client.Contacts" Bare="true" OnClick="OpenContact" data-testid="contacts">
+                                <Columns>
+                                    <MudTh>@L["Name"]</MudTh>
+                                    <MudTh>@L["Email"]</MudTh>
+                                    <MudTh>@L["Phone"]</MudTh>
+                                    <MudTh>@L["ServiceReport"]</MudTh>
+                                </Columns>
+                                <Row>
+                                    <MudTd DataLabel="@L["Name"]">
+                                        <div class="client-contact">
+                                            <MudAvatar Size="Size.Small" Color="Color.Primary">@Initials(context.Name)</MudAvatar>
+                                            <div>
+                                                <div class="client-name">@context.Name</div>
+                                                <div class="client-meta">@(context.Role ?? "-")</div>
+                                            </div>
+                                        </div>
+                                    </MudTd>
+                                    <MudTd DataLabel="@L["Email"]">@(context.Email ?? "-")</MudTd>
+                                    <MudTd DataLabel="@L["Phone"]">@(context.Phone ?? "-")</MudTd>
+                                    <MudTd DataLabel="@L["ServiceReport"]">
+                                        <QStatusChip Text="@(context.ReceivesServiceReport ? C["Yes"] : C["No"])" Tone="@(context.ReceivesServiceReport ? "info" : "default")" Point="true" />
+                                    </MudTd>
+                                </Row>
+                                <EmptyState>
+                                    <QEmptyState Icon="@Icons.Material.Outlined.Contacts" Title="@L["NoContacts"]" Text="@L["NoContactsText"]" Compact="true" />
+                                </EmptyState>
+                            </QDataTable>
+                        </ChildContent>
+                    </QSection>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L["ContractsTab"]" Icon="@Icons.Material.Outlined.Description">
+                    <QSection Title="@L["ContractsTab"]" Icon="@Icons.Material.Outlined.Description" Flush="true">
+                        <Actions>
+                            @if (_canEditContracts)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => OpenContract(null)" data-testid="contract-new">@L["NewContract"]</MudButton>
+                            }
+                        </Actions>
+                        <ChildContent>
+                            <QDataTable TItem="ContractListItemDto" Items="_client.Contracts" Bare="true" OnClick="c => OpenContract(c.Id)" data-testid="contracts">
+                                <Columns>
+                                    <MudTh>@L["Contract"]</MudTh>
+                                    <MudTh>@L["BillingMode"]</MudTh>
+                                    <MudTh>@L["Validity"]</MudTh>
+                                    <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                                    <MudTh Class="q-col-num">@L["Amount"]</MudTh>
+                                    <MudTh Class="q-col-num">@L["Rates"]</MudTh>
+                                    <MudTh>@C["Status"]</MudTh>
+                                </Columns>
+                                <Row>
+                                    <MudTd DataLabel="@L["Contract"]">
+                                        <div class="client-name">@context.Name</div>
+                                        <div class="client-meta">@context.Code</div>
+                                    </MudTd>
+                                    <MudTd DataLabel="@L["BillingMode"]">@L["BillingMode_" + context.BillingMode]</MudTd>
+                                    <MudTd DataLabel="@L["Validity"]">@context.StartDate.ToString("d", CultureInfo.CurrentCulture) - @(context.EndDate?.ToString("d", CultureInfo.CurrentCulture) ?? L["Open"])</MudTd>
+                                    <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@HoursText(context)</MudTd>
+                                    <MudTd DataLabel="@L["Amount"]" Class="q-col-num">@AmountText(context)</MudTd>
+                                    <MudTd DataLabel="@L["Rates"]" Class="q-col-num">@context.Rates.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                                    <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
+                                </Row>
+                                <EmptyState>
+                                    <QEmptyState Icon="@Icons.Material.Outlined.Description" Title="@L["NoContracts"]" Text="@L["NoContractsText"]" Compact="true" />
+                                </EmptyState>
+                            </QDataTable>
+                        </ChildContent>
+                    </QSection>
+                </MudTabPanel>
+            </MudTabs>
+        </div>
+
+        <QDrawer @bind-Open="_clientDrawer" Title="@L["EditClient"]" Icon="@Icons.Material.Outlined.Business">
+            <ChildContent>
+                <MudForm @ref="_form">
+                    <MudStack Spacing="3">
+                        <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="200" InputId="client-name" />
+                        <div class="q-form-grid">
+                            <MudTextField @bind-Value="_model.TaxId" Label="@L["TaxId"]" Variant="Variant.Outlined" MaxLength="20" />
+                            <MudTextField @bind-Value="_model.Industry" Label="@L["Industry"]" Variant="Variant.Outlined" MaxLength="100" />
+                        </div>
+                        <MudTextField @bind-Value="_model.Notes" Label="@L["Notes"]" Variant="Variant.Outlined" Lines="4" MaxLength="4000" />
+                        <MudSwitch @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" />
+                    </MudStack>
+                </MudForm>
+            </ChildContent>
+            <Actions>
+                <MudButton Variant="Variant.Outlined" OnClick="() => _clientDrawer = false">@C["Cancel"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="client-save">@C["Save"]</MudButton>
+            </Actions>
+        </QDrawer>
+
+        <ContractDrawer @bind-Open="_contractDrawer" ClientId="_client.Id" ContractId="_contractId" CanEdit="_canEditContracts" Changed="LoadAsync" />
+
+        <QDrawer @bind-Open="_contactDrawer" Title="@(_contact is null ? L["NewContact"] : _contact.Name)" Icon="@Icons.Material.Outlined.Contacts">
+            <ChildContent>
+                <MudStack Spacing="3">
+                    <MudTextField @bind-Value="_contactModel.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" ReadOnly="!_canEdit" MaxLength="200" InputId="contact-name" />
+                    <div class="q-form-grid">
+                        <MudTextField @bind-Value="_contactModel.Email" Label="@L["Email"]" Variant="Variant.Outlined" InputType="InputType.Email" ReadOnly="!_canEdit" MaxLength="200" InputId="contact-mail" />
+                        <MudTextField @bind-Value="_contactModel.Phone" Label="@L["Phone"]" Variant="Variant.Outlined" ReadOnly="!_canEdit" MaxLength="50" />
+                        <MudTextField @bind-Value="_contactModel.Role" Label="@L["ContactRole"]" Variant="Variant.Outlined" ReadOnly="!_canEdit" MaxLength="100" />
+                    </div>
+                    <MudSwitch @bind-Value="_contactModel.ReceivesServiceReport" Label="@L["ReceivesServiceReport"]" Color="Color.Primary" ReadOnly="!_canEdit" />
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@L["ReceivesServiceReportHelp"]</MudText>
+                </MudStack>
+            </ChildContent>
+            <Actions>
+                @if (_canEdit && _contact is not null)
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteContactAsync" Class="mr-auto">@C["Delete"]</MudButton>
+                }
+                <MudButton Variant="Variant.Outlined" OnClick="() => _contactDrawer = false">@(_canEdit ? C["Cancel"] : C["Close"])</MudButton>
+                @if (_canEdit)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveContactAsync" Style="min-width:140px" data-testid="contact-save">@C["Save"]</MudButton>
+                }
+            </Actions>
+        </QDrawer>
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Clients> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    [Parameter] public Guid Id { get; set; }
+
+    private ClientDto? _client;
+    private bool _error;
+    private bool _canEdit;
+    private bool _canEditContracts;
+    private MudForm? _form;
+    private SaveClientRequest _model = new();
+    private bool _clientDrawer;
+    private bool _contractDrawer;
+    private Guid? _contractId;
+    private bool _contactDrawer;
+    private ClientContactDto? _contact;
+    private SaveContactRequest _contactModel = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            _canEdit = user.Has(QuorumPermissions.Clients.Edit);
+            _canEditContracts = user.Has(QuorumPermissions.Contracts.Edit);
+        }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _client = await Api.GetAsync(Id);
+            _model = new SaveClientRequest { Name = _client.Name, TaxId = _client.TaxId, Industry = _client.Industry, Notes = _client.Notes, IsActive = _client.IsActive };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _error = _client is null;
+        }
+    }
+
+    private void EditClient()
+    {
+        _model = new SaveClientRequest { Name = _client!.Name, TaxId = _client.TaxId, Industry = _client.Industry, Notes = _client.Notes, IsActive = _client.IsActive };
+        _clientDrawer = true;
+    }
+
+    private static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+
+    private string HoursText(ContractListItemDto c)
+    {
+        var parts = new List<string>();
+        if (c.MonthlyHours is { } m)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["PerMonthFmt"].Value, m.ToString("0.##", CultureInfo.CurrentCulture)));
+        if (c.TotalHours is { } t)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["TotalFmt"].Value, t.ToString("0.##", CultureInfo.CurrentCulture)));
+        return parts.Count == 0 ? "-" : string.Join(" · ", parts);
+    }
+
+    private string AmountText(ContractListItemDto c) => c.BillingMode switch
+    {
+        BillingModes.FixedPrice when c.FixedAmount is { } f => $"{c.Currency} {f.ToString("N2", CultureInfo.CurrentCulture)}",
+        BillingModes.Retainer when c.MonthlyFee is { } fee => string.Format(CultureInfo.CurrentCulture, L["PerMonthFmt"].Value, $"{c.Currency} {fee.ToString("N2", CultureInfo.CurrentCulture)}"),
+        _ => L["ByRates"],
+    };
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid)
+            return;
+        try
+        {
+            _client = await Api.UpdateAsync(Id, _model);
+            _clientDrawer = false;
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteClientText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteAsync(Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            Nav.NavigateTo("/clients");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private void OpenContract(Guid? id)
+    {
+        _contractId = id;
+        _contractDrawer = true;
+    }
+
+    private void OpenContact(ClientContactDto? contact)
+    {
+        if (contact is not null && !_canEdit)
+            return;
+        _contact = contact;
+        _contactModel = contact is null
+            ? new SaveContactRequest()
+            : new SaveContactRequest { Name = contact.Name, Email = contact.Email, Phone = contact.Phone, Role = contact.Role, ReceivesServiceReport = contact.ReceivesServiceReport };
+        _contactDrawer = true;
+    }
+
+    private async Task SaveContactAsync()
+    {
+        try
+        {
+            if (_contact is null)
+                await Api.AddContactAsync(Id, _contactModel);
+            else
+                await Api.UpdateContactAsync(Id, _contact.Id, _contactModel);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _contactDrawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteContactAsync()
+    {
+        if (_contact is null || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteContactAsync(Id, _contact.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            _contactDrawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

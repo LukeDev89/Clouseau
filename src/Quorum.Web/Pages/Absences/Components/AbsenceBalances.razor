@@ -1,0 +1,278 @@
+@using Quorum.Contracts.Absences
+@inject IAbsenceConfigurationApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Balances per type and year: bulk yearly load for every active person, year close (carry over) and manual adjustments with a note. *@
+<div class="q-stack ab-list">
+    <QToolbar>
+        <MudSelect T="Guid?" Value="_typeId" ValueChanged="ChangeTypeAsync" Label="@L["Type"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="ab-type"
+                   ToStringFunc="@(id => Types.FirstOrDefault(t => t.Id == id)?.Name ?? string.Empty)" data-testid="balances-type">
+            @foreach (var t in Types)
+            {
+                <MudSelectItem T="Guid?" Value="t.Id"><span class="ab-type-item"><span class="q-dot" style="background:@AbsenceUi.Color(t.Color)"></span>@t.Name</span></MudSelectItem>
+            }
+        </MudSelect>
+        <MudNumericField T="int" Value="_year" ValueChanged="ChangeYearAsync" Label="@L["Year"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="2000" Max="2100"
+                         Class="ab-year" Culture="CultureInfo.InvariantCulture" />
+        @if (Type is { AllowanceStartsMonth: > 1 } t)
+        {
+            <span class="ab-period">@string.Format(CultureInfo.CurrentCulture, L["PeriodOfFmt"].Value, CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(t.AllowanceStartsMonth!.Value), _year, _year + 1)</span>
+        }
+    </QToolbar>
+
+    @if (_typeId is null)
+    {
+        <QSection>
+            <QEmptyState Icon="@Icons.Material.Outlined.AccountBalanceWallet" Title="@L["ChooseType"]" Text="@L["ChooseTypeText"]" Compact="true" />
+        </QSection>
+    }
+    else
+    {
+        <QSection Title="@string.Format(CultureInfo.CurrentCulture, L["BalancesOfFmt"].Value, Type?.Name, _year)" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" OnClick="() => OpenAdjustment(null)">@L["ManualAdjustment"]</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EventRepeat" OnClick="() => _dialogClosing = true">@L["CloseYear"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.GroupAdd" OnClick="OpenLoad" data-testid="balances-load">@L["AnnualLoad"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QTable @ref="_table" TItem="AbsenceBalanceRowDto" Load="LoadAsync" OnClick="OpenAdjustment" SearchPlaceholder="@L["SearchPerson"]" Bare="true">
+                    <Columns>
+                        <MudTh>@C["Person"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Assigned"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Carryover"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Adjustments"]</MudTh>
+                        <MudTh Class="q-col-num">@L["TakenDays"]</MudTh>
+                        <MudTh Class="q-col-num">@L["StatusPending"]</MudTh>
+                        <MudTh Class="q-col-num">@L["AvailableDays"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@C["Person"]">
+                            <div>@context.PersonName</div>
+                            @if (context.Id is null)
+                            {
+                                <div class="ab-note">@L["DefaultBalance"]</div>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["Assigned"]" Class="q-col-num">@AbsenceUi.Days(context.AllowanceDays)</MudTd>
+                        <MudTd DataLabel="@L["Carryover"]" Class="q-col-num">@AbsenceUi.Days(context.CarriedOverDays)</MudTd>
+                        <MudTd DataLabel="@L["Adjustments"]" Class="q-col-num">@AbsenceUi.Days(context.AdjustmentDays)</MudTd>
+                        <MudTd DataLabel="@L["TakenDays"]" Class="q-col-num">@AbsenceUi.Days(context.ApprovedDays)</MudTd>
+                        <MudTd DataLabel="@L["StatusPending"]" Class="q-col-num">@AbsenceUi.Days(context.PendingDays)</MudTd>
+                        <MudTd DataLabel="@L["AvailableDays"]" Class="q-col-num"><b class="@(context.Available < 0 ? "ab-negative" : null)">@AbsenceUi.Days(context.Available)</b></MudTd>
+                    </Row>
+                </QTable>
+            </ChildContent>
+        </QSection>
+    }
+</div>
+
+@* Yearly load *@
+<MudDialog @bind-Visible="_dialogLoad" Options="DialogsExtensions.Form" Class="q-dialog">
+    <TitleContent>
+        <div class="ab-dialog-title"><MudIcon Icon="@Icons.Material.Outlined.GroupAdd" Color="Color.Primary" /><span>@L["AnnualLoad"]</span></div>
+    </TitleContent>
+    <DialogContent>
+        <p class="ab-dialog-text">@string.Format(CultureInfo.CurrentCulture, L["AnnualLoadTextFmt"].Value, Type?.Name, _year)</p>
+        <MudNumericField T="decimal" @bind-Value="_loadDays" Label="@L["AssignedDays"]" Variant="Variant.Outlined" Min="0" Max="365" InputId="load-days"
+                         Culture="CultureInfo.CurrentCulture" Format="0.##" />
+        <MudCheckBox T="bool" @bind-Value="_loadOverwrite" Label="@L["Overwrite"]" Color="Color.Primary" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _dialogLoad = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAnnualAsync" data-testid="load-confirm">@L["Load"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@* Year close *@
+<MudDialog @bind-Visible="_dialogClosing" Options="DialogsExtensions.Form" Class="q-dialog">
+    <TitleContent>
+        <div class="ab-dialog-title"><MudIcon Icon="@Icons.Material.Outlined.EventRepeat" Color="Color.Primary" /><span>@L["CloseYear"]</span></div>
+    </TitleContent>
+    <DialogContent>
+        <p class="ab-dialog-text">@string.Format(CultureInfo.CurrentCulture, L["CloseYearTextFmt"].Value, _year, _year + 1)</p>
+        <MudNumericField T="decimal?" @bind-Value="_maxCarryover" Label="@L["MaxCarryover"]" HelperText="@L["MaxCarryoverHelp"]" Variant="Variant.Outlined" Min="0" Clearable="true"
+                         Culture="CultureInfo.CurrentCulture" Format="0.##" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _dialogClosing = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseYearAsync">@L["CloseYear"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@* Manual adjustment *@
+<QDrawer @bind-Open="_drawerAdjustment" Title="@L["ManualAdjustment"]" Icon="@Icons.Material.Outlined.Tune">
+    <ChildContent>
+        <MudStack Spacing="3">
+            @if (_rowAdjustment is null)
+            {
+                <QPersonPicker @bind-Value="_personAdjustment" Required="true" />
+            }
+            else
+            {
+                <div>
+                    <h3 class="q-subheading ab-person">@_rowAdjustment.PersonName</h3>
+                    <div class="ab-note">@string.Format(CultureInfo.CurrentCulture, L["CurrentBalanceFmt"].Value, AbsenceUi.Days(_rowAdjustment.Available), Type?.Name, _year)</div>
+                </div>
+            }
+            <div class="q-form-grid">
+                <MudNumericField T="decimal" @bind-Value="_adjustmentDays" Label="@L["AdjustmentDays"]" HelperText="@L["AdjustmentDaysHelp"]" Variant="Variant.Outlined" Step="0.5m" InputId="adjustment-days"
+                                 Culture="CultureInfo.CurrentCulture" Format="0.##" />
+            </div>
+            <MudTextField @bind-Value="_adjustmentNote" Label="@L["Note"]" Variant="Variant.Outlined" Lines="2" Required="true" RequiredError="@C["Required"]" MaxLength="500" InputId="adjustment-note" />
+            @if (_history.Count > 0)
+            {
+                <div>
+                    <h3 class="q-subheading">@L["History"]</h3>
+                    @foreach (var h in _history)
+                    {
+                        <div class="q-list-row">
+                            <b class="ab-history-days">@((h.Days > 0 ? "+" : string.Empty) + AbsenceUi.Days(h.Days))</b>
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title">@h.Note</div>
+                                <div class="q-list-row-meta">@h.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) · @h.CreatedByName</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawerAdjustment = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AdjustAsync" Style="min-width:140px">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<AbsenceTypeDto> Types { get; set; } = [];
+
+    private QTable<AbsenceBalanceRowDto>? _table;
+    private Guid? _typeId;
+    private int _year = DateTime.Today.Year;
+    private bool _dialogLoad;
+    private decimal _loadDays;
+    private bool _loadOverwrite;
+    private bool _dialogClosing;
+    private decimal? _maxCarryover;
+    private bool _drawerAdjustment;
+    private AbsenceBalanceRowDto? _rowAdjustment;
+    private LookupItem? _personAdjustment;
+    private decimal _adjustmentDays;
+    private string? _adjustmentNote;
+    private List<BalanceAdjustmentDto> _history = [];
+
+    private AbsenceTypeDto? Type => Types.FirstOrDefault(t => t.Id == _typeId);
+    private IStringLocalizer Errors => E;
+
+    protected override void OnParametersSet()
+    {
+        // By default, the first type with a yearly allowance (Vacaciones).
+        _typeId ??= Types.FirstOrDefault(t => t.AnnualAllowanceDays is not null && t.IsActive)?.Id ?? Types.FirstOrDefault()?.Id;
+    }
+
+    private Task<PagedResult<AbsenceBalanceRowDto>> LoadAsync(PageQuery q, CancellationToken ct) =>
+        Api.BalancesAsync(new AbsenceBalanceQuery { AbsenceTypeId = _typeId!.Value, Year = _year }.With(q), ct);
+
+    private async Task ChangeTypeAsync(Guid? id)
+    {
+        _typeId = id;
+        await ReloadAsync();
+    }
+
+    private async Task ChangeYearAsync(int year)
+    {
+        _year = year;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        StateHasChanged();
+        if (_table is not null)
+            await _table.ReloadAsync();
+    }
+
+    private void OpenLoad()
+    {
+        _loadDays = Type?.AnnualAllowanceDays ?? 0;
+        _loadOverwrite = false;
+        _dialogLoad = true;
+    }
+
+    private async Task LoadAnnualAsync()
+    {
+        try
+        {
+            var r = await Api.BulkAllowanceAsync(new BulkAllowanceRequest { AbsenceTypeId = _typeId!.Value, Year = _year, AllowanceDays = _loadDays, Overwrite = _loadOverwrite });
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["ResultFmt"].Value, r.Created, r.Updated), Severity.Success);
+            _dialogLoad = false;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private async Task CloseYearAsync()
+    {
+        try
+        {
+            var r = await Api.CarryOverAsync(new CarryOverRequest { AbsenceTypeId = _typeId!.Value, FromYear = _year, MaxDays = _maxCarryover });
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["ResultFmt"].Value, r.Created, r.Updated), Severity.Success);
+            _dialogClosing = false;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private async Task OpenAdjustment(AbsenceBalanceRowDto? row)
+    {
+        _rowAdjustment = row;
+        _personAdjustment = null;
+        _adjustmentDays = 0;
+        _adjustmentNote = null;
+        _history = [];
+        _drawerAdjustment = true;
+        if (row is not null)
+        {
+            try
+            {
+                _history = (await Api.AdjustmentsAsync(row.PersonId, _typeId!.Value, _year)).ToList();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Show(ex, Errors);
+            }
+        }
+    }
+
+    private async Task AdjustAsync()
+    {
+        var personId = _rowAdjustment?.PersonId ?? _personAdjustment?.Id;
+        if (personId is null || _adjustmentDays == 0 || string.IsNullOrWhiteSpace(_adjustmentNote))
+        {
+            Snackbar.Add(L["IncompleteAdjustment"], Severity.Warning);
+            return;
+        }
+        try
+        {
+            await Api.AdjustAsync(new BalanceAdjustmentRequest { PersonId = personId.Value, AbsenceTypeId = _typeId!.Value, Year = _year, Days = _adjustmentDays, Note = _adjustmentNote });
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawerAdjustment = false;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+}

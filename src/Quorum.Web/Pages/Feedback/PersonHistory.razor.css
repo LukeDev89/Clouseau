@@ -1,0 +1,39 @@
+/* Historial de feedback: flechas de tendencia y filas de evaluaciones; tabla y tarjetas vienen de la base. */
+.history {
+    display: contents;
+}
+
+::deep .history-overall {
+    font-weight: var(--q-fw-bold) !important;
+}
+
+::deep .history-trend {
+    margin-left: var(--q-space-1);
+    font-size: var(--q-fs-xs);
+}
+
+::deep .history-trend--up {
+    color: var(--q-success);
+}
+
+::deep .history-trend--down {
+    color: var(--q-error);
+}
+
+.history-review {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.history-review:hover .q-list-row-title {
+    color: var(--q-primary);
+}
+
+.history-average {
+    min-width: 48px;
+    text-align: right;
+    font-size: var(--q-fs-lg);
+    font-weight: var(--q-fw-bold);
+    font-variant-numeric: tabular-nums;
+}

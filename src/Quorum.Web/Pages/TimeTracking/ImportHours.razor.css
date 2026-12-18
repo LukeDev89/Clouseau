@@ -1,0 +1,27 @@
+/* Importar horas: columnas esperadas, archivo elegido y chips de resultado por fila. */
+.ih-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-1);
+}
+
+.ih-file {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--q-space-3);
+}
+
+.ih-file-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+    font-size: var(--q-fs-base);
+    color: var(--q-text-2);
+}
+
+.ih-result {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--q-space-1);
+}

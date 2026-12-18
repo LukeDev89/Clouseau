@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WallHomeTitle" xml:space="preserve"><value>Muro</value></data>
+  <data name="WallTitle" xml:space="preserve"><value>Muro</value></data>
+  <data name="WallSubtitle" xml:space="preserve"><value>Anuncios de RRHH para toda la empresa y el muro de tus equipos</value></data>
+  <data name="AllMine" xml:space="preserve"><value>Todo</value></data>
+  <data name="Channels" xml:space="preserve"><value>Canales</value></data>
+  <data name="Teams" xml:space="preserve"><value>Mis equipos</value></data>
+  <data name="Channel" xml:space="preserve"><value>Canal</value></data>
+  <data name="ChannelAnnouncements" xml:space="preserve"><value>Anuncios de RRHH</value></data>
+  <data name="UnreadFmt" xml:space="preserve"><value>{0} sin leer</value></data>
+  <data name="HintAll" xml:space="preserve"><value>Anuncios de RRHH y lo que publican los líderes de tus equipos</value></data>
+  <data name="HintAnnouncements" xml:space="preserve"><value>Comunicaciones oficiales de RRHH. Todos pueden comentar</value></data>
+  <data name="HintTeam" xml:space="preserve"><value>Publica el líder del equipo; solo lo ven sus integrantes</value></data>
+  <data name="Archived" xml:space="preserve"><value>Archivado</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archivar</value></data>
+  <data name="Unarchive" xml:space="preserve"><value>Reactivar</value></data>
+  <data name="ArchiveTitle" xml:space="preserve"><value>¿Archivar el canal?</value></data>
+  <data name="ArchiveText" xml:space="preserve"><value>Nadie va a poder publicar ni comentar hasta que se reactive. Lo publicado se sigue viendo.</value></data>
+  <data name="ArchivedDone" xml:space="preserve"><value>Canal archivado</value></data>
+  <data name="UnarchivedDone" xml:space="preserve"><value>Canal reactivado</value></data>
+  <data name="Live" xml:space="preserve"><value>En vivo</value></data>
+  <data name="LiveTooltip" xml:space="preserve"><value>Las novedades llegan al instante</value></data>
+  <data name="NotificationSettings" xml:space="preserve"><value>Preferencias de avisos</value></data>
+  <data name="PinnedTitle" xml:space="preserve"><value>Fijados por RRHH</value></data>
+  <data name="PinnedEmpty" xml:space="preserve"><value>No hay publicaciones fijadas</value></data>
+  <data name="Members" xml:space="preserve"><value>Miembros</value></data>
+  <data name="MoreMembersFmt" xml:space="preserve"><value>y {0} más</value></data>
+  <data name="ComposerPlaceholder" xml:space="preserve"><value>Escribí la publicación. Podés mencionar con @usuario</value></data>
+  <data name="HomeComposerPlaceholder" xml:space="preserve"><value>Escribí un anuncio o una novedad para tu equipo</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Título (opcional)</value></data>
+  <data name="AddTitle" xml:space="preserve"><value>Agregar título</value></data>
+  <data name="Attach" xml:space="preserve"><value>Adjuntar</value></data>
+  <data name="Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="PreviewEmpty" xml:space="preserve"><value>Nada para previsualizar todavía</value></data>
+  <data name="Write" xml:space="preserve"><value>Escribir</value></data>
+  <data name="FormatHelp" xml:space="preserve"><value>**negrita**, *cursiva*, ~~tachado~~, `código`, [texto](https://...), - listas, &gt; citas, # títulos y @usuario</value></data>
+  <data name="Announcement" xml:space="preserve"><value>Anuncio</value></data>
+  <data name="Publish" xml:space="preserve"><value>Publicar</value></data>
+  <data name="Published" xml:space="preserve"><value>Publicado</value></data>
+  <data name="TooManyAttachments" xml:space="preserve"><value>Se pueden adjuntar hasta 10 archivos</value></data>
+  <data name="AttachmentTooLargeFmt" xml:space="preserve"><value>{0} supera los 8 MB</value></data>
+  <data name="Download" xml:space="preserve"><value>Descargar</value></data>
+  <data name="Edited" xml:space="preserve"><value>editado</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Fijado</value></data>
+  <data name="Pin" xml:space="preserve"><value>Fijar</value></data>
+  <data name="Unpin" xml:space="preserve"><value>Desfijar</value></data>
+  <data name="PinnedDone" xml:space="preserve"><value>Publicación fijada</value></data>
+  <data name="UnpinnedDone" xml:space="preserve"><value>Publicación desfijada</value></data>
+  <data name="DeletePostTitle" xml:space="preserve"><value>¿Eliminar la publicación?</value></data>
+  <data name="DeletePostText" xml:space="preserve"><value>Se eliminan también sus comentarios y reacciones.</value></data>
+  <data name="DeleteCommentTitle" xml:space="preserve"><value>¿Eliminar el comentario?</value></data>
+  <data name="DeleteCommentText" xml:space="preserve"><value>Las respuestas se mantienen.</value></data>
+  <data name="Comment" xml:space="preserve"><value>Comentar</value></data>
+  <data name="CommentsFmt" xml:space="preserve"><value>{0} comentarios</value></data>
+  <data name="CommentPlaceholder" xml:space="preserve"><value>Escribí un comentario…</value></data>
+  <data name="CommentDeleted" xml:space="preserve"><value>Comentario eliminado</value></data>
+  <data name="Reply" xml:space="preserve"><value>Responder</value></data>
+  <data name="ReplyToFmt" xml:space="preserve"><value>Responder a {0}…</value></data>
+  <data name="AddReaction" xml:space="preserve"><value>Reaccionar</value></data>
+  <data name="ReactionAriaFmt" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="MentionSomeone" xml:space="preserve"><value>Mencionar a alguien</value></data>
+  <data name="EmptyFeedTitle" xml:space="preserve"><value>Todavía no hay publicaciones</value></data>
+  <data name="EmptyFeedText" xml:space="preserve"><value>Cuando RRHH o el líder de tu equipo publiquen algo, lo vas a ver acá</value></data>
+  <data name="HomeEmptyText" xml:space="preserve"><value>Cuando alguien publique en el muro lo vas a ver acá</value></data>
+  <data name="NewPostsFmt" xml:space="preserve"><value>{0} publicaciones nuevas</value></data>
+  <data name="LoadMore" xml:space="preserve"><value>Ver más</value></data>
+  <data name="FeedEnd" xml:space="preserve"><value>No hay más publicaciones</value></data>
+  <data name="SeeMoreInWall" xml:space="preserve"><value>Ver todo el muro</value></data>
+  <data name="GoToWall" xml:space="preserve"><value>Ir al muro</value></data>
+  <data name="JustNow" xml:space="preserve"><value>recién</value></data>
+  <data name="MinutesAgoFmt" xml:space="preserve"><value>hace {0} min</value></data>
+  <data name="HoursAgoFmt" xml:space="preserve"><value>hace {0} h</value></data>
+  <data name="YesterdayFmt" xml:space="preserve"><value>ayer {0}</value></data>
+  <data name="PrefsTitle" xml:space="preserve"><value>Preferencias de avisos</value></data>
+  <data name="PrefsSubtitle" xml:space="preserve"><value>Elegí qué avisos recibís en la campana y cuáles por correo</value></data>
+  <data name="PrefsKind" xml:space="preserve"><value>Aviso</value></data>
+  <data name="PrefsInApp" xml:space="preserve"><value>En la app</value></data>
+  <data name="PrefsEmail" xml:space="preserve"><value>Por correo</value></data>
+  <data name="DigestTitle" xml:space="preserve"><value>Resumen diario por correo</value></data>
+  <data name="DigestText" xml:space="preserve"><value>Una vez por día, tus menciones y los anuncios que todavía no leíste.</value></data>
+  <data name="Kind_communication_mention" xml:space="preserve"><value>Menciones</value></data>
+  <data name="KindHelp_communication_mention" xml:space="preserve"><value>Alguien te nombró con @ en el muro</value></data>
+  <data name="Kind_communication_announcement" xml:space="preserve"><value>Anuncios de RRHH</value></data>
+  <data name="KindHelp_communication_announcement" xml:space="preserve"><value>Cada anuncio nuevo de RRHH</value></data>
+  <data name="Kind_communication_comment" xml:space="preserve"><value>Comentarios en mis publicaciones</value></data>
+  <data name="KindHelp_communication_comment" xml:space="preserve"><value>Alguien comentó algo que publicaste</value></data>
+  <data name="Kind_communication_reply" xml:space="preserve"><value>Respuestas a mis comentarios</value></data>
+  <data name="KindHelp_communication_reply" xml:space="preserve"><value>Alguien respondió a tu comentario</value></data>
+  <data name="Kind_system" xml:space="preserve"><value>Avisos del sistema</value></data>
+  <data name="KindHelp_system" xml:space="preserve"><value>Novedades generales de Quorum</value></data>
+  <data name="Kind_system_welcome" xml:space="preserve"><value>Bienvenida</value></data>
+  <data name="MembersOneFmt" xml:space="preserve"><value>{0} integrante</value></data>
+  <data name="MembersCountFmt" xml:space="preserve"><value>{0} integrantes</value></data>
+  <data name="CommentsOneFmt" xml:space="preserve"><value>{0} comentario</value></data>
+  <data name="NewPostsOneFmt" xml:space="preserve"><value>{0} publicación nueva</value></data>
+  <data name="Kind_absences_requested" xml:space="preserve"><value>Pedidos de ausencia</value></data>
+  <data name="KindHelp_absences_requested" xml:space="preserve"><value>Alguien de tu equipo pidió una ausencia</value></data>
+  <data name="Kind_absences_decided" xml:space="preserve"><value>Respuestas a mis ausencias</value></data>
+  <data name="KindHelp_absences_decided" xml:space="preserve"><value>Aprobaron o rechazaron una ausencia que pediste</value></data>
+  <data name="Kind_absences_cancelled" xml:space="preserve"><value>Ausencias canceladas</value></data>
+  <data name="KindHelp_absences_cancelled" xml:space="preserve"><value>Alguien de tu equipo canceló una ausencia</value></data>
+  <data name="Kind_hours_weekSubmitted" xml:space="preserve"><value>Semanas para aprobar</value></data>
+  <data name="KindHelp_hours_weekSubmitted" xml:space="preserve"><value>Alguien de tu equipo envió su semana de horas</value></data>
+  <data name="Kind_hours_weekApproved" xml:space="preserve"><value>Semanas aprobadas</value></data>
+  <data name="KindHelp_hours_weekApproved" xml:space="preserve"><value>Aprobaron una semana de horas que enviaste</value></data>
+  <data name="Kind_hours_weekRejected" xml:space="preserve"><value>Semanas rechazadas</value></data>
+  <data name="KindHelp_hours_weekRejected" xml:space="preserve"><value>Rechazaron una semana de horas que enviaste</value></data>
+  <data name="Kind_hours_incompleteReminder" xml:space="preserve"><value>Horas incompletas</value></data>
+  <data name="KindHelp_hours_incompleteReminder" xml:space="preserve"><value>Recordatorio cuando te faltan horas en la semana</value></data>
+  <data name="Kind_hours_submitReminder" xml:space="preserve"><value>Recordatorio de envío</value></data>
+  <data name="KindHelp_hours_submitReminder" xml:space="preserve"><value>Recordatorio para enviar tu semana de horas</value></data>
+  <data name="Kind_feedback_cycleOpened" xml:space="preserve"><value>Ciclos de feedback</value></data>
+  <data name="KindHelp_feedback_cycleOpened" xml:space="preserve"><value>Se abrió un ciclo de evaluación en el que participás</value></data>
+  <data name="Kind_feedback_reviewShared" xml:space="preserve"><value>Evaluaciones compartidas</value></data>
+  <data name="KindHelp_feedback_reviewShared" xml:space="preserve"><value>Te compartieron una evaluación</value></data>
+  <data name="Kind_feedback_reviewAcknowledged" xml:space="preserve"><value>Evaluaciones leídas</value></data>
+  <data name="KindHelp_feedback_reviewAcknowledged" xml:space="preserve"><value>La persona evaluada confirmó que leyó la evaluación</value></data>
+  <data name="Kind_feedback_comment" xml:space="preserve"><value>Comentarios en evaluaciones</value></data>
+  <data name="KindHelp_feedback_comment" xml:space="preserve"><value>Comentaron una evaluación en la que participás</value></data>
+  <data name="Kind_incidents_created" xml:space="preserve"><value>Incidencias nuevas</value></data>
+  <data name="KindHelp_incidents_created" xml:space="preserve"><value>Se registró una incidencia</value></data>
+  <data name="Kind_incidents_stateChanged" xml:space="preserve"><value>Cambios en incidencias</value></data>
+  <data name="KindHelp_incidents_stateChanged" xml:space="preserve"><value>Cambió el estado de una incidencia que reportaste</value></data>
+  <data name="Kind_incidents_note" xml:space="preserve"><value>Notas en incidencias</value></data>
+  <data name="KindHelp_incidents_note" xml:space="preserve"><value>Agregaron una nota a una incidencia que seguís</value></data>
+  <data name="Kind_inventory_assetAssigned" xml:space="preserve"><value>Equipos asignados</value></data>
+  <data name="KindHelp_inventory_assetAssigned" xml:space="preserve"><value>Te asignaron un equipo del inventario</value></data>
+  <data name="Kind_inventory_renewalSoon" xml:space="preserve"><value>Renovaciones de suscripciones</value></data>
+  <data name="KindHelp_inventory_renewalSoon" xml:space="preserve"><value>Una suscripción está por vencer</value></data>
+  <data name="Kind_rag_published" xml:space="preserve"><value>Reportes RAG</value></data>
+  <data name="KindHelp_rag_published" xml:space="preserve"><value>Se publicó el estado RAG de un proyecto tuyo</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Otros avisos</value></data>
+  <data name="PrefsSection" xml:space="preserve"><value>Avisos</value></data>
+  <data name="PrefsSectionText" xml:space="preserve"><value>Elegí por dónde te llega cada aviso.</value></data>
+  <data name="Kind_communication_teamPost" xml:space="preserve"><value>Muro del equipo</value></data>
+  <data name="KindHelp_communication_teamPost" xml:space="preserve"><value>Lo que publica el líder de tu equipo</value></data>
+  <data name="PublishIn" xml:space="preserve"><value>Publicar en</value></data>
+  <data name="PinOnTop" xml:space="preserve"><value>Fijar arriba</value></data>
+  <data name="AddForm" xml:space="preserve"><value>Formulario</value></data>
+  <data name="AddFormHint" xml:space="preserve"><value>Preguntas para que la gente responda (una respuesta por persona, editable)</value></data>
+  <data name="AddQuestion" xml:space="preserve"><value>Agregar pregunta</value></data>
+  <data name="RemoveQuestion" xml:space="preserve"><value>Quitar pregunta</value></data>
+  <data name="QuestionText" xml:space="preserve"><value>Pregunta</value></data>
+  <data name="QuestionKind_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="QuestionKind_SingleChoice" xml:space="preserve"><value>Opción única</value></data>
+  <data name="QuestionKind_MultipleChoice" xml:space="preserve"><value>Varias opciones</value></data>
+  <data name="QuestionOptions" xml:space="preserve"><value>Opciones (una por renglón)</value></data>
+  <data name="QuestionRequired" xml:space="preserve"><value>Obligatoria</value></data>
+  <data name="FormTitle" xml:space="preserve"><value>Formulario</value></data>
+  <data name="FormRequiredMark" xml:space="preserve"><value>Obligatoria</value></data>
+  <data name="FormSubmit" xml:space="preserve"><value>Enviar respuestas</value></data>
+  <data name="FormUpdate" xml:space="preserve"><value>Actualizar respuestas</value></data>
+  <data name="FormSent" xml:space="preserve"><value>Respuestas enviadas</value></data>
+  <data name="FormAnsweredFmt" xml:space="preserve"><value>Respondiste el {0}. Podés cambiar tus respuestas.</value></data>
+  <data name="FormReadOnly" xml:space="preserve"><value>Solo lectura: no podés responder este formulario</value></data>
+  <data name="FormLockedHint" xml:space="preserve"><value>El formulario ya tiene respuestas: las preguntas no se pueden cambiar.</value></data>
+  <data name="ResponsesOneFmt" xml:space="preserve"><value>{0} respuesta</value></data>
+  <data name="ResponsesFmt" xml:space="preserve"><value>{0} respuestas</value></data>
+  <data name="AnswerPlaceholder" xml:space="preserve"><value>Tu respuesta</value></data>
+  <data name="ExportExcel" xml:space="preserve"><value>Exportar a Excel</value></data>
+  <data name="Exported" xml:space="preserve"><value>Excel descargado</value></data>
+  <data name="RemoveAnnouncement" xml:space="preserve"><value>Quitar anuncio</value></data>
+  <data name="RemoveAnnouncementTitle" xml:space="preserve"><value>Quitar el anuncio</value></data>
+  <data name="RemoveAnnouncementText" xml:space="preserve"><value>Deja de verse en el muro. Los comentarios y las respuestas quedan guardados.</value></data>
+  <data name="SeeHistory" xml:space="preserve"><value>Ver publicaciones anteriores</value></data>
+  <data name="HistoryHintFmt" xml:space="preserve"><value>Se muestran los últimos {0} días. Lo anterior queda en el historial.</value></data>
+  <data name="PinnedAnnouncement" xml:space="preserve"><value>Anuncio fijado</value></data>
+</root>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Carga datos de prueba (DemoData: personas con usuario, horas, proyectos, clientes, ausencias, muro, RAG, feedback, incidencias, inventario,
+    notificaciones y costos) en la base de desarrollo. Lee la misma configuración que Quorum.Api en Development. Ver README.md.
+    Quorum.UiE2E usa el mismo DemoData para las capturas.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Quorum.DemoSeed</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="SonarAnalyzer.CSharp">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Quorum.Services\Quorum.Services.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,35 @@
+/* Equipo > Aprobación de horas: columna de selección, acciones por fila y cabecera del detalle de la semana. */
+::deep .ha-col-check {
+    width: 48px;
+}
+
+.ha-status,
+.ha-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.ha-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-4);
+}
+
+.ha-detail-head {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    font-size: var(--q-fs-base);
+    color: var(--q-text-2);
+}
+
+/* Trabajadas por debajo de las esperadas: en rojo, igual que el faltante del resumen de horas. */
+.ha-short {
+    color: var(--q-error);
+}
+
+.ha-absence {
+    color: var(--q-hours-absence);
+    font-weight: var(--q-fw-semibold);
+}

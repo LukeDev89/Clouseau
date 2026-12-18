@@ -1,0 +1,80 @@
+@* Hours summary with the same vocabulary and colors on every screen: worked (logged in projects and activities), absences (holidays and
+   approved leave, never logged), expected (workday minus absences) and the difference (worked minus expected). Each term explains itself
+   in a tooltip (texts in Common.resx: HoursWorked, HoursAbsence, HoursExpected, HoursDifference and their *Help). *@
+<div class="q-hours-balance @(Dense ? "q-hours-balance--dense" : null)" role="group" aria-label="@C["HoursBalanceLabel"]" @attributes="Attributes">
+    <MudTooltip Text="@C["HoursWorkedHelp"]" Placement="Placement.Top">
+        <span class="q-hb-item q-hb-worked" data-testid="balance-worked">
+            <i class="q-hb-dot"></i><span class="q-hb-label">@C["HoursWorked"]</span><b>@Hours(Worked)</b>
+        </span>
+    </MudTooltip>
+    <MudTooltip Text="@AbsenceTooltip" Placement="Placement.Top">
+        <span class="q-hb-item q-hb-absence" data-testid="balance-absence">
+            <i class="q-hb-dot"></i><span class="q-hb-label">@C["HoursAbsence"]</span><b>@Hours(Absence)</b>
+        </span>
+    </MudTooltip>
+    <MudTooltip Text="@C["HoursExpectedHelp"]" Placement="Placement.Top">
+        <span class="q-hb-item q-hb-expected" data-testid="balance-expected">
+            <i class="q-hb-dot"></i><span class="q-hb-label">@C["HoursExpected"]</span><b>@Hours(Expected)</b>
+        </span>
+    </MudTooltip>
+    @if (ShowDifference)
+    {
+        <MudTooltip Text="@DifferenceTooltip" Placement="Placement.Top">
+            <span class="q-hb-item q-hb-diff @DifferenceClass" data-testid="balance-difference">
+                <i class="q-hb-dot"></i><span class="q-hb-label">@(ExpectedToDate is null ? C["HoursDifference"] : C["HoursDifferenceToDate"])</span><b>@Signed(Difference)</b>
+                @if (Difference != 0)
+                {
+                    <span class="q-hb-note">@(Difference < 0 ? C["HoursMissing"] : C["HoursExtra"])</span>
+                }
+            </span>
+        </MudTooltip>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    /// <summary>Hours logged in projects and activities.</summary>
+    [Parameter] public decimal Worked { get; set; }
+
+    /// <summary>Hours covered by holidays and approved absences.</summary>
+    [Parameter] public decimal Absence { get; set; }
+
+    /// <summary>Hours to log: workday of the working days minus absences.</summary>
+    [Parameter] public decimal Expected { get; set; }
+
+    /// <summary>Breakdown of the absences by type ("Vacaciones 16 h · Feriado 8 h"), added to the tooltip.</summary>
+    [Parameter] public string? AbsenceDetail { get; set; }
+
+    [Parameter] public bool ShowDifference { get; set; } = true;
+
+    /// <summary>
+    /// For a period in progress (the current week): expected hours up to today. The difference is then measured against it, so the days
+    /// still to come do not show up as missing.
+    /// </summary>
+    [Parameter] public decimal? ExpectedToDate { get; set; }
+
+    /// <summary>Smaller, for a section header or a card.</summary>
+    [Parameter] public bool Dense { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    private decimal Difference => Worked - (ExpectedToDate ?? Expected);
+
+    private string DifferenceTooltip => ExpectedToDate is { } toDate
+        ? C["HoursDifferenceHelp"] + " " + string.Format(CultureInfo.CurrentCulture, C["HoursDifferenceToDateFmt"].Value, Hours(toDate))
+        : C["HoursDifferenceHelp"];
+
+    private string DifferenceClass => Difference switch
+    {
+        < 0 => "q-hb-diff--missing",
+        > 0 => "q-hb-diff--extra",
+        _ => "q-hb-diff--even",
+    };
+
+    private string AbsenceTooltip => string.IsNullOrEmpty(AbsenceDetail) ? C["HoursAbsenceHelp"] : AbsenceDetail + ". " + C["HoursAbsenceHelp"];
+
+    private string Hours(decimal hours) => string.Format(CultureInfo.CurrentCulture, C["HoursUnitFmt"].Value, hours.ToString("#,##0.##", CultureInfo.CurrentCulture));
+
+    private string Signed(decimal hours) => (hours > 0 ? "+" : string.Empty) + Hours(hours);
+}

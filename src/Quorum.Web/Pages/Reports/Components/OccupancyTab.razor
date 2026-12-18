@@ -1,0 +1,131 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+@* Occupancy person/month: billable hours over capacity (working days * workday - absences). Rows = people, columns = months. *@
+<div class="q-stack">
+    <ReportToolbar>
+        <PeriodPicker From="_query.From" To="_query.To" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+    </ReportToolbar>
+
+    @if (_data is null)
+    {
+        <QSection><QLoading Compact="true" /></QSection>
+    }
+    else if (_data.Rows.Count == 0)
+    {
+        <QSection><QEmptyState Icon="@Icons.Material.Outlined.Groups" Title="@L["NoPeople"]" Text="@L["NoPeopleText"]" Compact="true" /></QSection>
+    }
+    else
+    {
+        <ReportKpis Short="true">
+            <QKpi Title="@L["AverageOccupancy"]" Value="@ReportFormat.Percent(_data.OccupancyPercent)" Icon="@Icons.Material.Outlined.Speed" Detail="@L["OccupancyDetail"]" />
+            <QKpi Title="@C["HoursWorked"]" Value="@ReportFormat.Hours(_data.Hours)" Icon="@Icons.Material.Outlined.WorkHistory" Detail="@C["HoursWorkedHelp"]" />
+            <QKpi Title="@L["Billable"]" Value="@ReportFormat.Hours(_data.BillableHours)" Icon="@Icons.Material.Outlined.Paid" />
+            <QKpi Title="@C["HoursAbsence"]" Value="@ReportFormat.Hours(_data.AbsenceHours)" Icon="@Icons.Material.Outlined.BeachAccess" Detail="@L["AbsenceKpiDetail"]" />
+            <QKpi Title="@C["HoursExpected"]" Value="@ReportFormat.Hours(_data.CapacityHours)" Icon="@Icons.Material.Outlined.EventAvailable" Detail="@L["ExpectedKpiDetail"]" />
+            <QKpi Title="@L["People"]" Value="@ReportFormat.Count(_people.Count)" Icon="@Icons.Material.Outlined.Groups" />
+        </ReportKpis>
+        <QSection Title="@L["OccupancyByPerson"]" Subtitle="@L["OccupancyLegend"]" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            </Actions>
+            <ChildContent>
+                <QDataTable TItem="PersonRow" Items="_people" Bare="true">
+                    <Columns>
+                        <MudTh>@L["Person"]</MudTh>
+                        @foreach (var m in _data.Months)
+                        {
+                            <MudTh Class="q-col-num">@ReportFormat.Month(m)</MudTh>
+                        }
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Person"]" data-testid="occupancy-row">@context.Name</MudTd>
+                        @foreach (var m in _data.Months)
+                        {
+                            <MudTd DataLabel="@ReportFormat.Month(m)" Class="q-col-num">
+                                @if (context.Cells.TryGetValue(m, out var cell))
+                                {
+                                    <MudTooltip Text="@CellTooltip(cell)">
+                                        <QStatusChip Text="@ReportFormat.Percent(cell.OccupancyPercent)" Tone="@Tone(cell.OccupancyPercent)" Point="true" />
+                                    </MudTooltip>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </MudTd>
+                        }
+                    </Row>
+                </QDataTable>
+            </ChildContent>
+        </QSection>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+
+    private string CellTooltip(OccupancyRowDto cell) => string.Format(CultureInfo.CurrentCulture, L["OccupancyCellFmt"].Value,
+        ReportFormat.Hours(cell.BillableHours), ReportFormat.Hours(cell.Hours), ReportFormat.Hours(cell.AbsenceHours), ReportFormat.Hours(cell.CapacityHours));
+
+    [Parameter, EditorRequired] public ReportFiltersDto Filters { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(-2),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+    };
+    private OccupancyReportDto? _data;
+    private List<PersonRow> _people = [];
+
+    private sealed record PersonRow(string Name, Dictionary<DateOnly, OccupancyRowDto> Cells);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private static string Tone(decimal? p) => p switch
+    {
+        null => "default",
+        < 60 => "error",
+        < 80 => "warning",
+        > 110 => "info",
+        _ => "success",
+    };
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.OccupancyAsync(_query);
+            _people = _data.Rows.GroupBy(r => (r.PersonId, r.PersonName))
+                .Select(g => new PersonRow(g.Key.PersonName, g.GroupBy(r => r.Month).ToDictionary(r => r.Key, r => r.First())))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _data = new OccupancyReportDto([], [], 0, 0, null);
+            _people = [];
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.OccupancyExcelAsync(_query), "ocupacion.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

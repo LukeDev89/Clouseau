@@ -1,0 +1,614 @@
+@using Microsoft.Extensions.Logging
+@implements IAsyncDisposable
+@inject IHoursApi Api
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject ILogger<WeekGrid> Logger
+
+@* Weekly grid of "My hours": rows = project + task or activity, columns Monday..Sunday. Cells are edited in place with the keyboard
+   (WeekGrid.razor.js) and saved one by one on change; F2 or the bubble opens the comment of the cell. *@
+<div class="q-hgrid-wrap">
+    @if (Editable)
+    {
+        <div class="q-hgrid-hint">
+            <span class="q-hgrid-help">
+                <MudIcon Icon="@Icons.Material.Outlined.Keyboard" Size="Size.Small" />
+                <span>@L["KeyboardHelp"]</span>
+            </span>
+            <MudSpacer />
+            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Bolt"
+                       Disabled="@(!CanFillFocused)" OnClick="FillFocusedDayAsync" data-testid="complete-day">
+                @(CanFillFocused ? string.Format(CultureInfo.CurrentCulture, L["CompleteDayFmt"].Value, HoursUi.DayShort(Week.Days[_focusC].Date)) : L["CompleteDay"])
+            </MudButton>
+        </div>
+    }
+    <div class="q-hgrid-scroll">
+        <table class="q-hgrid" @ref="_table" data-testid="grid-hours">
+            <colgroup>
+                <col class="q-hcol-row" />
+                @for (var c = 0; c < 7; c++)
+                {
+                    <col class="q-hcol-day" />
+                }
+                <col class="q-hcol-total" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="q-hrow-h">@L["RowTask"]</th>
+                    @foreach (var day in Week.Days)
+                    {
+                        <th class="q-hday @DayClass(day)" title="@DayTitle(day)">
+                            <div class="q-hday-name">@HoursUi.DayShort(day.Date)</div>
+                            <div class="q-hday-date">@day.Date.Day</div>
+                            <div class="q-hday-marks">
+                                @if (day.Kind == DayKinds.Holiday)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Outlined.Celebration" Size="Size.Small" />
+                                }
+                                else if (day.Kind is DayKinds.Absence or DayKinds.HalfDay)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Outlined.BeachAccess" Size="Size.Small" />
+                                }
+                                @if (day.IsClosed)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Small" />
+                                }
+                            </div>
+                        </th>
+                    }
+                    <th class="q-htot-h">@L["Total"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Week.AbsenceHours > 0)
+                {
+                    @* Absences and holidays in their own strip: they are not logged, they discount the expected hours of the day. *@
+                    <tr class="q-habs-row" data-testid="row-absences">
+                        <td class="q-hrow">
+                            <div class="q-hrow-line">
+                                <MudIcon Icon="@Icons.Material.Outlined.BeachAccess" Size="Size.Small" Class="q-habs-icon" />
+                                <div class="q-hrow-text">
+                                    <div class="q-hrow-title">@L["AbsenceRowTitle"]</div>
+                                    <div class="q-hrow-sub">@L["AbsenceRowSub"]</div>
+                                </div>
+                            </div>
+                        </td>
+                        @for (var c = 0; c < 7; c++)
+                        {
+                            var day = Week.Days[c];
+                            <td class="q-habs @DayClass(day)" title="@AbsenceTitle(day)" data-testid="@($"absence-day-{c}")">
+                                @if (day.AbsenceHours > 0)
+                                {
+                                    <div class="q-habs-hours">@HoursUi.Hours(day.AbsenceHours) h</div>
+                                    <div class="q-habs-type">@(day.Detail ?? L["Day" + day.Kind].Value)</div>
+                                }
+                            </td>
+                        }
+                        <td class="q-htot q-habs-total" title="@C["HoursAbsenceHelp"]" data-testid="total-absences">@HoursUi.Hours(Week.AbsenceHours) h</td>
+                    </tr>
+                }
+                @for (var r = 0; r < _rows.Count; r++)
+                {
+                    var ri = r;
+                    var row = _rows[ri].Row;
+                    <tr @key="KeyOf(row)" data-testid="row-hours">
+                        <td class="q-hrow">
+                            <div class="q-hrow-line">
+                                <span class="q-dot" style="background:@(row.ProjectColor ?? row.ActivityColor ?? "#9ca3af")"></span>
+                                <div class="q-hrow-text">
+                                    <div class="q-hrow-title" title="@HoursUi.RowTitle(row, L)">
+                                        @if (row.WorkItemUrl is { Length: > 0 } url)
+                                        {
+                                            <a href="@url" target="_blank" rel="noopener noreferrer">@HoursUi.RowTitle(row, L)</a>
+                                        }
+                                        else
+                                        {
+                                            @HoursUi.RowTitle(row, L)
+                                        }
+                                    </div>
+                                    <div class="q-hrow-sub">
+                                        @row.ProjectCode · @row.ProjectName
+                                        @if (row.WorkItemTitle is not null && row.ActivityName is not null)
+                                        {
+                                            <span> · @row.ActivityName</span>
+                                        }
+                                    </div>
+                                </div>
+                                @if (!ReadOnly)
+                                {
+                                    <div class="q-hrow-actions">
+                                        <MudIconButton Icon="@(row.IsPinned ? Icons.Material.Filled.PushPin : Icons.Material.Outlined.PushPin)" Size="Size.Small"
+                                                       Color="@(row.IsPinned ? Color.Primary : Color.Default)" tabindex="-1"
+                                                       title="@(row.IsPinned ? L["Unpin"] : L["Pin"])" aria-label="@(row.IsPinned ? L["Unpin"] : L["Pin"])"
+                                                       OnClick="() => OnTogglePin.InvokeAsync(row)" />
+                                        <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight"
+                                                 aria-label="@C["Actions"]" tabindex="-1">
+                                            <MudMenuItem Icon="@Icons.Material.Outlined.PlayCircle" OnClick="() => OnStartTimer.InvokeAsync(row)">@L["StartTimer"]</MudMenuItem>
+                                            @if (Week.CanEdit)
+                                            {
+                                                <MudMenuItem Icon="@Icons.Material.Outlined.Delete" OnClick="() => OnRemoveRow.InvokeAsync(row)">@L["RemoveRow"]</MudMenuItem>
+                                            }
+                                        </MudMenu>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                        @for (var c = 0; c < 7; c++)
+                        {
+                            var ci = c;
+                            var day = Week.Days[ci];
+                            var cell = _rows[ri].Cells[ci];
+                            var editable = CellEditable(day);
+                            <td class="q-hc @DayClass(day) @(cell.Error ? "error" : null) @(cell.Saving ? "saving" : null)">
+                                <input class="q-hcell" data-r="@ri" data-c="@ci" value="@cell.Text" data-v="@cell.Text" readonly="@(!editable)"
+                                       inputmode="decimal" autocomplete="off" spellcheck="false" tabindex="@(editable ? 0 : -1)"
+                                       aria-label="@($"{HoursUi.RowTitle(row, L)} {HoursUi.DayShort(day.Date)} {day.Date.Day}")"
+                                       data-testid="@($"cell-{ri}-{ci}")"
+                                       @onchange="e => ChangeAsync(ri, ci, e.Value?.ToString())" @onfocus="() => Focus(ri, ci)" />
+                                @if (!string.IsNullOrEmpty(cell.Comment))
+                                {
+                                    <span class="q-hc-note" title="@cell.Comment"></span>
+                                }
+                                @if (editable || !string.IsNullOrEmpty(cell.Comment))
+                                {
+                                    <button type="button" class="q-hc-btn" tabindex="-1" title="@L["CommentF2"]" aria-label="@L["Comment"]"
+                                            @onclick="() => OpenEditor(ri, ci, null)" data-testid="@($"cell-{ri}-{ci}-comment")">
+                                        <MudIcon Icon="@Icons.Material.Outlined.ChatBubbleOutline" Class="q-hc-btn-icon" />
+                                    </button>
+                                }
+                                @if (_editor is { } ed && ed.R == ri && ed.C == ci)
+                                {
+                                    <div class="q-hc-pop @(ci >= 4 ? "right" : null)" @onkeydown="EditorKeyAsync" data-testid="cell-editor">
+                                        <div class="q-hc-pop-title">@HoursUi.RowTitle(row, L) · @HoursUi.DayShort(day.Date) @day.Date.Day</div>
+                                        @if (ed.Message is { } message)
+                                        {
+                                            <MudAlert Severity="Severity.Warning" Dense="true" Class="q-hc-pop-alert">@message</MudAlert>
+                                        }
+                                        <MudTextField T="string" @bind-Value="ed.Comment" Lines="3" Variant="Variant.Outlined" AutoFocus="true" ReadOnly="@(!editable)"
+                                                      Placeholder="@L["CommentPlaceholder"]" MaxLength="2000" Immediate="true" data-testid="cell-comment" />
+                                        @if (editable)
+                                        {
+                                            <div class="q-hc-pop-actions">
+                                                <MudTextField T="string" @bind-Value="ed.HoursText" Label="@L["Hours"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                              Immediate="true" Class="q-hc-pop-hours" data-testid="cell-editor-hours" />
+                                                <MudSpacer />
+                                                <MudButton Variant="Variant.Text" OnClick="CloseEditor">@C["Cancel"]</MudButton>
+                                                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveEditorAsync" data-testid="cell-comment-save">@C["Save"]</MudButton>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="q-hc-pop-actions"><MudSpacer /><MudButton Variant="Variant.Text" OnClick="CloseEditor">@C["Close"]</MudButton></div>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        }
+                        <td class="q-htot">@HoursUi.Hours(_rows[ri].Cells.Sum(x => x.Hours))</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="q-hrow" title="@C["HoursWorkedHelp"]">@L["WorkedOfExpected"]</td>
+                    @for (var c = 0; c < 7; c++)
+                    {
+                        var day = Week.Days[c];
+                        var total = DayTotal(c);
+                        <td class="q-hfoot @DayClass(day) @(IsLow(day, total) ? "low" : null) @(total > day.ExpectedHours && day.ExpectedHours > 0 ? "over" : null)"
+                            title="@FootTitle(total, day.ExpectedHours)" data-testid="@($"total-day-{c}")">
+                            <b>@(total == 0 ? "0" : HoursUi.Hours(total))</b>
+                            @if (day.ExpectedHours > 0)
+                            {
+                                <span>/@HoursUi.Hours(day.ExpectedHours)</span>
+                            }
+                        </td>
+                    }
+                    <td class="q-htot" title="@FootTitle(WeekTotal, Week.ExpectedHours)" data-testid="total-week">
+                        <b>@HoursUi.Hours(WeekTotal)</b><span>/@HoursUi.Hours(Week.ExpectedHours)</span>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    @if (_rows.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.TableRows" Title="@L["EmptyGridTitle"]" Text="@(ReadOnly ? L["EmptyGridReadOnly"] : L["EmptyGridText"])" Compact="true" />
+    }
+    <div class="q-hgrid-summary" data-testid="week-balance">
+        <QHoursBalance Worked="WeekTotal" Absence="Week.AbsenceHours" Expected="Week.ExpectedHours" ExpectedToDate="ExpectedToDate" AbsenceDetail="@AbsenceDetail" />
+        <div class="q-hours-legend">
+            <span><i class="absence"></i>@L["LegendAbsence"]</span>
+            <span><i class="holiday"></i>@C["HoursHoliday"]</span>
+            <span><i class="weekend"></i>@C["HoursNonWorking"]</span>
+            <span><i class="missing"></i>@L["LegendMissing"]</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter, EditorRequired] public WeekGridDto Week { get; set; } = default!;
+    /// <summary>Approvals view: no editing, no row actions.</summary>
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public EventCallback<bool> OnSavingChanged { get; set; }
+    [Parameter] public EventCallback<SaveCellResponse> OnSaved { get; set; }
+    [Parameter] public EventCallback<WeekRowDto> OnTogglePin { get; set; }
+    [Parameter] public EventCallback<WeekRowDto> OnRemoveRow { get; set; }
+    [Parameter] public EventCallback<WeekRowDto> OnStartTimer { get; set; }
+
+    private sealed class CellState
+    {
+        public decimal Hours { get; set; }
+        public string? Comment { get; set; }
+        public string Text { get; set; } = string.Empty;
+        public bool Saving { get; set; }
+        public bool Error { get; set; }
+    }
+
+    private sealed record RowState(WeekRowDto Row, CellState[] Cells);
+
+    private sealed class Editor
+    {
+        public int R { get; init; }
+        public int C { get; init; }
+        public string? Comment { get; set; }
+        public string HoursText { get; set; } = string.Empty;
+        public string? Message { get; set; }
+    }
+
+    private WeekGridDto? _built;
+    private List<RowState> _rows = [];
+    private ElementReference _table;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _handle;
+    private DotNetObjectReference<WeekGrid>? _self;
+    private Editor? _editor;
+    private int _focusR = -1;
+    private int _focusC = -1;
+    private int _pending;
+
+    private bool Editable => !ReadOnly && Week.CanEdit;
+    private decimal DayTotal(int c) => _rows.Sum(r => r.Cells[c].Hours);
+    private decimal WeekTotal => _rows.Sum(r => r.Cells.Sum(x => x.Hours));
+
+    /// <summary>Hours of the week as the cells show them now.</summary>
+    public decimal Total => WeekTotal;
+    private bool CanFillFocused => Editable && _focusR >= 0 && _focusR < _rows.Count && _focusC >= 0 && CellEditable(Week.Days[_focusC])
+        && DayTotal(_focusC) < Week.Days[_focusC].ExpectedHours;
+
+    private bool CellEditable(WeekDayDto day) => Editable && !day.IsClosed && (Week.AllowFutureDays || !day.IsFuture);
+
+    private static bool IsLow(WeekDayDto day, decimal total) => day.IsIncomplete && total < day.ExpectedHours;
+
+    private static string KeyOf(WeekRowDto row) => $"{row.ProjectId}|{row.WorkItemId}|{row.ActivityTypeId}";
+
+    private string DayClass(WeekDayDto day) => string.Join(' ', new[]
+    {
+        day.Kind is DayKinds.NonWorking or DayKinds.OutOfContract ? "weekend" : null,
+        day.Kind == DayKinds.Holiday ? "holiday" : null,
+        day.Kind is DayKinds.Absence or DayKinds.HalfDay ? "absence" : null,
+        day.Date == Week.Today ? "today" : null,
+        day.IsIncomplete && DayTotal(Week.Days.ToList().IndexOf(day)) < day.ExpectedHours ? "incomplete" : null,
+        day.IsClosed ? "closed" : null,
+    }.Where(c => c is not null));
+
+    /// <summary>Week in progress: expected hours up to today (the days to come are not missing yet).</summary>
+    private decimal? ExpectedToDate
+    {
+        get
+        {
+            if (Week.Today >= Week.WeekStart.AddDays(6))
+                return null;
+            return Week.Days.Where(d => d.Date <= Week.Today).Sum(d => d.ExpectedHours);
+        }
+    }
+
+    private string FootTitle(decimal worked, decimal expected) =>
+        string.Format(CultureInfo.CurrentCulture, C["HoursOfExpectedFmt"].Value, HoursUi.Hours(worked), HoursUi.Hours(expected)) + ". " + C["HoursWorkedHelp"];
+
+    private string AbsenceTitle(WeekDayDto day) => day.AbsenceHours <= 0
+        ? string.Empty
+        : string.Format(CultureInfo.CurrentCulture, L["AbsenceDayTitleFmt"].Value, day.Detail ?? L["Day" + day.Kind].Value, HoursUi.Hours(day.AbsenceHours));
+
+    /// <summary>Absence hours of the week by holiday or absence type: "Vacaciones 16 h · Día del Trabajador 8 h".</summary>
+    private string? AbsenceDetail => Week.AbsenceHours <= 0
+        ? null
+        : string.Join(" · ", Week.Days.Where(d => d.AbsenceHours > 0)
+            .GroupBy(d => d.Detail ?? L["Day" + d.Kind].Value)
+            .Select(g => $"{g.Key} {HoursUi.Hours(g.Sum(d => d.AbsenceHours))} h"));
+
+    private string DayTitle(WeekDayDto day)
+    {
+        var parts = new List<string> { day.Date.ToString("D", CultureInfo.CurrentCulture) };
+        if (day.Detail is { Length: > 0 } detail)
+            parts.Add(detail);
+        parts.Add(L["Day" + day.Kind].Value);
+        if (day.AbsenceHours > 0)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["AbsenceHoursFmt"].Value, HoursUi.Hours(day.AbsenceHours)));
+        if (day.ExpectedHours > 0)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["ExpectedHoursFmt"].Value, HoursUi.Hours(day.ExpectedHours)));
+        if (day.IsClosed)
+            parts.Add(L["MonthClosed"].Value);
+        return string.Join(" · ", parts);
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_built, Week))
+            return;
+        _built = Week;
+        _editor = null;
+        _rows = Week.Rows.Select(r => new RowState(r, r.Cells.Select(c => new CellState
+        {
+            Hours = c.Hours,
+            Comment = c.Comment,
+            Text = HoursFormat.Format(c.Hours),
+        }).ToArray())).ToList();
+        if (_focusR >= _rows.Count)
+            _focusR = -1;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+        try
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/TimeTracking/Components/WeekGrid.razor.js");
+            _self = DotNetObjectReference.Create(this);
+            _handle = await _module.InvokeAsync<IJSObjectReference>("attach", _table, _self);
+        }
+        catch (JSException ex)
+        {
+            // Without the module the grid still works with Tab and the mouse (a warning, not an error: Blazor shows its error banner on stderr).
+            Logger.LogWarning(ex, "The keyboard module of the hours grid did not load.");
+        }
+    }
+
+    private void Focus(int r, int c)
+    {
+        _focusR = r;
+        _focusC = c;
+    }
+
+    /// <summary>Focus a cell from outside (for example after adding a row).</summary>
+    public async Task FocusCellAsync(int r, int c)
+    {
+        await CallAsync("focusCell", r, c);
+    }
+
+    public int IndexOf(Guid projectId, Guid? workItemId, Guid? activityTypeId) =>
+        _rows.FindIndex(r => r.Row.ProjectId == projectId && r.Row.WorkItemId == workItemId && r.Row.ActivityTypeId == activityTypeId);
+
+    private async Task ResetAsync(int r, int c)
+    {
+        await CallAsync("setValue", r, c, _rows[r].Cells[c].Text);
+    }
+
+    private async Task CallAsync(string function, params object[] args)
+    {
+        if (_module is null)
+            return;
+        try
+        {
+            await _module.InvokeVoidAsync(function, [_table, .. args]);
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "The hours grid could not call {Function}.", function);
+        }
+    }
+
+    private async Task ChangeAsync(int r, int c, string? text)
+    {
+        if (r >= _rows.Count || !CellEditable(Week.Days[c]))
+            return;
+        var cell = _rows[r].Cells[c];
+        if (!HoursFormat.TryParse(text, out var hours))
+        {
+            Snackbar.Add(L["InvalidHours"], Severity.Warning);
+            await ResetAsync(r, c);
+            return;
+        }
+        if (hours == cell.Hours)
+        {
+            await ResetAsync(r, c);
+            return;
+        }
+        if (hours != 0 && !HoursFormat.IsValid(hours))
+        {
+            Snackbar.Add(E["timesheets.invalidHours"], Severity.Warning);
+            await ResetAsync(r, c);
+            return;
+        }
+        if (hours > 0 && _rows[r].Row.ActivityRequiresComment && string.IsNullOrWhiteSpace(cell.Comment))
+        {
+            OpenEditor(r, c, E["timesheets.commentRequired"], hours);
+            return;
+        }
+        await SaveAsync(r, c, hours, cell.Comment);
+    }
+
+    private async Task<bool> SaveAsync(int r, int c, decimal hours, string? comment)
+    {
+        var row = _rows[r].Row;
+        var cell = _rows[r].Cells[c];
+        cell.Saving = true;
+        cell.Error = false;
+        await PendingAsync(+1);
+        try
+        {
+            var result = await Api.SaveCellAsync(new SaveCellRequest
+            {
+                ProjectId = row.ProjectId,
+                WorkItemId = row.WorkItemId,
+                ActivityTypeId = row.ActivityTypeId,
+                Date = Week.Days[c].Date,
+                Hours = hours,
+                Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
+            });
+            Apply(cell, result.Cell);
+            await ResetAsync(r, c);
+            await OnSaved.InvokeAsync(result);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            var error = ApiErrors.From(ex, E);
+            if (error.Code is "timesheets.commentRequired" or "timesheets.overtimeCommentRequired")
+            {
+                OpenEditor(r, c, error.Message, hours);
+            }
+            else
+            {
+                cell.Error = true;
+                Snackbar.Add(error.Message, Severity.Error);
+                await ResetAsync(r, c);
+            }
+            return false;
+        }
+        finally
+        {
+            cell.Saving = false;
+            await PendingAsync(-1);
+        }
+    }
+
+    private static void Apply(CellState cell, WeekCellDto dto)
+    {
+        cell.Hours = dto.Hours;
+        cell.Comment = dto.Comment;
+        cell.Text = HoursFormat.Format(dto.Hours);
+        cell.Error = false;
+    }
+
+    private async Task PendingAsync(int delta)
+    {
+        _pending += delta;
+        if ((delta > 0 && _pending == 1) || _pending == 0)
+            await OnSavingChanged.InvokeAsync(_pending > 0);
+    }
+
+    [JSInvokable]
+    public Task OpenCommentFromKey(int r, int c)
+    {
+        if (r < _rows.Count && c < 7)
+        {
+            OpenEditor(r, c, null);
+            StateHasChanged();
+        }
+        return Task.CompletedTask;
+    }
+
+    private void OpenEditor(int r, int c, string? message, decimal? hours = null)
+    {
+        var cell = _rows[r].Cells[c];
+        _editor = new Editor
+        {
+            R = r,
+            C = c,
+            Comment = cell.Comment,
+            HoursText = HoursFormat.Format(hours ?? cell.Hours),
+            Message = message,
+        };
+    }
+
+    private async Task CloseEditor()
+    {
+        if (_editor is null)
+            return;
+        var (r, c) = (_editor.R, _editor.C);
+        _editor = null;
+        await ResetAsync(r, c);
+        await FocusCellAsync(r, c);
+    }
+
+    private async Task EditorKeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            await CloseEditor();
+        else if (e.Key == "Enter" && e.CtrlKey)
+            await SaveEditorAsync();
+    }
+
+    private async Task SaveEditorAsync()
+    {
+        if (_editor is not { } ed)
+            return;
+        if (!HoursFormat.TryParse(ed.HoursText, out var hours) || (hours != 0 && !HoursFormat.IsValid(hours)))
+        {
+            ed.Message = L["InvalidHours"];
+            return;
+        }
+        if (hours == 0 && !string.IsNullOrWhiteSpace(ed.Comment))
+        {
+            ed.Message = L["CommentWithoutHours"];
+            return;
+        }
+        ed.Message = null;
+        if (await SaveAsync(ed.R, ed.C, hours, ed.Comment) && ReferenceEquals(_editor, ed))
+        {
+            _editor = null;
+            await FocusCellAsync(ed.R, ed.C);
+        }
+    }
+
+    private async Task FillFocusedDayAsync()
+    {
+        if (!CanFillFocused)
+            return;
+        var (r, c) = (_focusR, _focusC);
+        var row = _rows[r].Row;
+        if (row.ActivityRequiresComment && string.IsNullOrWhiteSpace(_rows[r].Cells[c].Comment))
+        {
+            var missing = Math.Floor((Week.Days[c].ExpectedHours - DayTotal(c)) / HoursFormat.Step) * HoursFormat.Step;
+            OpenEditor(r, c, E["timesheets.commentRequired"], _rows[r].Cells[c].Hours + missing);
+            return;
+        }
+        await PendingAsync(+1);
+        try
+        {
+            var result = await Api.FillDayAsync(new FillDayRequest
+            {
+                ProjectId = row.ProjectId,
+                WorkItemId = row.WorkItemId,
+                ActivityTypeId = row.ActivityTypeId,
+                Date = Week.Days[c].Date,
+            });
+            Apply(_rows[r].Cells[c], result.Cell);
+            await ResetAsync(r, c);
+            await OnSaved.InvokeAsync(result);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            await PendingAsync(-1);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_handle is not null)
+            {
+                await _handle.InvokeVoidAsync("dispose");
+                await _handle.DisposeAsync();
+            }
+            if (_module is not null)
+                await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is closing.
+        }
+        _self?.Dispose();
+    }
+}

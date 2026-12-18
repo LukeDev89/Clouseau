@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- API de Quorum: controladores por módulo (Controllers/<Modulo>/), autenticación propia, licencia de servidor (DelegatedServer), workers y
+       hosting de la web Blazor WebAssembly (referencia a Quorum.Web como en el template hosted). -->
+  <PropertyGroup>
+    <RootNamespace>Quorum.Api</RootNamespace>
+    <UserSecretsId>quorum-api-dev</UserSecretsId>
+    <AssemblyName>Quorum.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Bassline.AspNetCore" />
+    <PackageReference Include="Bassline.Security" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <!-- Clave de firma de los JWT generada en la primera ejecución y guardada con DPAPI de máquina. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="SonarAnalyzer.CSharp">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Quorum.Contracts\Quorum.Contracts.csproj" />
+    <ProjectReference Include="..\Quorum.Persistence\Quorum.Persistence.csproj" />
+    <ProjectReference Include="..\Quorum.Services\Quorum.Services.csproj" />
+    <ProjectReference Include="..\Quorum.Web\Quorum.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Quorum.Testing" />
+    <InternalsVisibleTo Include="Quorum.IntegrationTests" />
+    <InternalsVisibleTo Include="Quorum.UnitTests" />
+  </ItemGroup>
+
+</Project>

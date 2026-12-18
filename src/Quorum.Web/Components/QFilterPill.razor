@@ -1,0 +1,20 @@
+@* Filter pill: #293829 background, white text, radius 20, 13px 600. Inactive: light grey. *@
+<button type="button" class="q-pill @(Active ? null : "inactive")" @onclick="OnClick" aria-pressed="@Active">
+    @if (Icon is not null)
+    {
+        <MudIcon Icon="@Icon" Size="Size.Small" />
+    }
+    @Text
+    @if (Count is { } n)
+    {
+        <span>(@n)</span>
+    }
+</button>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public bool Active { get; set; } = true;
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+}

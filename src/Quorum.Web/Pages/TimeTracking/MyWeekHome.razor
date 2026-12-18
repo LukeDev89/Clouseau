@@ -1,0 +1,82 @@
+@inject IHoursApi Api
+
+@* Home > My week: progress of the current week, missing days and pending sends. *@
+<QSection Title="@L["MyWeekHomeTitle"]" Icon="@Icons.Material.Outlined.CalendarViewWeek" Subtitle="@(_data is null ? null : HoursUi.WeekRange(_data.WeekStart, L))"
+          data-testid="MyWeekHome">
+    <Actions>
+        @if (_data is not null)
+        {
+            <QStatusChip Text="@L["Status" + _data.Status]" Tone="@HoursUi.StatusTone(_data.Status)" Point="true" />
+        }
+    </Actions>
+    <ChildContent>
+        @if (_error)
+        {
+            <div class="mwh-muted">@L["NotAvailable"]</div>
+        }
+        else if (_data is null)
+        {
+            <MudSkeleton Height="32px" />
+            <MudSkeleton Height="12px" />
+        }
+        else
+        {
+            var percent = _data.ExpectedHours <= 0 ? 100 : Math.Min(100, (double)(_data.LoggedHours * 100 / _data.ExpectedHours));
+            <div class="mwh-body">
+                <div class="mwh-hours">
+                    <span class="mwh-value" data-testid="my-week-hours">@HoursUi.Hours(_data.LoggedHours)</span>
+                    <span class="mwh-expected">@string.Format(CultureInfo.CurrentCulture, L["WorkedOfExpectedFmt"].Value, HoursUi.Hours(_data.ExpectedHours))</span>
+                </div>
+                <MudProgressLinear Value="percent" Color="@(percent >= 100 ? Color.Success : Color.Primary)" Rounded="true" Size="Size.Medium" />
+                <QHoursBalance Worked="_data.LoggedHours" Absence="_data.AbsenceHours" Expected="_data.ExpectedHours" ShowDifference="false" Dense="true" data-testid="my-week-balance" />
+                @if (_data.RejectionReason is { Length: > 0 } reason && _data.Status == TimesheetStates.Rejected)
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true">@L["WeekRejected"] @reason</MudAlert>
+                }
+                @if (_data.IncompleteDates.Count > 0)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" data-testid="notice-no-load">
+                        @string.Format(CultureInfo.CurrentCulture, L["HoursNotLoggedFmt"].Value, HoursUi.Hours(_data.MissingHours),
+                            string.Join(", ", _data.IncompleteDates.Select(d => HoursUi.DayShort(d) + " " + d.Day)))
+                    </MudAlert>
+                }
+                @if (_data.PendingPreviousWeek is { } previous)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        @string.Format(CultureInfo.CurrentCulture, L["PreviousWeekNotSubmittedFmt"].Value, HoursUi.WeekRange(previous, L))
+                        <MudLink Href="@($"/hours?week={previous:yyyy-MM-dd}")">@L["ReviewAction"]</MudLink>
+                    </MudAlert>
+                }
+                <div>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Href="/hours" EndIcon="@Icons.Material.Filled.ArrowForward">@L["GoToMyHours"]</MudButton>
+                </div>
+            </div>
+        }
+    </ChildContent>
+</QSection>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.TimeTracking> L { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private MyWeekSummaryDto? _data;
+    private bool _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null && !(await AuthTask).User.Has(QuorumPermissions.TimeTracking.Log))
+        {
+            _error = true;
+            return;
+        }
+        try
+        {
+            _data = await Api.GetMyWeekSummaryAsync();
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // A user without a person has no week: the card says so instead of failing Home.
+            _error = true;
+        }
+    }
+}

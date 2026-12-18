@@ -1,0 +1,141 @@
+@implements IDisposable
+@using Quorum.Contracts.Notifications
+@inject INotificationsApi Api
+@using Quorum.Web.Pages.Communication.Components
+@inject NavigationManager Navigation
+@inject IServiceProvider Services
+
+@* Notification bell: summary from the API on entry, when a notification arrives over real time (SignalR) and every minute in case the connection drops. *@
+<MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" LockScroll="true" @bind-Open="_open" aria-label="@L["Notifications"]">
+    <ActivatorContent Context="menu">
+        <MudBadge Content="@_summary.Unread" Visible="@(_summary.Unread > 0)" Color="Color.Warning" Overlap="true" Max="99">
+            <MudIconButton Icon="@Icons.Material.Outlined.Notifications" aria-label="@L["Notifications"]" data-testid="notificationBell"
+                           OnClick="e => menu.ToggleAsync(e)" />
+        </MudBadge>
+    </ActivatorContent>
+    <ChildContent>
+        <div class="q-notif-popover">
+            <div class="d-flex align-center px-4 py-2">
+                <MudText Typo="Typo.subtitle1" Class="flex-grow-1"><b>@L["Notifications"]</b></MudText>
+                @if (_summary.Unread > 0)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" OnClick="MarkAllAsync">@L["MarkAllRead"]</MudButton>
+                }
+            </div>
+            <MudDivider />
+            @if (_summary.Latest.Count == 0)
+            {
+                <div class="pa-6 text-center">
+                    <MudIcon Icon="@Icons.Material.Outlined.NotificationsNone" Size="Size.Large" Color="Color.Secondary" />
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@L["NoNotifications"]</MudText>
+                </div>
+            }
+            else
+            {
+                @foreach (var n in _summary.Latest)
+                {
+                    <div class="q-notif-item @(n.IsRead ? null : "unread")" @onclick="() => OpenAsync(n)">
+                        @if (!n.IsRead)
+                        {
+                            <span class="q-notif-dot"></span>
+                        }
+                        <div>
+                            <MudText Typo="Typo.body2"><b>@n.Title</b></MudText>
+                            @if (!string.IsNullOrEmpty(n.Body))
+                            {
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">@n.Body</MudText>
+                            }
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@n.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudText>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </ChildContent>
+</MudMenu>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Shell> L { get; set; } = default!;
+
+    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
+    private NotificationSummaryDto _summary = new(0, []);
+    private bool _open;
+    private PeriodicTimer? _timer;
+    private readonly CancellationTokenSource _cts = new();
+
+    private RealtimeClient? _realtime;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _realtime = RealtimeClient.Get(Services);
+        _realtime.NotificationReceived += OnNotification;
+        await RefrescarAsync();
+        _ = PollAsync();
+        try
+        {
+            await _realtime.EnsureStartedAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Without real time the bell keeps polling.
+            await Console.Error.WriteLineAsync(ex.Message);
+        }
+    }
+
+    private void OnNotification(NotificationDto notification) => _ = RefrescarAsync();
+
+    /// <summary>Requests the summary again (real time can call it).</summary>
+    public async Task RefrescarAsync()
+    {
+        try
+        {
+            _summary = await Api.SummaryAsync(8, _cts.Token);
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException or TaskCanceledException)
+        {
+            // The bell does not interrupt: it retries on the next cycle.
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task PollAsync()
+    {
+        _timer = new PeriodicTimer(Interval);
+        try
+        {
+            while (await _timer.WaitForNextTickAsync(_cts.Token))
+                await RefrescarAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // End of the component.
+        }
+    }
+
+    private async Task OpenAsync(NotificationDto n)
+    {
+        _open = false;
+        if (!n.IsRead)
+        {
+            try { await Api.MarkReadAsync(n.Id); } catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException) { /* non-blocking */ }
+            await RefrescarAsync();
+        }
+        if (!string.IsNullOrEmpty(n.Link))
+            Navigation.NavigateTo(n.Link);
+    }
+
+    private async Task MarkAllAsync()
+    {
+        try { await Api.MarkAllReadAsync(); } catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException) { /* non-blocking */ }
+        await RefrescarAsync();
+    }
+
+    public void Dispose()
+    {
+        if (_realtime is not null)
+            _realtime.NotificationReceived -= OnNotification;
+        _cts.Cancel();
+        _timer?.Dispose();
+        _cts.Dispose();
+    }
+}

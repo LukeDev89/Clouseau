@@ -1,0 +1,221 @@
+@inject IFeedbackApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Catalog of categories and criteria (Feedback.Configure). *@
+<div class="catalog-admin">
+@if (_categories is null)
+{
+    <QLoading Compact="true" />
+}
+else if (_categories.Count == 0)
+{
+    <QSection>
+        <QEmptyState Icon="@Icons.Material.Outlined.Checklist" Title="@L["NoCatalog"]" Text="@L["NoCatalogText"]" Compact="true">
+            <MudButton Variant="Variant.Outlined" OnClick="() => EditCategory(null)">@L["NewCategory"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadDefaultsAsync" data-testid="catalog-defaults">@L["LoadDefaults"]</MudButton>
+        </QEmptyState>
+    </QSection>
+}
+else
+{
+    <QToolbar>
+        <ChildContent>
+            <MudSwitch T="bool" Value="_showInactive" ValueChanged="ToggleInactiveAsync" Label="@L["ShowInactive"]" Color="Color.Primary" />
+        </ChildContent>
+        <Actions>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => EditCategory(null)">@L["NewCategory"]</MudButton>
+        </Actions>
+    </QToolbar>
+    <div class="catalog-grid">
+        @foreach (var category in _categories)
+        {
+            <QSection Title="@category.Name" data-testid="catalog-category">
+                <Actions>
+                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="() => EditCategory(category)" aria-label="@C["Edit"]" title="@C["Edit"]" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Add" Size="Size.Small" OnClick="() => EditCriterion(category, null)" aria-label="@L["NewCriterion"]" title="@L["NewCriterion"]" />
+                </Actions>
+                <ChildContent>
+                    @if (category.Criteria.Count == 0)
+                    {
+                        <QEmptyState Icon="@Icons.Material.Outlined.Checklist" Title="@L["NoCriteria"]" Compact="true" />
+                    }
+                    @foreach (var criterion in category.Criteria)
+                    {
+                        <div class="q-list-row catalog-criterion" @onclick="() => EditCriterion(category, criterion)">
+                            <div class="q-list-row-main">
+                                <div class="q-list-row-title @(criterion.IsActive ? null : "catalog-inactive")">@criterion.Name</div>
+                                @if (!string.IsNullOrEmpty(criterion.Description))
+                                {
+                                    <div class="q-list-row-meta">@criterion.Description</div>
+                                }
+                            </div>
+                            @if (!criterion.IsActive)
+                            {
+                                <QStatusChip Text="@C["Inactive"]" />
+                            }
+                        </div>
+                    }
+                </ChildContent>
+            </QSection>
+        }
+    </div>
+}
+</div>
+
+<QDrawer @bind-Open="_categoryOpen" Title="@(_category is null ? L["NewCategory"] : L["EditCategory"])" Icon="@Icons.Material.Outlined.Category">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudTextField @bind-Value="_categoryModel.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" />
+            <MudNumericField @bind-Value="_categoryModel.Order" Label="@L["Order"]" Variant="Variant.Outlined" Min="0" />
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        @if (_category is not null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteCategoryAsync" Class="mr-auto">@C["Delete"]</MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" OnClick="() => _categoryOpen = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveCategoryAsync" Style="min-width:140px">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+<QDrawer @bind-Open="_criterionOpen" Title="@(_criterion is null ? L["NewCriterion"] : L["EditCriterion"])" Icon="@Icons.Material.Outlined.Checklist">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@_criterionCategory?.Name</MudText>
+            <MudTextField @bind-Value="_criterionModel.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" />
+            <MudTextField @bind-Value="_criterionModel.Description" Label="@L["Description"]" Variant="Variant.Outlined" Lines="3" />
+            <MudNumericField @bind-Value="_criterionModel.Order" Label="@L["Order"]" Variant="Variant.Outlined" Min="0" />
+            <MudSwitch @bind-Value="_criterionModel.IsActive" Label="@C["Active"]" Color="Color.Primary" />
+            <MudText Typo="Typo.caption" Color="Color.Secondary">@L["CriterionInactiveHelp"]</MudText>
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        @if (_criterion is not null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteCriterionAsync" Class="mr-auto">@C["Delete"]</MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" OnClick="() => _criterionOpen = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveCriterionAsync" Style="min-width:140px">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Feedback> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private IStringLocalizer Errs => E;
+    private IReadOnlyList<FeedbackCategoryDto>? _categories;
+    private bool _showInactive;
+
+    private bool _categoryOpen;
+    private FeedbackCategoryDto? _category;
+    private SaveFeedbackCategoryRequest _categoryModel = new();
+
+    private bool _criterionOpen;
+    private FeedbackCategoryDto? _criterionCategory;
+    private FeedbackCriterionDto? _criterion;
+    private SaveFeedbackCriterionRequest _criterionModel = new();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _categories = await Api.CategoriesAsync(_showInactive);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+            _categories ??= [];
+        }
+    }
+
+    private async Task ToggleInactiveAsync(bool value)
+    {
+        _showInactive = value;
+        await LoadAsync();
+    }
+
+    private Task LoadDefaultsAsync() => RunAsync(async () => _categories = await Api.LoadDefaultCatalogAsync());
+
+    private void EditCategory(FeedbackCategoryDto? category)
+    {
+        _category = category;
+        _categoryModel = category is null
+            ? new SaveFeedbackCategoryRequest { Order = _categories?.Count ?? 0 }
+            : new SaveFeedbackCategoryRequest { Name = category.Name, Order = category.Order };
+        _categoryOpen = true;
+    }
+
+    private void EditCriterion(FeedbackCategoryDto category, FeedbackCriterionDto? criterion)
+    {
+        _criterionCategory = category;
+        _criterion = criterion;
+        _criterionModel = criterion is null
+            ? new SaveFeedbackCriterionRequest { Order = category.Criteria.Count }
+            : new SaveFeedbackCriterionRequest { Name = criterion.Name, Description = criterion.Description, Order = criterion.Order, IsActive = criterion.IsActive };
+        _criterionOpen = true;
+    }
+
+    private Task SaveCategoryAsync() => RunAsync(async () =>
+    {
+        if (_category is null)
+            await Api.CreateCategoryAsync(_categoryModel);
+        else
+            await Api.UpdateCategoryAsync(_category.Id, _categoryModel);
+        _categoryOpen = false;
+        Snackbar.Add(C["Saved"], Severity.Success);
+    }, reload: true);
+
+    private async Task DeleteCategoryAsync()
+    {
+        if (_category is null || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteCategoryConfirm"], C["Delete"], danger: true))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.DeleteCategoryAsync(_category.Id);
+            _categoryOpen = false;
+            Snackbar.Add(C["Deleted"], Severity.Success);
+        }, reload: true);
+    }
+
+    private Task SaveCriterionAsync() => _criterionCategory is null ? Task.CompletedTask : RunAsync(async () =>
+    {
+        if (_criterion is null)
+            await Api.CreateCriterionAsync(_criterionCategory.Id, _criterionModel);
+        else
+            await Api.UpdateCriterionAsync(_criterion.Id, _criterionModel);
+        _criterionOpen = false;
+        Snackbar.Add(C["Saved"], Severity.Success);
+    }, reload: true);
+
+    private async Task DeleteCriterionAsync()
+    {
+        if (_criterion is null || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        await RunAsync(async () =>
+        {
+            await Api.DeleteCriterionAsync(_criterion.Id);
+            _criterionOpen = false;
+            Snackbar.Add(C["Deleted"], Severity.Success);
+        }, reload: true);
+    }
+
+    private async Task RunAsync(Func<Task> action, bool reload = false)
+    {
+        try
+        {
+            await action();
+            if (reload)
+                await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errs);
+        }
+    }
+}

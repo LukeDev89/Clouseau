@@ -1,0 +1,28 @@
+@* Home of a user that is not a person (the seed administrator, a service account): instead of "my week", shortcuts to every section of its
+   menu that it manages. *@
+<QSection Title="@L["AdminHomeTitle"]" Icon="@Icons.Material.Outlined.AdminPanelSettings" Subtitle="@L["AdminHomeSubtitle"]" data-testid="AdminHome">
+    <div class="q-list-row">
+        <div class="q-list-row-main q-list-row-meta">@L["AdminHomeText"]</div>
+    </div>
+    @foreach (var item in _items)
+    {
+        <a class="q-list-row" href="@item.Route" data-testid="admin-home-link">
+            <MudIcon Icon="@item.Icon" Size="Size.Small" />
+            <div class="q-list-row-main q-list-row-title">@L[item.Key]</div>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+        </a>
+    }
+</QSection>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Shell> L { get; set; } = default!;
+    [Parameter, EditorRequired] public System.Security.Claims.ClaimsPrincipal User { get; set; } = default!;
+
+    private IReadOnlyList<ItemMenu> _items = [];
+
+    protected override void OnParametersSet() =>
+        _items = Menu.Groups.SelectMany(g => g)
+            .SelectMany(i => i.Children.Count > 0 ? i.Children : [i])
+            .Where(i => i.Route is not ("/" or "/wall") && Menu.Visible(i, User))
+            .ToList();
+}

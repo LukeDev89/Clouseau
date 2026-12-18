@@ -1,0 +1,43 @@
+::deep .inventory-filter {
+    min-width: 160px;
+}
+
+::deep .inventory-nowrap,
+.inventory-cell-meta {
+    white-space: nowrap;
+}
+
+::deep .inventory-col-seats {
+    min-width: 140px;
+}
+
+.inventory-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.inventory-cell-main {
+    display: block;
+}
+
+.inventory-cell-meta {
+    display: block;
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}
+
+.inventory-page {
+    display: contents;
+}
+
+.inventory-cell {
+    min-width: 0;
+}
+
+@media (max-width: 959.98px) {
+    .inventory-cell {
+        text-align: right;
+    }
+}

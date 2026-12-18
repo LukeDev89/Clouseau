@@ -1,0 +1,27 @@
+.subscription-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.subscription-meta {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.subscription-seat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.subscription-seat-picker {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.subscription-ended {
+    color: var(--q-text-3);
+}

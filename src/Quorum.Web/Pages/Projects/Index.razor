@@ -1,0 +1,273 @@
+@page "/projects"
+@attribute [RequirePermission(QuorumPermissions.Projects.View, QuorumPermissions.Projects.Edit, QuorumPermissions.Rag.View)]
+@using Quorum.Contracts.Projects
+@using Quorum.Web.Pages.Projects.Components
+@inject IProjectsApi Api
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<QPageHeader Title="@L["ProjectsTitle"]" Subtitle="@L["ProjectsSubtitle"]">
+    <Actions>@NewButton</Actions>
+</QPageHeader>
+
+<QPageShell>
+    <QToolbar>
+        <ChildContent>
+            <QFilterPill Text="@L["OpenProjects"]" Active="_status is null && !_includeClosed" OnClick="() => SetStatusAsync(null, false)" />
+            @foreach (var status in ProjectStatuses.All)
+            {
+                <QFilterPill Text="@L["Status_" + status]" Active="_status == status" OnClick="() => SetStatusAsync(status, false)" />
+            }
+            <QFilterPill Text="@C["All"]" Active="_status is null && _includeClosed" OnClick="() => SetStatusAsync(null, true)" />
+            @if (_canEdit && _hasPerson)
+            {
+                <span class="q-toolbar-divider"></span>
+                <QFilterPill Text="@L["ManagedByMe"]" Icon="@Icons.Material.Outlined.Person" Active="_mine" OnClick="ToggleMineAsync" />
+            }
+        </ChildContent>
+        <Actions>
+            @if (_view == "grid")
+            {
+                <QSearch Value="@_search" ValueChanged="SearchAsync" Placeholder="@L["SearchProjects"]" data-testid="projects-search" />
+            }
+            <MudToggleGroup T="string" Value="_view" ValueChanged="SetViewAsync" Size="Size.Small" Outlined="true" Delimiters="true" Color="Color.Primary">
+                <MudToggleItem Value="@("grid")"><MudIcon Icon="@Icons.Material.Outlined.GridView" Size="Size.Small" Title="@L["GridView"]" /></MudToggleItem>
+                <MudToggleItem Value="@("list")"><MudIcon Icon="@Icons.Material.Outlined.ViewList" Size="Size.Small" Title="@L["ListView"]" /></MudToggleItem>
+            </MudToggleGroup>
+        </Actions>
+    </QToolbar>
+
+    @if (_view == "list")
+    {
+        <QTable @ref="_table" TItem="ProjectListItemDto" Load="LoadPageAsync" OnClick="Open" SearchPlaceholder="@L["SearchProjects"]">
+            <Columns>
+                <MudTh><MudTableSortLabel T="ProjectListItemDto" SortLabel="Code" InitialDirection="SortDirection.Ascending">@L["Project"]</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="ProjectListItemDto" SortLabel="Client">@L["Client"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["Manager"]</MudTh>
+                <MudTh><MudTableSortLabel T="ProjectListItemDto" SortLabel="Status">@C["Status"]</MudTableSortLabel></MudTh>
+                <MudTh>@L["Rag"]</MudTh>
+                <MudTh Class="project-col-progress">@L["HoursVsBudget"]</MudTh>
+            </Columns>
+            <Row>
+                <MudTd DataLabel="@L["Project"]">
+                    <div class="project-name">
+                        <span class="q-dot" style="background:@DotColor(context)"></span>
+                        <span><b>@context.Code</b> · @context.Name</span>
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="@L["Client"]">@(context.ClientName ?? (context.IsInternal ? L["Internal"] : "-"))</MudTd>
+                <MudTd DataLabel="@L["Manager"]">@(context.ManagerName ?? "-")</MudTd>
+                <MudTd DataLabel="@C["Status"]"><ProjectStatusChip Status="@context.Status" /></MudTd>
+                <MudTd DataLabel="@L["Rag"]">@RagChip(context)</MudTd>
+                <MudTd DataLabel="@L["HoursVsBudget"]">@Progress(context)</MudTd>
+            </Row>
+            <EmptyState>
+                <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoProjects"]" Text="@L["NoProjectsText"]" Compact="true" />
+            </EmptyState>
+        </QTable>
+    }
+    else if (_cards is null)
+    {
+        <div class="project-grid">
+            @for (var i = 0; i < 6; i++)
+            {
+                <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="190px" Class="project-card-skeleton" />
+            }
+        </div>
+    }
+    else if (_cards.Count == 0)
+    {
+        <QEmptyState Icon="@Icons.Material.Outlined.FolderOff" Title="@L["NoProjects"]" Text="@L["NoProjectsText"]" />
+    }
+    else
+    {
+        <div class="project-grid">
+            @foreach (var p in _cards)
+            {
+                <div class="q-card project-card" @onclick="() => Open(p)" data-testid="project-card">
+                    <div class="project-card-bar" style="background:@DotColor(p)"></div>
+                    <div class="project-card-body">
+                        <div class="project-card-top">
+                            <span class="project-card-code">@p.Code</span>
+                            @RagChip(p)
+                        </div>
+                        <div class="project-card-name">@p.Name</div>
+                        <div class="project-card-client">@(p.ClientName ?? (p.IsInternal ? L["Internal"] : "-"))</div>
+                        <div class="project-card-meta">
+                            <ProjectStatusChip Status="@p.Status" />
+                            <MudTooltip Text="@L["AssignedPeople"]">
+                                <span class="project-card-people"><MudIcon Icon="@Icons.Material.Outlined.People" Size="Size.Small" /> @p.AssignedPeople</span>
+                            </MudTooltip>
+                        </div>
+                        <div class="project-card-progress">@Progress(p)</div>
+                        <div class="project-card-manager">@L["Manager"]: @(p.ManagerName ?? "-")</div>
+                    </div>
+                </div>
+            }
+        </div>
+        @if (_cards.Count < _total)
+        {
+            <div class="project-more">
+                <MudButton Variant="Variant.Outlined" OnClick="LoadMoreAsync" Disabled="_loadingMore">@string.Format(CultureInfo.CurrentCulture, L["LoadMoreFmt"].Value, _cards.Count, _total)</MudButton>
+            </div>
+        }
+    }
+</QPageShell>
+
+<ProjectFormDrawer @bind-Open="_form" Saved="OnSaved" />
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Projects> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private const int CardPage = 24;
+
+    private QTable<ProjectListItemDto>? _table;
+    private string _view = "grid";
+    private string? _status;
+    private bool _includeClosed;
+    private bool _mine;
+    private bool _hasPerson;
+    private bool _canEdit;
+    private bool _form;
+    private string? _search;
+    private List<ProjectListItemDto>? _cards;
+    private int _total;
+    private int _page = 1;
+    private bool _loadingMore;
+
+    private RenderFragment NewButton => __builder =>
+    {
+        if (_canEdit)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _form = true" data-testid="project-new">@L["NewProject"]</MudButton>
+        }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+        {
+            var user = (await AuthTask).User;
+            _canEdit = user.Has(QuorumPermissions.Projects.Edit);
+            // Only a person manages projects: a user that is not one has no "managed by me".
+            _hasPerson = user.HasPerson();
+        }
+        await LoadCardsAsync();
+    }
+
+    private ProjectQuery Query() => new() { Status = _status, IncludeClosed = _includeClosed, Mine = _mine };
+
+    private Task<PagedResult<ProjectListItemDto>> LoadPageAsync(PageQuery q, CancellationToken ct) => Api.ListAsync(Query().With(q), ct);
+
+    private async Task LoadCardsAsync()
+    {
+        _cards = null;
+        _page = 1;
+        try
+        {
+            var query = Query();
+            query.Page = 1;
+            query.PageSize = CardPage;
+            query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+            var result = await Api.ListAsync(query);
+            _cards = result.Items.ToList();
+            _total = result.Total;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _cards = [];
+        }
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        _loadingMore = true;
+        try
+        {
+            var query = Query();
+            query.Page = ++_page;
+            query.PageSize = CardPage;
+            query.Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+            var result = await Api.ListAsync(query);
+            _cards!.AddRange(result.Items);
+            _total = result.Total;
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _loadingMore = false;
+        }
+    }
+
+    private Task ReloadAsync() => _view == "list" ? _table?.ReloadAsync() ?? Task.CompletedTask : LoadCardsAsync();
+
+    private Task SetStatusAsync(string? status, bool includeClosed)
+    {
+        _status = status;
+        _includeClosed = includeClosed;
+        return ReloadAsync();
+    }
+
+    private Task ToggleMineAsync()
+    {
+        _mine = !_mine;
+        return ReloadAsync();
+    }
+
+    private Task SearchAsync(string? text)
+    {
+        _search = text;
+        return LoadCardsAsync();
+    }
+
+    private Task SetViewAsync(string view)
+    {
+        _view = view;
+        return view == "grid" ? LoadCardsAsync() : Task.CompletedTask;
+    }
+
+    private void Open(ProjectListItemDto project) => Nav.NavigateTo($"/projects/{project.Id}");
+
+    private void OnSaved(ProjectDto project) => Nav.NavigateTo($"/projects/{project.Id}");
+
+    private static string DotColor(ProjectListItemDto p) => p.Color ?? "#2563eb";
+
+    private static Color ProgressColor(double percent)
+    {
+        if (percent > 100)
+            return Color.Error;
+        return percent > 85 ? Color.Warning : Color.Primary;
+    }
+
+    private RenderFragment RagChip(ProjectListItemDto p) => __builder =>
+    {
+        if (p.LatestRag is { } rag)
+        {
+            <MudTooltip Text="@string.Format(CultureInfo.CurrentCulture, L["RagWeekFmt"].Value, p.LatestRagWeek?.ToString("d", CultureInfo.CurrentCulture))">
+                <QStatusChip Text="@L["Rag_" + rag]" Rag="@rag" />
+            </MudTooltip>
+        }
+    };
+
+    private RenderFragment Progress(ProjectListItemDto p) => __builder =>
+    {
+        var loaded = p.LoadedHours.ToString("N0", CultureInfo.CurrentCulture);
+        if (p.BudgetHours is > 0)
+        {
+            var percent = (double)(p.LoadedHours / p.BudgetHours.Value * 100m);
+            <MudProgressLinear Color="ProgressColor(percent)" Value="Math.Min(percent, 100)" Rounded="true" Size="Size.Small" />
+            <span class="project-progress-text">@loaded / @p.BudgetHours.Value.ToString("N0", CultureInfo.CurrentCulture) h (@percent.ToString("0", CultureInfo.CurrentCulture) %)</span>
+        }
+        else
+        {
+            <span class="project-progress-text">@loaded h · @L["NoBudget"]</span>
+        }
+    };
+}

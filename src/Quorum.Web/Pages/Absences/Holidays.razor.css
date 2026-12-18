@@ -1,0 +1,30 @@
+/* Feriados: navegador de año y fecha con su día de la semana en la misma celda. */
+.hol-year {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-1);
+}
+
+.hol-year-text {
+    min-width: 56px;
+    text-align: center;
+    font-size: var(--q-fs-md);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.hol-date {
+    font-variant-numeric: tabular-nums;
+}
+
+.hol-dow {
+    margin-left: var(--q-space-2);
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+    text-transform: capitalize;
+}
+
+.hol-actions {
+    display: inline-flex;
+    gap: var(--q-space-1);
+}

@@ -1,0 +1,10 @@
+/* Vínculos: código del proyecto en negrita con el nombre debajo. */
+.link-code {
+    font-weight: var(--q-fw-semibold);
+}
+
+.link-meta {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}

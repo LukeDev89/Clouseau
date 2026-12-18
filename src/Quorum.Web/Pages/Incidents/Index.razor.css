@@ -1,0 +1,62 @@
+/* Incidencias: celdas de la lista y textos del detalle; KPI, barra, tabla y drawer vienen de la base. */
+.incident-list {
+    display: contents;
+}
+
+::deep .incident-filter {
+    min-width: 170px;
+}
+
+::deep .incident-nowrap {
+    white-space: nowrap;
+}
+
+.incident-title {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-1);
+    font-weight: var(--q-fw-medium);
+}
+
+.incident-meta {
+    display: block;
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.incident-prose {
+    margin: 0;
+    font-size: var(--q-fs-base);
+    color: var(--q-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.incident-date {
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-3);
+}
+
+.incident-help {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.incident-note-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.incident-cell {
+    min-width: 0;
+}
+
+@media (max-width: 959.98px) {
+    .incident-cell {
+        text-align: right;
+    }
+
+    .incident-cell .incident-title {
+        justify-content: flex-end;
+    }
+}

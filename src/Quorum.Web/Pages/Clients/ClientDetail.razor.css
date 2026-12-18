@@ -1,0 +1,22 @@
+.client-notes {
+    margin: 0;
+    font-size: var(--q-fs-base);
+    color: var(--q-text);
+    white-space: pre-wrap;
+}
+
+.client-contact {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-3);
+}
+
+.client-name {
+    font-weight: var(--q-fw-semibold);
+}
+
+.client-meta {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}

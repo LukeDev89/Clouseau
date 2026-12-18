@@ -1,0 +1,270 @@
+@page "/settings/boards/{ConnectionId:guid}/links"
+@attribute [RequirePermission(QuorumPermissions.Boards.Configure, QuorumPermissions.Boards.ConfigureAll)]
+@using Quorum.Contracts.Boards
+@inject IBoardsApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Links between Quorum projects and projects of the external board (with area / extra JQL filter). *@
+<QPageHeader Title="@(_connection is null ? L["LinksTitle"] : string.Format(CultureInfo.CurrentCulture, L["LinksTitleFmt"].Value, _connection.Name))"
+             Subtitle="@L["LinksSubtitle"]" Back="/settings/boards">
+    <Actions>
+        @if (_connection is not null)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Sync" OnClick="SyncAsync" Disabled="@(_syncing || !_connection.IsActive)" data-testid="links-sync">
+                @(_syncing ? L["Syncing"] : L["SyncNow"])
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="link-new">@L["NewLink"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @if (_links is null || _connection is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <QSection Title="@L.Plural(_links.Count, "LinksCountOneFmt", "LinksCountFmt")"
+                  Subtitle="@(IsJira ? L["LinksHelpJira"] : L["LinksHelpAzure"])" Icon="@Icons.Material.Outlined.Link" Flush="true">
+            <QDataTable TItem="ProjectBoardLinkDto" Items="_links" Bare="true" OnClick="Edit">
+                <Columns>
+                    <MudTh>@L["QuorumProject"]</MudTh>
+                    <MudTh>@L["ExternalProject"]</MudTh>
+                    <MudTh>@(IsJira ? L["FilterJira"] : L["FilterAzure"])</MudTh>
+                    <MudTh Class="q-col-num">@L["ClosedDays"]</MudTh>
+                    <MudTh Class="q-col-num">@L["ActiveItems"]</MudTh>
+                    <MudTh>@L["LastChange"]</MudTh>
+                    <MudTh Class="q-col-actions" />
+                </Columns>
+                <Row>
+                    <MudTd DataLabel="@L["QuorumProject"]">
+                        <div class="link-code">@context.ProjectCode</div>
+                        <div class="link-meta">@context.ProjectName</div>
+                    </MudTd>
+                    <MudTd DataLabel="@L["ExternalProject"]" data-testid="link-external">@(context.ExternalProjectName ?? context.ExternalProjectId)</MudTd>
+                    <MudTd DataLabel="@(IsJira ? L["FilterJira"] : L["FilterAzure"])"><code>@(context.Filter ?? "-")</code></MudTd>
+                    <MudTd DataLabel="@L["ClosedDays"]" Class="q-col-num">@context.ImportClosedDays.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@L["ActiveItems"]" Class="q-col-num">@context.ActiveItemCount.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+                    <MudTd DataLabel="@L["LastChange"]">@(context.LastChangeAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "-")</MudTd>
+                    <MudTd Class="q-col-actions">
+                        <span @onclick:stopPropagation="true">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@C["Delete"]" OnClick="() => DeleteAsync(context)" data-testid="link-delete" />
+                        </span>
+                    </MudTd>
+                </Row>
+                <EmptyState>
+                    <QEmptyState Icon="@Icons.Material.Outlined.LinkOff" Title="@L["NoLinks"]" Text="@L["NoLinksText"]" Compact="true" />
+                </EmptyState>
+            </QDataTable>
+        </QSection>
+    }
+</QPageShell>
+
+<QDrawer @bind-Open="_drawerOpen" Title="@(_editing is null ? L["NewLink"] : L["EditLink"])" Icon="@Icons.Material.Outlined.Link">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                <QProjectPicker @bind-Value="_project" Label="@L["QuorumProject"]" Required="true" />
+                @if (_remoteError is not null)
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true">
+                        @_remoteError
+                        <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="LoadRemoteAsync">@L["Retry"]</MudButton>
+                    </MudAlert>
+                }
+                <MudAutocomplete T="RemoteProjectDto" @bind-Value="_remote" SearchFunc="SearchRemote" ToStringFunc="@(p => p is null ? string.Empty : Display(p))"
+                                 Label="@L["ExternalProject"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" Clearable="true"
+                                 ResetValueOnEmptyText="true" ShowProgressIndicator="true" Disabled="_remoteLoading" MaxItems="100"
+                                 HelperText="@(_remoteLoading ? L["LoadingRemote"] : string.Format(CultureInfo.CurrentCulture, L["RemoteCountFmt"].Value, _remoteProjects.Count))"
+                                 InputId="link-remote" />
+                <MudTextField @bind-Value="_model.Filter" Label="@(IsJira ? L["FilterJira"] : L["FilterAzure"])" Variant="Variant.Outlined" Lines="@(IsJira ? 2 : 1)"
+                              HelperText="@(IsJira ? L["FilterJiraHelp"] : L["FilterAzureHelp"])" InputId="link-filter" />
+                <MudNumericField @bind-Value="_model.ImportClosedDays" Label="@L["ClosedDays"]" Variant="Variant.Outlined" Min="0" Max="365"
+                                 HelperText="@L["ClosedDaysHelp"]" />
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawerOpen = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="link-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Boards> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public Guid ConnectionId { get; set; }
+
+    private BoardConnectionDto? _connection;
+    private IReadOnlyList<ProjectBoardLinkDto>? _links;
+    private IReadOnlyList<RemoteProjectDto> _remoteProjects = [];
+    private bool _remoteLoading;
+    private string? _remoteError;
+    private bool _syncing;
+
+    private bool _drawerOpen;
+    private MudForm? _form;
+    private ProjectBoardLinkDto? _editing;
+    private SaveProjectBoardLinkRequest _model = new();
+    private LookupItem? _project;
+    private RemoteProjectDto? _remote;
+    private bool _saving;
+
+    private bool IsJira => _connection?.Provider == BoardProviders.Jira;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _connection = await Api.GetConnectionAsync(ConnectionId);
+            _links = await Api.ListLinksAsync(ConnectionId);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _links ??= [];
+        }
+    }
+
+    private static string Display(RemoteProjectDto p) => p.Key is null ? p.Name : $"{p.Name} ({p.Key})";
+
+    private Task<IEnumerable<RemoteProjectDto>> SearchRemote(string? text, CancellationToken cancellationToken)
+    {
+        IEnumerable<RemoteProjectDto> result = string.IsNullOrWhiteSpace(text)
+            ? _remoteProjects
+            : _remoteProjects.Where(p => Display(p).Contains(text.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        return Task.FromResult(result);
+    }
+
+    private async Task LoadRemoteAsync()
+    {
+        _remoteLoading = true;
+        _remoteError = null;
+        try
+        {
+            _remoteProjects = await Api.ListRemoteProjectsAsync(ConnectionId);
+        }
+        catch (Exception ex)
+        {
+            _remoteError = ApiErrors.From(ex, E).Message;
+        }
+        finally
+        {
+            _remoteLoading = false;
+        }
+    }
+
+    private async Task LoadLinksAsync()
+    {
+        try
+        {
+            _links = await Api.ListLinksAsync(ConnectionId);
+            _connection = await Api.GetConnectionAsync(ConnectionId);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task New()
+    {
+        _editing = null;
+        _model = new SaveProjectBoardLinkRequest();
+        _project = null;
+        _remote = null;
+        _drawerOpen = true;
+        if (_remoteProjects.Count == 0)
+            await LoadRemoteAsync();
+    }
+
+    private async Task Edit(ProjectBoardLinkDto link)
+    {
+        _editing = link;
+        _model = new SaveProjectBoardLinkRequest
+        {
+            ProjectId = link.ProjectId,
+            ExternalProjectId = link.ExternalProjectId,
+            ExternalProjectName = link.ExternalProjectName,
+            Filter = link.Filter,
+            ImportClosedDays = link.ImportClosedDays,
+        };
+        _project = new LookupItem(link.ProjectId, $"{link.ProjectCode} - {link.ProjectName}");
+        _remote = new RemoteProjectDto(link.ExternalProjectId, link.ExternalProjectName ?? link.ExternalProjectId, null);
+        _drawerOpen = true;
+        if (_remoteProjects.Count == 0)
+            await LoadRemoteAsync();
+        _remote = _remoteProjects.FirstOrDefault(p => p.Id == link.ExternalProjectId) ?? _remote;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid || _project is null || _remote is null)
+            return;
+        _saving = true;
+        try
+        {
+            _model.ProjectId = _project.Id;
+            _model.ExternalProjectId = _remote.Id;
+            _model.ExternalProjectName = _remote.Name;
+            if (_editing is null)
+                await Api.CreateLinkAsync(ConnectionId, _model);
+            else
+                await Api.UpdateLinkAsync(_editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawerOpen = false;
+            await LoadLinksAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(ProjectBoardLinkDto link)
+    {
+        if (!await Dialogs.ConfirmAsync(L["DeleteLinkTitle"], L["DeleteLinkText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.DeleteLinkAsync(link.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await LoadLinksAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task SyncAsync()
+    {
+        _syncing = true;
+        try
+        {
+            var run = await Api.SyncNowAsync(ConnectionId);
+            if (run.Status == SyncStates.Succeeded)
+                Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["SyncOkFmt"].Value, run.ItemsUpserted, run.ItemsDeactivated), Severity.Success);
+            else
+                Snackbar.Add(ApiErrors.Text(run.ErrorCode, E) ?? run.Error ?? L["UnknownError"], Severity.Error);
+            await LoadLinksAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+}

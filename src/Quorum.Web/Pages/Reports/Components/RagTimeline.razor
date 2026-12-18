@@ -1,0 +1,70 @@
+@* Week by week RAG timeline: one colored square per week (grey = no report). Click: open that week. *@
+<div class="rag-timeline" data-testid="rag-timeline" style="--rag-weeks:@WeekCount">
+    @foreach (var week in Weeks)
+    {
+        var point = Points.FirstOrDefault(p => p.WeekStart == week);
+        var selected = week == Selected;
+        <MudTooltip Text="@Text(week, point)" RootClass="rag-week-slot">
+            <button type="button" class="rag-week @Class(point) @(selected ? "selected" : null)" @onclick="() => OnChoose.InvokeAsync(week)"
+                    aria-label="@Text(week, point)" aria-pressed="@selected">
+                @if (point?.IsOverridden == true)
+                {
+                    <span class="rag-week-mark">*</span>
+                }
+            </button>
+        </MudTooltip>
+    }
+</div>
+<div class="rag-timeline-foot">
+    <span>@ReportFormat.Date(Weeks.First())</span>
+    <span class="rag-timeline-legend">
+        <span><i class="rag-week-key green"></i>@L["Rag_Green"]</span>
+        <span><i class="rag-week-key amber"></i>@L["Rag_Amber"]</span>
+        <span><i class="rag-week-key red"></i>@L["Rag_Red"]</span>
+        <span><i class="rag-week-key none"></i>@L["NoReport"]</span>
+        <span>* @L["Adjusted"]</span>
+    </span>
+    <span>@ReportFormat.Date(Weeks.Last())</span>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<RagHistoryPointDto> Points { get; set; } = [];
+    [Parameter] public DateOnly Selected { get; set; }
+    [Parameter] public int WeekCount { get; set; } = 26;
+    [Parameter] public EventCallback<DateOnly> OnChoose { get; set; }
+
+    private IEnumerable<DateOnly> Weeks
+    {
+        get
+        {
+            var last = ReportFormat.WeekStart(ReportFormat.Today);
+            if (Selected > last)
+                last = Selected;
+            for (var i = WeekCount - 1; i >= 0; i--)
+                yield return last.AddDays(-7 * i);
+        }
+    }
+
+    private static string Class(RagHistoryPointDto? p) => p?.OverallStatus switch
+    {
+        "Green" => "green",
+        "Amber" => "amber",
+        "Red" => "red",
+        _ => "none",
+    };
+
+    private string Text(DateOnly week, RagHistoryPointDto? p)
+    {
+        var text = $"{L["WeekOf"]} {ReportFormat.Date(week)}: ";
+        if (p is null)
+            return text + L["NoReport"].Value;
+        text += L["Rag_" + p.OverallStatus].Value;
+        if (p.IsOverridden)
+            text += $" ({L["Adjusted"]})";
+        if (!p.IsPublished)
+            text += $" · {L["Draft"]}";
+        return text;
+    }
+}

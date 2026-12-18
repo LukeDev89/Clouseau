@@ -1,0 +1,173 @@
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject IJSRuntime JS
+
+@* Operating costs (OverheadCost): monthly, general (spread by hours) or direct to a project. *@
+<div class="q-stack">
+    <QToolbar>
+        <ChildContent>
+            <QFilterPill Text="@L["All"]" Active="_general is null" OnClick="() => FilterAsync(null)" />
+            <QFilterPill Text="@L["GeneralPlural"]" Active="_general == true" OnClick="() => FilterAsync(true)" />
+            <QFilterPill Text="@L["FromProjectPlural"]" Active="_general == false" OnClick="() => FilterAsync(false)" />
+        </ChildContent>
+        <Actions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="cost-new">@L["NewCost"]</MudButton>
+        </Actions>
+    </QToolbar>
+
+    <QTable @ref="_table" TItem="OverheadCostDto" Load="(q, ct) => Api.OverheadListAsync(new OverheadCostQuery { General = _general }.With(q), ct)"
+            SearchPlaceholder="@L["SearchCost"]" OnClick="Edit">
+        <Columns>
+            <MudTh><MudTableSortLabel T="OverheadCostDto" SortLabel="Month" InitialDirection="SortDirection.Descending">@L["Month"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="OverheadCostDto" SortLabel="Category">@L["Category"]</MudTableSortLabel></MudTh>
+            <MudTh>@L["Description"]</MudTh>
+            <MudTh>@L["Scope"]</MudTh>
+            <MudTh Class="q-col-num"><MudTableSortLabel T="OverheadCostDto" SortLabel="Amount">@L["Amount"]</MudTableSortLabel></MudTh>
+            <MudTh Class="q-col-actions"></MudTh>
+        </Columns>
+        <Row>
+            <MudTd DataLabel="@L["Month"]">@ReportFormat.Month(context.Month)</MudTd>
+            <MudTd DataLabel="@L["Category"]">@context.Category</MudTd>
+            <MudTd DataLabel="@L["Description"]">@(context.Description ?? "-")</MudTd>
+            <MudTd DataLabel="@L["Scope"]">
+                @if (context.ProjectName is null)
+                {
+                    <QStatusChip Text="@L["General"]" Tone="info" Point="true" />
+                }
+                else
+                {
+                    @context.ProjectName
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["Amount"]" Class="q-col-num">@ReportFormat.Money(context.Amount, context.Currency)</MudTd>
+            <MudTd Class="q-col-actions">
+                <span @onclick:stopPropagation="true">
+                    <MudTooltip Text="@C["Delete"]">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => DeleteAsync(context)" aria-label="@C["Delete"]" />
+                    </MudTooltip>
+                </span>
+            </MudTd>
+        </Row>
+        <EmptyState>
+            <QEmptyState Icon="@Icons.Material.Outlined.ReceiptLong" Title="@L["NoCosts"]" Text="@L["NoCostsText"]" Compact="true" />
+        </EmptyState>
+    </QTable>
+</div>
+
+<QDrawer @bind-Open="_drawer" Title="@(_editing is null ? L["NewCost"] : L["EditCost"])" Icon="@Icons.Material.Outlined.ReceiptLong">
+    <ChildContent>
+        <QFormLayout Columns="2">
+            <MudDatePicker Date="_month" DateChanged="d => _month = d" Label="@L["Month"]" OpenTo="OpenTo.Month" FixDay="1" DateFormat="MM/yyyy" Variant="Variant.Outlined" />
+            <MudTextField @bind-Value="_model.Category" Label="@L["Category"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="100"
+                          HelperText="@L["CategoryHelp"]" data-testid="cost-category" />
+            <div class="q-form-full">
+                <MudTextField @bind-Value="_model.Description" Label="@L["Description"]" Variant="Variant.Outlined" MaxLength="500" />
+            </div>
+            <MudNumericField @bind-Value="_model.Amount" Label="@L["Amount"]" Variant="Variant.Outlined" Min="0" Format="N2" data-testid="cost-amount" />
+            <MudSelect T="string" @bind-Value="_model.Currency" Label="@L["Currency"]" Variant="Variant.Outlined">
+                @foreach (var m in new[] { "ARS", "USD", "EUR" })
+                {
+                    <MudSelectItem T="string" Value="m">@m</MudSelectItem>
+                }
+            </MudSelect>
+            <div class="q-form-full">
+                <QProjectPicker Value="_project" ValueChanged="p => _project = p" Label="@L["OptionalProject"]" IncludeClosed="true" />
+            </div>
+            <div class="q-form-full">
+                <MudAlert Severity="Severity.Info" Dense="true">@L["ScopeHelp"]</MudAlert>
+            </div>
+        </QFormLayout>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false" Style="min-width:140px">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="cost-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private QTable<OverheadCostDto>? _table;
+    private bool? _general;
+    private bool _drawer;
+    private OverheadCostDto? _editing;
+    private SaveOverheadCostRequest _model = new();
+    private DateTime? _month;
+    private LookupItem? _project;
+
+    private async Task FilterAsync(bool? general)
+    {
+        _general = general;
+        await _table!.ReloadAsync();
+    }
+
+    private void New()
+    {
+        _editing = null;
+        _model = new SaveOverheadCostRequest();
+        _month = ReportFormat.MonthStart(ReportFormat.Today).ToDateTime(TimeOnly.MinValue);
+        _project = null;
+        _drawer = true;
+    }
+
+    private void Edit(OverheadCostDto c)
+    {
+        _editing = c;
+        _model = new SaveOverheadCostRequest { Month = c.Month, Category = c.Category, Description = c.Description, Amount = c.Amount, Currency = c.Currency, ProjectId = c.ProjectId };
+        _month = c.Month.ToDateTime(TimeOnly.MinValue);
+        _project = c.ProjectId is { } id ? new LookupItem(id, c.ProjectName ?? string.Empty) : null;
+        _drawer = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            _model.Month = DateOnly.FromDateTime(_month ?? DateTime.Today);
+            _model.ProjectId = _project?.Id;
+            if (_editing is null)
+                await Api.OverheadCreateAsync(_model);
+            else
+                await Api.OverheadUpdateAsync(_editing.Id, _model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            await _table!.ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task DeleteAsync(OverheadCostDto c)
+    {
+        if (!await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], C["ConfirmDeleteText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await Api.OverheadDeleteAsync(c.Id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            await _table!.ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.OverheadExcelAsync(new OverheadCostQuery { General = _general, PageSize = PageQuery.MaxPageSize }), "costos-operativos.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

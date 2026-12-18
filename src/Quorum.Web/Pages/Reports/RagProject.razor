@@ -1,0 +1,317 @@
+@page "/reports/rag/{ProjectId:guid}"
+@attribute [RequirePermission(QuorumPermissions.Rag.View)]
+@inject IRagApi Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+
+<QPageHeader Title="@(_report is null ? L["RagTitle"] : $"{_report.ProjectCode} · {_report.ProjectName}")"
+             Subtitle="@(_report is null ? null : string.Join(" · ", new[] { _report.ClientName, _report.ManagerName }.Where(s => s is not null)))" Back="/reports/rag">
+    <Actions>
+        @if (Editable)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveAsync" Disabled="_busy" data-testid="rag-save">
+                @L["SaveDraft"]
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Campaign" OnClick="PublishAsync" Disabled="_busy" data-testid="rag-publish">
+                @L["Publish"]
+            </MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @if (_report is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="q-stack rag-project">
+            <div class="q-columns">
+                <QSection Icon="@Icons.Material.Outlined.CalendarMonth">
+                    <Header>
+                        <div class="rag-week-nav">
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => GoToWeekAsync(_week.AddDays(-7))" aria-label="@L["PreviousWeek"]" />
+                            <h2 class="q-section-title" data-testid="rag-week">@L["WeekOf"] @ReportFormat.Date(_week)</h2>
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => GoToWeekAsync(_week.AddDays(7))" aria-label="@L["NextWeek"]" />
+                        </div>
+                    </Header>
+                    <Actions>
+                        @if (_report.PublishedAt is { } published)
+                        {
+                            <QStatusChip Text="@($"{L["Published"]} {published.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)}")" Tone="success" Point="true" />
+                        }
+                        else if (_report.IsSaved)
+                        {
+                            <QStatusChip Text="@L["Draft"]" Tone="info" Point="true" />
+                        }
+                        else
+                        {
+                            <QStatusChip Text="@L["Unsaved"]" Point="true" />
+                        }
+                    </Actions>
+                    <ChildContent>
+                        <h3 class="q-subheading">@L["LastWeeksTimeline"]</h3>
+                        <RagTimeline Points="_history" Selected="_week" OnChoose="GoToWeekAsync" />
+                    </ChildContent>
+                </QSection>
+                <QSection Title="@L["WeekStatus"]" Icon="@Icons.Material.Outlined.Traffic">
+                    <QInfoList>
+                        <QInfoItem Label="@L["OverallStatus"]">
+                            <span data-testid="rag-general"><QStatusChip Text="@L["Rag_" + _report.OverallStatus]" Rag="@_report.OverallStatus" /></span>
+                            @if (_report.IsOverridden)
+                            {
+                                <span class="rag-note">@L["AdjustedByManager"]</span>
+                            }
+                        </QInfoItem>
+                        <QInfoItem Label="@L["CalculatedStatus"]"><QStatusChip Text="@L["Rag_" + _report.ComputedStatus]" Rag="@_report.ComputedStatus" /></QInfoItem>
+                        <QInfoItem Label="@L["DataAsOf"]">@ReportFormat.Date(_report.ReferenceDate)</QInfoItem>
+                        @if (!Editable && _report.OverrideReason is not null)
+                        {
+                            <QInfoItem Label="@L["AdjustmentReason"]">@_report.OverrideReason</QInfoItem>
+                        }
+                    </QInfoList>
+                    @if (Editable)
+                    {
+                        <div class="rag-adjust">
+                            <MudSwitch T="bool" Value="_adjust" ValueChanged="v => _adjust = v" Label="@L["AdjustStatus"]" Color="Color.Primary" data-testid="rag-adjust" />
+                            @if (_adjust)
+                            {
+                                <QFormLayout Columns="1">
+                                    <MudSelect T="string" @bind-Value="_adjustment" Label="@L["OverallStatus"]" Variant="Variant.Outlined">
+                                        @foreach (var s in RagStatusCodes.All)
+                                        {
+                                            <MudSelectItem T="string" Value="s">@L["Rag_" + s]</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <MudTextField @bind-Value="_request.OverrideReason" Label="@L["AdjustmentReason"]" Variant="Variant.Outlined" Required="true"
+                                                  RequiredError="@L["ReasonRequired"]" HelperText="@L["AdjustmentReasonHelp"]" data-testid="rag-reason" />
+                                </QFormLayout>
+                            }
+                        </div>
+                    }
+                </QSection>
+            </div>
+
+            <QSection Title="@L["Factors"]" Subtitle="@L["FactorsHelp"]" Icon="@Icons.Material.Outlined.Rule" Flush="true">
+                <QDataTable TItem="RagReportItemDto" Items="_report.Items" Bare="true">
+                    <Columns>
+                        <MudTh>@L["Factor"]</MudTh>
+                        <MudTh Class="q-col-num">@L["Value"]</MudTh>
+                        <MudTh>@L["Thresholds"]</MudTh>
+                        <MudTh>@L["Status"]</MudTh>
+                        <MudTh Class="rag-col-comment">@L["Comment"]</MudTh>
+                    </Columns>
+                    <Row>
+                        <MudTd DataLabel="@L["Factor"]" data-testid="rag-factor">
+                            <div class="report-cell-stack">
+                                <div class="q-list-row-title">@context.FactorName</div>
+                                @if (FactorMeta(context) is { } meta)
+                                {
+                                    <div class="q-list-row-meta">@meta</div>
+                                }
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Value"]" Class="q-col-num rag-nowrap">@ValueText(context)</MudTd>
+                        <MudTd DataLabel="@L["Thresholds"]" Class="rag-nowrap">@ThresholdsText(context)</MudTd>
+                        <MudTd DataLabel="@L["Status"]">
+                            @if (Editable && context.Kind == "Manual")
+                            {
+                                var item = context;
+                                <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft">
+                                    <ActivatorContent Context="menu">
+                                        <button type="button" class="rag-status-btn" @onclick="e => menu.ToggleAsync(e)" aria-label="@L["ChangeStatus"]" data-testid="rag-manual">
+                                            <QStatusChip Text="@L["Rag_" + _statuses[item.FactorId]]" Rag="@_statuses[item.FactorId]" />
+                                            <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small" />
+                                        </button>
+                                    </ActivatorContent>
+                                    <ChildContent>
+                                        @foreach (var s in RagStatusCodes.All)
+                                        {
+                                            <MudMenuItem OnClick="() => _statuses[item.FactorId] = s">
+                                                <QStatusChip Text="@L["Rag_" + s]" Rag="@s" />
+                                            </MudMenuItem>
+                                        }
+                                    </ChildContent>
+                                </MudMenu>
+                            }
+                            else if (!context.HasData)
+                            {
+                                <QStatusChip Text="@L["NoData"]" />
+                            }
+                            else
+                            {
+                                <QStatusChip Text="@L["Rag_" + context.Status]" Rag="@context.Status" />
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["Comment"]" Class="rag-col-comment">
+                            @if (Editable)
+                            {
+                                <MudTextField @bind-Value="_comments[context.FactorId]" Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="@L["Comment"]" />
+                            }
+                            else
+                            {
+                                @(context.Comment ?? "-")
+                            }
+                        </MudTd>
+                    </Row>
+                </QDataTable>
+            </QSection>
+
+            <QSection Title="@L["WeekNotes"]" Icon="@Icons.Material.Outlined.Notes">
+                <QFormLayout Columns="2">
+                    <MudTextField @bind-Value="_request.Summary" Label="@L["Summary"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" data-testid="rag-summary" />
+                    <MudTextField @bind-Value="_request.Achievements" Label="@L["Achievements"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+                    <MudTextField @bind-Value="_request.Risks" Label="@L["Risks"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+                    <MudTextField @bind-Value="_request.NextSteps" Label="@L["NextSteps"]" Lines="3" Variant="Variant.Outlined" ReadOnly="!Editable" />
+                </QFormLayout>
+            </QSection>
+        </div>
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    [Parameter] public Guid ProjectId { get; set; }
+    [SupplyParameterFromQuery(Name = "week")] public string? Week { get; set; }
+
+    private RagReportDto? _report;
+    private IReadOnlyList<RagHistoryPointDto> _history = [];
+    private DateOnly _week = ReportFormat.WeekStart(ReportFormat.Today);
+    private SaveRagReportRequest _request = new();
+    private Dictionary<Guid, string> _statuses = [];
+    private Dictionary<Guid, string?> _comments = [];
+    private bool _adjust;
+    private string _adjustment = RagStatusCodes.Green;
+    private bool _busy;
+
+    private bool Editable => _report?.CanEdit == true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (DateOnly.TryParse(Week, CultureInfo.InvariantCulture, out var week))
+            _week = ReportFormat.WeekStart(week);
+        await LoadAsync();
+    }
+
+    // Changing the query string sets the parameters again and OnParametersSetAsync loads the week.
+    private Task GoToWeekAsync(DateOnly date)
+    {
+        var week = ReportFormat.WeekStart(date);
+        if (week != _week)
+            Nav.NavigateTo($"/reports/rag/{ProjectId}?week={ReportFormat.Iso(week)}", replace: true);
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _report = await Api.GetAsync(ProjectId, ReportFormat.Iso(_week));
+            _history = await Api.HistoryAsync(ProjectId, 26);
+            Prepare();
+        }
+        catch (Exception ex)
+        {
+            var error = Snackbar.Show(ex, E);
+            if (error.IsForbidden || error.IsNotFound)
+                Nav.NavigateTo("/reports/rag");
+        }
+    }
+
+    private void Prepare()
+    {
+        var r = _report!;
+        _request = new SaveRagReportRequest { Summary = r.Summary, Achievements = r.Achievements, Risks = r.Risks, NextSteps = r.NextSteps, OverrideReason = r.OverrideReason };
+        _statuses = r.Items.ToDictionary(i => i.FactorId, i => i.Status);
+        _comments = r.Items.ToDictionary(i => i.FactorId, i => i.Comment);
+        _adjust = r.IsOverridden;
+        _adjustment = r.OverallStatus;
+    }
+
+    private SaveRagReportRequest Request()
+    {
+        _request.OverrideStatus = _adjust ? _adjustment : null;
+        if (!_adjust)
+            _request.OverrideReason = null;
+        _request.Items = _report!.Items.Select(i => new SaveRagItemRequest
+        {
+            FactorId = i.FactorId,
+            Status = i.Kind == "Manual" ? _statuses[i.FactorId] : null,
+            Comment = _comments[i.FactorId],
+        }).ToList();
+        return _request;
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            _report = await Api.SaveAsync(ProjectId, ReportFormat.Iso(_week), Request());
+            _history = await Api.HistoryAsync(ProjectId, 26);
+            Prepare();
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        if (!await Dialogs.ConfirmAsync(L["PublishTitle"], L["PublishText"], L["Publish"]))
+            return;
+        _busy = true;
+        try
+        {
+            await Api.SaveAsync(ProjectId, ReportFormat.Iso(_week), Request());
+            var result = await Api.PublishAsync(ProjectId, ReportFormat.Iso(_week));
+            Snackbar.Add(string.Format(CultureInfo.CurrentCulture, L["PublishedFmt"].Value, result.NotifiedUsers), Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private string ValueText(RagReportItemDto item)
+    {
+        if (item.Kind == "Manual")
+            return "-";
+        if (!item.HasData || item.Value is null)
+            return L["NoData"];
+        return item.MetricCode == "OverdueItems" ? item.Value.Value.ToString("0", CultureInfo.CurrentCulture) : ReportFormat.Points(item.Value);
+    }
+
+    private string ThresholdsText(RagReportItemDto item) =>
+        item.Kind == "Manual" || item.AmberThreshold is null
+            ? "-"
+            : string.Format(CultureInfo.CurrentCulture, "{0} {1:0.##} · {2} {3:0.##}", L["Rag_Amber"], item.AmberThreshold, L["Rag_Red"], item.RedThreshold);
+
+    /// <summary>Kind or metric of the factor and its weight, when they add something to the name.</summary>
+    private string? FactorMeta(RagReportItemDto item)
+    {
+        var kind = item.Kind == "Manual" ? L["Manual"].Value : L["Metric_" + item.MetricCode].Value;
+        var parts = new List<string>();
+        if (!string.Equals(kind, item.FactorName, StringComparison.CurrentCultureIgnoreCase))
+            parts.Add(kind);
+        if (item.Weight != 1)
+            parts.Add($"{L["Weight"]} {item.Weight.ToString("0.##", CultureInfo.CurrentCulture)}");
+        return parts.Count == 0 ? null : string.Join(" · ", parts);
+    }
+}

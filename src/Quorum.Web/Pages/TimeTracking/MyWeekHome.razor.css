@@ -1,0 +1,29 @@
+/* Inicio > Mi semana: horas cargadas contra las esperadas, avisos y el acceso a Mis horas. */
+.mwh-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--q-space-3);
+}
+
+.mwh-hours {
+    display: flex;
+    align-items: baseline;
+    gap: var(--q-space-1);
+}
+
+.mwh-value {
+    font-size: var(--q-fs-2xl);
+    font-weight: var(--q-fw-bold);
+    color: var(--q-text);
+    line-height: 1.2;
+}
+
+.mwh-expected,
+.mwh-muted {
+    font-size: var(--q-fs-base);
+    color: var(--q-text-2);
+}
+
+.mwh-body ::deep .mud-alert-message {
+    font-size: var(--q-fs-sm);
+}

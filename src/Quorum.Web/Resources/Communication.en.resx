@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WallHomeTitle" xml:space="preserve"><value>Wall</value></data>
+  <data name="WallTitle" xml:space="preserve"><value>Wall</value></data>
+  <data name="WallSubtitle" xml:space="preserve"><value>HR announcements for the whole company and the wall of your teams</value></data>
+  <data name="AllMine" xml:space="preserve"><value>All</value></data>
+  <data name="Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="Teams" xml:space="preserve"><value>My teams</value></data>
+  <data name="Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="ChannelAnnouncements" xml:space="preserve"><value>HR announcements</value></data>
+  <data name="UnreadFmt" xml:space="preserve"><value>{0} unread</value></data>
+  <data name="HintAll" xml:space="preserve"><value>HR announcements and what the leads of your teams post</value></data>
+  <data name="HintAnnouncements" xml:space="preserve"><value>Official HR communications. Everybody can comment</value></data>
+  <data name="HintTeam" xml:space="preserve"><value>The team lead posts; only its members see it</value></data>
+  <data name="Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Unarchive" xml:space="preserve"><value>Restore</value></data>
+  <data name="ArchiveTitle" xml:space="preserve"><value>Archive the channel?</value></data>
+  <data name="ArchiveText" xml:space="preserve"><value>Nobody will be able to post or comment until it is restored. Existing posts stay visible.</value></data>
+  <data name="ArchivedDone" xml:space="preserve"><value>Channel archived</value></data>
+  <data name="UnarchivedDone" xml:space="preserve"><value>Channel restored</value></data>
+  <data name="Live" xml:space="preserve"><value>Live</value></data>
+  <data name="LiveTooltip" xml:space="preserve"><value>New posts arrive instantly</value></data>
+  <data name="NotificationSettings" xml:space="preserve"><value>Notification settings</value></data>
+  <data name="PinnedTitle" xml:space="preserve"><value>Pinned by HR</value></data>
+  <data name="PinnedEmpty" xml:space="preserve"><value>No pinned posts</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="MoreMembersFmt" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="ComposerPlaceholder" xml:space="preserve"><value>Write the post. You can mention with @user</value></data>
+  <data name="HomeComposerPlaceholder" xml:space="preserve"><value>Write an announcement or news for your team</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Title (optional)</value></data>
+  <data name="AddTitle" xml:space="preserve"><value>Add a title</value></data>
+  <data name="Attach" xml:space="preserve"><value>Attach</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="PreviewEmpty" xml:space="preserve"><value>Nothing to preview yet</value></data>
+  <data name="Write" xml:space="preserve"><value>Write</value></data>
+  <data name="FormatHelp" xml:space="preserve"><value>**bold**, *italic*, ~~strike~~, `code`, [text](https://...), - lists, &gt; quotes, # headings and @user</value></data>
+  <data name="Announcement" xml:space="preserve"><value>Announcement</value></data>
+  <data name="Publish" xml:space="preserve"><value>Post</value></data>
+  <data name="Published" xml:space="preserve"><value>Posted</value></data>
+  <data name="TooManyAttachments" xml:space="preserve"><value>You can attach up to 10 files</value></data>
+  <data name="AttachmentTooLargeFmt" xml:space="preserve"><value>{0} is larger than 8 MB</value></data>
+  <data name="Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Edited" xml:space="preserve"><value>edited</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="PinnedDone" xml:space="preserve"><value>Post pinned</value></data>
+  <data name="UnpinnedDone" xml:space="preserve"><value>Post unpinned</value></data>
+  <data name="DeletePostTitle" xml:space="preserve"><value>Delete the post?</value></data>
+  <data name="DeletePostText" xml:space="preserve"><value>Its comments and reactions are deleted too.</value></data>
+  <data name="DeleteCommentTitle" xml:space="preserve"><value>Delete the comment?</value></data>
+  <data name="DeleteCommentText" xml:space="preserve"><value>Replies are kept.</value></data>
+  <data name="Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="CommentsFmt" xml:space="preserve"><value>{0} comments</value></data>
+  <data name="CommentPlaceholder" xml:space="preserve"><value>Write a comment…</value></data>
+  <data name="CommentDeleted" xml:space="preserve"><value>Comment deleted</value></data>
+  <data name="Reply" xml:space="preserve"><value>Reply</value></data>
+  <data name="ReplyToFmt" xml:space="preserve"><value>Reply to {0}…</value></data>
+  <data name="AddReaction" xml:space="preserve"><value>React</value></data>
+  <data name="ReactionAriaFmt" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="MentionSomeone" xml:space="preserve"><value>Mention someone</value></data>
+  <data name="EmptyFeedTitle" xml:space="preserve"><value>No posts yet</value></data>
+  <data name="EmptyFeedText" xml:space="preserve"><value>When HR or your team lead post something, you will see it here</value></data>
+  <data name="HomeEmptyText" xml:space="preserve"><value>Posts on the wall will show up here</value></data>
+  <data name="NewPostsFmt" xml:space="preserve"><value>{0} new posts</value></data>
+  <data name="LoadMore" xml:space="preserve"><value>See more</value></data>
+  <data name="FeedEnd" xml:space="preserve"><value>No more posts</value></data>
+  <data name="SeeMoreInWall" xml:space="preserve"><value>See the whole wall</value></data>
+  <data name="GoToWall" xml:space="preserve"><value>Go to the wall</value></data>
+  <data name="JustNow" xml:space="preserve"><value>just now</value></data>
+  <data name="MinutesAgoFmt" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HoursAgoFmt" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="YesterdayFmt" xml:space="preserve"><value>yesterday {0}</value></data>
+  <data name="PrefsTitle" xml:space="preserve"><value>Notification settings</value></data>
+  <data name="PrefsSubtitle" xml:space="preserve"><value>Choose which notifications you get in the bell and which by e-mail</value></data>
+  <data name="PrefsKind" xml:space="preserve"><value>Notification</value></data>
+  <data name="PrefsInApp" xml:space="preserve"><value>In the app</value></data>
+  <data name="PrefsEmail" xml:space="preserve"><value>By e-mail</value></data>
+  <data name="DigestTitle" xml:space="preserve"><value>Daily e-mail digest</value></data>
+  <data name="DigestText" xml:space="preserve"><value>Once a day, your mentions and the announcements you have not read yet.</value></data>
+  <data name="Kind_communication_mention" xml:space="preserve"><value>Mentions</value></data>
+  <data name="KindHelp_communication_mention" xml:space="preserve"><value>Someone mentioned you with @ on the wall</value></data>
+  <data name="Kind_communication_announcement" xml:space="preserve"><value>HR announcements</value></data>
+  <data name="KindHelp_communication_announcement" xml:space="preserve"><value>Every new HR announcement</value></data>
+  <data name="Kind_communication_comment" xml:space="preserve"><value>Comments on my posts</value></data>
+  <data name="KindHelp_communication_comment" xml:space="preserve"><value>Someone commented on something you posted</value></data>
+  <data name="Kind_communication_reply" xml:space="preserve"><value>Replies to my comments</value></data>
+  <data name="KindHelp_communication_reply" xml:space="preserve"><value>Someone replied to your comment</value></data>
+  <data name="Kind_system" xml:space="preserve"><value>System notifications</value></data>
+  <data name="KindHelp_system" xml:space="preserve"><value>General news from Quorum</value></data>
+  <data name="Kind_system_welcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="MembersOneFmt" xml:space="preserve"><value>{0} member</value></data>
+  <data name="MembersCountFmt" xml:space="preserve"><value>{0} members</value></data>
+  <data name="CommentsOneFmt" xml:space="preserve"><value>{0} comment</value></data>
+  <data name="NewPostsOneFmt" xml:space="preserve"><value>{0} new post</value></data>
+  <data name="Kind_absences_requested" xml:space="preserve"><value>Absence requests</value></data>
+  <data name="KindHelp_absences_requested" xml:space="preserve"><value>Someone in your team requested an absence</value></data>
+  <data name="Kind_absences_decided" xml:space="preserve"><value>Answers to my absences</value></data>
+  <data name="KindHelp_absences_decided" xml:space="preserve"><value>An absence you requested was approved or rejected</value></data>
+  <data name="Kind_absences_cancelled" xml:space="preserve"><value>Cancelled absences</value></data>
+  <data name="KindHelp_absences_cancelled" xml:space="preserve"><value>Someone in your team cancelled an absence</value></data>
+  <data name="Kind_hours_weekSubmitted" xml:space="preserve"><value>Weeks to approve</value></data>
+  <data name="KindHelp_hours_weekSubmitted" xml:space="preserve"><value>Someone in your team submitted a week of hours</value></data>
+  <data name="Kind_hours_weekApproved" xml:space="preserve"><value>Approved weeks</value></data>
+  <data name="KindHelp_hours_weekApproved" xml:space="preserve"><value>A week of hours you submitted was approved</value></data>
+  <data name="Kind_hours_weekRejected" xml:space="preserve"><value>Rejected weeks</value></data>
+  <data name="KindHelp_hours_weekRejected" xml:space="preserve"><value>A week of hours you submitted was rejected</value></data>
+  <data name="Kind_hours_incompleteReminder" xml:space="preserve"><value>Missing hours</value></data>
+  <data name="KindHelp_hours_incompleteReminder" xml:space="preserve"><value>Reminder when your week is missing hours</value></data>
+  <data name="Kind_hours_submitReminder" xml:space="preserve"><value>Submit reminder</value></data>
+  <data name="KindHelp_hours_submitReminder" xml:space="preserve"><value>Reminder to submit your week of hours</value></data>
+  <data name="Kind_feedback_cycleOpened" xml:space="preserve"><value>Feedback cycles</value></data>
+  <data name="KindHelp_feedback_cycleOpened" xml:space="preserve"><value>A review cycle you take part in was opened</value></data>
+  <data name="Kind_feedback_reviewShared" xml:space="preserve"><value>Shared reviews</value></data>
+  <data name="KindHelp_feedback_reviewShared" xml:space="preserve"><value>A review was shared with you</value></data>
+  <data name="Kind_feedback_reviewAcknowledged" xml:space="preserve"><value>Acknowledged reviews</value></data>
+  <data name="KindHelp_feedback_reviewAcknowledged" xml:space="preserve"><value>The reviewed person acknowledged the review</value></data>
+  <data name="Kind_feedback_comment" xml:space="preserve"><value>Comments on reviews</value></data>
+  <data name="KindHelp_feedback_comment" xml:space="preserve"><value>Someone commented on a review you take part in</value></data>
+  <data name="Kind_incidents_created" xml:space="preserve"><value>New incidents</value></data>
+  <data name="KindHelp_incidents_created" xml:space="preserve"><value>An incident was reported</value></data>
+  <data name="Kind_incidents_stateChanged" xml:space="preserve"><value>Incident changes</value></data>
+  <data name="KindHelp_incidents_stateChanged" xml:space="preserve"><value>An incident you reported changed its state</value></data>
+  <data name="Kind_incidents_note" xml:space="preserve"><value>Incident notes</value></data>
+  <data name="KindHelp_incidents_note" xml:space="preserve"><value>A note was added to an incident you follow</value></data>
+  <data name="Kind_inventory_assetAssigned" xml:space="preserve"><value>Assigned equipment</value></data>
+  <data name="KindHelp_inventory_assetAssigned" xml:space="preserve"><value>An inventory asset was assigned to you</value></data>
+  <data name="Kind_inventory_renewalSoon" xml:space="preserve"><value>Subscription renewals</value></data>
+  <data name="KindHelp_inventory_renewalSoon" xml:space="preserve"><value>A subscription is about to expire</value></data>
+  <data name="Kind_rag_published" xml:space="preserve"><value>RAG reports</value></data>
+  <data name="KindHelp_rag_published" xml:space="preserve"><value>The RAG status of one of your projects was published</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Other notices</value></data>
+  <data name="PrefsSection" xml:space="preserve"><value>Notices</value></data>
+  <data name="PrefsSectionText" xml:space="preserve"><value>Choose how each notice reaches you.</value></data>
+  <data name="Kind_communication_teamPost" xml:space="preserve"><value>Team wall</value></data>
+  <data name="KindHelp_communication_teamPost" xml:space="preserve"><value>What your team lead posts</value></data>
+  <data name="PublishIn" xml:space="preserve"><value>Post in</value></data>
+  <data name="PinOnTop" xml:space="preserve"><value>Pin on top</value></data>
+  <data name="AddForm" xml:space="preserve"><value>Form</value></data>
+  <data name="AddFormHint" xml:space="preserve"><value>Questions for people to answer (one answer per person, editable)</value></data>
+  <data name="AddQuestion" xml:space="preserve"><value>Add question</value></data>
+  <data name="RemoveQuestion" xml:space="preserve"><value>Remove question</value></data>
+  <data name="QuestionText" xml:space="preserve"><value>Question</value></data>
+  <data name="QuestionKind_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="QuestionKind_SingleChoice" xml:space="preserve"><value>Single choice</value></data>
+  <data name="QuestionKind_MultipleChoice" xml:space="preserve"><value>Multiple choice</value></data>
+  <data name="QuestionOptions" xml:space="preserve"><value>Options (one per line)</value></data>
+  <data name="QuestionRequired" xml:space="preserve"><value>Required</value></data>
+  <data name="FormTitle" xml:space="preserve"><value>Form</value></data>
+  <data name="FormRequiredMark" xml:space="preserve"><value>Required</value></data>
+  <data name="FormSubmit" xml:space="preserve"><value>Send answers</value></data>
+  <data name="FormUpdate" xml:space="preserve"><value>Update answers</value></data>
+  <data name="FormSent" xml:space="preserve"><value>Answers sent</value></data>
+  <data name="FormAnsweredFmt" xml:space="preserve"><value>You answered on {0}. You can change your answers.</value></data>
+  <data name="FormReadOnly" xml:space="preserve"><value>Read only: you cannot answer this form</value></data>
+  <data name="FormLockedHint" xml:space="preserve"><value>The form already has answers: its questions cannot change.</value></data>
+  <data name="ResponsesOneFmt" xml:space="preserve"><value>{0} answer</value></data>
+  <data name="ResponsesFmt" xml:space="preserve"><value>{0} answers</value></data>
+  <data name="AnswerPlaceholder" xml:space="preserve"><value>Your answer</value></data>
+  <data name="ExportExcel" xml:space="preserve"><value>Export to Excel</value></data>
+  <data name="Exported" xml:space="preserve"><value>Excel downloaded</value></data>
+  <data name="RemoveAnnouncement" xml:space="preserve"><value>Remove announcement</value></data>
+  <data name="RemoveAnnouncementTitle" xml:space="preserve"><value>Remove the announcement</value></data>
+  <data name="RemoveAnnouncementText" xml:space="preserve"><value>It is no longer shown on the wall. Comments and answers are kept.</value></data>
+  <data name="SeeHistory" xml:space="preserve"><value>See previous posts</value></data>
+  <data name="HistoryHintFmt" xml:space="preserve"><value>Showing the last {0} days. Older posts stay in the history.</value></data>
+  <data name="PinnedAnnouncement" xml:space="preserve"><value>Pinned announcement</value></data>
+</root>

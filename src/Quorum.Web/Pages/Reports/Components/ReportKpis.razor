@@ -1,0 +1,8 @@
+@* Row of indicators of a report (QStatGrid): columns of at least 240px so an amount with its currency fits in one line.
+   Short: the values are short (counts, hours): two per row on the phone instead of one. *@
+<QStatGrid MinWidth="240" MobileColumns="@(Short ? 2 : 1)">@ChildContent</QStatGrid>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Short { get; set; }
+}

@@ -1,0 +1,6 @@
+.project-description {
+    margin: 0;
+    font-size: var(--q-fs-base);
+    color: var(--q-text);
+    white-space: pre-wrap;
+}

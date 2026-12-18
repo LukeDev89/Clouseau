@@ -1,0 +1,189 @@
+@* Monthly profitability chart (HTML and CSS, no chart package): revenue and total cost bars per month on the left axis (amounts in the
+   report currency) and the margin % line on the right axis. Both axes share the five grid lines; the margin axis takes the range of the
+   data (negatives included). Text keeps its real size at any width; on the phone the months go abbreviated. *@
+@if (Months.Count > 0)
+{
+    <div class="pc" data-testid="chart-profitability" role="img" aria-label="@L["ProfitabilityChart"]">
+        <div class="pc-head">
+            <span>@Currency</span>
+            @if (_points.Count > 0)
+            {
+                <span>@L["MarginPercent"]</span>
+            }
+        </div>
+        <div class="pc-body">
+            <div class="pc-axis pc-axis--left">
+                @for (var i = 0; i <= Ticks; i++)
+                {
+                    <span class="pc-tick" style="top:@Pct(100m * i / Ticks)">@Short(_max - (_max - _min) * i / Ticks)</span>
+                }
+            </div>
+            <div class="pc-plot">
+                @for (var i = 0; i <= Ticks; i++)
+                {
+                    <span class="pc-grid" style="top:@Pct(100m * i / Ticks)"></span>
+                }
+                @if (_min < 0)
+                {
+                    <span class="pc-grid pc-grid--zero" style="top:@Pct(Top(0))"></span>
+                }
+                <div class="pc-months">
+                    @foreach (var m in Months)
+                    {
+                        <div class="pc-month">
+                            <span class="pc-bar pc-bar--revenue" style="@Bar(m.Revenue)"
+                                  title="@($"{ReportFormat.Month(m.Month)} · {L["Sell"]}: {ReportFormat.Money(m.Revenue, Currency)}")"></span>
+                            <span class="pc-bar pc-bar--cost" style="@Bar(m.TotalCost)"
+                                  title="@($"{ReportFormat.Month(m.Month)} · {L["TotalCost"]}: {ReportFormat.Money(m.TotalCost, Currency)}")"></span>
+                        </div>
+                    }
+                </div>
+                @if (_points.Count > 0)
+                {
+                    <svg class="pc-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <polyline points="@string.Join(" ", _points.Select(p => $"{F(p.X)},{F(p.Y)}"))" vector-effect="non-scaling-stroke" />
+                    </svg>
+                    @foreach (var p in _points)
+                    {
+                        <span class="pc-dot @(p.Value < 0 ? "pc-dot--negative" : null)" style="left:@Pct(p.X);top:@Pct(p.Y)"
+                              title="@($"{ReportFormat.Month(p.Month)} · {L["MarginPercent"]}: {ReportFormat.Percent(p.Value)}")"></span>
+                    }
+                }
+            </div>
+            <div class="pc-axis pc-axis--right">
+                @if (_points.Count > 0)
+                {
+                    @for (var i = 0; i <= Ticks; i++)
+                    {
+                        <span class="pc-tick" style="top:@Pct(100m * i / Ticks)">@((_marginMax - _marginStep * i).ToString("N0", CultureInfo.CurrentCulture)) %</span>
+                    }
+                }
+            </div>
+        </div>
+        <div class="pc-labels">
+            <span></span>
+            <div class="pc-label-row">
+                @foreach (var month in Months.Select(m => m.Month))
+                {
+                    <span class="pc-label">
+                        <span class="pc-label-long">@ReportFormat.Month(month)</span>
+                        <span class="pc-label-short">@ShortMonth(month)</span>
+                    </span>
+                }
+            </div>
+            <span></span>
+        </div>
+        <div class="pc-legend">
+            <span><i class="pc-key pc-key--revenue"></i>@L["Sell"]</span>
+            <span><i class="pc-key pc-key--cost"></i>@L["TotalCost"]</span>
+            @if (_points.Count > 0)
+            {
+                <span><i class="pc-key pc-key--margin"></i>@L["MarginPercent"]</span>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<ProfitabilityMonthDto> Months { get; set; } = [];
+    [Parameter] public string Currency { get; set; } = "ARS";
+
+    private const int Ticks = 4;
+    private static readonly decimal[] MarginSteps = [5, 10, 20, 25, 50, 100, 200, 250, 500];
+
+    private decimal _max;
+    private decimal _min;
+    private decimal _marginMax;
+    private decimal _marginStep;
+    private List<MarginPoint> _points = [];
+
+    /// <summary>X and Y in % of the plot (0 = left / top).</summary>
+    private sealed record MarginPoint(DateOnly Month, decimal X, decimal Y, decimal Value);
+
+    protected override void OnParametersSet()
+    {
+        var values = Months.SelectMany(m => new[] { m.Revenue, m.TotalCost }).Append(0m).ToList();
+        var top = values.Max();
+        var bottom = values.Min();
+        var step = Nice((top - bottom) / Ticks);
+        if (bottom >= 0)
+        {
+            _min = 0;
+            _max = step * Ticks;
+        }
+        else
+        {
+            // Negative amounts: the zero stays on a grid line; the step grows until the range covers every value.
+            while (true)
+            {
+                _max = Math.Max(0, Math.Ceiling(top / step) * step);
+                _min = _max - step * Ticks;
+                if (_min <= bottom)
+                    break;
+                step = Nice(step * 1.5m);
+            }
+        }
+
+        var margins = Months.Where(m => m.MarginPercent is not null).Select(m => m.MarginPercent!.Value).ToList();
+        _points = [];
+        if (margins.Count == 0)
+            return;
+        var high = Math.Max(0, margins.Max());
+        var low = Math.Max(-1000, Math.Min(0, margins.Min()));
+        if (high == low)
+            high = 100;
+        _marginStep = MarginSteps.FirstOrDefault(s => Math.Ceiling(high / s) * s - s * Ticks <= low, 1000);
+        _marginMax = Math.Ceiling(high / _marginStep) * _marginStep;
+        var marginMin = _marginMax - _marginStep * Ticks;
+        var width = 100m / Months.Count;
+        _points = Months.Select((m, i) => (m, i)).Where(t => t.m.MarginPercent is not null)
+            .Select(t => new MarginPoint(t.m.Month, width * t.i + width / 2,
+                (_marginMax - Math.Clamp(t.m.MarginPercent!.Value, marginMin, _marginMax)) / (_marginMax - marginMin) * 100m, t.m.MarginPercent!.Value))
+            .ToList();
+    }
+
+    /// <summary>Step of the amount axis: 1, 2, 2.5 or 5 times a power of ten.</summary>
+    private static decimal Nice(decimal raw)
+    {
+        if (raw <= 0)
+            return 1;
+        var magnitude = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)raw)));
+        var fraction = raw / magnitude;
+        var nice = fraction switch
+        {
+            <= 1 => 1m,
+            <= 2 => 2m,
+            <= 2.5m => 2.5m,
+            <= 5 => 5m,
+            _ => 10m,
+        };
+        return nice * magnitude;
+    }
+
+    /// <summary>Distance from the top of the plot, in %, of an amount.</summary>
+    private decimal Top(decimal value) => (_max - value) / (_max - _min) * 100m;
+
+    private string Bar(decimal value)
+    {
+        var zero = 100m - Top(0);
+        var height = Math.Abs(value) / (_max - _min) * 100m;
+        var bottom = value >= 0 ? zero : zero - height;
+        return $"bottom:{Pct(bottom)};height:{Pct(height)}";
+    }
+
+    private static string Pct(decimal value) => F(value) + "%";
+
+    private static string F(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string ShortMonth(DateOnly month) =>
+        CultureInfo.CurrentCulture.TextInfo.ToTitleCase(month.ToString("MMM", CultureInfo.CurrentCulture).TrimEnd('.'));
+
+    private static string Short(decimal value) => Math.Abs(value) switch
+    {
+        >= 1_000_000 => (value / 1_000_000m).ToString("0.#", CultureInfo.CurrentCulture) + " M",
+        >= 1_000 => (value / 1_000m).ToString("0.#", CultureInfo.CurrentCulture) + " k",
+        _ => value.ToString("0", CultureInfo.CurrentCulture),
+    };
+}

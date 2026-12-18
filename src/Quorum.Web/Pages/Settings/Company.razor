@@ -1,0 +1,132 @@
+@page "/settings/company"
+@attribute [RequirePermission(QuorumPermissions.System.Settings)]
+@using Quorum.Contracts.Settings
+@inject ICompanyApi Api
+@inject ISnackbar Snackbar
+
+<QPageHeader Title="@L["CompanyTitle"]" Subtitle="@L["CompanySubtitle"]" Back="/settings">
+    <Actions>
+        @if (_model is not null)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveAsync" Disabled="_saving"
+                       data-testid="company-save">@C["Save"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    @if (_model is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="q-columns q-columns--even">
+            <QSection Title="@L["CompanyData"]" Icon="@Icons.Material.Outlined.Apartment">
+                <QFormLayout Columns="2">
+                    <div class="q-form-full">
+                        <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" />
+                    </div>
+                    <MudTextField @bind-Value="_model.LegalName" Label="@L["LegalName"]" Variant="Variant.Outlined" />
+                    <MudTextField @bind-Value="_model.TaxId" Label="@L["TaxId"]" Variant="Variant.Outlined" />
+                </QFormLayout>
+            </QSection>
+            <QSection Title="@L["Currencies"]" Icon="@Icons.Material.Outlined.Payments">
+                <QFormLayout Columns="2">
+                    <MudSelect T="string" @bind-Value="_model.DefaultCurrency" Label="@L["DefaultCurrency"]" Variant="Variant.Outlined">
+                        @foreach (var m in Currencies)
+                        {
+                            <MudSelectItem Value="m">@m</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="string" @bind-Value="_model.ReportingCurrency" Label="@L["ReportsCurrency"]" Variant="Variant.Outlined">
+                        @foreach (var m in Currencies)
+                        {
+                            <MudSelectItem Value="m">@m</MudSelectItem>
+                        }
+                    </MudSelect>
+                </QFormLayout>
+            </QSection>
+            <QSection Title="@L["Workday"]" Icon="@Icons.Material.Outlined.Schedule">
+                <QFormLayout Columns="2">
+                    <MudNumericField @bind-Value="_model.WorkdayHours" Label="@L["HoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" Format="0.##" Culture="CultureInfo.CurrentCulture" HideSpinButtons="true" />
+                    <MudSelect T="DayOfWeek" @bind-Value="_model.WeekStartsOn" Label="@L["WeekStarts"]" Variant="Variant.Outlined">
+                        <MudSelectItem Value="DayOfWeek.Monday">@Day(DayOfWeek.Monday)</MudSelectItem>
+                        <MudSelectItem Value="DayOfWeek.Sunday">@Day(DayOfWeek.Sunday)</MudSelectItem>
+                    </MudSelect>
+                    <MudTextField @bind-Value="_model.Timezone" Label="@L["TimeZone"]" Variant="Variant.Outlined" />
+                    <div class="q-form-full">
+                        <h3 class="q-subheading">@L["WorkingDays"]</h3>
+                        <div class="q-check-row">
+                            @foreach (var d in Week)
+                            {
+                                <MudCheckBox T="bool" Value="_model.WorkWeek.Contains(d)" ValueChanged="v => ToggleDay(d, v)" Label="@Day(d)" Color="Color.Primary" Dense="true" />
+                            }
+                        </div>
+                    </div>
+                </QFormLayout>
+            </QSection>
+            <QSection Title="@L["RulesHours"]" Icon="@Icons.Material.Outlined.Rule">
+                <QFormLayout Columns="2">
+                    <MudNumericField @bind-Value="_model.MaxHoursPerDay" Label="@L["MaxHoursPerDay"]" Variant="Variant.Outlined" Min="1" Max="24" Step="0.5m" Format="0.##" Culture="CultureInfo.CurrentCulture" HideSpinButtons="true" />
+                    <div class="q-form-full q-switch-list">
+                        <MudSwitch @bind-Value="_model.AllowFutureDays" Label="@L["AllowFuture"]" Color="Color.Primary" />
+                        <MudSwitch @bind-Value="_model.RequireCommentOnOvertime" Label="@L["OvertimeComment"]" Color="Color.Primary" />
+                        <MudSwitch @bind-Value="_model.LockAfterApproval" Label="@L["LockApproved"]" Color="Color.Primary" />
+                    </div>
+                </QFormLayout>
+            </QSection>
+        </div>
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Settings> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private static readonly string[] Currencies = ["ARS", "USD", "EUR"];
+    private static readonly DayOfWeek[] Week = [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
+    private CompanyProfileDto? _model;
+    private bool _saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _model = await Api.GetAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private static string Day(DayOfWeek d) => CultureInfo.CurrentCulture.TextInfo.ToTitleCase(CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(d));
+
+    private void ToggleDay(DayOfWeek d, bool included)
+    {
+        if (included && !_model!.WorkWeek.Contains(d))
+            _model.WorkWeek.Add(d);
+        else if (!included)
+            _model!.WorkWeek.Remove(d);
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            _model = await Api.UpdateAsync(_model!);
+            Snackbar.Add(C["Saved"], Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

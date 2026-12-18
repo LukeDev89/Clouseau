@@ -1,0 +1,124 @@
+@page "/clients"
+@attribute [RequirePermission(QuorumPermissions.Clients.View)]
+@using Quorum.Contracts.Clients
+@inject IClientsApi Api
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<QPageHeader Title="@L["ClientsTitle"]" Subtitle="@L["ClientsSubtitle"]">
+    <Actions>
+        @if (_canEdit)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New" data-testid="client-new">@L["NewClient"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <QToolbar>
+        <QFilterPill Text="@L["Active"]" Active="_active == true" OnClick="() => FilterAsync(true)" />
+        <QFilterPill Text="@L["Inactive"]" Active="_active == false" OnClick="() => FilterAsync(false)" />
+        <QFilterPill Text="@C["All"]" Active="_active is null" OnClick="() => FilterAsync(null)" />
+    </QToolbar>
+
+    <QTable @ref="_table" TItem="ClientListItemDto" Load="LoadAsync" OnClick="Open" SearchPlaceholder="@L["SearchClients"]">
+        <Columns>
+            <MudTh><MudTableSortLabel T="ClientListItemDto" SortLabel="Name" InitialDirection="SortDirection.Ascending">@L["Name"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="ClientListItemDto" SortLabel="Industry">@L["Industry"]</MudTableSortLabel></MudTh>
+            <MudTh Class="q-col-num">@L["Contacts"]</MudTh>
+            <MudTh Class="q-col-num">@L["ActiveContracts"]</MudTh>
+            <MudTh Class="q-col-num">@L["Projects"]</MudTh>
+            <MudTh>@C["Status"]</MudTh>
+        </Columns>
+        <Row>
+            <MudTd DataLabel="@L["Name"]">
+                <div class="client-name">@context.Name</div>
+                @if (context.TaxId is not null)
+                {
+                    <div class="client-meta">@L["TaxId"] @context.TaxId</div>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["Industry"]">@(context.Industry ?? "-")</MudTd>
+            <MudTd DataLabel="@L["Contacts"]" Class="q-col-num">@context.Contacts.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd DataLabel="@L["ActiveContracts"]" Class="q-col-num">@context.ActiveContracts.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd DataLabel="@L["Projects"]" Class="q-col-num">@context.Projects.ToString("N0", CultureInfo.CurrentCulture)</MudTd>
+            <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
+        </Row>
+        <EmptyState>
+            <QEmptyState Icon="@Icons.Material.Outlined.Business" Title="@L["NoClients"]" Text="@L["NoClientsText"]" Compact="true" />
+        </EmptyState>
+    </QTable>
+</QPageShell>
+
+<QDrawer @bind-Open="_drawer" Title="@L["NewClient"]" Icon="@Icons.Material.Outlined.Business">
+    <ChildContent>
+        <MudForm @ref="_form">
+            <MudStack Spacing="3">
+                <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="200" InputId="client-name" />
+                <div class="q-form-grid">
+                    <MudTextField @bind-Value="_model.TaxId" Label="@L["TaxId"]" Variant="Variant.Outlined" MaxLength="20" />
+                    <MudTextField @bind-Value="_model.Industry" Label="@L["Industry"]" Variant="Variant.Outlined" MaxLength="100" />
+                </div>
+                <MudTextField @bind-Value="_model.Notes" Label="@L["Notes"]" Variant="Variant.Outlined" Lines="3" MaxLength="4000" />
+            </MudStack>
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Style="min-width:140px" data-testid="client-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Clients> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private QTable<ClientListItemDto>? _table;
+    private bool? _active = true;
+    private bool _canEdit;
+    private bool _drawer;
+    private MudForm? _form;
+    private SaveClientRequest _model = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthTask is not null)
+            _canEdit = (await AuthTask).User.Has(QuorumPermissions.Clients.Edit);
+    }
+
+    private Task<PagedResult<ClientListItemDto>> LoadAsync(PageQuery q, CancellationToken ct) => Api.ListAsync(new ClientQuery { Active = _active }.With(q), ct);
+
+    private Task FilterAsync(bool? active)
+    {
+        _active = active;
+        return _table?.ReloadAsync() ?? Task.CompletedTask;
+    }
+
+    private void Open(ClientListItemDto client) => Nav.NavigateTo($"/clients/{client.Id}");
+
+    private void New()
+    {
+        _model = new SaveClientRequest();
+        _drawer = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form!.ValidateAsync();
+        if (!_form.IsValid)
+            return;
+        try
+        {
+            var created = await Api.CreateAsync(_model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            Nav.NavigateTo($"/clients/{created.Id}");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

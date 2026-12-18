@@ -1,0 +1,204 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject PageHeaderState PageHeader
+@inject SessionExpired SessionExpired
+@inject JwtAuthStateProvider AuthState
+@inject IAuthApi AuthApi
+@inject AuthSession Session
+@inject ISnackbar Snackbar
+@inject LocalizationState Localization
+@using Microsoft.AspNetCore.Components.Sections
+
+@if (!_authenticated)
+{
+    @* Without a session (or while it resolves) the shell is not built: the content is the redirect to the login and nothing calls the API. *@
+    @Body
+    return;
+}
+
+<div class="q-shell">
+    <div class="q-sidebar-backdrop @(_menuOpen ? "open" : null)" @onclick="() => _menuOpen = false"></div>
+    <aside class="q-sidebar @(_menuOpen ? "open" : null)" aria-label="@L["MainMenu"]">
+        <a href="/"><img class="q-sidebar-logo" src="img/quorum-logo.svg" alt="Quorum" /></a>
+        <nav class="q-nav">
+            @{
+                var active = Menu.ActiveRoute(Navigation.ToBaseRelativePath(Navigation.Uri));
+            }
+            @for (var g = 0; g < Menu.Groups.Count; g++)
+            {
+                var visible = Menu.Groups[g].Where(i => Menu.Visible(i, _user)).ToList();
+                if (visible.Count == 0)
+                    continue;
+                if (g > 0)
+                {
+                    <div class="q-nav-sep"></div>
+                }
+                foreach (var item in visible)
+                {
+                    if (item.Children.Count > 0)
+                    {
+                        var open = _groupsOpen.Contains(item.Key) || IsActive(item);
+                        @* The group's own page (/settings, the index of its children) marks the group as the active item. *@
+                        <button type="button" class="q-nav-item @(IsGroupPage(item) ? "active" : null)" @onclick="() => Toggle(item.Key)" aria-expanded="@open">
+                            <MudIcon Icon="@item.Icon" />
+                            <span>@L[item.Key]</span>
+                            <MudIcon Icon="@Icons.Material.Filled.ExpandMore" Size="Size.Small" Class="@($"q-nav-chevron {(open ? "open" : null)}")" />
+                        </button>
+                        @if (open)
+                        {
+                            <div class="q-nav-sub">
+                                @foreach (var child in item.Children.Where(h => Menu.Visible(h, _user)))
+                                {
+                                    <a class="q-nav-item @(active == child.Route ? "active" : null)" href="@child.Route" aria-current="@(active == child.Route ? "page" : null)" @onclick="() => _menuOpen = false">
+                                        <MudIcon Icon="@child.Icon" Size="Size.Small" />
+                                        <span>@L[child.Key]</span>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <a class="q-nav-item @(active == item.Route ? "active" : null)" href="@item.Route" aria-current="@(active == item.Route ? "page" : null)" @onclick="() => _menuOpen = false">
+                            <MudIcon Icon="@item.Icon" />
+                            <span>@L[item.Key]</span>
+                        </a>
+                    }
+                }
+            }
+        </nav>
+    </aside>
+
+    <div class="q-main">
+        <header class="q-topbar">
+            <MudIconButton Class="q-menu-mobile" Icon="@Icons.Material.Filled.Menu" OnClick="() => _menuOpen = !_menuOpen" aria-label="@L["MainMenu"]" />
+            @if (!string.IsNullOrEmpty(PageHeader.Back))
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="@PageHeader.Back" aria-label="@C["Back"]" />
+            }
+            <div class="q-topbar-title">
+                <h1 tabindex="-1">@(PageHeader.Title ?? "Quorum")</h1>
+                @if (!string.IsNullOrEmpty(PageHeader.Subtitle))
+                {
+                    <p>@PageHeader.Subtitle</p>
+                }
+            </div>
+            <div class="q-topbar-page">
+                <SectionOutlet SectionName="@QPageHeader.ActionsSection" />
+            </div>
+            <div class="q-topbar-actions">
+                <NotificationBell />
+                <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" LockScroll="true" aria-label="@L["UserMenu"]">
+                    <ActivatorContent Context="menu">
+                        <button type="button" class="q-avatar-btn" aria-label="@L["UserMenu"]" @onclick="e => menu.ToggleAsync(e)">
+                            <MudAvatar Color="Color.Primary" Class="q-avatar" data-testid="avatar">@_user.Initials()</MudAvatar>
+                        </button>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <div class="q-user-menu-header">
+                            <MudText Typo="Typo.subtitle2">@_user.Name()</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@_user.FindFirst("username")?.Value</MudText>
+                        </div>
+                        <MudDivider />
+                        @if (_user.HasPerson())
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Person" Href="/profile">@L["MyProfile"]</MudMenuItem>
+                        }
+                        <MudMenuItem Icon="@Icons.Material.Outlined.NotificationsActive" Href="/profile/notifications">@L["NotificationPreferences"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="/change-password">@L["ChangePassword"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Translate" OnClick="ChangeLanguageAsync">@L["ChangeLanguage"]</MudMenuItem>
+                        @* License status screen of the Bassline SDK (state, reason, actions and the contact with Bassline support). *@
+                        <MudMenuItem Icon="@Icons.Material.Outlined.VerifiedUser" OnClick="OpenLicenseStatus" data-testid="license-status">@L["License"]</MudMenuItem>
+                        <MudDivider />
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="LogoutAsync" data-testid="logout">@L["Logout"]</MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+            </div>
+        </header>
+        <main class="q-content">
+            @Body
+        </main>
+    </div>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Shell> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthTask { get; set; }
+
+    private System.Security.Claims.ClaimsPrincipal _user = new();
+    private bool _authenticated;
+    private bool _menuOpen;
+    private readonly HashSet<string> _groupsOpen = [];
+
+    protected override void OnInitialized()
+    {
+        PageHeader.Change += Refrescar;
+        SessionExpired.Expired += OnSessionExpired;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AuthTask is not null)
+            _user = (await AuthTask).User;
+        _authenticated = _user.Identity?.IsAuthenticated == true;
+        // Initial or reset password: until it is changed only the change screen can be used (the API returns 403 for the rest).
+        if (_user.MustChangePassword() && !Navigation.Uri.Contains("/change-password", StringComparison.OrdinalIgnoreCase))
+            Navigation.NavigateTo("/change-password");
+    }
+
+    private bool IsActive(ItemMenu item)
+    {
+        var path = Menu.CurrentRoute(Navigation.ToBaseRelativePath(Navigation.Uri));
+        return IsGroupPage(item) || item.Children.Any(h => path.StartsWith(h.Route, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool IsGroupPage(ItemMenu item) =>
+        string.Equals(Menu.CurrentRoute(Navigation.ToBaseRelativePath(Navigation.Uri)), item.Route, StringComparison.OrdinalIgnoreCase);
+
+    private void Toggle(string key)
+    {
+        if (!_groupsOpen.Remove(key))
+            _groupsOpen.Add(key);
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
+        _ = InvokeAsync(StateHasChanged);
+
+    private void Refrescar() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnSessionExpired() => _ = InvokeAsync(async () =>
+    {
+        await AuthState.LogoutAsync();
+        Snackbar.Add(L["SessionExpired"], Severity.Warning);
+        Navigation.NavigateTo("/login");
+    });
+
+    private void OpenLicenseStatus() =>
+        Navigation.NavigateTo($"license/status?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}");
+
+    private async Task ChangeLanguageAsync() => await Localization.SetAsync(Localization.IsEnglish ? "es" : "en");
+
+    private async Task LogoutAsync()
+    {
+        try
+        {
+            await AuthApi.LogoutAsync(new LogoutRequest { RefreshToken = await Session.GetRefreshTokenAsync() });
+        }
+        catch (Exception ex) when (ex is Refit.ApiException or HttpRequestException)
+        {
+            // No connection or session already closed: it is closed locally anyway.
+        }
+        await AuthState.LogoutAsync();
+        Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        PageHeader.Change -= Refrescar;
+        SessionExpired.Expired -= OnSessionExpired;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

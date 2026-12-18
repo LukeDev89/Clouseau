@@ -1,0 +1,210 @@
+@page "/settings/absence-types"
+@attribute [RequirePermission(QuorumPermissions.Absences.Configure)]
+@using Quorum.Contracts.Absences
+@using Quorum.Web.Pages.Absences.Components
+@inject IAbsencesApi Api
+@inject IAbsenceConfigurationApi ConfigApi
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+@* Configuration > Absence types (rules per type) and balances (yearly load, carry over and adjustments). *@
+<QPageHeader Title="@L["AbsenceTypesTitle"]" Subtitle="@L["AbsenceTypesSubtitle"]" Back="/settings">
+    <Actions>
+        @if (_tab == 0)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => Open(null)" data-testid="type-new">@L["NewType"]</MudButton>
+        }
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <div class="at-tabs-wrap">
+        <MudTabs Elevation="0" Rounded="false" @bind-ActivePanelIndex="_tab">
+            <MudTabPanel Text="@L["TabTypes"]" Icon="@Icons.Material.Outlined.EventNote">
+                <QSection Title="@L["TabTypes"]" Icon="@Icons.Material.Outlined.EventNote" Flush="true">
+                    <QDataTable TItem="AbsenceTypeDto" Items="_types" OnClick="Open" Bare="true" EmptyTitle="@L["NoTypes"]">
+                        <Columns>
+                            <MudTh>@L["Name"]</MudTh>
+                            <MudTh>@L["Rules"]</MudTh>
+                            <MudTh Class="q-col-num">@L["DaysPerYear"]</MudTh>
+                            <MudTh>@C["Status"]</MudTh>
+                            <MudTh Class="q-col-actions">@C["Actions"]</MudTh>
+                        </Columns>
+                        <Row>
+                            <MudTd DataLabel="@L["Name"]"><span class="at-name"><span class="q-dot" style="background:@AbsenceUi.Color(context.Color)"></span>@context.Name</span></MudTd>
+                            <MudTd DataLabel="@L["Rules"]">
+                                <div class="at-rules">
+                                    @foreach (var rule in Rules(context))
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@rule</MudChip>
+                                    }
+                                </div>
+                            </MudTd>
+                            <MudTd DataLabel="@L["DaysPerYear"]" Class="q-col-num">@(context.AnnualAllowanceDays is { } d ? AbsenceUi.Days(d) : L["NoLimit"])</MudTd>
+                            <MudTd DataLabel="@C["Status"]"><QStatusChip Text="@(context.IsActive ? C["Active"] : C["Inactive"])" Tone="@(context.IsActive ? "success" : "default")" Point="true" /></MudTd>
+                            <MudTd DataLabel="@C["Actions"]" Class="q-col-actions">
+                                <MudTooltip Text="@C["Edit"]">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@C["Edit"]" OnClick="() => Open(context)" />
+                                </MudTooltip>
+                            </MudTd>
+                        </Row>
+                    </QDataTable>
+                </QSection>
+            </MudTabPanel>
+            <MudTabPanel Text="@L["TabBalances"]" Icon="@Icons.Material.Outlined.AccountBalanceWallet">
+                <AbsenceBalances Types="@(_types ?? [])" />
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+</QPageShell>
+
+<QDrawer @bind-Open="_drawer" Title="@(_editId is null ? L["NewType"] : L["EditType"])" Icon="@Icons.Material.Outlined.EventBusy">
+    <ChildContent>
+        <MudStack Spacing="3">
+            <div class="q-form-grid">
+                <MudTextField @bind-Value="_model.Name" Label="@L["Name"]" Variant="Variant.Outlined" Required="true" RequiredError="@C["Required"]" MaxLength="100" InputId="type-name" />
+                <MudColorPicker Value="@(new MudBlazor.Utilities.MudColor(AbsenceUi.Color(_model.Color)))" ValueChanged="c => _model.Color = c.ToString(MudBlazor.Utilities.MudColorOutputFormats.Hex)"
+                                Label="@L["Color"]" Variant="Variant.Outlined" ShowAlpha="false" ColorPickerView="ColorPickerView.Palette" />
+            </div>
+            <MudTextField @bind-Value="_model.HelperMessage" Label="@L["MessageHelp"]" HelperText="@L["MessageHelpHelp"]" Variant="Variant.Outlined" Lines="2" MaxLength="1000" />
+            <h3 class="q-subheading at-subheading">@L["Balance"]</h3>
+            <div class="q-form-grid">
+                <MudNumericField T="decimal?" @bind-Value="_model.AnnualAllowanceDays" Label="@L["DaysPerYear"]" HelperText="@L["DaysPerYearHelp"]" Variant="Variant.Outlined" Min="0" Max="365" Clearable="true" InputId="type-days-year"
+                                 Culture="CultureInfo.CurrentCulture" Format="0.##" />
+                <MudSelect T="int?" @bind-Value="_model.AllowanceStartsMonth" Label="@L["PeriodStart"]" HelperText="@L["PeriodStartHelp"]" Variant="Variant.Outlined" Clearable="true">
+                    @for (var m = 1; m <= 12; m++)
+                    {
+                        var month = m;
+                        <MudSelectItem T="int?" Value="month">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudNumericField T="int?" @bind-Value="_model.MaxConsecutiveDays" Label="@L["MaxConsecutive"]" Variant="Variant.Outlined" Min="1" Clearable="true" />
+                <MudNumericField T="int?" @bind-Value="_model.MaxDaysPerYear" Label="@L["MaxPerYear"]" Variant="Variant.Outlined" Min="1" Clearable="true" />
+            </div>
+            <h3 class="q-subheading at-subheading">@L["Rules"]</h3>
+            <MudSwitch @bind-Value="_model.CountsWorkingDaysOnly" Label="@L["CountsWorkingDays"]" Color="Color.Primary" />
+            <MudSwitch @bind-Value="_model.AllowHalfDay" Label="@L["AllowsHalfDay"]" Color="Color.Primary" />
+            <MudSwitch @bind-Value="_model.AllowPastDates" Label="@L["AllowsPast"]" Color="Color.Primary" />
+            <MudSwitch @bind-Value="_model.RequiresAttachment" Label="@L["RequiresAttachment"]" Color="Color.Primary" />
+            <MudSwitch @bind-Value="_model.IsPaid" Label="@L["Paid"]" Color="Color.Primary" />
+            <MudSwitch @bind-Value="_model.IsActive" Label="@C["Active"]" Color="Color.Primary" />
+        </MudStack>
+    </ChildContent>
+    <Actions>
+        @if (_editId is not null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteAsync" Class="mr-auto">@C["Delete"]</MudButton>
+        }
+        <MudButton Variant="Variant.Outlined" OnClick="() => _drawer = false">@C["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving" Style="min-width:140px" data-testid="type-save">@C["Save"]</MudButton>
+    </Actions>
+</QDrawer>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Absences> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<Common> C { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private List<AbsenceTypeDto>? _types;
+    private bool _drawer;
+    private bool _saving;
+    private Guid? _editId;
+    private AbsenceTypeDto _model = new();
+    private int _tab;
+
+    private IStringLocalizer Errors => E;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _types = (await Api.TypesAsync(includeInactive: true)).ToList();
+        }
+        catch (Exception ex)
+        {
+            _types = [];
+            Snackbar.Show(ex, Errors);
+        }
+    }
+
+    private IEnumerable<string> Rules(AbsenceTypeDto t)
+    {
+        yield return t.CountsWorkingDaysOnly ? L["WorkingDays"] : L["CalendarDays"];
+        if (t.MaxConsecutiveDays is { } c)
+            yield return AbsenceUi.Plural(c, L["MaxConsecutiveOne"], L["MaxConsecutiveFmt"]);
+        if (t.MaxDaysPerYear is { } y)
+            yield return string.Format(CultureInfo.CurrentCulture, L["MaxPerYearFmt"].Value, y);
+        if (t.AllowanceStartsMonth is { } m and > 1)
+            yield return string.Format(CultureInfo.CurrentCulture, L["SinceMonthFmt"].Value, CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m));
+        if (t.AllowHalfDay)
+            yield return L["HalfDay"];
+        if (t.AllowPastDates)
+            yield return L["AllowsPastShort"];
+        if (t.RequiresAttachment)
+            yield return L["Attachment"];
+        if (!t.IsPaid)
+            yield return L["Unpaid"];
+    }
+
+    private void Open(AbsenceTypeDto? type)
+    {
+        _editId = type?.Id;
+        _model = type is null
+            ? new AbsenceTypeDto { Color = "#2563eb" }
+            : new AbsenceTypeDto
+            {
+                Id = type.Id, Name = type.Name, IsPaid = type.IsPaid, RequiresAttachment = type.RequiresAttachment, MaxConsecutiveDays = type.MaxConsecutiveDays,
+                MaxDaysPerYear = type.MaxDaysPerYear, AnnualAllowanceDays = type.AnnualAllowanceDays, AllowanceStartsMonth = type.AllowanceStartsMonth,
+                CountsWorkingDaysOnly = type.CountsWorkingDaysOnly, AllowHalfDay = type.AllowHalfDay, AllowPastDates = type.AllowPastDates,
+                HelperMessage = type.HelperMessage, Color = type.Color, IsActive = type.IsActive,
+            };
+        _drawer = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_model.Name))
+        {
+            Snackbar.Add(C["Required"], Severity.Warning);
+            return;
+        }
+        _saving = true;
+        try
+        {
+            if (_editId is { } id)
+                await ConfigApi.UpdateTypeAsync(id, _model);
+            else
+                await ConfigApi.CreateTypeAsync(_model);
+            Snackbar.Add(C["Saved"], Severity.Success);
+            _drawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_editId is not { } id || !await Dialogs.ConfirmAsync(C["ConfirmDeleteTitle"], L["DeleteTypeText"], C["Delete"], danger: true))
+            return;
+        try
+        {
+            await ConfigApi.DeleteTypeAsync(id);
+            Snackbar.Add(C["Deleted"], Severity.Success);
+            _drawer = false;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, Errors);
+        }
+    }
+}

@@ -1,0 +1,48 @@
+.people-tabs ::deep .people-filter {
+    width: 200px;
+}
+
+.person-cell,
+.person-role {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-3);
+    min-width: 0;
+}
+
+.person-role {
+    align-items: baseline;
+    gap: var(--q-space-1);
+}
+
+.person-cell-text {
+    min-width: 0;
+}
+
+.person-name {
+    font-weight: var(--q-fw-semibold);
+}
+
+.person-meta {
+    font-size: var(--q-fs-xs);
+    font-weight: var(--q-fw-regular);
+    color: var(--q-text-2);
+}
+
+.person-contact {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .people-tabs ::deep .people-filter {
+        width: auto;
+        flex: 1 1 140px;
+    }
+
+    .person-cell,
+    .person-role,
+    .person-contact {
+        justify-content: flex-end;
+        text-align: right;
+    }
+}

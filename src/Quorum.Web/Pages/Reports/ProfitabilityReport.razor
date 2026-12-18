@@ -1,0 +1,232 @@
+@page "/reports/profitability"
+@attribute [RequirePermission(QuorumPermissions.Reports.Profitability)]
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<QPageHeader Title="@L["ProfitabilityTitle"]" Subtitle="@L["ProfitabilitySubtitle"]" Back="/reports">
+    <Actions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExcelAsync">@L["Excel"]</MudButton>
+    </Actions>
+</QPageHeader>
+
+<QPageShell>
+    <div class="q-stack profitability">
+        <ReportToolbar>
+            <PeriodPicker From="_query.From" To="_query.To" Changed="p => ChangeAsync(() => { _query.From = p.From; _query.To = p.To; })" />
+            <MudSelect T="string" Value="_query.GroupBy" ValueChanged="v => ChangeAsync(() => _query.GroupBy = v)" Label="@L["GroupBy"]" Dense="true"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter" data-testid="profitability-group">
+                <MudSelectItem T="string" Value="@("Project")">@L["Group_Project"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Client")">@L["Group_Client"]</MudSelectItem>
+            </MudSelect>
+            <MudSelect T="Guid?" Value="_query.ClientId" ValueChanged="v => ChangeAsync(() => _query.ClientId = v)" Label="@L["Client"]" Clearable="true" Dense="true"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
+                @foreach (var c in _filters?.Clients ?? [])
+                {
+                    <MudSelectItem T="Guid?" Value="c.Id">@c.Text</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="Guid?" Value="_query.ProjectId" ValueChanged="v => ChangeAsync(() => _query.ProjectId = v)" Label="@L["Project"]" Clearable="true" Dense="true"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="report-filter">
+                @foreach (var p in _filters?.Projects ?? [])
+                {
+                    <MudSelectItem T="Guid?" Value="p.Id">@p.Text</MudSelectItem>
+                }
+            </MudSelect>
+        </ReportToolbar>
+
+        @if (_data is null)
+        {
+            <QSection><QLoading Compact="true" /></QSection>
+        }
+        else
+        {
+            var total = _data.Total;
+            <ReportKpis>
+                <QKpi Title="@L["Sell"]" Value="@ReportFormat.Money(total.Revenue, _data.Currency)" Icon="@Icons.Material.Outlined.Sell"
+                      Detail="@string.Format(CultureInfo.CurrentCulture, L["HoursFmt"].Value, ReportFormat.Hours(total.Hours))" />
+                <QKpi Title="@L["TotalCost"]" Value="@ReportFormat.Money(total.TotalCost, _data.Currency)" Icon="@Icons.Material.Outlined.Payments"
+                      Detail="@($"{L["HourCosts"]} {ReportFormat.Money(total.HourCost)} · {L["Overhead"]} {ReportFormat.Money(total.DirectOverhead + total.GeneralOverhead)}")" />
+                <QKpi Title="@L["Margin"]" Value="@ReportFormat.Money(total.Margin, _data.Currency)" Icon="@Icons.Material.Outlined.TrendingUp" Detail="@L["MarginDetail"]" />
+                <QKpi Title="@L["MarginPercent"]" Value="@ReportFormat.Percent(total.MarginPercent)" Icon="@Icons.Material.Outlined.Percent" Detail="@L["MarginPercentDetail"]" />
+            </ReportKpis>
+            @if (_data.PeopleWithoutCost.Count > 0)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true">@L["NoCostLoaded"]: @string.Join(", ", _data.PeopleWithoutCost)</MudAlert>
+            }
+            @if (_data.MissingCurrencies.Count > 0)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true">@L["NoExchangeRate"]: @string.Join(", ", _data.MissingCurrencies)</MudAlert>
+            }
+            <QSection Title="@L["ProfitabilityChart"]" Subtitle="@string.Format(CultureInfo.CurrentCulture, L["AmountsInFmt"].Value, _data.Currency)" Icon="@Icons.Material.Outlined.BarChart">
+                @if (_data.Months.Count == 0)
+                {
+                    <QEmptyState Icon="@Icons.Material.Outlined.BarChart" Title="@L["NoDataPeriod"]" Text="@L["NoDataPeriodText"]" Compact="true" />
+                }
+                else
+                {
+                    <ProfitabilityChart Months="_data.Months" Currency="@_data.Currency" />
+                }
+            </QSection>
+            <QSection Title="@L[_data.GroupBy == "Client" ? "ProfitabilityByClient" : "ProfitabilityByProject"]"
+                      Subtitle="@string.Format(CultureInfo.CurrentCulture, L["AmountsInFmt"].Value, _data.Currency)" Icon="@Icons.Material.Outlined.TableChart" Flush="true">
+                @if (_data.Rows.Count == 0)
+                {
+                    <QEmptyState Icon="@Icons.Material.Outlined.TrendingUp" Title="@L["NoDataPeriod"]" Text="@L["NoDataPeriodText"]" Compact="true" />
+                }
+                else
+                {
+                    <QDataTable TItem="Line" Items="Lines" Bare="true" OnClick="Toggle">
+                        <Columns>
+                            <MudTh>@L[_data.GroupBy == "Client" ? "Client" : "Project"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Hours"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Sell"]</MudTh>
+                            <MudTh Class="q-col-num">@L["HourCosts"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Overhead"]</MudTh>
+                            <MudTh Class="q-col-num">@L["Margin"]</MudTh>
+                            <MudTh Class="q-col-num">@L["MarginPercent"]</MudTh>
+                            <MudTh Class="q-col-actions"></MudTh>
+                        </Columns>
+                        <Row>
+                            @if (context.Month is { } m)
+                            {
+                                <MudTd DataLabel="@L["Month"]" Class="q-subrow q-subrow-first">@ReportFormat.Month(m.Month)</MudTd>
+                                <MudTd DataLabel="@L["Hours"]" Class="q-subrow q-col-num">@ReportFormat.Hours(m.Hours)</MudTd>
+                                <MudTd DataLabel="@L["Sell"]" Class="q-subrow q-col-num">@ReportFormat.Money(m.Revenue)</MudTd>
+                                <MudTd DataLabel="@L["HourCosts"]" Class="q-subrow q-col-num">@ReportFormat.Money(m.HourCost)</MudTd>
+                                <MudTd DataLabel="@L["Overhead"]" Class="q-subrow q-col-num">@ReportFormat.Money(m.DirectOverhead + m.GeneralOverhead)</MudTd>
+                                <MudTd DataLabel="@L["Margin"]" Class="@("q-subrow q-col-num " + MarginClass(m.Margin))">@ReportFormat.Money(m.Margin)</MudTd>
+                                <MudTd DataLabel="@L["MarginPercent"]" Class="q-subrow q-col-num">@ReportFormat.Percent(m.MarginPercent)</MudTd>
+                                <MudTd Class="q-subrow q-col-actions"></MudTd>
+                            }
+                            else
+                            {
+                                var r = context.Row;
+                                <MudTd DataLabel="@L[_data.GroupBy == "Client" ? "Client" : "Project"]" data-testid="profitability-row">
+                                    <div class="report-cell-stack">
+                                        <div class="q-list-row-title">@r.Name</div>
+                                        @if (r.Secondary is not null)
+                                        {
+                                            <div class="q-list-row-meta">@r.Secondary</div>
+                                        }
+                                    </div>
+                                </MudTd>
+                                <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(r.Hours)</MudTd>
+                                <MudTd DataLabel="@L["Sell"]" Class="q-col-num">@ReportFormat.Money(r.Revenue)</MudTd>
+                                <MudTd DataLabel="@L["HourCosts"]" Class="q-col-num">@ReportFormat.Money(r.HourCost)</MudTd>
+                                <MudTd DataLabel="@L["Overhead"]" Class="q-col-num">@ReportFormat.Money(r.DirectOverhead + r.GeneralOverhead)</MudTd>
+                                <MudTd DataLabel="@L["Margin"]" Class="@("q-col-num " + MarginClass(r.Margin))">@ReportFormat.Money(r.Margin)</MudTd>
+                                <MudTd DataLabel="@L["MarginPercent"]" Class="q-col-num">@MarginChip(r.MarginPercent)</MudTd>
+                                <MudTd Class="q-col-actions">
+                                    <MudIcon Icon="@(_open.Contains(r.Id) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small"
+                                             Title="@(_open.Contains(r.Id) ? L["HideMonths"] : L["ShowMonths"])" />
+                                </MudTd>
+                            }
+                        </Row>
+                        <Footer>
+                            <MudTd DataLabel="@L[_data.GroupBy == "Client" ? "Client" : "Project"]">@L["Total"]</MudTd>
+                            <MudTd DataLabel="@L["Hours"]" Class="q-col-num">@ReportFormat.Hours(total.Hours)</MudTd>
+                            <MudTd DataLabel="@L["Sell"]" Class="q-col-num">@ReportFormat.Money(total.Revenue)</MudTd>
+                            <MudTd DataLabel="@L["HourCosts"]" Class="q-col-num">@ReportFormat.Money(total.HourCost)</MudTd>
+                            <MudTd DataLabel="@L["Overhead"]" Class="q-col-num">@ReportFormat.Money(total.DirectOverhead + total.GeneralOverhead)</MudTd>
+                            <MudTd DataLabel="@L["Margin"]" Class="@("q-col-num " + MarginClass(total.Margin))">@ReportFormat.Money(total.Margin)</MudTd>
+                            <MudTd DataLabel="@L["MarginPercent"]" Class="q-col-num">@MarginChip(total.MarginPercent)</MudTd>
+                            <MudTd Class="q-col-actions"></MudTd>
+                        </Footer>
+                    </QDataTable>
+                }
+            </QSection>
+        }
+    </div>
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private readonly ReportQuery _query = new()
+    {
+        From = ReportFormat.MonthStart(ReportFormat.Today).AddMonths(-5),
+        To = ReportFormat.MonthEnd(ReportFormat.Today),
+        GroupBy = "Project",
+    };
+    private ReportFiltersDto? _filters;
+    private ProfitabilityReportDto? _data;
+    private readonly HashSet<Guid> _open = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _filters = await Api.FiltersAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+        await LoadAsync();
+    }
+
+    private sealed record Line(ProfitabilityRowDto Row, ProfitabilityMonthDto? Month);
+
+    private IEnumerable<Line> Lines => _data!.Rows.SelectMany(r => new[] { new Line(r, null) }.Concat(_open.Contains(r.Id)
+        ? r.Months.Where(m => m.Hours != 0 || m.Revenue != 0 || m.TotalCost != 0).Select(m => new Line(r, m))
+        : []));
+
+    private void Toggle(Line line)
+    {
+        if (line.Month is not null)
+            return;
+        if (!_open.Remove(line.Row.Id))
+            _open.Add(line.Row.Id);
+    }
+
+    private static string? MarginClass(decimal margin) => margin switch
+    {
+        < 0 => "money-negative",
+        > 0 => "money-positive",
+        _ => null,
+    };
+
+    private static RenderFragment MarginChip(decimal? percent) => __builder =>
+    {
+        if (percent is null)
+        {
+            <span>-</span>
+        }
+        else
+        {
+            <QStatusChip Text="@ReportFormat.Percent(percent)" Tone="@ReportFormat.MarginTone(percent)" Point="true" />
+        }
+    };
+
+    private async Task ChangeAsync(Action change)
+    {
+        change();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _data = await Api.ProfitabilityAsync(_query);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+
+    private async Task ExcelAsync()
+    {
+        try
+        {
+            await ReportDownloads.SaveAsync(JS, await Api.ProfitabilityExcelAsync(_query), "rentabilidad.xlsx");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+        }
+    }
+}

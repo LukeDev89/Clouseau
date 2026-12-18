@@ -1,0 +1,44 @@
+@page "/reports/hours"
+@attribute [RequirePermission(QuorumPermissions.Reports.Hours)]
+@inject IReportsApi Api
+@inject ISnackbar Snackbar
+
+<QPageHeader Title="@L["HoursTitle"]" Subtitle="@L["HoursSubtitle"]" Back="/reports" />
+
+<QPageShell>
+    @if (_filters is null)
+    {
+        <QLoading Fill="true" />
+    }
+    else
+    {
+        <div class="report-tabs">
+            <MudTabs Elevation="0" ApplyEffectsToContainer="true" KeepPanelsAlive="true">
+                <MudTabPanel Text="@L["TabHours"]"><HoursTab Filters="_filters" /></MudTabPanel>
+                <MudTabPanel Text="@L["TabOccupancy"]"><OccupancyTab Filters="_filters" /></MudTabPanel>
+                <MudTabPanel Text="@L["TabOvertime"]"><OvertimeTab /></MudTabPanel>
+                <MudTabPanel Text="@L["TabConsumption"]"><ContractConsumptionTab Filters="_filters" /></MudTabPanel>
+            </MudTabs>
+        </div>
+    }
+</QPageShell>
+
+@code {
+    [Inject] private IStringLocalizer<Quorum.Web.Resources.Reports> L { get; set; } = default!;
+    [Inject] private IStringLocalizer<ErrorMessages> E { get; set; } = default!;
+
+    private ReportFiltersDto? _filters;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _filters = await Api.FiltersAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Show(ex, E);
+            _filters = new ReportFiltersDto([], [], [], [], [], "ARS");
+        }
+    }
+}

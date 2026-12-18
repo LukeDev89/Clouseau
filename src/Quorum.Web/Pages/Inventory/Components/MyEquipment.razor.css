@@ -1,0 +1,64 @@
+/* Mis equipos: tarjetas de equipo dentro de la sección; sección, filas y estados vienen de la base. */
+.equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--q-space-4);
+}
+
+.equipment-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--q-space-3);
+    padding: var(--q-space-4);
+    border: 1px solid var(--q-border-header);
+    border-radius: var(--q-radius-card);
+    min-width: 0;
+}
+
+.equipment-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--q-radius);
+    background: var(--q-primary-hover-bg);
+    color: var(--q-primary);
+}
+
+.equipment-icon--small {
+    width: 36px;
+    height: 36px;
+}
+
+.equipment-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.equipment-title {
+    font-size: var(--q-fs-base);
+    font-weight: var(--q-fw-semibold);
+    color: var(--q-text);
+}
+
+.equipment-meta {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text-2);
+}
+
+.equipment-specs {
+    font-size: var(--q-fs-sm);
+    color: var(--q-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .equipment-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

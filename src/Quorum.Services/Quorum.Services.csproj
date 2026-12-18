@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Lógica de negocio por módulo (carpetas <Modulo>/ con AddQuorum<Modulo>()). Comun: helpers compartidos (calendario laboral, costo hora,
+       conversión de moneda, visibilidad). Seguridad y Sistema: núcleo de la base. -->
+  <PropertyGroup>
+    <RootNamespace>Quorum.Services</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Bassline.Database" />
+    <PackageReference Include="Bassline.Mail" />
+    <PackageReference Include="BCrypt.Net-Next" />
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="QuestPDF" />
+    <PackageReference Include="SonarAnalyzer.CSharp">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Quorum.Contracts\Quorum.Contracts.csproj" />
+    <ProjectReference Include="..\Quorum.Model\Quorum.Model.csproj" />
+    <ProjectReference Include="..\Quorum.Persistence\Quorum.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Quorum.UnitTests" />
+    <InternalsVisibleTo Include="Quorum.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

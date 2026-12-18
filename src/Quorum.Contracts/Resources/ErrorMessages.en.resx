@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="general.validation" xml:space="preserve"><value>Some data is invalid.</value></data>
+  <data name="general.notFound" xml:space="preserve"><value>Not found.</value></data>
+  <data name="general.conflict" xml:space="preserve"><value>Someone else changed this record. Reload and try again.</value></data>
+  <data name="general.forbidden" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="general.unauthenticated" xml:space="preserve"><value>You need to sign in.</value></data>
+  <data name="general.unexpected" xml:space="preserve"><value>An unexpected error occurred.</value></data>
+  <data name="general.tooManyRequests" xml:space="preserve"><value>Too many requests. Wait a moment and try again.</value></data>
+  <data name="general.unavailable" xml:space="preserve"><value>The server is not available right now (it may be the server license).</value></data>
+  <data name="general.offline" xml:space="preserve"><value>Cannot reach the server.</value></data>
+  <data name="general.timeout" xml:space="preserve"><value>The server took too long to respond.</value></data>
+  <data name="auth.invalidCredentials" xml:space="preserve"><value>Wrong user name or password.</value></data>
+  <data name="auth.invalidCredentialsWithAttempts" xml:space="preserve"><value>Wrong user name or password. {0} attempts left.</value></data>
+  <data name="auth.locked" xml:space="preserve"><value>User locked after failed attempts. Try again in {0} minutes.</value></data>
+  <data name="auth.userInactive" xml:space="preserve"><value>The user is disabled.</value></data>
+  <data name="auth.invalidSession" xml:space="preserve"><value>Your session ended. Sign in again.</value></data>
+  <data name="auth.sessionExpired" xml:space="preserve"><value>Your session ended. Sign in again.</value></data>
+  <data name="auth.wrongCurrentPassword" xml:space="preserve"><value>The current password is wrong.</value></data>
+  <data name="auth.weakPassword" xml:space="preserve"><value>The password does not meet the policy: at least {0} characters, with letters and numbers.</value></data>
+  <data name="auth.invalidRecoveryToken" xml:space="preserve"><value>The link is invalid or expired. Request a new one.</value></data>
+  <data name="auth.mustChangePassword" xml:space="preserve"><value>You must change your password before continuing.</value></data>
+  <data name="users.duplicateName" xml:space="preserve"><value>A user with that name or email already exists.</value></data>
+  <data name="users.personAlreadyLinked" xml:space="preserve"><value>That person already has a user.</value></data>
+  <data name="users.cannotDeactivateSelf" xml:space="preserve"><value>You cannot disable your own user.</value></data>
+  <data name="users.lastAdministrator" xml:space="preserve"><value>At least one active administrator must remain.</value></data>
+  <data name="roles.duplicateName" xml:space="preserve"><value>A role with that name already exists.</value></data>
+  <data name="roles.factoryRole" xml:space="preserve"><value>Built-in roles cannot be changed or deleted.</value></data>
+  <data name="roles.inUse" xml:space="preserve"><value>The role is assigned to users: remove it first.</value></data>
+  <data name="roles.unknownPermission" xml:space="preserve"><value>Some permissions do not exist.</value></data>
+  <data name="mail.notConfigured" xml:space="preserve"><value>Email is not configured.</value></data>
+  <data name="mail.sendFailed" xml:space="preserve"><value>The email could not be sent.</value></data>
+  <data name="exchangeRates.invalidCurrency" xml:space="preserve"><value>Invalid currency.</value></data>
+  <data name="exchangeRates.missingRate" xml:space="preserve"><value>There is no exchange rate for that date.</value></data>
+  <data name="absences.attachmentInvalid" xml:space="preserve"><value>Only PDF or images (PNG, JPG, GIF, WEBP) are accepted.</value></data>
+  <data name="absences.attachmentRequired" xml:space="preserve"><value>This type requires an attachment.</value></data>
+  <data name="absences.attachmentTooLarge" xml:space="preserve"><value>The attachment is larger than 5 MB.</value></data>
+  <data name="absences.cannotCancel" xml:space="preserve"><value>Only pending requests or approved ones that have not started can be cancelled.</value></data>
+  <data name="absences.halfDayNotAllowed" xml:space="preserve"><value>Half day is only allowed for a single day and on types that allow it.</value></data>
+  <data name="absences.holidayDuplicated" xml:space="preserve"><value>There is already a holiday that day for the same scope.</value></data>
+  <data name="absences.insufficientBalance" xml:space="preserve"><value>Not enough balance: {0} days left.</value></data>
+  <data name="absences.invalidRange" xml:space="preserve"><value>The end date cannot be before the start date.</value></data>
+  <data name="absences.maxConsecutiveDaysExceeded" xml:space="preserve"><value>This type allows up to {0} consecutive days.</value></data>
+  <data name="absences.maxDaysPerYearExceeded" xml:space="preserve"><value>This type allows up to {0} days per year and you already used {1}.</value></data>
+  <data name="absences.noHolidaysForYear" xml:space="preserve"><value>There is no bundled holiday list for {0}.</value></data>
+  <data name="absences.noPerson" xml:space="preserve"><value>Your user is not linked to a person.</value></data>
+  <data name="absences.noWorkingDays" xml:space="preserve"><value>The chosen range has no working days.</value></data>
+  <data name="absences.notPending" xml:space="preserve"><value>The request is no longer pending.</value></data>
+  <data name="absences.overlap" xml:space="preserve"><value>You already have a pending or approved absence on those dates.</value></data>
+  <data name="absences.pastDatesNotAllowed" xml:space="preserve"><value>This type cannot be requested for past dates.</value></data>
+  <data name="absences.rejectionCommentRequired" xml:space="preserve"><value>Enter the rejection reason.</value></data>
+  <data name="absences.typeInUse" xml:space="preserve"><value>The type has requests or balances: deactivate it instead.</value></data>
+  <data name="absences.typeInactive" xml:space="preserve"><value>The time off type is not active.</value></data>
+  <data name="absences.typeNameDuplicated" xml:space="preserve"><value>A time off type with that name already exists.</value></data>
+  <data name="absences.typeWithoutAllowance" xml:space="preserve"><value>The type has no yearly allowance: nothing to carry over.</value></data>
+  <data name="boards.activityTypeInUse" xml:space="preserve"><value>The activity type has logged hours: deactivate it instead of deleting it.</value></data>
+  <data name="boards.activityTypeNameTaken" xml:space="preserve"><value>An activity type with that name already exists.</value></data>
+  <data name="boards.authenticationFailed" xml:space="preserve"><value>The board rejected the credentials (expired token or missing scopes).</value></data>
+  <data name="boards.connectionInactive" xml:space="preserve"><value>The connection is inactive.</value></data>
+  <data name="boards.connectionNameTaken" xml:space="preserve"><value>A connection with that name already exists.</value></data>
+  <data name="boards.teamRequired" xml:space="preserve"><value>Choose the team that owns the connection (one you lead).</value></data>
+  <data name="boards.invalidBaseUrl" xml:space="preserve"><value>The URL is not valid: it must be https, without user or parameters.</value></data>
+  <data name="boards.linkDuplicated" xml:space="preserve"><value>That project is already linked to that external project.</value></data>
+  <data name="boards.notInternalTask" xml:space="preserve"><value>The task comes from an external board and cannot be edited in Quorum.</value></data>
+  <data name="boards.remoteError" xml:space="preserve"><value>The board returned an error.</value></data>
+  <data name="boards.remoteNotFound" xml:space="preserve"><value>The board could not find the resource (wrong URL, organization or project).</value></data>
+  <data name="boards.syncInProgress" xml:space="preserve"><value>A sync is already running for this connection.</value></data>
+  <data name="boards.taskHasHours" xml:space="preserve"><value>The task has logged hours: deactivate it instead of deleting it.</value></data>
+  <data name="boards.tokenRequired" xml:space="preserve"><value>Enter the access token.</value></data>
+  <data name="boards.tokenUnreadable" xml:space="preserve"><value>The stored token could not be read: enter it again.</value></data>
+  <data name="boards.unreachable" xml:space="preserve"><value>Could not reach the board.</value></data>
+  <data name="clients.contractInUse" xml:space="preserve"><value>There are projects with this contract: deactivate it instead of deleting it.</value></data>
+  <data name="clients.duplicateName" xml:space="preserve"><value>A client with that name already exists.</value></data>
+  <data name="clients.duplicateRate" xml:space="preserve"><value>There is already a rate for that role and seniority.</value></data>
+  <data name="clients.inUse" xml:space="preserve"><value>The client has contracts or projects: deactivate it instead of deleting it.</value></data>
+  <data name="feedback.categoryInUse" xml:space="preserve"><value>The category has rated criteria: deactivate them instead of deleting it.</value></data>
+  <data name="feedback.criterionInUse" xml:space="preserve"><value>The criterion already has ratings: deactivate it instead of deleting it.</value></data>
+  <data name="feedback.cycleNotOpen" xml:space="preserve"><value>The cycle is not open.</value></data>
+  <data name="feedback.duplicateName" xml:space="preserve"><value>A category with that name already exists.</value></data>
+  <data name="feedback.duplicateReview" xml:space="preserve"><value>That person already has a review with that reviewer in the cycle.</value></data>
+  <data name="feedback.incompleteReview" xml:space="preserve"><value>{0} criteria still need a rating before sharing the review.</value></data>
+  <data name="feedback.invalidCriterion" xml:space="preserve"><value>There is a missing or inactive criterion.</value></data>
+  <data name="feedback.invalidCycleState" xml:space="preserve"><value>The cycle is not in a state that allows this action.</value></data>
+  <data name="feedback.noActiveCriteria" xml:space="preserve"><value>Set up at least one active criterion before opening the cycle.</value></data>
+  <data name="feedback.notShared" xml:space="preserve"><value>The review is not shared or was already acknowledged.</value></data>
+  <data name="feedback.reviewNotEditable" xml:space="preserve"><value>The review was already shared and cannot be changed.</value></data>
+  <data name="feedback.selfReview" xml:space="preserve"><value>The reviewer cannot be the person reviewed.</value></data>
+  <data name="incidents.personNotFound" xml:space="preserve"><value>The person does not exist or is inactive.</value></data>
+  <data name="incidents.resolutionNoteRequired" xml:space="preserve"><value>Write a closing note to resolve the incident.</value></data>
+  <data name="incidents.selfReport" xml:space="preserve"><value>You cannot report an incident about yourself.</value></data>
+  <data name="inventory.assetHasHistory" xml:space="preserve"><value>The asset has assignments: mark it as Retired instead of deleting it.</value></data>
+  <data name="inventory.assetNotAssigned" xml:space="preserve"><value>The asset is not assigned.</value></data>
+  <data name="inventory.assetNotAvailable" xml:space="preserve"><value>The asset is not available to assign.</value></data>
+  <data name="inventory.duplicateCode" xml:space="preserve"><value>An asset with code {0} already exists.</value></data>
+  <data name="inventory.invalidDate" xml:space="preserve"><value>The date is not valid for the asset history.</value></data>
+  <data name="inventory.invalidStatus" xml:space="preserve"><value>Invalid status for this action.</value></data>
+  <data name="inventory.noRenewalDate" xml:space="preserve"><value>The subscription has no renewal date.</value></data>
+  <data name="inventory.noSeatsAvailable" xml:space="preserve"><value>There are no free seats left.</value></data>
+  <data name="inventory.personInactive" xml:space="preserve"><value>The person is inactive.</value></data>
+  <data name="inventory.seatAlreadyAssigned" xml:space="preserve"><value>The person already has a seat of this subscription.</value></data>
+  <data name="inventory.seatsBelowUsage" xml:space="preserve"><value>{0} seats are assigned: release seats before reducing the amount.</value></data>
+  <data name="inventory.subscriptionEnded" xml:space="preserve"><value>The subscription is cancelled.</value></data>
+  <data name="inventory.subscriptionHasHistory" xml:space="preserve"><value>The subscription had seats assigned: set the cancellation date instead of deleting it.</value></data>
+  <data name="people.duplicateCostRate" xml:space="preserve"><value>There is already a cost effective from that date.</value></data>
+  <data name="people.duplicateEmail" xml:space="preserve"><value>Another active person already has that email.</value></data>
+  <data name="people.duplicateExternalAccount" xml:space="preserve"><value>That external account is already linked to a person.</value></data>
+  <data name="people.duplicateName" xml:space="preserve"><value>One with that name already exists.</value></data>
+  <data name="people.invalidAvatar" xml:space="preserve"><value>The image must be a PNG, JPG, WEBP or GIF of up to 1 MB.</value></data>
+  <data name="people.jobRoleInUse" xml:space="preserve"><value>The role is in use (people, assignments or rates).</value></data>
+  <data name="people.managerCycle" xml:space="preserve"><value>The chosen manager reports (directly or indirectly) to this person: it would create a cycle.</value></data>
+  <data name="people.noLinkedPerson" xml:space="preserve"><value>Your user has no linked person.</value></data>
+  <data name="people.overlappingMembership" xml:space="preserve"><value>The person is already a member of the team in that period.</value></data>
+  <data name="people.teamHasBoardConnections" xml:space="preserve"><value>The team has board connections: delete them or move them to another team before deleting it.</value></data>
+  <data name="people.selfManager" xml:space="preserve"><value>A person cannot report to themselves.</value></data>
+  <data name="people.seniorityInUse" xml:space="preserve"><value>The seniority is in use (people or rates).</value></data>
+  <data name="projects.contractMismatch" xml:space="preserve"><value>The contract does not belong to the chosen client.</value></data>
+  <data name="projects.duplicateCode" xml:space="preserve"><value>A project with that code already exists.</value></data>
+  <data name="projects.hasTimeEntries" xml:space="preserve"><value>The project has hours, tasks or reports: close it instead of deleting it.</value></data>
+  <data name="projects.overlappingAssignment" xml:space="preserve"><value>The person is already assigned to the project in that period.</value></data>
+  <data name="reports.contractNotVisible" xml:space="preserve"><value>You do not have access to that contract.</value></data>
+  <data name="reports.invalidDownloadLink" xml:space="preserve"><value>The download link is invalid or has expired.</value></data>
+  <data name="reports.invalidRagStatus" xml:space="preserve"><value>Invalid RAG status.</value></data>
+  <data name="reports.invalidRange" xml:space="preserve"><value>Invalid range: the start cannot be after the end and the range cannot exceed {0} months.</value></data>
+  <data name="reports.noServiceReportContacts" xml:space="preserve"><value>The client has no contacts that receive the service report.</value></data>
+  <data name="reports.overrideReasonRequired" xml:space="preserve"><value>Overriding the computed status needs a reason.</value></data>
+  <data name="reports.projectNotVisible" xml:space="preserve"><value>You do not have access to that project.</value></data>
+  <data name="reports.ragFactorDuplicateName" xml:space="preserve"><value>Another factor already has that name.</value></data>
+  <data name="reports.ragFactorInUse" xml:space="preserve"><value>The factor is used by saved RAG reports: deactivate it instead.</value></data>
+  <data name="reports.ragFactorMetricRequired" xml:space="preserve"><value>An automatic factor needs a metric.</value></data>
+  <data name="timesheets.activityInactive" xml:space="preserve"><value>The activity is inactive.</value></data>
+  <data name="timesheets.commentRequired" xml:space="preserve"><value>This activity needs a comment.</value></data>
+  <data name="timesheets.futureDate" xml:space="preserve"><value>Hours cannot be logged on future days.</value></data>
+  <data name="timesheets.import.activityNotFound" xml:space="preserve"><value>Unknown activity</value></data>
+  <data name="timesheets.import.columns" xml:space="preserve"><value>Missing columns</value></data>
+  <data name="timesheets.import.invalidDate" xml:space="preserve"><value>Invalid date</value></data>
+  <data name="timesheets.import.invalidHours" xml:space="preserve"><value>Invalid hours</value></data>
+  <data name="timesheets.import.personNotFound" xml:space="preserve"><value>Unknown person</value></data>
+  <data name="timesheets.import.personNotVisible" xml:space="preserve"><value>Person outside your team</value></data>
+  <data name="timesheets.import.projectNotFound" xml:space="preserve"><value>Unknown project</value></data>
+  <data name="timesheets.import.taskNotFound" xml:space="preserve"><value>Unknown task</value></data>
+  <data name="timesheets.importEmpty" xml:space="preserve"><value>The file has no rows.</value></data>
+  <data name="timesheets.importHasErrors" xml:space="preserve"><value>The file has errors.</value></data>
+  <data name="timesheets.invalidHours" xml:space="preserve"><value>Hours go from 0.25 to 24, in quarters of an hour (0.25).</value></data>
+  <data name="timesheets.invalidStatus" xml:space="preserve"><value>The week is not in a status that allows this action.</value></data>
+  <data name="timesheets.maxHoursPerDay" xml:space="preserve"><value>You exceed the maximum hours per day.</value></data>
+  <data name="timesheets.noPerson" xml:space="preserve"><value>Your user has no person to log hours.</value></data>
+  <data name="timesheets.nothingToFill" xml:space="preserve"><value>The day is already complete.</value></data>
+  <data name="timesheets.overtimeCommentRequired" xml:space="preserve"><value>You exceed the workday: add a comment.</value></data>
+  <data name="timesheets.periodAlreadyClosed" xml:space="preserve"><value>The month is already closed.</value></data>
+  <data name="timesheets.periodClosed" xml:space="preserve"><value>The month is closed.</value></data>
+  <data name="timesheets.periodNotClosed" xml:space="preserve"><value>The month is not closed.</value></data>
+  <data name="timesheets.projectClosed" xml:space="preserve"><value>The project is closed.</value></data>
+  <data name="timesheets.projectNotAllowed" xml:space="preserve"><value>You are not assigned to that project on that date.</value></data>
+  <data name="timesheets.reasonRequired" xml:space="preserve"><value>Give the rejection reason.</value></data>
+  <data name="timesheets.requiredField" xml:space="preserve"><value>A required field is missing.</value></data>
+  <data name="timesheets.timerNotRunning" xml:space="preserve"><value>There is no running timer.</value></data>
+  <data name="timesheets.timerRunning" xml:space="preserve"><value>A timer is already running.</value></data>
+  <data name="timesheets.timerTooShort" xml:space="preserve"><value>The timer ran less than a minute.</value></data>
+  <data name="timesheets.weekLocked" xml:space="preserve"><value>The week is sent or approved and cannot be changed.</value></data>
+  <data name="timesheets.workItemMismatch" xml:space="preserve"><value>The task does not belong to that project.</value></data>
+  <data name="wall.announcementNotAllowed" xml:space="preserve"><value>You are not allowed to post announcements.</value></data>
+  <data name="wall.attachmentNotFound" xml:space="preserve"><value>The attachment does not exist or was already used.</value></data>
+  <data name="wall.attachmentTooLarge" xml:space="preserve"><value>The file exceeds 8 MB.</value></data>
+  <data name="wall.channelArchived" xml:space="preserve"><value>The channel is archived: it does not accept new posts.</value></data>
+  <data name="wall.channelNotVisible" xml:space="preserve"><value>You do not have access to that channel.</value></data>
+  <data name="wall.invalidEmoji" xml:space="preserve"><value>The reaction must be an emoji.</value></data>
+  <data name="wall.invalidParentComment" xml:space="preserve"><value>The comment you are replying to does not exist.</value></data>
+  <data name="wall.postDeleted" xml:space="preserve"><value>The post was deleted.</value></data>
+  <data name="input.absenceTypeRequired" xml:space="preserve"><value>Choose the absence type.</value></data>
+  <data name="input.startDateRequired" xml:space="preserve"><value>Enter the start date.</value></data>
+  <data name="input.endDateRequired" xml:space="preserve"><value>Enter the end date.</value></data>
+  <data name="input.endBeforeStart" xml:space="preserve"><value>The end date cannot be earlier than the start date.</value></data>
+  <data name="input.rangeTooLong" xml:space="preserve"><value>The range cannot be longer than one year.</value></data>
+  <data name="input.nameRequired" xml:space="preserve"><value>Enter the name.</value></data>
+  <data name="input.mustBePositive" xml:space="preserve"><value>It must be greater than zero.</value></data>
+  <data name="input.daysOutOfRange" xml:space="preserve"><value>Between 0 and 365 days.</value></data>
+  <data name="input.monthOutOfRange" xml:space="preserve"><value>Month between 1 and 12.</value></data>
+  <data name="input.invalidColor" xml:space="preserve"><value>Invalid color (#RRGGBB).</value></data>
+  <data name="input.dateRequired" xml:space="preserve"><value>Enter the date.</value></data>
+  <data name="input.requestsRequired" xml:space="preserve"><value>Choose at least one request.</value></data>
+  <data name="input.requestsLimit" xml:space="preserve"><value>Up to {0} requests at a time.</value></data>
+  <data name="input.personRequired" xml:space="preserve"><value>Choose the person.</value></data>
+  <data name="input.adjustmentZero" xml:space="preserve"><value>The adjustment cannot be zero.</value></data>
+  <data name="input.adjustmentReasonRequired" xml:space="preserve"><value>Enter the reason for the adjustment.</value></data>
+  <data name="input.invalidBoardProvider" xml:space="preserve"><value>Invalid board provider.</value></data>
+  <data name="input.httpsUrlRequired" xml:space="preserve"><value>The URL must be https (for example https://dev.azure.com/myorg or https://mysite.atlassian.net).</value></data>
+  <data name="input.jiraEmailRequired" xml:space="preserve"><value>Jira requires the email of the token's user.</value></data>
+  <data name="input.invalidCustomField" xml:space="preserve"><value>Invalid field (for example {0}).</value></data>
+  <data name="input.quorumProjectRequired" xml:space="preserve"><value>Choose the Quorum project.</value></data>
+  <data name="input.boardProjectRequired" xml:space="preserve"><value>Choose the board project.</value></data>
+  <data name="input.closedDaysOutOfRange" xml:space="preserve"><value>Closed days range from 0 to 365.</value></data>
+  <data name="input.titleRequired" xml:space="preserve"><value>The title is required.</value></data>
+  <data name="input.invalidStatus" xml:space="preserve"><value>Invalid status.</value></data>
+  <data name="input.contactEmailRequired" xml:space="preserve"><value>The contact needs an email to receive the service report.</value></data>
+  <data name="input.invalidBillingMode" xml:space="preserve"><value>Invalid billing mode.</value></data>
+  <data name="input.invalidCurrency" xml:space="preserve"><value>Invalid currency (3-letter ISO code).</value></data>
+  <data name="input.fixedPriceAmountRequired" xml:space="preserve"><value>A fixed-price contract needs the total amount.</value></data>
+  <data name="input.retainerFeeRequired" xml:space="preserve"><value>A retainer contract needs the monthly fee.</value></data>
+  <data name="input.seniorityRateRoleRequired" xml:space="preserve"><value>A seniority rate needs the role.</value></data>
+  <data name="input.channelRequired" xml:space="preserve"><value>Choose the channel.</value></data>
+  <data name="input.titleTooLong" xml:space="preserve"><value>The title allows up to {0} characters.</value></data>
+  <data name="input.postBodyRequired" xml:space="preserve"><value>Write something to post.</value></data>
+  <data name="input.postTooLong" xml:space="preserve"><value>The post allows up to {0} characters.</value></data>
+  <data name="input.tooManyAttachments" xml:space="preserve"><value>You can attach up to {0} files.</value></data>
+  <data name="input.commentRequired" xml:space="preserve"><value>Write the comment.</value></data>
+  <data name="input.commentTooLong" xml:space="preserve"><value>The comment allows up to {0} characters.</value></data>
+  <data name="input.reactionRequired" xml:space="preserve"><value>Choose a reaction.</value></data>
+  <data name="input.duplicateCriteria" xml:space="preserve"><value>There are repeated criteria.</value></data>
+  <data name="input.cancellationBeforeStart" xml:space="preserve"><value>The cancellation cannot be earlier than the start.</value></data>
+  <data name="input.toBeforeFrom" xml:space="preserve"><value>The end cannot be earlier than the start.</value></data>
+  <data name="input.exitBeforeHire" xml:space="preserve"><value>The exit date cannot be earlier than the hire date.</value></data>
+  <data name="input.birthAfterHire" xml:space="preserve"><value>The birth date must be earlier than the hire date.</value></data>
+  <data name="input.invalidProvider" xml:space="preserve"><value>Invalid provider.</value></data>
+  <data name="input.invalidCode" xml:space="preserve"><value>The code only allows letters, numbers, dot, hyphen and underscore.</value></data>
+  <data name="input.clientRequiredForContract" xml:space="preserve"><value>Choose the client before choosing a contract.</value></data>
+  <data name="input.monthRequired" xml:space="preserve"><value>Enter the month.</value></data>
+  <data name="input.categoryRequired" xml:space="preserve"><value>Enter the category.</value></data>
+  <data name="input.categoryTooLong" xml:space="preserve"><value>The category allows up to {0} characters.</value></data>
+  <data name="input.descriptionTooLong" xml:space="preserve"><value>The description allows up to {0} characters.</value></data>
+  <data name="input.nameTooLong" xml:space="preserve"><value>The name allows up to {0} characters.</value></data>
+  <data name="input.amountMustBePositive" xml:space="preserve"><value>The amount must be greater than zero.</value></data>
+  <data name="input.invalidFactorKind" xml:space="preserve"><value>The type must be automatic or manual.</value></data>
+  <data name="input.unknownMetric" xml:space="preserve"><value>The metric does not exist.</value></data>
+  <data name="input.weightOutOfRange" xml:space="preserve"><value>The weight ranges from 0 to 100.</value></data>
+  <data name="input.unknownPermission" xml:space="preserve"><value>The permission {PropertyValue} does not exist.</value></data>
+  <data name="input.invalidUserName" xml:space="preserve"><value>The user name can only have letters, numbers, dot, hyphen, underscore and at sign.</value></data>
+  <data name="input.workingDayRequired" xml:space="preserve"><value>Choose at least one working day.</value></data>
+  <data name="input.sameCurrencies" xml:space="preserve"><value>The currencies must be different.</value></data>
+  <data name="exchangeRates.providerRateMissing" xml:space="preserve"><value>No exchange rate for {0}.</value></data>
+  <data name="boards.syncInterrupted" xml:space="preserve"><value>The sync was interrupted (server restart).</value></data>
+  <data name="wall.notTeamLead" xml:space="preserve"><value>Only the team lead posts on the team wall.</value></data>
+  <data name="wall.teamNotFound" xml:space="preserve"><value>The team of the channel does not exist.</value></data>
+  <data name="wall.onlyAnnouncements" xml:space="preserve"><value>Forms and pinning are only for HR announcements.</value></data>
+  <data name="wall.noForm" xml:space="preserve"><value>The post has no form.</value></data>
+  <data name="wall.formHasResponses" xml:space="preserve"><value>The form already has answers: its questions cannot change.</value></data>
+  <data name="wall.answerRequired" xml:space="preserve"><value>Please answer "{0}".</value></data>
+  <data name="wall.invalidAnswer" xml:space="preserve"><value>The answer to "{0}" is not valid.</value></data>
+  <data name="wall.cannotArchiveDefaultChannel" xml:space="preserve"><value>HR announcements cannot be archived.</value></data>
+  <data name="wall.notAuthor" xml:space="preserve"><value>Only the author (or a moderator) can do that.</value></data>
+  <data name="input.tooManyQuestions" xml:space="preserve"><value>The form allows up to {0} questions.</value></data>
+  <data name="input.questionRequired" xml:space="preserve"><value>Each question needs a text.</value></data>
+  <data name="input.questionTooLong" xml:space="preserve"><value>A question allows up to {0} characters.</value></data>
+  <data name="input.invalidQuestionKind" xml:space="preserve"><value>The question type is not valid.</value></data>
+  <data name="input.optionsRequired" xml:space="preserve"><value>Choice questions need at least two options.</value></data>
+  <data name="input.tooManyOptions" xml:space="preserve"><value>A question allows up to {0} options.</value></data>
+  <data name="input.invalidOption" xml:space="preserve"><value>Each option needs a text of up to {0} characters, without repeats.</value></data>
+  <data name="input.optionsNotAllowed" xml:space="preserve"><value>Text questions take no options.</value></data>
+</root>

@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Quorum.Model/Quorum.Model.csproj" />
+    <Project Path="src/Quorum.Persistence/Quorum.Persistence.csproj" />
+    <Project Path="src/Quorum.Services/Quorum.Services.csproj" />
+    <Project Path="src/Quorum.Contracts/Quorum.Contracts.csproj" />
+    <Project Path="src/Quorum.Api/Quorum.Api.csproj" />
+    <Project Path="src/Quorum.Web/Quorum.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Quorum.Testing/Quorum.Testing.csproj" />
+    <Project Path="tests/Quorum.UnitTests/Quorum.UnitTests.csproj" />
+    <Project Path="tests/Quorum.IntegrationTests/Quorum.IntegrationTests.csproj" />
+    <Project Path="tests/Quorum.UiE2E/Quorum.UiE2E.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Quorum.DemoSeed/Quorum.DemoSeed.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="NuGet.config" />
+    <File Path="bassline.json" />
+  </Folder>
+</Solution>

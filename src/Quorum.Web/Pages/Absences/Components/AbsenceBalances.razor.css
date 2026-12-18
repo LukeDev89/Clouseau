@@ -1,0 +1,48 @@
+/* Saldos de ausencias: filtros de tipo y año, saldo negativo en rojo, diálogos e historial de ajustes. */
+::deep .ab-type {
+    min-width: 240px;
+}
+
+::deep .ab-year {
+    max-width: 140px;
+}
+
+.ab-type-item,
+.ab-dialog-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.ab-period,
+.ab-note {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
+
+.ab-negative {
+    color: var(--q-error);
+}
+
+.ab-dialog-text {
+    margin: 0 0 var(--q-space-4);
+    font-size: var(--q-fs-base);
+    color: var(--q-text);
+}
+
+.ab-person {
+    margin-bottom: var(--q-space-1);
+}
+
+.ab-history-days {
+    min-width: 48px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+    ::deep .ab-type {
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+}

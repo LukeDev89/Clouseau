@@ -1,0 +1,11 @@
+/* Mis ausencias: tipo con su color y comentario de la decisión. */
+.ma-type {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--q-space-2);
+}
+
+.ma-note {
+    font-size: var(--q-fs-xs);
+    color: var(--q-text-2);
+}
