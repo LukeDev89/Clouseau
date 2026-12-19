@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Quorum.UnitTests.Architecture;
 
 /// <summary>
-/// Integrating Bassline = SDK packages + bassline.json + the registration lines in Program.cs. Quorum has no license code of its own: no file or
+/// Integrating Bassline = SDK packages + the identity in code (QuorumBassline) + the registration lines in Program.cs. Quorum has no license code of its own: no file or
 /// type about licenses, seats or the contact with Bassline, and no class that implements or extends a Bassline SDK type (those belong to the SDK).
 /// </summary>
 public sealed partial class BasslineIntegrationRuleTests
@@ -68,11 +68,14 @@ public sealed partial class BasslineIntegrationRuleTests
 	}
 
 	[Fact]
-	public void The_product_identity_is_only_in_bassline_json()
+	public void The_app_id_is_declared_in_one_place_of_the_code()
 	{
 		var appId = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Directory.GetParent(SourceRoot())!.FullName, "bassline.json")))
 			.RootElement.GetProperty("appId").GetString()!;
-		var offending = SourceFiles().Where(f => File.ReadAllText(f).Contains(appId, StringComparison.OrdinalIgnoreCase)).ToList();
-		Assert.True(offending.Count == 0, $"The appId ({appId}) comes from bassline.json, not from code: " + string.Join(", ", offending));
+		Assert.Contains("\"" + appId + "\"", File.ReadAllText(Path.Combine(SourceRoot(), "Quorum.Contracts", "QuorumBassline.cs")));
+		var offending = SourceFiles()
+			.Where(f => !Path.GetFileName(f).Equals("QuorumBassline.cs", StringComparison.OrdinalIgnoreCase))
+			.Where(f => File.ReadAllText(f).Contains(appId, StringComparison.OrdinalIgnoreCase)).ToList();
+		Assert.True(offending.Count == 0, $"The appId ({appId}) is declared only in QuorumBassline: " + string.Join(", ", offending));
 	}
 }

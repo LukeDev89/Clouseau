@@ -87,7 +87,8 @@ Componentes que otros ya usan (mantener nombre y ruta): Inicio usa `TimeTracking
 
 ## Bassline
 
-- Integrar Bassline = paquetes del SDK + `bassline.json` + registro en los `Program.cs` (ver `docs/INTEGRACION-BASSLINE.md`). Nada
-  propio de licencias, puestos, contacto con Bassline ni el AppId en el código: lo controla `Architecture/BasslineIntegrationRuleTests`.
-- Carpeta de datos del servidor: `BasslineServerLicenseOptions.DefaultDataFolder()` (la del SDK, `%ProgramData%\Bassline\ServerData\<appId>`, o
+- Integrar Bassline = paquetes del SDK + la identidad en código (`src/Quorum.Contracts/QuorumBassline.cs`) + registro en los `Program.cs`
+  (ver `docs/INTEGRACION-BASSLINE.md`). Nada propio de licencias, puestos ni contacto con Bassline, y el AppId en un solo lugar: lo controla
+  `Architecture/BasslineIntegrationRuleTests`. `bassline.json` solo precarga el formulario de la app en el portal de creadores: la app no lo lee.
+- Carpeta de datos del servidor: `BasslineServerLicenseOptions.DefaultDataFolder(QuorumBassline.AppId)` (la del SDK, `%ProgramData%\Bassline\ServerData\<appId>`, o
   `BASSLINE_SERVER_DATA_DIR`). Migraciones con `MigrateBasslineDatabaseAsync` (`Bassline.Database`).

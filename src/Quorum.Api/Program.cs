@@ -1,3 +1,4 @@
+using Quorum.Contracts;
 using System.Runtime.Versioning;
 using Bassline.AspNetCore.Licensing;
 using Bassline.Security.Extensions;
@@ -27,9 +28,9 @@ builder.Host.AddBasslineSerilog("Quorum.Api");
 // The Bassline installer can leave the API as a Windows Service (always on for the browsers of the network); outside a service it does nothing.
 builder.Services.AddWindowsService(o => o.ServiceName = "Quorum");
 
-// Server data folder of the Bassline SDK (%ProgramData%\Bassline\ServerData\<appId of bassline.json>; BASSLINE_SERVER_DATA_DIR changes it):
+// Server data folder of the Bassline SDK (%ProgramData%\Bassline\ServerData\<appId>; BASSLINE_SERVER_DATA_DIR changes it):
 // the .lic of the SDK, the session signing key, the DataProtection keys and the initial administrator password.
-var dataDirectory = BasslineServerLicenseOptions.DefaultDataFolder();
+var dataDirectory = BasslineServerLicenseOptions.DefaultDataFolder(QuorumBassline.AppId);
 
 // JWT signing key: the configured one or, on a new installation, a random one stored protected in the data folder.
 using (var startupLogger = LoggerFactory.Create(l => l.AddConsole()))
@@ -75,9 +76,17 @@ builder.Services.AddSingleton<IAccessTokenFactory, JwtAccessTokenFactory>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddAuthorization();
 
-// Bassline (delegated server): everything comes from the SDK and bassline.json (appId, product name, who administers the server license and the
-// public routes that keep working without it). Each linked browser is a seat.
-builder.Services.AddBasslineServerLicense(builder.Configuration);
+// Bassline (delegated server): the work is done by the SDK; Quorum declares its identity, who administers the server license and the public
+// routes that keep working without it (QuorumBassline). Each linked browser is a seat.
+builder.Services.AddBasslineServerLicense(builder.Configuration, o =>
+{
+	o.AppId = QuorumBassline.AppId;
+	o.ProductName = QuorumBassline.ProductName;
+	o.AnnexLicenses = QuorumBassline.AnnexLicenses;
+	o.RequireAdministratorClaim(QuorumBassline.AdministratorClaimType, QuorumBassline.AdministratorClaimValue);
+	foreach (var path in QuorumBassline.OpenPaths)
+		o.AdditionalExcludedPaths.Add(path);
+});
 
 builder.Services.AddExceptionHandler<QuorumExceptionHandler>();
 builder.Services.AddProblemDetails();

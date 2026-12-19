@@ -7,8 +7,8 @@ pantalla de licencia del SDK pidiendo la renovación.
 
 ## Regla
 
-Integrar Bassline en Quorum es: paquetes del SDK + `bassline.json` + las líneas de registro de `Program.cs`. Quorum no tiene código de
-licencias propio (ni clases, ni páginas, ni constantes como el AppId). Lo verifica
+Integrar Bassline en Quorum es: paquetes del SDK + la identidad en código (`QuorumBassline`) + las líneas de registro de `Program.cs`. Quorum
+no tiene código de licencias propio (ni clases ni páginas), y el AppId está en un solo lugar. Lo verifica
 `tests/Quorum.UnitTests/Architecture/BasslineIntegrationRuleTests.cs`.
 
 ## 1. Qué hay en el repositorio
@@ -16,10 +16,10 @@ licencias propio (ni clases, ni páginas, ni constantes como el AppId). Lo verif
 | Pieza | Dónde | Qué hace |
 | --- | --- | --- |
 | Paquetes | `Directory.Packages.props` | `Bassline.AuthSDK`, `Bassline.AspNetCore`, `Bassline.Components`, `Bassline.Database`, `Bassline.Security`, `Bassline.Mail` |
-| Descriptor | `bassline.json` (raíz) | El que se baja del portal de creadores. El paquete lo embebe y el SDK toma de ahí el `appId`, el nombre, la topología (`DelegatedClient`), las rutas y el bloque `licensing` |
-| Reglas de licencia | `bassline.json` > `licensing` | Sin licencias anexas; administrador del servidor = claim `permission` `System.Settings`; ruta pública que sigue abierta sin licencia: `/api/reports/service-report/download` |
-| Registro de la API | `src/Quorum.Api/Program.cs` | `AddBasslineServerLicense(builder.Configuration)`, `UseBasslineServerLicense()`, `MapBasslineDelegatedLicenseEndpoints()`; carpeta de datos con `BasslineServerLicenseOptions.DefaultDataFolder()` |
-| Registro de la web | `src/Quorum.Web/Program.cs` | `AddBasslineBlazorWasm(builder.Configuration, ...)`, `AddBasslineDeviceSigning()` en los clientes HTTP y `AddBasslineSupportHttpClient()` con la sesión del usuario |
+| Formulario del portal | `bassline.json` (raíz) | Solo precarga el formulario de la app en el portal de creadores. La app no lo lee |
+| Identidad y reglas | `src/Quorum.Contracts/QuorumBassline.cs` | `appId` (lo asignó Bassline al crear la app), nombre, subtítulo, `storageKey`, ruta del estado de la licencia; sin licencias anexas; administrador del servidor = claim `permission` `System.Settings`; ruta pública que sigue abierta sin licencia: `/api/reports/service-report/download` |
+| Registro de la API | `src/Quorum.Api/Program.cs` | `AddBasslineServerLicense(builder.Configuration, o => ...)` con `QuorumBassline`, `UseBasslineServerLicense()`, `MapBasslineDelegatedLicenseEndpoints()`; carpeta de datos con `BasslineServerLicenseOptions.DefaultDataFolder(QuorumBassline.AppId)` |
+| Registro de la web | `src/Quorum.Web/Program.cs` | `AddBasslineBlazorWasm(builder.Configuration, ...)` con `QuorumBassline` (`DelegatedClient`), `AddBasslineDeviceSigning()` en los clientes HTTP y `AddBasslineSupportHttpClient()` con la sesión del usuario |
 
 ## 2. Lo que resuelve el SDK
 
@@ -59,7 +59,7 @@ HTTPS). Los navegadores recargan la web nueva.
 
 ## 6. Verificación
 
-- `tests/Quorum.UnitTests/Architecture/BasslineIntegrationRuleTests.cs`: nada de licencias en `src` y el `appId` solo en `bassline.json`.
+- `tests/Quorum.UnitTests/Architecture/BasslineIntegrationRuleTests.cs`: nada de licencias en `src` y el `appId` solo en `QuorumBassline`.
 - `tests/Quorum.IntegrationTests/Security/ServerLicenseProvisioningTests.cs`: clave aprovisionada, clave rechazada, `.blic` de servidor sin
   red, `.blic` de escritorio rechazado, activación solo para administradores y contacto con Bassline por el relevo del SDK.
 - `tests/Quorum.UiE2E/Shell/ServerLicenseUiTests.cs`: la licencia en el navegador real, incluido el contacto con Bassline.

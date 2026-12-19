@@ -1,7 +1,7 @@
 # Quorum
 
 Gestión de horas, proyectos y equipo de Bassline (reemplaza a Clouseau). Una instalación es una empresa. La API (ASP.NET Core) sirve
-también la web (Blazor WebAssembly + MudBlazor). Base PostgreSQL. Licencia Bassline como servidor delegado (el `appId` está en `bassline.json`).
+también la web (Blazor WebAssembly + MudBlazor). Base PostgreSQL. Licencia Bassline como servidor delegado (el `appId` está en `src/Quorum.Contracts/QuorumBassline.cs`).
 
 La especificación funcional está en `docs/ESPECIFICACION.md` y el diseño visual en `docs/DISENO-UI.md`. Las convenciones para trabajar
 en el código, en `CLAUDE.md`.

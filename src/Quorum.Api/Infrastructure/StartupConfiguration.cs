@@ -70,14 +70,14 @@ public static class StartupConfiguration
 
 	/// <summary>
 	/// <c>Jwt:SecretKeyFile</c> or, by default, <c>jwt-secret.key</c> in the server data folder of the Bassline SDK (the one of the
-	/// <c>.lic</c>, <c>BasslineServerLicenseOptions.DefaultDataFolder()</c>).
+	/// <c>.lic</c>, <c>BasslineServerLicenseOptions.DefaultDataFolder(appId)</c>).
 	/// </summary>
 	public static string ResolveSecretFile(IConfiguration configuration)
 	{
 		var file = configuration["Jwt:SecretKeyFile"];
 		if (!string.IsNullOrWhiteSpace(file))
 			return Path.GetFullPath(file);
-		return Path.Combine(Bassline.AspNetCore.Licensing.BasslineServerLicenseOptions.DefaultDataFolder(), "jwt-secret.key");
+		return Path.Combine(Bassline.AspNetCore.Licensing.BasslineServerLicenseOptions.DefaultDataFolder(Quorum.Contracts.QuorumBassline.AppId), "jwt-secret.key");
 	}
 
 	/// <summary>

@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Bassline.AuthSDK.Configuration;
 using Microsoft.AspNetCore.RateLimiting;
 using Quorum.Contracts.Errors;
 
@@ -58,7 +59,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IHostEnviron
 {
 	private const string Csp =
 		"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-		"font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' ws: wss: https://api.bassline.ar; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+		"font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' ws: wss: " + BasslineAuthDefaults.ApiBaseUrl + "; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
 	public Task InvokeAsync(HttpContext context)
 	{

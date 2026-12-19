@@ -183,7 +183,7 @@ public sealed class ServerLicenseProvisioningTests
 		var message = new { type = 3, name = "Ana Admin", email = "ana@quorum.test", subject = "Consulta de prueba", body = "¿Cómo agrego puestos?" };
 
 		// The browser never talks to Bassline: the relay of the SDK (MapBasslineDelegatedLicenseEndpoints) sends it with the server license. The
-		// administrator is the one of bassline.json (licensing.serverAdministratorClaim).
+		// administrator is the one declared in code (QuorumBassline: permission System.Settings).
 		var sent = await PostAsync(host.Api, "/api/License/support/contact", message, token: admin);
 		Assert.Equal(HttpStatusCode.NoContent, sent.Status);
 		var received = Assert.Single(license.Bassline.Feedback);
