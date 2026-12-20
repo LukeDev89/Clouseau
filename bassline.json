@@ -26,7 +26,6 @@
     "backendDelivery": 2,
     "platforms": 33,
     "imageUrl": "/images/quorum.svg",
-    "gallery": [],
     "localizedContent": {
       "es": {
         "description": "En una empresa de servicios, las horas se cargan tarde y en otro lado, y el estado de cada proyecto depende de lo que diga el líder el viernes. Cuando el desvío aparece en la factura, ya es tarde.\n\nQuorum trae las tareas de Jira o Azure DevOps y cada persona carga sus horas sobre ellas; si la conexión lo indica, las horas vuelven a Jira o Azure DevOps. Los responsables aprueban y cierran períodos y gestionan ausencias y feriados. Cada semana el semáforo de cada proyecto se calcula solo con cinco indicadores: desvío de horas, consumo del contrato, avance del sprint, margen y tareas vencidas; el líder lo revisa y lo publica. Con esos datos se ven costos, rentabilidad y ocupación del equipo. Suma un muro con anuncios, comentarios y menciones, feedback de desempeño, incidencias de RRHH e inventario.\n\nSe instala una sola vez en el servidor de la empresa, con su base de datos, y cada persona entra desde el navegador. Los datos quedan en ese servidor y el sistema sigue funcionando hasta 5 días sin internet.",
